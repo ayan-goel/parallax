@@ -113,8 +113,16 @@ struct AggregateResult {
 fn main() {
     let args = Cli::parse();
     if let Err(e) = run(&args) {
-        eprintln!("vergilbench: {e}");
-        std::process::exit(1);
+        // Phase 7 Gate 0 / A3: distinguish missing-toolchain from
+        // sweep-runtime errors so CI can react to setup vs run failures.
+        let exit_code = if let Some(rest) = e.strip_prefix("TOOLCHAIN: ") {
+            eprintln!("vergilbench: {rest}");
+            2
+        } else {
+            eprintln!("vergilbench: {e}");
+            1
+        };
+        std::process::exit(exit_code);
     }
 }
 
@@ -127,6 +135,21 @@ fn run(args: &Cli) -> Result<(), String> {
             "--intent-quality requires --zero-config (overlay reads the multi-oracle stack's confirm/state.json)"
                 .to_string(),
         );
+    }
+
+    // Phase 7 Gate 0 / A3: foundry + halmos + solc pre-flight check.
+    // Better to fail with a clear "install X" message before any LLM
+    // tokens are spent than to crash mid-sweep at Stage 3.
+    // Gated to --zero-config since the intent + deterministic paths
+    // have their own toolchain handling.
+    if args.zero_config {
+        check_toolchain().map_err(|e| {
+            // Distinguish missing-toolchain (exit 2) from sweep-runtime
+            // failures (exit 1) by sending a sentinel into the caller's
+            // process exit logic. main() maps the "TOOLCHAIN:" prefix to
+            // exit-code 2.
+            format!("TOOLCHAIN: {e}")
+        })?;
     }
 
     let contracts_dir = args.corpus.join("contracts");
@@ -350,6 +373,57 @@ fn run(args: &Cli) -> Result<(), String> {
     Ok(())
 }
 
+/// Verify the toolchain Phase 7's zero-config sweep depends on. Each
+/// tool's `--version` is invoked; missing-binary or non-zero-exit
+/// errors are reported with the install command the user needs.
+///
+/// Returns `Ok(())` if every tool responds. Returns `Err(msg)` listing
+/// every missing tool so the user fixes the whole environment at once
+/// rather than re-running for each gap.
+fn check_toolchain() -> Result<(), String> {
+    let tools = [
+        (
+            "forge",
+            "https://book.getfoundry.sh/getting-started/installation",
+        ),
+        ("halmos", "https://github.com/a16z/halmos#installation"),
+        (
+            "solc",
+            "https://docs.soliditylang.org/en/latest/installing-solidity.html",
+        ),
+    ];
+    let missing: Vec<String> = tools
+        .iter()
+        .filter_map(|(name, hint)| check_one_tool(name, hint))
+        .collect();
+    if missing.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "Phase 7 zero-config sweep requires foundry + halmos + solc. Missing or unusable:\n{}",
+            missing.join("\n")
+        ))
+    }
+}
+
+/// Per-tool version check. Returns `None` if the tool is present and
+/// returns exit-0, `Some(error_message)` otherwise. Split out for
+/// testability — unit tests call this with a known-missing binary name.
+fn check_one_tool(name: &str, install_hint: &str) -> Option<String> {
+    match Command::new(name).arg("--version").output() {
+        Ok(out) if out.status.success() => None,
+        Ok(out) => Some(format!(
+            "  - {name}: exited {} ({})\n    install: {install_hint}",
+            out.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&out.stderr)
+                .lines()
+                .next()
+                .unwrap_or("")
+        )),
+        Err(e) => Some(format!("  - {name}: {e}\n    install: {install_hint}")),
+    }
+}
+
 /// Read `<contract>/vergil-out/proof.json` and return
 /// `(verified_count, cost_usd)`. Returns `None` if the file is missing
 /// or unparseable — the caller falls back to stdout-line parsing.
@@ -550,6 +624,28 @@ mod tests {
     fn parse_cost_handles_ansi_prefix() {
         let out = "\x1b[32mcost: $0.5000\x1b[0m (1/1 tokens)";
         assert_eq!(parse_cost(out), Some(0.5));
+    }
+
+    #[test]
+    fn check_one_tool_reports_missing_binary_with_install_hint() {
+        let r = check_one_tool(
+            "definitely-not-a-real-binary-vergil-test-xyz",
+            "https://example.invalid/install",
+        );
+        let msg = r.expect("missing binary must produce an error message");
+        assert!(msg.contains("definitely-not-a-real-binary-vergil-test-xyz"));
+        assert!(msg.contains("https://example.invalid/install"));
+    }
+
+    #[test]
+    fn check_one_tool_returns_none_for_present_binary() {
+        // `true` is the POSIX no-op; exists on every Unix dev box.
+        // On Windows CI we'd use a different probe; gated below.
+        #[cfg(unix)]
+        {
+            let r = check_one_tool("true", "https://example.invalid/install");
+            assert!(r.is_none(), "expected `true` to be found, got {r:?}");
+        }
     }
 
     #[test]
