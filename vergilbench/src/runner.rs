@@ -253,14 +253,23 @@ fn run(args: &Cli) -> Result<(), String> {
                 parse_cost(&stdout).unwrap_or(0.0),
             )
         } else if args.zero_config {
-            // Zero-config emits the same `Summary: N verified` shape as the
-            // deterministic path; the unified runner additionally emits a
-            // `cost: $X` line aggregating LLM spend across the Stage-1
-            // oracles + synthesis + critique.
-            (
-                parse_verified_count(&stdout).unwrap_or(0),
-                parse_cost(&stdout).unwrap_or(0.0),
-            )
+            // Phase 7 Gate 0 / A2: the unified runner writes
+            // `<contract>/vergil-out/proof.json` with `verified_properties`
+            // (a list of proven properties) + `cost.usd_estimate` (the
+            // sum of all Stage-1 oracle + critique LLM spend). That's
+            // the structured source of truth — read it first.
+            //
+            // Fall back to stdout parsing if proof.json is missing (e.g.
+            // the run aborted before writing it) so the bench still
+            // records something sensible.
+            if let Some((v, c)) = read_proof_json(path) {
+                (v, c)
+            } else {
+                (
+                    parse_verified_count(&stdout).unwrap_or(0),
+                    parse_cost(&stdout).unwrap_or(0.0),
+                )
+            }
         } else {
             // The `Summary: N verified, ...` line of the deterministic path.
             (parse_verified_count(&stdout).unwrap_or(0), 0.0)
@@ -339,6 +348,24 @@ fn run(args: &Cli) -> Result<(), String> {
     }
 
     Ok(())
+}
+
+/// Read `<contract>/vergil-out/proof.json` and return
+/// `(verified_count, cost_usd)`. Returns `None` if the file is missing
+/// or unparseable — the caller falls back to stdout-line parsing.
+///
+/// Phase 7 Gate 0 / A2: structured artifact > grep on stdout. The
+/// unified zero-config runner populates `verified_properties` (Vec) and
+/// `cost.usd_estimate` (f64) reliably; the legacy intent + deterministic
+/// paths still emit human-readable Summary/cost lines that the fallback
+/// handles.
+fn read_proof_json(contract_dir: &Path) -> Option<(u32, f64)> {
+    let path = contract_dir.join("vergil-out").join("proof.json");
+    let body = std::fs::read_to_string(&path).ok()?;
+    let v: serde_json::Value = serde_json::from_str(&body).ok()?;
+    let verified = u32::try_from(v.get("verified_properties")?.as_array()?.len()).ok()?;
+    let cost_usd = v.get("cost")?.get("usd_estimate")?.as_f64()?;
+    Some((verified, cost_usd))
 }
 
 fn count_properties(contract_dir: &Path) -> Option<u32> {

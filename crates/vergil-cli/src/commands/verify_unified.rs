@@ -398,6 +398,28 @@ pub async fn run(args: UnifiedVerifyArgs) -> Result<RunReport, UnifiedVerifyErro
         &stage1,
         &critique_outcome,
     )?;
+
+    // Phase 7 Gate 0 / A2: emit a one-line Summary on stdout so humans
+    // running `vergil verify` and grep-based wrappers (vergilbench's
+    // legacy parser) get a verdict snapshot without reading report.md.
+    // The vergilbench reader prefers proof.json; this line is purely a
+    // human-readable courtesy.
+    let mut verified = 0u32;
+    let mut cex = 0u32;
+    let mut unknown = 0u32;
+    let mut error = 0u32;
+    for p in &outcomes {
+        match p.verdict {
+            PropertyVerdict::Verified { .. } => verified += 1,
+            PropertyVerdict::Refuted { .. } => cex += 1,
+            PropertyVerdict::Unknown { .. } => unknown += 1,
+            PropertyVerdict::Error { .. } => error += 1,
+        }
+    }
+    println!(
+        "Summary: {verified} verified, {cex} counterexample, {unknown} unknown, {error} error"
+    );
+    println!("cost: ${:.4}", proof.cost.usd_estimate);
     let proof_path = layout::top_level_proof_json(&project);
     let mut proof_json =
         serde_json::to_value(&proof).map_err(|e| UnifiedVerifyError::Serialize(format!("{e}")))?;
