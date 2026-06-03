@@ -391,7 +391,13 @@ pub async fn run(args: UnifiedVerifyArgs) -> Result<RunReport, UnifiedVerifyErro
     // Write top-level proof.json — combines the V1-style ProofArtifact
     // (so `vergil prove` keeps working) with a `verdict` field that
     // carries the stratified output.
-    let proof = build_proof_artifact(&project, &outcomes, &verdict_out.headline)?;
+    let proof = build_proof_artifact(
+        &project,
+        &outcomes,
+        &verdict_out.headline,
+        &stage1,
+        &critique_outcome,
+    )?;
     let proof_path = layout::top_level_proof_json(&project);
     let mut proof_json =
         serde_json::to_value(&proof).map_err(|e| UnifiedVerifyError::Serialize(format!("{e}")))?;
@@ -1051,6 +1057,8 @@ fn build_proof_artifact(
     project: &std::path::Path,
     outcomes: &[PropertyOutcome],
     _headline: &Headline,
+    stage1: &Stage1Outputs,
+    critique_outcome: &vergil_core::critique::FilterOutcome,
 ) -> Result<ProofArtifact, UnifiedVerifyError> {
     let mut source_files = Vec::new();
     let src_dir = project.join("src");
@@ -1120,13 +1128,54 @@ fn build_proof_artifact(
             critique_pass_rate: 0.0,
             mutation_testing_enabled: false,
         },
-        cost: Cost {
-            tokens_in: 0,
-            tokens_out: 0,
-            usd_estimate: 0.0,
-            wall_clock_ms: 0,
-        },
+        cost: aggregate_cost(stage1, critique_outcome),
     })
+}
+
+/// Sum LLM token usage across all Stage-1 oracles + the critique pass,
+/// convert to USD via [`vergil_llm::pricing::estimate_usd`]. The model
+/// constant matches the V1.5 default (sonnet-4-6); per-call model
+/// attribution isn't carried through the pipeline yet — when synthesis
+/// and critique are configured to different models, this estimate
+/// blends them under one rate. Acceptable as a Phase 7 cost ceiling
+/// metric; per-call attribution is a V2 refinement.
+fn aggregate_cost(
+    stage1: &Stage1Outputs,
+    critique_outcome: &vergil_core::critique::FilterOutcome,
+) -> Cost {
+    let (mut ti, mut to) = (0u32, 0u32);
+    if let Some(c) = &stage1.catalog {
+        let (i, o) = c.total_tokens();
+        ti = ti.saturating_add(i);
+        to = to.saturating_add(o);
+    }
+    if let Some(t) = &stage1.tests {
+        let (i, o) = t.total_tokens();
+        ti = ti.saturating_add(i);
+        to = to.saturating_add(o);
+    }
+    if let Some(n) = &stage1.natspec {
+        let (i, o) = n.total_tokens();
+        ti = ti.saturating_add(i);
+        to = to.saturating_add(o);
+    }
+    // Critique tokens — sum across both kept and dropped (cost is
+    // incurred regardless of the verdict).
+    for (_, r) in critique_outcome
+        .kept
+        .iter()
+        .chain(critique_outcome.dropped.iter())
+    {
+        ti = ti.saturating_add(r.tokens_in);
+        to = to.saturating_add(r.tokens_out);
+    }
+    let usd_estimate = vergil_llm::pricing::estimate_usd("claude-sonnet-4-6", ti, to);
+    Cost {
+        tokens_in: ti,
+        tokens_out: to,
+        usd_estimate,
+        wall_clock_ms: 0,
+    }
 }
 
 // ─── TTY prompter ────────────────────────────────────────────────────────────
@@ -1208,6 +1257,89 @@ mod tests {
         p.pop();
         p.push("examples");
         p
+    }
+
+    #[test]
+    fn aggregate_cost_sums_across_oracles_and_critique() {
+        use vergil_core::critique::{CritiqueResult, CritiqueScores, FilterOutcome, Verdict};
+        use vergil_core::synthesis::{SampleStat, SpecCandidate};
+
+        let make_candidate = |name: &str| SpecCandidate {
+            name: name.to_string(),
+            halmos: String::new(),
+            smtchecker: String::new(),
+            template_ref: None,
+            intent_satisfied: false,
+            source: vergil_core::synthesis::Source::AttackCatalog,
+            intent_text: None,
+        };
+        let make_critique = |tokens_in: u32, tokens_out: u32| CritiqueResult {
+            verdict: Verdict::Accept,
+            scores: CritiqueScores {
+                vacuity: 1.0,
+                body_independence: 1.0,
+                testability: 1.0,
+                restate_the_source: 1.0,
+            },
+            rationale: "ok".into(),
+            tokens_in,
+            tokens_out,
+        };
+        let make_sample = |ti: u32, to: u32| SampleStat {
+            index: 0,
+            temperature: 0.0,
+            tokens_in: ti,
+            tokens_out: to,
+            latency_ms: 0,
+            candidate_count: 0,
+        };
+
+        let mut stage1 = Stage1Outputs::default();
+        // Catalog: 100k in, 50k out
+        let mut catalog = CatalogIntentReport::default();
+        catalog.synthesis_samples.push(make_sample(100_000, 50_000));
+        stage1.catalog = Some(catalog);
+        // Tests: 20k in, 5k out (extraction) + 30k in, 15k out (synthesis)
+        let mut tests = TestsIntentReport::default();
+        tests.extraction_samples.push(make_sample(20_000, 5_000));
+        tests.synthesis_samples.push(make_sample(30_000, 15_000));
+        stage1.tests = Some(tests);
+        // NatSpec: 10k in, 2k out (extraction only — no synthesis fired)
+        let mut natspec = NatSpecIntentReport::default();
+        natspec.extraction_samples.push(make_sample(10_000, 2_000));
+        stage1.natspec = Some(natspec);
+
+        let outcome = FilterOutcome {
+            kept: vec![(make_candidate("k1"), make_critique(5_000, 1_000))],
+            dropped: vec![(make_candidate("d1"), make_critique(5_000, 1_000))],
+        };
+
+        let cost = aggregate_cost(&stage1, &outcome);
+        // tokens_in: 100k + 20k + 30k + 10k + 5k + 5k = 170k
+        // tokens_out:  50k +  5k + 15k +  2k + 1k + 1k =  74k
+        assert_eq!(cost.tokens_in, 170_000);
+        assert_eq!(cost.tokens_out, 74_000);
+        // sonnet: 3*0.17 + 15*0.074 = 0.51 + 1.11 = $1.62
+        assert!(
+            (cost.usd_estimate - 1.62).abs() < 0.01,
+            "expected ~$1.62, got {}",
+            cost.usd_estimate
+        );
+    }
+
+    #[test]
+    fn aggregate_cost_handles_empty_stage1() {
+        use vergil_core::critique::FilterOutcome;
+
+        let stage1 = Stage1Outputs::default();
+        let outcome = FilterOutcome {
+            kept: Vec::new(),
+            dropped: Vec::new(),
+        };
+        let cost = aggregate_cost(&stage1, &outcome);
+        assert_eq!(cost.tokens_in, 0);
+        assert_eq!(cost.tokens_out, 0);
+        assert_eq!(cost.usd_estimate, 0.0);
     }
 
     #[test]

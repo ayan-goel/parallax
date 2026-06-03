@@ -82,7 +82,7 @@ pub async fn extract_intent_candidates_from_natspec(
     blocks: &[NatSpecBlock],
     cfg: &NatSpecIntentConfig,
     provider: Arc<dyn LlmProvider>,
-) -> Vec<NatSpecIntentCandidate> {
+) -> (Vec<NatSpecIntentCandidate>, Vec<SampleStat>) {
     let actionable: Vec<&NatSpecBlock> = blocks.iter().filter(|b| is_actionable(b)).collect();
     let tasks: Vec<_> = actionable
         .into_iter()
@@ -93,7 +93,17 @@ pub async fn extract_intent_candidates_from_natspec(
             async move { extract_one(&block, &cfg, p).await }
         })
         .collect();
-    join_all(tasks).await.into_iter().flatten().collect()
+    let results = join_all(tasks).await;
+    let mut candidates = Vec::new();
+    let mut samples = Vec::new();
+    for (idx, (cands, sample)) in results.into_iter().enumerate() {
+        candidates.extend(cands);
+        if let Some(mut s) = sample {
+            s.index = idx;
+            samples.push(s);
+        }
+    }
+    (candidates, samples)
 }
 
 fn is_actionable(b: &NatSpecBlock) -> bool {
@@ -107,13 +117,13 @@ async fn extract_one(
     block: &NatSpecBlock,
     cfg: &NatSpecIntentConfig,
     provider: Arc<dyn LlmProvider>,
-) -> Vec<NatSpecIntentCandidate> {
+) -> (Vec<NatSpecIntentCandidate>, Option<SampleStat>) {
     let (kind, name) = target_kind_and_name(&block.target);
     let prompt = match render_prompt(block, cfg) {
         Ok(p) => p,
         Err(e) => {
             tracing::warn!("natspec_to_property: prompt render failed for {kind}/{name}: {e}");
-            return Vec::new();
+            return (Vec::new(), None);
         }
     };
     let req = CompletionRequest {
@@ -133,7 +143,7 @@ async fn extract_one(
         Ok(c) => c,
         Err(e) => {
             tracing::warn!("natspec_to_property LLM error for {kind}/{name}: {e}");
-            return Vec::new();
+            return (Vec::new(), None);
         }
     };
     let parsed = parse_response(&completion.content);
@@ -145,7 +155,15 @@ async fn extract_one(
             preview
         );
     }
-    parsed
+    let sample = SampleStat {
+        index: 0, // overwritten by extract_intent_candidates_from_natspec
+        temperature: cfg.temperature,
+        tokens_in: completion.tokens_in,
+        tokens_out: completion.tokens_out,
+        latency_ms: completion.latency_ms,
+        candidate_count: parsed.len(),
+    };
+    let candidates = parsed
         .into_iter()
         .take(cfg.max_candidates_per_block)
         .map(|raw| NatSpecIntentCandidate {
@@ -155,7 +173,8 @@ async fn extract_one(
             source_target_kind: kind.to_string(),
             source_target_name: name.clone(),
         })
-        .collect()
+        .collect();
+    (candidates, Some(sample))
 }
 
 #[derive(Debug, Deserialize)]
@@ -289,7 +308,8 @@ pub async fn extract_from_natspec(
     contract_source: &str,
     scaffold: &str,
 ) -> Result<NatSpecIntentReport, SynthesisError> {
-    let intents = extract_intent_candidates_from_natspec(blocks, cfg, extractor).await;
+    let (intents, extraction_samples) =
+        extract_intent_candidates_from_natspec(blocks, cfg, extractor).await;
     let mut all_candidates = Vec::new();
     let mut synth_samples = Vec::new();
     for intent in &intents {
@@ -316,6 +336,7 @@ pub async fn extract_from_natspec(
     Ok(NatSpecIntentReport {
         intents,
         candidates: all_candidates,
+        extraction_samples,
         synthesis_samples: synth_samples,
     })
 }
@@ -324,7 +345,21 @@ pub async fn extract_from_natspec(
 pub struct NatSpecIntentReport {
     pub intents: Vec<NatSpecIntentCandidate>,
     pub candidates: Vec<SpecCandidate>,
+    /// Tokens from the per-block intent extraction step.
+    pub extraction_samples: Vec<SampleStat>,
     pub synthesis_samples: Vec<SampleStat>,
+}
+
+impl NatSpecIntentReport {
+    /// Sum of `(tokens_in, tokens_out)` across both extraction and
+    /// synthesis calls.
+    pub fn total_tokens(&self) -> (u32, u32) {
+        let extr_in: u32 = self.extraction_samples.iter().map(|s| s.tokens_in).sum();
+        let extr_out: u32 = self.extraction_samples.iter().map(|s| s.tokens_out).sum();
+        let synth_in: u32 = self.synthesis_samples.iter().map(|s| s.tokens_in).sum();
+        let synth_out: u32 = self.synthesis_samples.iter().map(|s| s.tokens_out).sum();
+        (extr_in + synth_in, extr_out + synth_out)
+    }
 }
 
 #[cfg(test)]
@@ -430,7 +465,7 @@ mod tests {
             }]"#,
         );
         let provider = Arc::new(MockProvider::new(tmp.path()));
-        let out = extract_intent_candidates_from_natspec(&[block], &cfg, provider).await;
+        let (out, _) = extract_intent_candidates_from_natspec(&[block], &cfg, provider).await;
         assert_eq!(out.len(), 1);
         assert_eq!(out[0].source_target_kind, "function");
         assert_eq!(out[0].source_target_name, "transfer");
@@ -456,7 +491,7 @@ mod tests {
             }]"#,
         );
         let provider = Arc::new(MockProvider::new(tmp.path()));
-        let out = extract_intent_candidates_from_natspec(&[block], &cfg, provider).await;
+        let (out, _) = extract_intent_candidates_from_natspec(&[block], &cfg, provider).await;
         assert_eq!(out.len(), 1);
         assert_eq!(out[0].source_target_kind, "contract");
         assert_eq!(out[0].source_target_name, "Vault");
@@ -480,7 +515,7 @@ mod tests {
             }]"#,
         );
         let provider = Arc::new(MockProvider::new(tmp.path()));
-        let out = extract_intent_candidates_from_natspec(&[block], &cfg, provider).await;
+        let (out, _) = extract_intent_candidates_from_natspec(&[block], &cfg, provider).await;
         assert_eq!(out.len(), 1);
         assert!(out[0].intent_text.contains("adminWithdraw"));
     }
@@ -493,7 +528,8 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let cfg = NatSpecIntentConfig::for_tests();
         let provider = Arc::new(MockProvider::new(tmp.path()));
-        let out = extract_intent_candidates_from_natspec(&[empty_block()], &cfg, provider).await;
+        let (out, _) =
+            extract_intent_candidates_from_natspec(&[empty_block()], &cfg, provider).await;
         assert!(out.is_empty());
     }
 
@@ -505,7 +541,7 @@ mod tests {
         let req = build_request(&block, &cfg);
         write_completion_fixture(tmp.path(), &req, "definitely not JSON");
         let provider = Arc::new(MockProvider::new(tmp.path()));
-        let out = extract_intent_candidates_from_natspec(&[block], &cfg, provider).await;
+        let (out, _) = extract_intent_candidates_from_natspec(&[block], &cfg, provider).await;
         assert!(out.is_empty());
     }
 
@@ -526,7 +562,7 @@ mod tests {
             ]"#,
         );
         let provider = Arc::new(MockProvider::new(tmp.path()));
-        let out = extract_intent_candidates_from_natspec(&[block], &cfg, provider).await;
+        let (out, _) = extract_intent_candidates_from_natspec(&[block], &cfg, provider).await;
         assert_eq!(out.len(), 3);
     }
 
@@ -548,7 +584,7 @@ mod tests {
             );
         }
         let provider = Arc::new(MockProvider::new(tmp.path()));
-        let out = extract_intent_candidates_from_natspec(&[b1, b2], &cfg, provider).await;
+        let (out, _) = extract_intent_candidates_from_natspec(&[b1, b2], &cfg, provider).await;
         assert_eq!(out.len(), 2);
     }
 

@@ -53,6 +53,14 @@ pub struct CritiqueResult {
     pub verdict: Verdict,
     pub scores: CritiqueScores,
     pub rationale: String,
+    /// LLM input tokens consumed by this critique call. Zero on
+    /// error/reject paths that never reached the model. Used by
+    /// Phase 7's cost-tracking aggregator.
+    #[serde(default)]
+    pub tokens_in: u32,
+    /// LLM output tokens emitted by this critique call.
+    #[serde(default)]
+    pub tokens_out: u32,
 }
 
 #[derive(Debug, Clone)]
@@ -205,15 +213,27 @@ impl Critic {
         match self.critic.complete_structured(req).await {
             Ok(resp) => {
                 let raw = resp.value.clone();
+                let (tokens_in, tokens_out) = (resp.tokens_in, resp.tokens_out);
                 match serde_json::from_value::<CritiqueResult>(resp.value) {
-                    Ok(parsed) => parsed,
+                    Ok(mut parsed) => {
+                        // The model doesn't return its own token counts;
+                        // splice them in from the SDK response so the
+                        // cost aggregator can sum across all calls.
+                        parsed.tokens_in = tokens_in;
+                        parsed.tokens_out = tokens_out;
+                        parsed
+                    }
                     Err(e) => {
                         tracing::warn!(
                             "critique JSON shape error for {}: {e}; raw={:?}",
                             candidate.name,
                             raw
                         );
-                        reject_with(format!("critique JSON shape: {e}"), candidate)
+                        let mut r = reject_with(format!("critique JSON shape: {e}"), candidate);
+                        // The call DID hit the model; charge for it.
+                        r.tokens_in = tokens_in;
+                        r.tokens_out = tokens_out;
+                        r
                     }
                 }
             }
@@ -345,6 +365,8 @@ fn reject_with(reason: String, candidate: &SpecCandidate) -> CritiqueResult {
             restate_the_source: restate,
         },
         rationale: format!("critique-pass error: {reason}"),
+        tokens_in: 0,
+        tokens_out: 0,
     }
 }
 
@@ -411,6 +433,8 @@ mod tests {
                     restate_the_source: 1.0,
                 },
                 rationale: "ok".into(),
+                tokens_in: 0,
+                tokens_out: 0,
             },
             CritiqueResult {
                 verdict: Verdict::Reject,
@@ -421,6 +445,8 @@ mod tests {
                     restate_the_source: 1.0,
                 },
                 rationale: "vacuous spec".into(),
+                tokens_in: 0,
+                tokens_out: 0,
             },
             CritiqueResult {
                 verdict: Verdict::Reject,
@@ -431,6 +457,8 @@ mod tests {
                     restate_the_source: 1.0,
                 },
                 rationale: "critique-pass error: rate limit".into(),
+                tokens_in: 0,
+                tokens_out: 0,
             },
         ];
         let counts = classify_critique_outcomes(&r);

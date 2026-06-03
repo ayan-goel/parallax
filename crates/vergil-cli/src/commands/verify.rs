@@ -1087,6 +1087,8 @@ mod tests {
                         restate_the_source: 1.0,
                     },
                     rationale: String::new(),
+                    tokens_in: 0,
+                    tokens_out: 0,
                 }),
                 mutation_coverage: None,
                 manifest_warnings: Vec::new(),

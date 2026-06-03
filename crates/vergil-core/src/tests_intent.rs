@@ -87,12 +87,14 @@ impl TestsIntentConfig {
 /// Extract intent candidates from each test in `tests`. LLM calls run
 /// in parallel; per-test errors and parse failures are logged and
 /// dropped (an empty list, not a hard failure — extraction is
-/// best-effort).
+/// best-effort). The second tuple element is one [`SampleStat`] per
+/// LLM call that returned a response (errors are dropped); callers
+/// thread these into `extraction_samples` for cost accounting.
 pub async fn extract_intent_candidates(
     tests: &[ParsedTest],
     cfg: &TestsIntentConfig,
     provider: Arc<dyn LlmProvider>,
-) -> Vec<TestIntentCandidate> {
+) -> (Vec<TestIntentCandidate>, Vec<SampleStat>) {
     let tasks: Vec<_> = tests
         .iter()
         .map(|t| {
@@ -102,14 +104,24 @@ pub async fn extract_intent_candidates(
             async move { extract_one(&test, &cfg, p).await }
         })
         .collect();
-    join_all(tasks).await.into_iter().flatten().collect()
+    let results = join_all(tasks).await;
+    let mut candidates = Vec::new();
+    let mut samples = Vec::new();
+    for (idx, (cands, sample)) in results.into_iter().enumerate() {
+        candidates.extend(cands);
+        if let Some(mut s) = sample {
+            s.index = idx;
+            samples.push(s);
+        }
+    }
+    (candidates, samples)
 }
 
 async fn extract_one(
     test: &ParsedTest,
     cfg: &TestsIntentConfig,
     provider: Arc<dyn LlmProvider>,
-) -> Vec<TestIntentCandidate> {
+) -> (Vec<TestIntentCandidate>, Option<SampleStat>) {
     let prompt = match render_prompt(test, cfg) {
         Ok(p) => p,
         Err(e) => {
@@ -117,7 +129,7 @@ async fn extract_one(
                 "test_to_property: prompt render failed for {}: {e}",
                 test.name
             );
-            return Vec::new();
+            return (Vec::new(), None);
         }
     };
     let req = CompletionRequest {
@@ -137,7 +149,7 @@ async fn extract_one(
         Ok(c) => c,
         Err(e) => {
             tracing::warn!("test_to_property LLM error for {}: {e}", test.name);
-            return Vec::new();
+            return (Vec::new(), None);
         }
     };
     let parsed = parse_response(&completion.content);
@@ -150,7 +162,15 @@ async fn extract_one(
             preview
         );
     }
-    parsed
+    let sample = SampleStat {
+        index: 0, // overwritten in extract_intent_candidates
+        temperature: cfg.temperature,
+        tokens_in: completion.tokens_in,
+        tokens_out: completion.tokens_out,
+        latency_ms: completion.latency_ms,
+        candidate_count: parsed.len(),
+    };
+    let candidates = parsed
         .into_iter()
         .take(cfg.max_candidates_per_test)
         .map(|raw| TestIntentCandidate {
@@ -159,7 +179,8 @@ async fn extract_one(
             rationale: raw.rationale,
             source_test_name: test.name.clone(),
         })
-        .collect()
+        .collect();
+    (candidates, Some(sample))
 }
 
 #[derive(Debug, Deserialize)]
@@ -290,7 +311,7 @@ pub async fn extract_from_tests(
     contract_source: &str,
     scaffold: &str,
 ) -> Result<TestsIntentReport, SynthesisError> {
-    let intents = extract_intent_candidates(tests, cfg, extractor).await;
+    let (intents, extraction_samples) = extract_intent_candidates(tests, cfg, extractor).await;
     let mut all_candidates = Vec::new();
     let mut synth_samples = Vec::new();
     for intent in &intents {
@@ -317,6 +338,7 @@ pub async fn extract_from_tests(
     Ok(TestsIntentReport {
         intents,
         candidates: all_candidates,
+        extraction_samples,
         synthesis_samples: synth_samples,
     })
 }
@@ -325,7 +347,24 @@ pub async fn extract_from_tests(
 pub struct TestsIntentReport {
     pub intents: Vec<TestIntentCandidate>,
     pub candidates: Vec<SpecCandidate>,
+    /// Tokens consumed by the per-test intent-extraction LLM calls.
+    /// Distinct from `synthesis_samples` (which captures the V1
+    /// synthesize() loop). Phase 7 cost-tracking sums both.
+    pub extraction_samples: Vec<SampleStat>,
     pub synthesis_samples: Vec<SampleStat>,
+}
+
+impl TestsIntentReport {
+    /// Sum of `(tokens_in, tokens_out)` across both extraction and
+    /// synthesis calls. Used by the unified runner to populate
+    /// `proof.json`'s `cost` field.
+    pub fn total_tokens(&self) -> (u32, u32) {
+        let extr_in: u32 = self.extraction_samples.iter().map(|s| s.tokens_in).sum();
+        let extr_out: u32 = self.extraction_samples.iter().map(|s| s.tokens_out).sum();
+        let synth_in: u32 = self.synthesis_samples.iter().map(|s| s.tokens_in).sum();
+        let synth_out: u32 = self.synthesis_samples.iter().map(|s| s.tokens_out).sum();
+        (extr_in + synth_in, extr_out + synth_out)
+    }
 }
 
 #[cfg(test)]
@@ -393,7 +432,7 @@ mod tests {
             ]"#,
         );
         let provider = Arc::new(MockProvider::new(tmp.path()));
-        let out = extract_intent_candidates(&[test], &cfg, provider).await;
+        let (out, _) = extract_intent_candidates(&[test], &cfg, provider).await;
         assert_eq!(out.len(), 1);
         assert_eq!(out[0].name, "transfer_preserves_total_supply");
         assert!(out[0].intent_text.contains("preserves totalSupply"));
@@ -412,7 +451,7 @@ mod tests {
             "this is absolutely not JSON and never will be",
         );
         let provider = Arc::new(MockProvider::new(tmp.path()));
-        let out = extract_intent_candidates(&[test], &cfg, provider).await;
+        let (out, _) = extract_intent_candidates(&[test], &cfg, provider).await;
         assert!(out.is_empty(), "malformed JSON should yield 0 candidates");
     }
 
@@ -424,7 +463,7 @@ mod tests {
         let req = build_request(&test, &cfg);
         write_completion_fixture(tmp.path(), &req, "[]");
         let provider = Arc::new(MockProvider::new(tmp.path()));
-        let out = extract_intent_candidates(&[test], &cfg, provider).await;
+        let (out, _) = extract_intent_candidates(&[test], &cfg, provider).await;
         assert!(out.is_empty());
     }
 
@@ -445,7 +484,7 @@ mod tests {
             ]"#,
         );
         let provider = Arc::new(MockProvider::new(tmp.path()));
-        let out = extract_intent_candidates(&[test], &cfg, provider).await;
+        let (out, _) = extract_intent_candidates(&[test], &cfg, provider).await;
         // max_candidates_per_test=3, so the 4th is dropped.
         assert_eq!(out.len(), 3);
         assert_eq!(out[0].name, "a");
@@ -466,7 +505,7 @@ mod tests {
             "```json\n[{\"name\":\"x\",\"intent_text\":\"y\",\"rationale\":\"r\"}]\n```",
         );
         let provider = Arc::new(MockProvider::new(tmp.path()));
-        let out = extract_intent_candidates(&[test], &cfg, provider).await;
+        let (out, _) = extract_intent_candidates(&[test], &cfg, provider).await;
         assert_eq!(out.len(), 1);
     }
 
@@ -489,7 +528,7 @@ mod tests {
             );
         }
         let provider = Arc::new(MockProvider::new(tmp.path()));
-        let out = extract_intent_candidates(&[t1, t2], &cfg, provider).await;
+        let (out, _) = extract_intent_candidates(&[t1, t2], &cfg, provider).await;
         assert_eq!(out.len(), 2);
         let sources: Vec<&str> = out.iter().map(|c| c.source_test_name.as_str()).collect();
         assert!(sources.contains(&"testA"), "{sources:?}");

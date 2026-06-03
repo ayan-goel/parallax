@@ -279,6 +279,17 @@ pub struct CatalogIntentReport {
     pub per_template_failures: Vec<PerTemplateFailure>,
 }
 
+impl CatalogIntentReport {
+    /// Sum of `(tokens_in, tokens_out)` across the per-template
+    /// synthesis calls. Catalog has no extraction step (the templates
+    /// supply their own intent text), so this is the full cost.
+    pub fn total_tokens(&self) -> (u32, u32) {
+        let ti: u32 = self.synthesis_samples.iter().map(|s| s.tokens_in).sum();
+        let to: u32 = self.synthesis_samples.iter().map(|s| s.tokens_out).sum();
+        (ti, to)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PerTemplateFailure {
     pub template_id: String,
