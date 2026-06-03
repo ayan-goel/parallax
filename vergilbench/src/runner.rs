@@ -20,7 +20,7 @@ use std::process::Command;
 use std::time::Instant;
 
 use clap::Parser;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 #[derive(Parser, Debug)]
 #[command(
@@ -73,6 +73,16 @@ struct Cli {
     /// records exit_code=-2, verified=0, cost=0.
     #[arg(long, default_value_t = 600)]
     per_contract_timeout: u64,
+    /// Resume a previous --zero-config sweep: skip contracts that
+    /// already have a per-contract result file under
+    /// `<corpus>/results/v1.5-sweep/per-contract/`. Final aggregate
+    /// includes both resumed + newly-run contracts.
+    #[arg(long, default_value_t = false)]
+    resume_sweep: bool,
+    /// Delete the v1.5-sweep per-contract checkpoint dir before
+    /// starting. Mutually exclusive with --resume-sweep.
+    #[arg(long, default_value_t = false)]
+    clean_sweep: bool,
     /// Synthesis fan-out forwarded to `vergil verify --samples` in intent mode.
     /// Higher gives the critic more candidates (more verification yield) at
     /// higher cost; the kill-criterion sweep uses 16.
@@ -85,7 +95,7 @@ struct Cli {
     min_critique_axis: f32,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 struct ContractResult {
     contract: String,
     verified: u32,
@@ -144,6 +154,9 @@ fn run(args: &Cli) -> Result<(), String> {
                 .to_string(),
         );
     }
+    if args.resume_sweep && args.clean_sweep {
+        return Err("--resume-sweep and --clean-sweep are mutually exclusive".to_string());
+    }
 
     // Phase 7 Gate 0 / A3: foundry + halmos + solc pre-flight check.
     // Better to fail with a clear "install X" message before any LLM
@@ -196,10 +209,66 @@ fn run(args: &Cli) -> Result<(), String> {
         ));
     }
 
+    // Phase 7 A5: per-contract checkpoint dir. Each completed contract
+    // writes its result here BEFORE moving on, so --resume-sweep can
+    // pick up after a crash without re-spending LLM tokens.
+    let checkpoint_dir = args.corpus.join("results/v1.5-sweep/per-contract");
+    if args.clean_sweep && checkpoint_dir.is_dir() {
+        std::fs::remove_dir_all(&checkpoint_dir)
+            .map_err(|e| format!("clean-sweep: rm {}: {e}", checkpoint_dir.display()))?;
+    }
+    std::fs::create_dir_all(&checkpoint_dir)
+        .map_err(|e| format!("mkdir {}: {e}", checkpoint_dir.display()))?;
+
+    // Resume: load existing per-contract results + filter the entries
+    // list to skip them. The resumed results join the freshly-run ones
+    // in the final aggregate.
+    let mut per_contract: Vec<ContractResult> = Vec::new();
+    let mut resumed_names: std::collections::HashSet<String> = std::collections::HashSet::new();
+    if args.resume_sweep {
+        for entry in std::fs::read_dir(&checkpoint_dir)
+            .map_err(|e| format!("read {}: {e}", checkpoint_dir.display()))?
+            .flatten()
+        {
+            let p = entry.path();
+            if p.extension().and_then(|x| x.to_str()) != Some("json") {
+                continue;
+            }
+            let body = match std::fs::read_to_string(&p) {
+                Ok(b) => b,
+                Err(e) => {
+                    eprintln!("[vergilbench] resume: skip {}: {e}", p.display());
+                    continue;
+                }
+            };
+            match serde_json::from_str::<ContractResult>(&body) {
+                Ok(cr) => {
+                    resumed_names.insert(cr.contract.clone());
+                    per_contract.push(cr);
+                }
+                Err(e) => {
+                    eprintln!("[vergilbench] resume: skip malformed {}: {e}", p.display());
+                }
+            }
+        }
+        let before = entries.len();
+        entries.retain(|p| {
+            let name = p.file_name().and_then(|s| s.to_str()).unwrap_or("");
+            !resumed_names.contains(name)
+        });
+        eprintln!(
+            "[vergilbench] resume: loaded {} previous results; {} contracts left to run",
+            resumed_names.len(),
+            entries.len(),
+        );
+        if entries.is_empty() && before > 0 {
+            eprintln!("[vergilbench] resume: nothing to do — all contracts already complete");
+        }
+    }
+
     let started = chrono::Utc::now();
-    let mut per_contract = Vec::new();
     let started_instant = Instant::now();
-    let mut total_cost = 0.0_f64;
+    let mut total_cost: f64 = per_contract.iter().map(|c| c.cost_usd).sum();
     let mut aborted_on_budget = false;
     let mut halted_on_credit_error = false;
 
@@ -345,14 +414,32 @@ fn run(args: &Cli) -> Result<(), String> {
         if args.verbose {
             eprintln!("--- stdout ---\n{stdout}");
         }
-        per_contract.push(ContractResult {
-            contract: name,
+        let result = ContractResult {
+            contract: name.clone(),
             verified,
             total: prop_count,
             wall_clock_ms: wall,
             exit_code: exit,
             cost_usd: cost,
-        });
+        };
+        // Phase 7 A5: persist the per-contract result BEFORE moving on,
+        // so a crash mid-sweep loses at most the in-progress contract.
+        // --resume-sweep reads these on next start to skip done work.
+        if args.zero_config {
+            let cp_path = checkpoint_dir.join(format!("{name}.json"));
+            match serde_json::to_string_pretty(&result) {
+                Ok(body) => {
+                    if let Err(e) = std::fs::write(&cp_path, body) {
+                        eprintln!(
+                            "[vergilbench]     checkpoint write failed ({}): {e}",
+                            cp_path.display()
+                        );
+                    }
+                }
+                Err(e) => eprintln!("[vergilbench]     checkpoint serialize failed: {e}"),
+            }
+        }
+        per_contract.push(result);
     }
 
     let finished = chrono::Utc::now();
