@@ -33,9 +33,17 @@ struct Cli {
     #[arg(long, default_value = "vergilbench")]
     corpus: PathBuf,
     /// Maximum number of contracts to run (for smoke tests). When None,
-    /// runs every contract in `<corpus>/contracts/`.
+    /// runs every contract in `<corpus>/contracts/`. Mutually exclusive
+    /// with --contracts.
     #[arg(long)]
     max: Option<usize>,
+    /// Run only the named contracts (comma-separated). Names must
+    /// match directory names under `<corpus>/contracts/`. Phase 7
+    /// Gate 3 uses this to curate a representative subset
+    /// (e.g. oz-base64,erc20,erc721,vault-4626,lending) for cost
+    /// calibration before the full sweep.
+    #[arg(long, value_delimiter = ',', num_args = 0..)]
+    contracts: Vec<String>,
     /// Path to the `vergil` binary. Defaults to `./target/release/vergil`.
     #[arg(long, default_value = "./target/release/vergil")]
     vergil: PathBuf,
@@ -188,7 +196,33 @@ fn run(args: &Cli) -> Result<(), String> {
         .map(|e| e.path())
         .collect();
     entries.sort();
-    if let Some(max) = args.max {
+
+    // Phase 7 C1: --contracts filters to a specific named subset.
+    // Mutually exclusive with --max (would be confusing combined).
+    if !args.contracts.is_empty() {
+        if args.max.is_some() {
+            return Err("--contracts and --max are mutually exclusive".to_string());
+        }
+        let wanted: std::collections::HashSet<&str> =
+            args.contracts.iter().map(String::as_str).collect();
+        entries.retain(|p| {
+            let name = p.file_name().and_then(|s| s.to_str()).unwrap_or("");
+            wanted.contains(name)
+        });
+        // Surface contracts that were requested but missing from the corpus.
+        let found: std::collections::HashSet<String> = entries
+            .iter()
+            .filter_map(|p| p.file_name().and_then(|s| s.to_str()).map(String::from))
+            .collect();
+        for name in &args.contracts {
+            if !found.contains(name) {
+                eprintln!(
+                    "[vergilbench] WARN --contracts: '{name}' not found under {}/contracts/",
+                    args.corpus.display()
+                );
+            }
+        }
+    } else if let Some(max) = args.max {
         entries.truncate(max);
     }
 
