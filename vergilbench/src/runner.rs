@@ -58,13 +58,21 @@ struct Cli {
     /// timestamped sweep result. Zero additional LLM cost.
     #[arg(long, default_value_t = false)]
     intent_quality: bool,
-    /// Aggregate USD budget for the intent sweep. The sweep aborts gracefully
-    /// (recording the contracts covered) once cumulative cost reaches this.
+    /// Aggregate USD budget for the LLM-spending sweep (intent or
+    /// zero-config). The sweep aborts gracefully (recording the contracts
+    /// covered) once cumulative cost reaches this. Default $200 — well
+    /// above Phase 7's projected $60-180 with headroom for outliers.
     #[arg(long, default_value_t = 200.0)]
     aggregate_budget: f64,
     /// Per-contract USD ceiling forwarded to `vergil verify --cost-budget`.
     #[arg(long, default_value_t = 2.5)]
     per_contract_budget: f64,
+    /// Per-contract wall-clock cap in seconds. Halmos can hang on a
+    /// pathological contract; the timeout kills the subprocess and the
+    /// sweep continues to the next contract. The timed-out contract
+    /// records exit_code=-2, verified=0, cost=0.
+    #[arg(long, default_value_t = 600)]
+    per_contract_timeout: u64,
     /// Synthesis fan-out forwarded to `vergil verify --samples` in intent mode.
     /// Higher gives the critic more candidates (more verification yield) at
     /// higher cost; the kill-criterion sweep uses 16.
@@ -202,9 +210,21 @@ fn run(args: &Cli) -> Result<(), String> {
             .unwrap_or("<unknown>")
             .to_string();
 
-        // Aggregate-budget gate (intent mode): refuse to start a run that
-        // could push cumulative cost past the ceiling.
-        if args.intent && total_cost + args.per_contract_budget > args.aggregate_budget {
+        // Aggregate-budget gate (intent + zero-config modes): refuse to
+        // start a run that could push cumulative cost past the ceiling.
+        // Phase 7 A4: extended from intent-only to also cover zero-config
+        // so the SPEC §11.7 $200 cap (default) is hard-enforced. The
+        // gate uses per_contract_budget as the projected worst-case for
+        // intent mode; for zero-config we don't have a hard per-contract
+        // ceiling, so we use a heuristic average ($3) instead — refines
+        // after Gate 3 calibration data lands.
+        let projected_per_contract = if args.intent {
+            args.per_contract_budget
+        } else {
+            3.0
+        };
+        let llm_mode = args.intent || args.zero_config;
+        if llm_mode && total_cost + projected_per_contract > args.aggregate_budget {
             eprintln!(
                 "[vergilbench] aggregate budget ${:.2} reached (spent ${:.2}); stopping after {} contracts",
                 args.aggregate_budget,
@@ -254,11 +274,31 @@ fn run(args: &Cli) -> Result<(), String> {
         }
 
         let one_started = Instant::now();
-        let output = cmd.output().map_err(|e| format!("spawn vergil: {e}"))?;
+        // Phase 7 A4: per-contract timeout so a hung Halmos doesn't
+        // wedge the whole sweep. wait-timeout handles the kill on
+        // expiry; we still need to drain stdout/stderr after the
+        // wait, which means capturing pipes manually.
+        let (output, timed_out) = match spawn_with_timeout(
+            &mut cmd,
+            std::time::Duration::from_secs(args.per_contract_timeout),
+        ) {
+            Ok(o) => o,
+            Err(e) => return Err(format!("spawn vergil: {e}")),
+        };
         let wall = one_started.elapsed().as_millis() as u64;
-        let exit = output.status.code().unwrap_or(-1);
+        let exit = if timed_out {
+            -2
+        } else {
+            output.status.code().unwrap_or(-1)
+        };
         let stdout = String::from_utf8_lossy(&output.stdout);
         let stderr = String::from_utf8_lossy(&output.stderr);
+        if timed_out {
+            eprintln!(
+                "[vergilbench]     TIMEOUT {name} after {}s — skipping",
+                args.per_contract_timeout
+            );
+        }
 
         // Credit-exhaustion halt: never grind against a dead provider.
         if args.intent && exit != 0 && looks_like_credit_error(&stderr) {
@@ -404,6 +444,50 @@ fn check_toolchain() -> Result<(), String> {
             missing.join("\n")
         ))
     }
+}
+
+/// Spawn `cmd`, drain stdout/stderr, and wait with a wall-clock cap.
+/// Returns `(output, timed_out)`. If `timed_out` is true, the child
+/// was killed; `output.status` reflects the kill signal and stdout
+/// contains whatever was emitted before the wall hit.
+///
+/// Phase 7 A4: bench needs this so a Halmos hang on one contract
+/// doesn't wedge the whole sweep. Implemented over `wait_timeout` rather
+/// than tokio because the bench runner is synchronous.
+fn spawn_with_timeout(
+    cmd: &mut Command,
+    wall: std::time::Duration,
+) -> std::io::Result<(std::process::Output, bool)> {
+    use std::io::Read;
+    use std::process::Stdio;
+    use wait_timeout::ChildExt;
+
+    let mut child = cmd.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
+    let status_opt = child.wait_timeout(wall)?;
+    let (status, timed_out) = match status_opt {
+        Some(s) => (s, false),
+        None => {
+            // Past wall — kill + reap so we don't leak the child.
+            let _ = child.kill();
+            let s = child.wait()?;
+            (s, true)
+        }
+    };
+    // Drain whatever output the child emitted.
+    let mut stdout = Vec::new();
+    let mut stderr = Vec::new();
+    if let Some(mut s) = child.stdout.take() {
+        let _ = s.read_to_end(&mut stdout);
+    }
+    if let Some(mut s) = child.stderr.take() {
+        let _ = s.read_to_end(&mut stderr);
+    }
+    let output = std::process::Output {
+        status,
+        stdout,
+        stderr,
+    };
+    Ok((output, timed_out))
 }
 
 /// Per-tool version check. Returns `None` if the tool is present and
@@ -646,6 +730,40 @@ mod tests {
             let r = check_one_tool("true", "https://example.invalid/install");
             assert!(r.is_none(), "expected `true` to be found, got {r:?}");
         }
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn spawn_with_timeout_kills_long_running_child() {
+        let mut cmd = Command::new("sleep");
+        cmd.arg("60");
+        let started = Instant::now();
+        let (out, timed_out) = spawn_with_timeout(&mut cmd, std::time::Duration::from_millis(200))
+            .expect("spawn sleep");
+        let elapsed = started.elapsed();
+        assert!(timed_out, "sleep 60 should time out at 200ms");
+        assert!(
+            elapsed.as_secs() < 5,
+            "wait should not run the full 60s (took {elapsed:?})"
+        );
+        // Killed processes don't have an exit code; status.code() returns None.
+        assert!(
+            out.status.code().is_none() || out.status.code() == Some(143),
+            "expected SIGTERM-killed status, got {:?}",
+            out.status
+        );
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn spawn_with_timeout_returns_output_for_fast_child() {
+        let mut cmd = Command::new("echo");
+        cmd.arg("hello");
+        let (out, timed_out) =
+            spawn_with_timeout(&mut cmd, std::time::Duration::from_secs(5)).expect("spawn echo");
+        assert!(!timed_out);
+        assert_eq!(out.status.code(), Some(0));
+        assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "hello");
     }
 
     #[test]
