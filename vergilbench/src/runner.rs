@@ -483,7 +483,7 @@ fn run(args: &Cli) -> Result<(), String> {
     eprintln!("[vergilbench] wrote {}", out.display());
 
     // Write scoreboard (Phase 3 SPEC §11.3 step 11): writes locally, no git push.
-    write_scoreboard(&agg)?;
+    write_scoreboard(&agg, args)?;
 
     eprintln!(
         "[vergilbench] DONE  verified {verified_total}/{property_total}  pass_rate={:.1}%  wall={total_ms}ms",
@@ -719,9 +719,18 @@ fn strip_ansi(s: &str) -> String {
     out
 }
 
-fn write_scoreboard(agg: &AggregateResult) -> Result<(), String> {
-    let sb_dir = std::path::Path::new("benchmarks/results");
-    std::fs::create_dir_all(sb_dir).map_err(|e| format!("mkdir scoreboard: {e}"))?;
+fn write_scoreboard(agg: &AggregateResult, args: &Cli) -> Result<(), String> {
+    // Phase 7 A6: path migration — zero-config writes to the SPEC §11.7
+    // `vergilbench/results/v1.5-sweep/README.md` location; intent +
+    // deterministic continue to write the legacy
+    // `benchmarks/results/README.md` for backward compat with V1.
+    let sb_dir = if args.zero_config {
+        args.corpus.join("results/v1.5-sweep")
+    } else {
+        std::path::PathBuf::from("benchmarks/results")
+    };
+    std::fs::create_dir_all(&sb_dir).map_err(|e| format!("mkdir scoreboard: {e}"))?;
+
     let mut md = String::new();
     md.push_str("# VergilBench scoreboard\n\n");
     md.push_str(&format!(
@@ -742,6 +751,58 @@ fn write_scoreboard(agg: &AggregateResult) -> Result<(), String> {
             "> ⛔ Sweep HALTED on a provider credit/quota error — coverage is partial.\n\n",
         );
     }
+
+    // Phase 7 A6: per-source attribution summary for zero-config mode.
+    // Read each contract's proof.json (when present) and sum
+    // verified_properties[].source to show which Stage-1 oracle drove
+    // the most verifications — the V1.5 thesis evidence.
+    if args.zero_config {
+        let mut per_source: std::collections::BTreeMap<String, u32> =
+            std::collections::BTreeMap::new();
+        for c in &agg.per_contract {
+            let proof_path = args
+                .corpus
+                .join("contracts")
+                .join(&c.contract)
+                .join("vergil-out/proof.json");
+            let Ok(body) = std::fs::read_to_string(&proof_path) else {
+                continue;
+            };
+            let Ok(v) = serde_json::from_str::<serde_json::Value>(&body) else {
+                continue;
+            };
+            let Some(props) = v.get("verified_properties").and_then(|x| x.as_array()) else {
+                continue;
+            };
+            for p in props {
+                let source = p
+                    .get("source")
+                    .and_then(|x| x.as_str())
+                    .unwrap_or("unknown");
+                *per_source.entry(source.to_string()).or_insert(0) += 1;
+            }
+        }
+        if !per_source.is_empty() {
+            md.push_str("## Per-source verification attribution\n\n");
+            md.push_str("Which Stage-1 oracle drove each verified property.\n\n");
+            md.push_str("| Source | Verified |\n|---|---|\n");
+            for (src, count) in &per_source {
+                md.push_str(&format!("| `{src}` | {count} |\n"));
+            }
+            md.push('\n');
+        }
+
+        let n = agg.per_contract.len() as f64;
+        if n > 0.0 {
+            let mean_cost = agg.total_cost_usd / n;
+            let mean_wall = agg.total_wall_clock_ms as f64 / n / 1000.0;
+            md.push_str(&format!(
+                "## Per-contract averages\n\nMean cost: **${mean_cost:.4}** — mean wall clock: **{mean_wall:.1}s**\n\n"
+            ));
+        }
+    }
+
+    md.push_str("## Per-contract results\n\n");
     md.push_str("| Contract | Verified | Total | Wall clock | Cost | Exit |\n");
     md.push_str("|---|---|---|---|---|---|\n");
     for c in &agg.per_contract {
