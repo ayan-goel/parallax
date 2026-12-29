@@ -115,6 +115,8 @@ Record **integrity checking** of referenced content, **solver replay** of saved 
 4. Automate proof refinement, diagnosis and repair with checked evidence.
 5. Model refunds, settlement, ledgers and transaction invariants.
 
+The [development checks](docs/development.md) are the CI acceptance gate for milestones 0 and 1. Exercise the release binary against real Z3 and keep live agent calls out of CI.
+
 ## 6. Change control
 
 Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools. [Decision 0009](docs/decisions/0009-model-evidence.md) defines the first financial model and report formats. [Decision 0010](docs/decisions/0010-cli-and-review.md) separates verification, concrete evaluation and subscription-backed draft review. The original brief's source comparison is now milestone 3 so the model semantics and evidence can be checked separately first.
