@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/parallax-engine", "crates/parallax-agents", "crates/parallax-cli"]
+members = ["crates/parallax-engine", "crates/parallax-agents", "crates/parallax-cli", "crates/parallax-rust"]
 
 [workspace.package]
 version = "0.1.0"

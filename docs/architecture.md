@@ -3,6 +3,7 @@
 | Package | Responsibility |
 | --- | --- |
 | [parallax-engine](../crates/parallax-engine/) | Pure release policy and the typed model, concrete interpreter and Z3 adapter. |
+| [parallax-rust](../crates/parallax-rust/) | Parse two restricted functions, translate them to a shared model and compare with compiled outputs. |
 | [parallax-cli](../crates/parallax-cli/) | Local entry point. Commands own file access, presentation and process exit codes. |
 | [parallax-agents](../crates/parallax-agents/) | Optional Codex integration. Model outputs have no release authority. |
 
@@ -23,4 +24,4 @@ The default encoder emits one shared prefix. Every run validates the full model.
 
 Code understanding identifies the relevant definitions. A specification agent proposes formal claims, then a separate critic challenges assumptions and boundaries. A human reviews the resulting contract. A proof agent can propose lemmas or decompositions, provided the engine checks their implication and discharges all subgoals. A diagnosis agent can suggest repairs and request another run against the unchanged approved specification.
 
-These are roles in a staged design. The first integration is one explicit, read-only review of user-selected text. The verification loop must remain reproducible offline. A model proof says nothing about a production implementation until a frontend establishes correspondence.
+These are roles in a staged design. The first integration is one explicit, read-only review of user-selected text. The verification loop must remain reproducible offline. [Source comparison](decisions/0015-restricted-rust.md) adds a trusted translator and compiled observations within a restricted grammar. A general production implementation still needs its own correspondence argument.

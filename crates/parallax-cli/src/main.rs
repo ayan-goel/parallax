@@ -12,6 +12,7 @@ mod check;
 mod display;
 mod impact;
 mod review;
+mod source;
 
 const MAX_BYTES: u64 = 1024 * 1024;
 
@@ -46,6 +47,10 @@ enum Format {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Verify two restricted Rust functions and compile validated replay samples.
+    Compare(source::Compare),
+    /// Reproduce one input on a restricted Rust pair without Z3.
+    Replay(source::Replay),
     /// Test local Z3 proof and witness handling without model providers.
     Doctor,
     /// Check a typed model with Z3. Exit 0 pass, 1 fail, 2 incomplete, 3 error.
@@ -95,6 +100,8 @@ async fn read(path: &Path, limit: u64) -> Result<Vec<u8>> {
 
 async fn run(command: Command) -> Result<u8> {
     match command {
+        Command::Compare(args) => return args.run().await,
+        Command::Replay(args) => return args.run().await,
         Command::Impact(args) => return args.run().await,
         Command::Doctor => {
             let version = parallax_engine::check_solver()

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "scope": "One scheduling decision. Slots are whole units. Increase only priority jobs from 8 to 16.",
+  "inputs": [{"name": "priority", "type": "bool"}],
+  "outputs": [{"name": "before", "type": "u64"}, {"name": "after", "type": "u64"}],
+  "requirements": [
+    {
+      "id": "CAP-01", "revision": 1, "description": "Preserve ordinary capacity.",
+      "required": true, "approved": true,
+      "when": {"not": {"ref": "priority"}},
+      "assert": {"eq": [{"ref": "after"}, {"ref": "before"}]}
+    },
+    {
+      "id": "CAP-02", "revision": 1, "description": "Allow priority jobs 16 slots.",
+      "required": true, "approved": true,
+      "when": {"ref": "priority"},
+      "assert": {"eq": [{"ref": "after"}, {"u64": 16}]}
+    },
+    {
+      "id": "CAP-03", "revision": 1, "description": "All jobs started with 8 slots.",
+      "required": true, "approved": true,
+      "assert": {"eq": [{"ref": "before"}, {"u64": 8}]}
+    }
+  ]
+}

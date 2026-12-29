@@ -334,6 +334,7 @@ dependencies = [
  "clap",
  "parallax-agents",
  "parallax-engine",
+ "parallax-rust",
  "serde_json",
  "tempfile",
  "tokio",
@@ -347,6 +348,20 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "parallax-rust"
+version = "0.1.0"
+dependencies = [
+ "parallax-engine",
+ "proc-macro2",
+ "serde",
+ "serde_json",
+ "sha2",
+ "syn",
  "tempfile",
  "tokio",
 ]

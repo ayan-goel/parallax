@@ -37,6 +37,24 @@ The [threshold variant](../examples/fees/threshold.json) changes one strict comp
 
 [Golden inputs](../examples/fees/cases.json) include maximum integers. [Differential tests](../crates/parallax-engine/src/eval/tests.rs) check these cases and 2,048 additional inputs using seed 20261229 against the reference arithmetic and [before](../examples/fees/before.rs) and [after](../examples/fees/after.rs) Rust functions. The [integration suite](../crates/parallax-engine/tests/fees.rs) replays the solver's threshold violation against the [compiled regression](../examples/fees/threshold.rs). It also mutates the rate, membership check, rounding, multiplication width and baseline, and checks that an equivalent rewrite still passes.
 
-## Milestone 3 · Planned source comparison
+## Milestone 3 · Restricted Rust comparison
 
-The Rust examples are compiled test oracles today. A future source frontend must translate both functions, prove preservation outside the change region and retain source identities, build flags and unsupported locations. Start with FEE-01. Replay counterexamples against both compiled functions before reporting a source refutation. Keep FEE-02 through FEE-05 visible as unrun until supported on source. A complete model report cannot fill those gaps.
+Run each command independently with `rustc`, its native linker and Z3 on PATH. See [the accepted grammar](decisions/0015-restricted-rust.md).
+
+```sh
+parallax compare --spec examples/fees/spec.json --base examples/fees/before.rs --candidate examples/fees/after.rs
+parallax compare --spec examples/fees/spec.json --base examples/fees/before.rs --candidate examples/fees/equivalent.rs
+parallax compare --spec examples/fees/spec.json --base examples/fees/before.rs --candidate examples/fees/threshold.rs
+parallax compare --spec examples/fees/spec.json --base examples/fees/before.rs --candidate examples/fees/unsupported.rs
+
+parallax replay --spec examples/fees/spec.json --base examples/fees/before.rs --candidate examples/fees/threshold.rs \
+  --inputs '{"amount":"10000","enterprise":"true","monthly_volume":"100000000"}'
+```
+
+The first two pass, the threshold fails FEE-01, and the unsupported calculation exits 2. Replay reports 290 and 250 cents. Its successful execution is a single observation.
+
+The scheduler example uses a different domain. It doubles capacity for priority requests while preserving eight slots for all others. Replace `after.rs` with `regression.rs` for the unauthorized nine-slot result.
+
+```sh
+parallax compare --spec examples/capacity/spec.json --base examples/capacity/before.rs --candidate examples/capacity/after.rs
+```

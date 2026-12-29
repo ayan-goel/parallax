@@ -6,7 +6,7 @@ use crate::Files;
 
 // Paths may contain spaces or shell metacharacters. Print replay as data
 // inside single quotes so copying the command cannot expand them.
-fn quote(path: &Path) -> String {
+pub(super) fn quote(path: &Path) -> String {
     format!("'{}'", path.display().to_string().replace('\'', "'\\''"))
 }
 

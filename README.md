@@ -4,7 +4,7 @@
 
 When you change one rule, what else changes with it? Parallax checks that the new behavior matches an approved requirement where the change applies and preserves the old behavior everywhere else in scope.
 
-Today you describe both calculations in a [typed model](docs/model-format.md). Parallax checks each claim with Z3, replays counterexamples in Rust and gives you a report you can inspect without an AI account.
+Supply two [restricted Rust functions](docs/decisions/0015-restricted-rust.md) or describe both calculations in a [typed model](docs/model-format.md). Parallax checks each claim with Z3, replays counterexamples in Rust and gives you a report you can inspect without an AI account.
 
 The first example is a merchant discount. An enterprise customer qualifies when prior monthly settlements **exceed** $1 million. Change `>` to `>=` and a $100 payment at exactly the threshold now costs $2.50 instead of $2.90. Parallax identifies the broken requirement, shows the inputs and checks the four remaining requirements independently.
 
@@ -53,7 +53,13 @@ This command sends the selected text to Codex using your local ChatGPT login and
 
 ## Scope
 
-**Working today.** Both calculations live in one model. Verification starts fresh by default. Add [`--cache-dir DIR`](docs/incremental-verification.md#3-reuse-only-validated-evidence) to reuse proven claims from a trusted private directory. Add `--fresh` to recheck them. The compiled Rust examples test agreement on selected inputs. A model proof cannot establish that a production program implements the model.
+**Compare Rust revisions.** With `rustc` and a native linker installed, run the [source example](docs/fees.md#milestone-3--restricted-rust-comparison). This checks both functions using a restricted translator and confirms the solver's examples on compiled code. Only the documented subset is supported.
+
+```sh
+parallax compare --spec examples/fees/spec.json --base examples/fees/before.rs --candidate examples/fees/after.rs
+```
+
+**Model reuse.** Verification starts fresh by default. Add [`--cache-dir DIR`](docs/incremental-verification.md#3-reuse-only-validated-evidence) to reuse proven claims from a trusted private directory. Add `--fresh` to recheck them. The compiled Rust examples test agreement on selected inputs. A model proof cannot establish that a production program implements the model.
 
 **See what the change affects.** [Impact analysis](docs/incremental-verification.md) runs the full verifier twice. Four claims read the new fee even though only one fails. The fifth checks the old fee independently. Impact is a diagnostic and can exit successfully when the second model fails. Use `verify` for a release decision.
 
@@ -71,6 +77,6 @@ parallax verify --baseline-spec examples/fees/spec.json \
 
 Use [`review-spec`](docs/incremental-verification.md#2-review-the-requirements-themselves) to inspect the difference separately. Plain `verify` assumes its manifest is already trusted.
 
-Later milestones cover independently supplied Rust revisions, a resource scheduler outside finance, checked module contracts and stateful systems.
+The [capacity example](examples/capacity/) checks a scheduler policy through the same Rust frontend. Checked module contracts and stateful examples come next.
 
 [Specification](SPEC.md) · [Engineering guide](docs/README.md) · [Contributing](AGENTS.md) · [Apache-2.0](LICENSE-APACHE)
