@@ -1,6 +1,13 @@
 # Milestone 2 · Which proofs need another check?
 
-**Planned.** The current [verification path](architecture.md#model-verification-path) always runs fresh. These are acceptance tests for the [roadmap](../SPEC.md#5-roadmap). They add no command or release policy today.
+The [impact command](decisions/0012-impact.md) implements stage 1. The [verification path](architecture.md#model-verification-path) still runs fresh. Stages 2 and 3 are [planned](../SPEC.md#5-roadmap).
+
+```sh
+parallax impact --spec examples/fees/spec.json --before examples/fees/correct.json \
+  --after examples/fees/threshold.json --format json
+```
+
+Use `--after-spec` to include manifest edits and `--timeout-ms` to change the per-query budget. The default text view shows the first dependency difference. JSON includes the full fact graphs, actual per-claim outcomes and both underlying reports.
 
 ## 1. Explain dependency changes
 

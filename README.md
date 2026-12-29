@@ -55,7 +55,12 @@ This command sends the selected text to Codex using your local ChatGPT login and
 
 **Working today.** Both calculations live in one model. Each verification run starts fresh. The compiled Rust examples test agreement on selected inputs. A model proof cannot establish that a production program implements the model.
 
-**Next.** [Milestone 2](docs/incremental-verification.md) will explain which claims depend on an edit. For the threshold change, four claims read the new fee even though only one fails. The fifth checks the old fee independently. First we will test those predictions against full runs, then review changes to requirements before enabling any reuse of prior proofs.
+**See what the change affects.** [Impact analysis](docs/incremental-verification.md) runs the full verifier twice. Four claims read the new fee even though only one fails. The fifth checks the old fee independently. Impact is a diagnostic and can exit successfully when the second model fails. Use `verify` for a release decision.
+
+```sh
+parallax impact --spec examples/fees/spec.json \
+  --before examples/fees/correct.json --after examples/fees/threshold.json
+```
 
 Later milestones cover independently supplied Rust revisions, a resource scheduler outside finance, checked module contracts and stateful systems.
 

@@ -9,6 +9,9 @@ use parallax_engine::{eval::evaluate, verify::verify};
 use tokio::io::AsyncReadExt;
 
 mod display;
+mod impact;
+
+const MAX_BYTES: u64 = 1024 * 1024;
 
 #[derive(Parser)]
 #[command(name = "parallax", version, about)]
@@ -29,7 +32,6 @@ struct Files {
 
 impl Files {
     async fn read(&self) -> Result<(Vec<u8>, Vec<u8>)> {
-        const MAX_BYTES: u64 = 1024 * 1024;
         tokio::try_join!(read(&self.spec, MAX_BYTES), read(&self.model, MAX_BYTES))
     }
 }
@@ -55,6 +57,8 @@ enum Command {
         #[arg(long, value_enum, default_value = "text")]
         format: Format,
     },
+    /// Explain affected claims using two fresh runs. Diagnostic only.
+    Impact(impact::Impact),
     /// Evaluate one model input locally. Success means evaluation ran, even for a violation.
     Evaluate {
         #[command(flatten)]
@@ -96,6 +100,7 @@ async fn read(path: &Path, limit: u64) -> Result<Vec<u8>> {
 
 async fn run(command: Command) -> Result<u8> {
     match command {
+        Command::Impact(args) => return args.run().await,
         Command::Doctor => {
             let version = parallax_engine::check_solver()
                 .await

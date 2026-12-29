@@ -17,7 +17,7 @@ The engine has no dependency on the agent crate. Every decision starts with a co
 
 ## Repeated verification
 
-The current encoder emits one shared prefix. Every run validates the full model and recomputes all claims. The [planned dependency analysis](incremental-verification.md) will use resolved, typed dependencies to explain why evidence would expire. Its predictions have no role in the release decision. Maintain the [v1 evidence contract](model-format.md#evidence) throughout the experiment.
+The current encoder emits one shared prefix. Every run validates the full model and recomputes all claims. The [impact diagnostic](incremental-verification.md) uses resolved, typed dependencies to explain why evidence would expire. Its predictions have no role in the release decision. Maintain the [v1 evidence contract](model-format.md#evidence) throughout the experiment.
 
 ## Agent boundaries
 
