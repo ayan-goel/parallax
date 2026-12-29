@@ -39,7 +39,7 @@ The [threshold variant](../examples/fees/threshold.json) changes one strict comp
 
 ## Milestone 3 · Restricted Rust comparison
 
-Run each command independently with `rustc`, its native linker and Z3 on PATH. See [the accepted grammar](decisions/0015-restricted-rust.md).
+Run each command independently with `rustc`, its native linker and Z3 on PATH. See [the accepted grammar](decisions/0015-restricted-rust.md) and [conditional returns](decisions/0024-branch-returns.md).
 
 ```sh
 parallax compare --spec examples/fees/spec.json --base examples/fees/before.rs --candidate examples/fees/after.rs
@@ -52,6 +52,12 @@ parallax replay --spec examples/fees/spec.json --base examples/fees/before.rs --
 ```
 
 The first two pass, the threshold fails FEE-01, and the unsupported calculation exits 2. Replay reports 290 and 250 cents. Its successful execution is a single observation.
+
+The [nested implementation](../examples/fees/branches.rs) returns zero below 40 cents in the discounted branch. At 40 cents the fee becomes one cent. All five claims pass and the compiler confirms all five replay inputs.
+
+```sh
+parallax compare --spec examples/fees/spec.json --base examples/fees/before.rs --candidate examples/fees/branches.rs
+```
 
 The scheduler example uses a different domain. It doubles capacity for priority requests while preserving eight slots for all others. Replace `after.rs` with `regression.rs` for the unauthorized nine-slot result.
 

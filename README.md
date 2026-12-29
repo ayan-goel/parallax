@@ -53,7 +53,7 @@ This command sends the selected text to Codex using your local ChatGPT login and
 
 ## Scope
 
-**Compare Rust revisions.** With `rustc` and a native linker installed, run the [source example](docs/fees.md#milestone-3--restricted-rust-comparison). This checks both functions using a restricted translator and confirms the solver's examples on compiled code. Only the documented subset is supported.
+**Compare Rust revisions.** With `rustc` and a native linker installed, run the [source example](docs/fees.md#milestone-3--restricted-rust-comparison). This checks both functions using a restricted translator and confirms the solver's examples on compiled code. The subset includes [nested conditional returns](docs/decisions/0024-branch-returns.md) with lossless fixed scales.
 
 ```sh
 parallax compare --spec examples/fees/spec.json --base examples/fees/before.rs --candidate examples/fees/after.rs

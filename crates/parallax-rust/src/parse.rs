@@ -19,7 +19,7 @@ pub(crate) struct Function {
 pub(crate) fn translate(bytes: &[u8], fields: &[Field]) -> std::result::Result<Function, String> {
     let source = std::str::from_utf8(bytes).map_err(|_| "1:1 expected UTF-8 Rust source")?;
     // Bound token-tree depth before lexing to avoid recursive parser exhaustion.
-    // The grammar needs only four groups and never requires multiline comments.
+    // Branch depth is checked separately because else-if chains are flat tokens.
     if source.len() > 16384 {
         return Err("1:1 source exceeds 16 KiB".into());
     }
@@ -150,24 +150,35 @@ impl<'a> Inputs<'a> {
             .ok_or_else(|| Error::new(id.span(), format!("expected a {ty:?} parameter")))
     }
 
+    fn comparison(&self, stream: ParseStream) -> Result<Expr> {
+        let input = self.arg(stream, Type::U64)?;
+        let inclusive = stream.peek(Token![>=]);
+        if inclusive {
+            stream.parse::<Token![>=]>()?;
+        } else {
+            stream.parse::<Token![>]>()?;
+        }
+        let threshold = Box::new(Expr::U64(number(stream)?));
+        Ok(if inclusive {
+            Expr::Le(threshold, Box::new(input))
+        } else {
+            Expr::Lt(threshold, Box::new(input))
+        })
+    }
+
     fn test(&self, stream: ParseStream) -> Result<Expr> {
+        if stream.peek2(Token![>]) || stream.peek2(Token![>=]) {
+            return self.comparison(stream);
+        }
         let flag = self.arg(stream, Type::Bool)?;
         if !stream.peek(Token![&&]) {
             return Ok(flag);
         }
         stream.parse::<Token![&&]>()?;
-        let input = self.arg(stream, Type::U64)?;
-        let comparison = if stream.peek(Token![>=]) {
-            stream.parse::<Token![>=]>()?;
-            Expr::Le(Box::new(Expr::U64(number(stream)?)), Box::new(input))
-        } else {
-            stream.parse::<Token![>]>()?;
-            Expr::Lt(Box::new(Expr::U64(number(stream)?)), Box::new(input))
-        };
         // IR Boolean operators are strict. A conditional preserves Rust's lazy RHS.
         Ok(Expr::If(
             Box::new(flag),
-            Box::new(comparison),
+            Box::new(self.comparison(stream)?),
             Box::new(Expr::Bool(false)),
         ))
     }
@@ -181,29 +192,59 @@ impl<'a> Inputs<'a> {
         Ok(Choice { test, yes, no })
     }
 
-    fn body(&self, stream: ParseStream) -> Result<Expr> {
+    fn block(&self, stream: ParseStream, depth: usize) -> Result<Expr> {
+        let block;
+        braced!(block in stream);
+        let value = self.tail(&block, depth)?;
+        end(&block)?;
+        Ok(value)
+    }
+
+    // Typecheck both branches even when the guard is statically predictable.
+    // The resulting expression evaluates only the chosen branch.
+    fn tail(&self, stream: ParseStream, depth: usize) -> Result<Expr> {
+        if stream.peek(Token![if]) {
+            if depth >= 8 {
+                return Err(stream.error("more than eight nested return conditions"));
+            }
+            stream.parse::<Token![if]>()?;
+            let test = self.test(stream)?;
+            let yes = self.block(stream, depth + 1)?;
+            stream.parse::<Token![else]>()?;
+            let no = if stream.peek(Token![if]) {
+                self.tail(stream, depth + 1)?
+            } else {
+                self.block(stream, depth + 1)?
+            };
+            return Ok(Expr::If(Box::new(test), Box::new(yes), Box::new(no)));
+        }
         if stream.peek(LitInt) {
             return Ok(Expr::U64(number(stream)?));
         }
-        if stream.peek(Token![if]) {
-            return Ok(self.choice(stream)?.map(Expr::U64));
+        if stream.peek(Ident) {
+            return self.arg(stream, Type::U64);
+        }
+        self.scale(stream, None)
+    }
+
+    fn body(&self, stream: ParseStream) -> Result<Expr> {
+        if !stream.peek(Token![let]) {
+            return self.tail(stream, 0);
         }
         // The only local is a total conditional literal, eagerly computed and
         // consumed once. Reject shadowing and any unused, possibly failing code.
-        let factor = if stream.peek(Token![let]) {
-            stream.parse::<Token![let]>()?;
-            let id = name(stream)?;
-            if self.find(&id).is_some() {
-                return Err(Error::new(id.span(), "parameter shadowing"));
-            }
-            stream.parse::<Token![=]>()?;
-            let choice = self.choice(stream)?;
-            stream.parse::<Token![;]>()?;
-            Some((id, choice))
-        } else {
-            None
-        };
+        stream.parse::<Token![let]>()?;
+        let id = name(stream)?;
+        if self.find(&id).is_some() {
+            return Err(Error::new(id.span(), "parameter shadowing"));
+        }
+        stream.parse::<Token![=]>()?;
+        let choice = self.choice(stream)?;
+        stream.parse::<Token![;]>()?;
+        self.scale(stream, Some((id, choice)))
+    }
 
+    fn scale(&self, stream: ParseStream, factor: Option<(Ident, Choice)>) -> Result<Expr> {
         let fraction;
         parenthesized!(fraction in stream);
         let product;

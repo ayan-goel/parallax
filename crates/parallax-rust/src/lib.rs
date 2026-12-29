@@ -111,7 +111,7 @@ impl Comparison {
         Self {
             version: 1,
             target: "restricted_rust",
-            frontend_version: env!("CARGO_PKG_VERSION"),
+            frontend_version: concat!(env!("CARGO_PKG_VERSION"), "+branches.1"),
             decision: Decision::Incomplete,
             exit_code: 2,
             diagnostic: None,

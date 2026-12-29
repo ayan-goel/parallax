@@ -50,6 +50,8 @@ For model verification, both observations come from a single typed calculation. 
 
 [Decision 0015](docs/decisions/0015-restricted-rust.md) defines the supported grammar, lossless conversions and replay contract. Separate sources share the same typed inputs. Output order is baseline then candidate. Reject unsupported behavior before compiling. Require compiled agreement on conclusive assignments before crediting source results. A model result alone cannot establish source correspondence. Arbitrary crates, side effects, panics, lossy casts and unchecked overflow are outside this frontend.
 
+[Conditional returns](docs/decisions/0024-branch-returns.md) may branch on the original conditions or direct unsigned comparisons with a literal using `>` or `>=`, with at most eight `if` expressions per path, including `else if`. Require total leaves (decimal literals, u64 parameters or lossless fixed scales) and complete branches. Preserve the existing top-level factor local. Reject unsupported arithmetic, trailing tokens and new locals in every branch, including dead code. Check lowered behavior against compiled boundary and seeded examples and replay a threshold regression.
+
 ### Model version 1
 
 The [v1 contract](docs/model-format.md) defines the supported expression language and evidence. The engine accepts a separate manifest and computation. Inputs are independent full-width unsigned integers and booleans. Arithmetic is checked after every operation. Branches are lazy, Boolean operators strict. Guards must be feasible and cannot reference implementation outputs. A proof requires a replayed feasibility sample and an unsatisfiable violation query. A concrete replay must confirm any reported violation.
@@ -177,7 +179,7 @@ Keep follow-ups here until each has a reproducible acceptance test. Limit change
 
 - **Stateful systems.** Combine recovery and shared balance reservations under overlapping keys. Require histories covering conflicting retries before claiming safe concurrency. Before increasing search limits, benchmark repeated compilation against a shared interpreter and require identical first witnesses and unresolved outcomes. Require explicit event assumptions and a reproducible trace for each reachable failure.
 - **Composition.** Measure the cost of rechecking all concrete predecessors before attempting finer-grained reuse. Require per-claim agreement with forced fresh checks across the graph suite. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
-- **Rust coverage.** Extend branch expressions and track spans per expression. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
+- **Rust coverage.** Track spans per expression and test branch-local diagnostics against source edits. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
 - **Impact scaling.** Benchmark wide and diamond-shaped dependency graphs near the 4,096-node limit. Verify stable explanations and bounded memory before adding parallel execution.
 - **Cache investigations.** Add durable cross-process quarantine for contradictory evidence and a storage eviction limit. A race between two workers must never revive a quarantined attempt.
 - **Evidence replay.** Add a standalone command to check both input digests and replay each saved query. Report integrity, solver agreement and independent certificate checking separately. Reject edited and truncated evidence.
@@ -206,3 +208,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0021](docs/decisions/0021-recovery.md) | Separate durable provider receipts from volatile acknowledgements. |
 | [0022](docs/decisions/0022-bounded-search.md) | Enumerate finite histories and reproduce shortest failures. |
 | [0023](docs/decisions/0023-call-graphs.md) | Verify acyclic graphs of named calls against joint contracts. |
+| [0024](docs/decisions/0024-branch-returns.md) | Check nested conditional returns and direct comparisons in Rust. |

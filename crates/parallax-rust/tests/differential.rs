@@ -8,6 +8,8 @@ use std::collections::BTreeMap;
 mod after;
 #[path = "../../../examples/fees/before.rs"]
 mod before;
+#[path = "../../../examples/fees/branches.rs"]
+mod branches;
 #[path = "../../../examples/fees/equivalent.rs"]
 mod equivalent;
 #[path = "../../../examples/fees/threshold.rs"]
@@ -20,10 +22,14 @@ const BASE: &[u8] = include_bytes!("../../../examples/fees/before.rs");
 async fn translated_model_agrees_with_original_functions_on_boundaries_and_seeded_inputs() {
     let spec: Specification = serde_json::from_slice(SPEC).unwrap();
     type Function = fn(u64, u64, bool) -> u64;
-    let variants: [(&[u8], Function); 3] = [
+    let variants: [(&[u8], Function); 4] = [
         (
             include_bytes!("../../../examples/fees/after.rs"),
             after::fee_cents,
+        ),
+        (
+            include_bytes!("../../../examples/fees/branches.rs"),
+            branches::fee_cents,
         ),
         (
             include_bytes!("../../../examples/fees/equivalent.rs"),
@@ -73,4 +79,26 @@ async fn translated_model_agrees_with_original_functions_on_boundaries_and_seede
             check(next(), next(), next() >> 63 == 1);
         }
     }
+}
+
+#[tokio::test]
+async fn else_if_can_return_a_full_width_parameter_in_compiled_replay() {
+    // Exercise the middle arm directly. This synthetic calculation checks
+    // translation only and makes no claim about satisfying the fee policy.
+    let source = b"pub fn fee_cents(amount: u64, monthly_volume: u64, enterprise: bool) -> u64 {
+        if enterprise { 0 } else if amount > 100 { monthly_volume } else { amount }
+    }";
+    let inputs = BTreeMap::from([
+        ("amount".into(), "101".into()),
+        ("monthly_volume".into(), u64::MAX.to_string()),
+        ("enterprise".into(), "false".into()),
+    ]);
+    let point = parallax_rust::replay(SPEC, BASE, source, &inputs)
+        .await
+        .unwrap();
+    assert_eq!(point.observed[1], u64::MAX.to_string());
+    assert_eq!(
+        point.evaluation.outputs["new_fee"],
+        Some(u64::MAX.to_string())
+    );
 }
