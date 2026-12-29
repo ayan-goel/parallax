@@ -11,6 +11,7 @@ use tokio::io::AsyncReadExt;
 mod check;
 mod compose;
 mod display;
+mod evidence;
 mod graph;
 mod impact;
 mod review;
@@ -65,6 +66,8 @@ enum Command {
     Compare(source::Compare),
     /// Reproduce one input on a restricted Rust pair without Z3.
     Replay(source::Replay),
+    /// Audit a saved model verification report with fresh Z3 queries. Diagnostic only.
+    ReplayEvidence(evidence::ReplayEvidence),
     /// Test local Z3 proof and witness handling without model providers.
     Doctor,
     /// Check a typed model with Z3. Exit 0 pass, 1 fail, 2 incomplete, 3 error.
@@ -121,6 +124,7 @@ async fn run(command: Command) -> Result<u8> {
         Command::Graph(args) => return args.run().await,
         Command::Compare(args) => return args.run().await,
         Command::Replay(args) => return args.run().await,
+        Command::ReplayEvidence(args) => return args.run().await,
         Command::Impact(args) => return args.run().await,
         Command::Doctor => {
             let version = parallax_engine::check_solver()

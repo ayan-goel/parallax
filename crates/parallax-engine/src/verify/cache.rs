@@ -127,6 +127,34 @@ pub(super) struct Context<'a> {
     model_hash: &'a str,
 }
 
+pub(super) fn identity(
+    facts: &Graph,
+    solver: &str,
+    session: &Session<'_>,
+    req: &Requirement,
+    goal: Goal,
+) -> String {
+    // Version the semantics as well as checking exact query bytes. All input
+    // bounds, referenced definitions, scope and approval belong to the key.
+    let spec = session.spec;
+    let identity = (
+        "parallax-checked-v1/sliced-z3-v1",
+        env!("CARGO_PKG_VERSION"),
+        solver,
+        session.timeout.as_millis(),
+        spec.version,
+        &spec.scope,
+        &spec.inputs,
+        &spec.outputs,
+        req,
+        facts.relevant(&req.id),
+        session.prefix,
+        obligations(goal),
+    );
+    let bytes = serde_json::to_vec(&identity).expect("serializable typed obligation");
+    format!("{:x}", Sha256::digest(bytes))
+}
+
 impl<'a> Context<'a> {
     pub(super) fn new(
         options: CacheOptions<'a>,
@@ -143,28 +171,6 @@ impl<'a> Context<'a> {
             spec_hash,
             model_hash,
         })
-    }
-
-    fn identity(&self, session: &Session<'_>, req: &Requirement, goal: Goal) -> String {
-        // Version the semantics as well as checking exact query bytes. All input
-        // bounds, referenced definitions, scope and approval belong to the key.
-        let spec = session.spec;
-        let identity = (
-            "parallax-checked-v1/sliced-z3-v1",
-            env!("CARGO_PKG_VERSION"),
-            self.solver,
-            session.timeout.as_millis(),
-            spec.version,
-            &spec.scope,
-            &spec.inputs,
-            &spec.outputs,
-            req,
-            self.facts.relevant(&req.id),
-            session.prefix,
-            obligations(goal),
-        );
-        let bytes = serde_json::to_vec(&identity).expect("serializable typed obligation");
-        format!("{:x}", Sha256::digest(bytes))
     }
 
     async fn lookup(
@@ -200,7 +206,7 @@ impl<'a> Context<'a> {
             prefix: &prefix,
             ..*full
         };
-        let key = self.identity(&session, req, goal);
+        let key = identity(&self.facts, self.solver, &session, req, goal);
         let mut record = CacheRecord {
             key,
             reused: false,

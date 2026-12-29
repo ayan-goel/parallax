@@ -16,6 +16,8 @@ The engine has no dependency on the agent crate. Every decision starts with a co
 3. The [Z3 adapter](../crates/parallax-engine/src/solver.rs) handles one query per process. The [interpreter](../crates/parallax-engine/src/eval.rs) rechecks assignments without SMT.
 4. [Policy](../crates/parallax-engine/src/policy.rs) derives the exit code from all outcomes. The CLI renders the same report as text or JSON.
 
+[Evidence replay](decisions/0025-evidence-replay.md) reconstructs the verification inputs, checks concrete observations and reruns matching queries through the same solver adapter. Its diagnostic cannot change the original decision.
+
 ## Repeated verification
 
 The default encoder emits one shared prefix. Every run validates the full model. Without a cache the verifier recomputes all claims. The [impact diagnostic](incremental-verification.md) uses resolved, typed dependencies to explain why evidence would expire. Its predictions have no role in the release decision. The [opt-in cache](decisions/0014-local-reuse.md) uses the same dependency graph and a separate deterministic SMT slice per claim. The full evaluator checks any reused feasibility sample. The default [v1 evidence contract](model-format.md#evidence) is unchanged.

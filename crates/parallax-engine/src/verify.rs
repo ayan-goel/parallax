@@ -1,6 +1,7 @@
 //! Verify each manifest entry independently, retaining the exact solver obligations.
 
 mod cache;
+pub mod evidence;
 pub use cache::{CacheOptions, CacheRecord, CacheSummary};
 
 use std::time::{Duration, Instant};

@@ -35,12 +35,13 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `replay --spec FILE --base FILE --candidate FILE --inputs JSON` | Compile and evaluate one assignment on both functions, without a solver. |
 | `doctor` | Exercise real Z3 satisfiable and unsatisfiable queries and witness retrieval. |
 | `verify --spec FILE --model FILE` | Check every requirement under the strict exit policy. Default text or `--format json`. Each query has `--timeout-ms 5000` by default. Zero exhausts the budget. The Z3 version probe has a separate five-second deadline. |
+| `replay-evidence --report FILE --spec FILE --model FILE` | Audit conclusive model-only v1 or v2 JSON with a fresh local solver. Supports `--timeout-ms` (expected original budget, default 5000) and text or JSON output. |
 | `review-spec --baseline-spec FILE --spec FILE` | Compare against a separately trusted revision. Exit 0 for retained approval, 2 for invalid or changed requirements, 3 for execution failures. Text or JSON, same timeout option. |
 | `impact --spec FILE --before FILE --after FILE` | Compare two fresh runs, optionally using `--after-spec FILE`. Report dependency paths, predictions, actual outcomes and solver query counts. Text by default, `--format json` for diagnostic v1. |
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
 | `review FILE` | Opt-in, draft-only [Codex review](docs/agents.md) through local ChatGPT login. No API fallback. Limit input to 16 KiB, response to 64 KiB and the invocation to 120 seconds. |
 
-The CLI limits each spec and model to 1 MiB. Read failures and size violations return 3. Invalid manifest syntax returns 2 with a diagnostic before a verification report can be constructed. Unsupported models and type errors leave every declared claim unsupported. Invalid CLI arguments use exit 2. `verify`, `compare`, `compose`, `graph` and `induct` apply the strict release decision to their respective targets. The impact diagnostic returns 0 on complete comparisons, including a confirmed regression, 2 on incomplete comparisons and 3 on tool failures or a contradicted prediction. Review, search and trace exits are defined above. Other diagnostic commands return 0 for successful execution, 3 on execution errors.
+The CLI limits each spec and model to 1 MiB. Read failures and size violations return 3. Invalid manifest syntax returns 2 with a diagnostic before a verification report can be constructed. Unsupported models and type errors leave every declared claim unsupported. Invalid CLI arguments use exit 2. `verify`, `compare`, `compose`, `graph` and `induct` apply the strict release decision to their respective targets. The impact diagnostic returns 0 on complete comparisons, including a confirmed regression, 2 on incomplete comparisons and 3 on tool failures or a contradicted prediction. Evidence replay, review, search and trace exits are defined above. Other diagnostic commands return 0 for successful execution, 3 on execution errors.
 
 ## 3. Requirements and change semantics
 
@@ -127,6 +128,12 @@ Bind every result to source and spec identities, relevant spans, build flags, co
 
 Record **integrity checking** of referenced content, **solver replay** of saved queries and **independent certificate checking** separately. Hashes establish identity. Replaying the same encoding leaves translation correctness in the trusted base. Spell out trusted components and missing evidence for each backend.
 
+### Model evidence replay
+
+Accept at most 16 MiB of report JSON and 1 MiB per original input. Identify both input byte streams, engine and solver versions, verifier settings, manifest order, policy outcome, query text, statuses, assignments and concrete witnesses. Validate complete conclusive model reports only. Regenerate the exact SMT from the inputs before any solver replay. Reject unsupported versions, incomplete claims, malformed or inconsistent evidence and duplicate object keys. Never execute supplied solver commands.
+
+Report integrity, assignment and witness reproduction, fresh query agreement and certificate availability separately. Accept alternate satisfying assignments when replay confirms the same obligation. Retain both the saved verification decision and the diagnostic result. Exit 0 for a consistent replay including a confirmed refutation, 2 for invalid or inconclusive evidence, 3 for execution failures or contradictory definitive solver answers. No release authority, origin authentication or independent certificate checking. Timings and historical cache metadata are descriptive and cannot independently establish integrity.
+
 ### Evidence across model revisions
 
 Keep three identities distinct. A **claim** binds its reviewed ID, revision, typed guard and assertion, input domain, observations, semantics, assumptions and relevant calculation dependencies. An **attempt** adds the check purpose, encoder, exact solver input, backend version, settings, limits and evidence method. A **run** retains the original file identities, complete manifest, review metadata and policy decision. A run must identify the origin of any reused attempt.
@@ -182,7 +189,7 @@ Keep follow-ups here until each has a reproducible acceptance test. Limit change
 - **Rust coverage.** Track spans per expression and test branch-local diagnostics against source edits. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
 - **Impact scaling.** Benchmark wide and diamond-shaped dependency graphs near the 4,096-node limit. Verify stable explanations and bounded memory before adding parallel execution.
 - **Cache investigations.** Add durable cross-process quarantine for contradictory evidence and a storage eviction limit. A race between two workers must never revive a quarantined attempt.
-- **Evidence replay.** Add a standalone command to check both input digests and replay each saved query. Report integrity, solver agreement and independent certificate checking separately. Reject edited and truncated evidence.
+- **Evidence replay.** Extend the [model diagnostic](docs/decisions/0025-evidence-replay.md) to source and composition wrappers. Require exact regeneration of intermediate inputs, proof identifiers and compiler replay before reporting agreement.
 - **Agent proposals.** Draft typed requirements with source references and independently critique the proposal. Test rejection of a copied approval, examples on both sides of a threshold and deterministic fallback without a provider.
 - **Approval history.** Add an explicit review record tied to the complete reviewed content and reviewer identity. Changing a guard or scope must invalidate that record, even if an approval flag was copied.
 
@@ -209,3 +216,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0022](docs/decisions/0022-bounded-search.md) | Enumerate finite histories and reproduce shortest failures. |
 | [0023](docs/decisions/0023-call-graphs.md) | Verify acyclic graphs of named calls against joint contracts. |
 | [0024](docs/decisions/0024-branch-returns.md) | Check nested conditional returns and direct comparisons in Rust. |
+| [0025](docs/decisions/0025-evidence-replay.md) | Validate and rerun saved model queries without trusting report commands. |

@@ -42,3 +42,19 @@ Keep both input files alongside the report. Hashes identify bytes. Re-solving ch
 ## Report v2
 
 With `--cache-dir` the top-level shared prefix is empty. Concatenate each result's `cache.smt_prefix` and query suffix for replay. Each cache record includes a key, reuse flag, reason, actual solver call count and original file identities. The queries retain the original assignment and elapsed times even when reused. The top-level cache summary measures this invocation, including lookup and validation. Preflight failures leave all claims visible without claiming any query or reuse. See [trust and migration](decisions/0014-local-reuse.md).
+
+## Replay a saved verification
+
+Build the optimized workspace, then run from its root.
+
+```sh
+p=./target/release/parallax
+d=examples/fees
+out=$(mktemp -d)
+"$p" verify --spec "$d/spec.json" --model "$d/correct.json" --format json > "$out/report.json"
+"$p" replay-evidence --report "$out/report.json" --spec "$d/spec.json" --model "$d/correct.json" --format json
+```
+
+Expect ten replayed queries, matching input digests, passing integrity, witness and solver checks, and an unavailable certificate. Supply the original `--timeout-ms` when it differs from 5,000. Keep the exact spec and model bytes, including whitespace, and use the same engine and Z3 versions. Both model-only reports and model-only cached reports are accepted when every result is proven or refuted.
+
+The `evidence_replay` v1 diagnostic includes a report digest and `saved_decision`. A successful audit of a saved violation still exits 0. Inspect each status and the original decision. Exit 2 means invalid or inconclusive evidence. Exit 3 includes contradictory answers, solver errors and file errors. The CLI reads up to 16 MiB for a report and 1 MiB each for inputs. The [trust boundary](decisions/0025-evidence-replay.md) excludes origin authentication, independent certificate verification and release decisions.

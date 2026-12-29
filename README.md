@@ -40,7 +40,7 @@ parallax evaluate --spec examples/fees/spec.json --model examples/fees/threshold
 | 2 | Incomplete, including unknown, unsupported or unapproved required work |
 | 3 | Execution or infrastructure error |
 
-Add `--format json` for [replayable evidence](docs/model-format.md#evidence). Use `--timeout-ms` to change the 5,000 ms budget per solver query. See [the worked example](docs/fees.md) for unsupported and timeout runs.
+Add `--format json` for [replayable evidence](docs/model-format.md#evidence). Use [`replay-evidence`](docs/model-format.md#replay-a-saved-verification) to check a conclusive model report against its inputs and rerun its queries. Use `--timeout-ms` to change the 5,000 ms budget per solver query. See [the worked example](docs/fees.md) for unsupported and timeout runs.
 
 ## Optional Codex review
 
