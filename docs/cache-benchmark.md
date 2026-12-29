@@ -72,3 +72,29 @@ One run used Parallax 0.1.0 in release mode on Linux x86-64, Z3 4.15.4, Python 3
 | diamond | shared | 4 / 6 | 1291 / 1216 | 52596 / 52596 |
 
 On this worker the shared diamond edit was slower with reuse despite saving two queries. The separate deep AND test at 5,000 ms stopped on the cold pair with exit 2 in both modes. A and B exceeded the query budget and C was proven. The runs took 10,264 and 10,258 ms respectively, each issuing four queries and peaking at 52,084 KiB. Keep this incomplete result separate from the 54 comparisons above.
+
+## Impact explanation repeatability
+
+Run the [impact driver](../tools/benchmark_impact.py) with the same prerequisites. It uses the graph generator above and no proof store.
+
+```sh
+python3 tools/benchmark_impact.py --timeout-ms 30000 > target/impact-results.jsonl
+```
+
+For each graph, compare the original with three independent changes. Inverting A must identify the changed output and refute A. Editing the shared root must explain why A and B both need checking. Raising B's requirement revision must only invalidate B. Each `impact` invocation checks both models afresh and tests every predicted reuse candidate against the new findings.
+
+The driver runs each pair twice. It checks ordered IDs, revisions, predicted actions, reasons, full paths, outcomes and prediction validation for equality. Witness choices and timing can differ. It checks the expected invalidation endpoints and outcomes independently. Each JSON line after the environment header includes the explanation digest, path lengths, endpoints, both sets of measurements and solver version. A nonzero exit or a mismatch stops the run.
+
+On release build `9bbbd55` with the same cloud toolchain and 30,000 ms budget, all 27 paired explanations matched, including a 4,088-element path in the deep graph. There were 18 invocations and 216 fresh queries. The table shows the longest path per pair, wall time for each invocation and the highest observed RSS of the two. The first wide runs overlapped other checks on the worker. These are individual observations under varying load. They establish neither an upper memory bound nor a latency distribution.
+
+| Shape | Edit | Longest path | Wall time (ms) | Peak RSS (KiB) |
+| --- | --- | ---: | ---: | ---: |
+| wide | small | 2 | 6571 / 6089 | 75996 |
+| wide | shared | 13 | 9235 / 3561 | 52340 |
+| wide | spec | 1 | 3288 / 2765 | 52340 |
+| deep | small | 2 | 3248 / 3283 | 76776 |
+| deep | shared | 4088 | 3019 / 3530 | 52596 |
+| deep | spec | 1 | 3148 / 2979 | 52596 |
+| diamond | small | 2 | 2886 / 3402 | 76648 |
+| diamond | shared | 2727 | 3462 / 3328 | 52596 |
+| diamond | spec | 1 | 3140 / 2960 | 52596 |
