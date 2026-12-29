@@ -217,7 +217,10 @@ impl<'a> Context<'a> {
             smt_prefix: String::new(),
         };
         let prior = self.lookup(&session, req, goal, &record.key).await;
-        let had_proof = matches!(prior, Ok(Some(_)));
+        let previous = match &prior {
+            Ok(Some(proof)) => Some((proof.spec_sha256.clone(), proof.model_sha256.clone())),
+            _ => None,
+        };
         match prior {
             Ok(Some(proof)) if !self.options.fresh => {
                 proof.restore(&mut record, evidence);
@@ -227,6 +230,12 @@ impl<'a> Context<'a> {
             }
             Ok(Some(_)) => record.reason = "forced fresh check".into(),
             Ok(None) => record.reason = "no matching proof".into(),
+            Err(reason) if reason == store::QUARANTINED => {
+                record.reason = reason.clone();
+                record.smt_prefix = prefix;
+                evidence.cache = Some(record);
+                return Err((Outcome::InfrastructureError, reason));
+            }
             Err(reason) => record.reason = reason,
         }
         let mut outcome = session.check(&req.id, goal, evidence).await;
@@ -239,12 +248,22 @@ impl<'a> Context<'a> {
                 ("feasibility", "unsat") | ("violation", "sat")
             )
         }) || evidence.witness.is_some();
-        if had_proof && conflicts {
+        if let Some((old_spec, old_model)) = previous.filter(|_| conflicts) {
             // A forced rerun can reveal a contradictory definitive result.
             // Quarantine the old proof and retain the new witness for investigation.
             let mut reason = "fresh evidence contradicts cached proof".to_owned();
-            if let Err(e) = store::invalidate(self.options.dir, &record.key).await {
-                reason.push_str(&format!("; failed to remove conflicting entry: {e}"));
+            let details = serde_json::json!({
+                "version":1, "key":record.key,
+                "prior_spec_sha256":old_spec, "prior_model_sha256":old_model,
+                "spec_sha256":self.spec_hash, "model_sha256":self.model_hash,
+                "requirement":req.id, "solver":self.solver
+            });
+            if let Err(e) =
+                store::quarantine(self.options.dir, &record.key, &details.to_string()).await
+            {
+                reason.push_str(&format!(
+                    "; failed to quarantine, retire this directory: {e}"
+                ));
             }
             record.reason = reason.clone();
             outcome = Err((Outcome::InfrastructureError, reason));
@@ -261,6 +280,9 @@ impl<'a> Context<'a> {
             let payload = serde_json::to_vec(&proof).expect("serializable proof");
             if let Err(e) = store::write(self.options.dir, &record.key, &payload).await {
                 record.reason.push_str(&format!("; storage skipped: {e}"));
+                if e == store::QUARANTINED {
+                    outcome = Err((Outcome::InfrastructureError, e));
+                }
             }
         }
         record.smt_prefix = prefix;

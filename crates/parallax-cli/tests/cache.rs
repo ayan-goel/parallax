@@ -69,7 +69,7 @@ fn no_proof_when_feasibility_itself_reveals_a_break() {
 }
 
 #[test]
-fn fresh_conflicts_erase_evidence_and_version_changes_miss() {
+fn fresh_conflicts_quarantine_evidence_and_version_changes_miss() {
     for (first, second) in [("unsat", "unsat"), ("sat", "sat")] {
         let tmp = tempfile::tempdir().unwrap();
         let dir = tmp.path();
@@ -81,7 +81,26 @@ fn fresh_conflicts_erase_evidence_and_version_changes_miss() {
         mock(dir, "a", first, second);
         let conflict = run(dir, "correct.json", true);
         assert_eq!(conflict["exit_code"], 3);
-        assert_eq!(run(dir, "correct.json", false)["cache"]["reused"], 0);
+        let key = conflict["results"][0]["cache"]["key"].as_str().unwrap();
+        let marker = dir.join("cache").join(format!("{key}.quarantine"));
+        let prior: Value = serde_json::from_slice(&fs::read(&marker).unwrap()).unwrap();
+        assert_eq!(prior["key"], key);
+        assert_eq!(prior["prior_spec_sha256"], conflict["spec_sha256"]);
+        assert_eq!(prior["prior_model_sha256"], conflict["model_sha256"]);
+        // Even a previously convincing solver response cannot restore this key.
+        mock(dir, "a", "sat", "unsat");
+        for force in [false, true] {
+            let denied = run(dir, "correct.json", force);
+            assert_eq!(denied["exit_code"], 3);
+            assert_eq!(denied["cache"]["reused"], 0);
+            assert_eq!(denied["cache"]["solver_calls"], 0);
+            assert!(denied["results"][0]["reason"]
+                .as_str()
+                .unwrap()
+                .contains("quarantined"));
+        }
+        mock(dir, "b", "sat", "unsat");
+        assert_eq!(run(dir, "correct.json", false)["cache"]["reused"], 1);
         fs::remove_file(dir.join("z3")).unwrap();
         assert_eq!(run(dir, "correct.json", false)["exit_code"], 3);
     }

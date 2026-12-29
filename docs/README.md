@@ -9,6 +9,7 @@
 - [Refunds](../examples/refunds/README.md) shows how conservation can hold despite a duplicate credit.
 - [Merchant fees](fees.md) defines the financial example and boundary cases.
 - [Incremental verification](incremental-verification.md) describes milestone 2 and the limits on reuse.
+- [Cache benchmark](cache-benchmark.md) compares 4,096-node workloads with forced verification.
 - [Evaluation](evaluation.md) defines metrics and evidence quality.
 - [Milestone 0](milestone-0.md) records the reset and release decision tests.
 
@@ -36,5 +37,6 @@
 | [0023 · Call graphs](decisions/0023-call-graphs.md) | Concrete call sites and joint contract assumptions |
 | [0024 · Rust branches](decisions/0024-branch-returns.md) | Nested return expressions and lossless scales |
 | [0025 · Evidence replay](decisions/0025-evidence-replay.md) | Input digests, concrete observations and fresh Z3 agreement |
+| [0026 · Store coordination](decisions/0026-store-coordination.md) | Durable quarantine, eviction and process coordination |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

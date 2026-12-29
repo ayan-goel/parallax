@@ -10,7 +10,44 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use tempfile::NamedTempFile;
+#[cfg(unix)]
+mod maintenance;
+
+#[cfg(all(test, target_os = "linux"))]
+mod process_tests;
+
+pub(crate) const QUARANTINED: &str = "proof key quarantined after conflicting evidence";
+
+#[derive(Clone, Copy, PartialEq)]
+enum Operation {
+    Read,
+    Write,
+    Quarantine,
+}
+
+#[cfg(unix)]
+fn lock(root: &Path) -> Result<fs::File, String> {
+    use rustix::fs::{flock, FlockOperation, OFlags};
+    use std::os::unix::fs::OpenOptionsExt;
+    let file = OpenOptions::new()
+        .read(true)
+        .custom_flags((OFlags::NOFOLLOW | OFlags::DIRECTORY).bits() as i32)
+        .open(root)
+        .map_err(|e| e.to_string())?;
+    private(&file.metadata().map_err(|e| e.to_string())?)?;
+    flock(&file, FlockOperation::LockExclusive).map_err(|e| e.to_string())?;
+    Ok(file)
+}
+
+fn sync_directory(root: &Path) -> Result<(), String> {
+    #[cfg(unix)]
+    fs::File::open(root)
+        .and_then(|d| d.sync_all())
+        .map_err(|e| e.to_string())?;
+    #[cfg(not(unix))]
+    let _ = root;
+    Ok(())
+}
 use tokio::task::spawn_blocking;
 
 // These limits bound memory during serialization and retrieval. A large
@@ -66,7 +103,7 @@ fn metadata(path: &Path) -> Result<Option<Metadata>, String> {
 async fn access<T: Send + 'static>(
     dir: &Path,
     key: &str,
-    create: bool,
+    operation: Operation,
     action: impl FnOnce(&Path, &Path, &str) -> Result<T, String> + Send + 'static,
 ) -> Result<Option<T>, String> {
     // A key becomes one filename. Reject path components before any filesystem I/O.
@@ -78,7 +115,7 @@ async fn access<T: Send + 'static>(
     spawn_blocking(move || {
         let info = match metadata(&root)? {
             Some(info) => info,
-            None if !create => return Ok(None),
+            None if operation == Operation::Read => return Ok(None),
             None => {
                 let mut builder = DirBuilder::new();
                 #[cfg(unix)]
@@ -105,9 +142,18 @@ async fn access<T: Send + 'static>(
                 return Err("cache root must allow owner read, write and search".into());
             }
         }
+        // Lock the directory inode itself. A replaced or evicted proof file
+        // must not change the coordination point. Never hold this across Z3.
+        #[cfg(unix)]
+        let _guard = lock(&root)?;
+        if operation != Operation::Quarantine
+            && metadata(&root.join(format!("{key}.quarantine")))?.is_some()
+        {
+            return Err(QUARANTINED.into());
+        }
         let path = root.join(format!("{key}.json"));
         match metadata(&path)? {
-            None if !create => return Ok(None),
+            None if operation == Operation::Read => return Ok(None),
             Some(info) if !info.is_file() => {
                 return Err("expected a regular cache file, not a symlink".into())
             }
@@ -122,7 +168,7 @@ async fn access<T: Send + 'static>(
 
 /// Return only intact, key-bound bytes. Missing or unusable evidence must trigger fresh work.
 pub(crate) async fn read(dir: &Path, key: &str) -> Result<Option<Vec<u8>>, String> {
-    access(dir, key, false, |_, path, key| {
+    access(dir, key, Operation::Read, |_, path, key| {
         let mut options = OpenOptions::new();
         #[cfg(unix)]
         {
@@ -166,7 +212,7 @@ pub(crate) async fn write(dir: &Path, key: &str, data: &[u8]) -> Result<(), Stri
         return Err("cache payload exceeds 4 MiB".into());
     }
     let data = data.to_owned();
-    access(dir, key, true, move |root, path, key| {
+    access(dir, key, Operation::Write, move |root, path, key| {
         let entry = Envelope {
             version: VERSION,
             key: key.to_owned(),
@@ -179,24 +225,69 @@ pub(crate) async fn write(dir: &Path, key: &str, data: &[u8]) -> Result<(), Stri
         }
         // Staging beside the destination keeps the rename on one filesystem.
         // Interrupted writes cannot expose incomplete evidence to another run.
-        let mut temp = NamedTempFile::new_in(root).map_err(|e| e.to_string())?;
+        let mut builder = tempfile::Builder::new();
+        #[cfg(unix)]
+        {
+            maintenance::reserve(root, path, bytes.len())?;
+            builder
+                .prefix(maintenance::STAGE_PREFIX)
+                .rand_bytes(maintenance::STAGE_RANDOM);
+        }
+        let mut temp = builder.tempfile_in(root).map_err(|e| e.to_string())?;
         temp.write_all(&bytes)
             .and_then(|_| temp.as_file().sync_all())
             .map_err(|e| e.to_string())?;
         temp.persist(path).map_err(|e| e.error.to_string())?;
-        Ok(())
+        sync_directory(root)
     })
     .await
     .map(|_| ())
 }
 
-/// Forget conflicting evidence. A missing file already satisfies invalidation.
-pub(crate) async fn invalidate(dir: &Path, key: &str) -> Result<(), String> {
-    access(dir, key, false, |_, path, _| match fs::remove_file(path) {
-        Ok(()) => Ok(()),
-        Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
-        Err(e) => Err(e.to_string()),
+/// A marker takes precedence over proof bytes, even if a crash interrupted
+/// its contents or prevented removal of the old entry. Never overwrite it.
+pub(crate) async fn quarantine(dir: &Path, key: &str, details: &str) -> Result<(), String> {
+    let details = details.to_owned();
+    access(dir, key, Operation::Quarantine, move |root, path, key| {
+        let marker = root.join(format!("{key}.quarantine"));
+        let mut options = OpenOptions::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        match options.write(true).create_new(true).open(&marker) {
+            Ok(mut file) => file
+                .write_all(details.as_bytes())
+                .and_then(|_| file.sync_all())
+                .map_err(|e| e.to_string())?,
+            Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e.to_string()),
+        }
+        sync_directory(root)?;
+        match fs::remove_file(path) {
+            Ok(()) => sync_directory(root),
+            Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(e.to_string()),
+        }
     })
+    .await
+    .map(|_| ())
+}
+
+/// Test ordinary entry removal separately from durable quarantine.
+#[cfg(test)]
+pub(crate) async fn invalidate(dir: &Path, key: &str) -> Result<(), String> {
+    access(
+        dir,
+        key,
+        Operation::Read,
+        |_, path, _| match fs::remove_file(path) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(e.to_string()),
+        },
+    )
     .await
     .map(|_| ())
 }

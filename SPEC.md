@@ -180,6 +180,10 @@ Accept a typed acyclic graph of named model calls. Require deterministic depende
 
 The [graph regression suite](examples/graph/README.md#reuse-across-revisions) checks the following contract. Bind each abstract caller proof to all typed contracts and wiring in deterministic order. Permit reuse across a safe implementation rewrite only after every prerequisite passes afresh. A changed contract, typed interface or source edge must invalidate dependent caller evidence. Compare outcomes by requirement against forced fresh checks for diamonds, transitive chains, multiple callers and refinement. Never allow a warm caller to mask a broken implementation.
 
+### Local proof store coordination
+
+Serialize each read, publication, eviction and quarantine operation across cooperating Unix processes in a dedicated private directory. Hold no store lock during solver work. A forced contradiction against a validated entry must retain both origins, durably block reuse and republishing of that key, and surface an infrastructure error. Reject stale writes after quarantine even if the prior file has been evicted. Bound committed proof data to 64 MiB and 4,096 entries. Preserve quarantine records, unrelated files and prior complete evidence across interrupted replacements. The [benchmark](docs/cache-benchmark.md) compares six edit scenarios with forced verification on three 4,096-node graph shapes. Solver execution remains serial. Coordination excludes uncooperative clients, separate stores and concurrent cold misses without a prior validated proof. No locking or eviction guarantee applies on non-Unix targets.
+
 ### Engineering queue
 
 Keep follow-ups here until each has a reproducible acceptance test. Limit changes to one independently verified checkpoint at a time.
@@ -187,8 +191,8 @@ Keep follow-ups here until each has a reproducible acceptance test. Limit change
 - **Stateful systems.** Combine recovery and shared balance reservations under overlapping keys. Require histories covering conflicting retries before claiming safe concurrency. Before increasing search limits, benchmark repeated compilation against a shared interpreter and require identical first witnesses and unresolved outcomes. Require explicit event assumptions and a reproducible trace for each reachable failure.
 - **Composition.** Measure the cost of rechecking all concrete predecessors before attempting finer-grained reuse. Require per-claim agreement with forced fresh checks across the graph suite. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
 - **Rust coverage.** Track spans per expression and test branch-local diagnostics against source edits. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
-- **Impact scaling.** Benchmark wide and diamond-shaped dependency graphs near the 4,096-node limit. Verify stable explanations and bounded memory before adding parallel execution.
-- **Cache investigations.** Add durable cross-process quarantine for contradictory evidence and a storage eviction limit. A race between two workers must never revive a quarantined attempt.
+- **Impact scaling.** Measure impact explanations against the [large graph workloads](docs/cache-benchmark.md). Verify stable explanations and bounded memory before adding parallel execution.
+- **Cache investigations.** Investigate simultaneous cold disagreements and cross-store provenance. Require an explicit reconciliation protocol before sharing evidence across machines.
 - **Evidence replay.** Extend the [model diagnostic](docs/decisions/0025-evidence-replay.md) to source and composition wrappers. Require exact regeneration of intermediate inputs, proof identifiers and compiler replay before reporting agreement.
 - **Agent proposals.** Draft typed requirements with source references and independently critique the proposal. Test rejection of a copied approval, examples on both sides of a threshold and deterministic fallback without a provider.
 - **Approval history.** Add an explicit review record tied to the complete reviewed content and reviewer identity. Changing a guard or scope must invalidate that record, even if an approval flag was copied.
@@ -217,3 +221,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0023](docs/decisions/0023-call-graphs.md) | Verify acyclic graphs of named calls against joint contracts. |
 | [0024](docs/decisions/0024-branch-returns.md) | Check nested conditional returns and direct comparisons in Rust. |
 | [0025](docs/decisions/0025-evidence-replay.md) | Validate and rerun saved model queries without trusting report commands. |
+| [0026](docs/decisions/0026-store-coordination.md) | Coordinate Unix proof storage, eviction and quarantine. |
