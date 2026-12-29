@@ -5,13 +5,13 @@ use std::{
 
 use anyhow::{ensure, Context, Result};
 use clap::{Args, Parser, Subcommand, ValueEnum};
-use diffstone_engine::{eval::evaluate, verify::verify};
+use parallax_engine::{eval::evaluate, verify::verify};
 use tokio::io::AsyncReadExt;
 
 mod display;
 
 #[derive(Parser)]
-#[command(name = "diffstone", version, about)]
+#[command(name = "parallax", version, about)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -72,7 +72,7 @@ async fn main() -> ExitCode {
     match run(Cli::parse().command).await {
         Ok(code) => ExitCode::from(code),
         Err(error) => {
-            eprintln!("diffstone: {error:#}");
+            eprintln!("parallax: {error:#}");
             ExitCode::from(3)
         }
     }
@@ -97,7 +97,7 @@ async fn read(path: &Path, limit: u64) -> Result<Vec<u8>> {
 async fn run(command: Command) -> Result<u8> {
     match command {
         Command::Doctor => {
-            let version = diffstone_engine::check_solver()
+            let version = parallax_engine::check_solver()
                 .await
                 .map_err(anyhow::Error::msg)?;
             println!("{version}\nProof and witness checks passed.");
@@ -112,7 +112,7 @@ async fn run(command: Command) -> Result<u8> {
                 Ok(report) => report,
                 Err(error) => {
                     // Without a readable manifest there is no reliable list of claims to report.
-                    eprintln!("diffstone: {error}");
+                    eprintln!("parallax: {error}");
                     return Ok(2);
                 }
             };
@@ -134,7 +134,7 @@ async fn run(command: Command) -> Result<u8> {
         }
         Command::Review { rule } => {
             let text = String::from_utf8(read(&rule, 16 * 1024).await?)?;
-            let review = diffstone_agents::review(&text).await?;
+            let review = parallax_agents::review(&text).await?;
             println!("{}", serde_json::to_string_pretty(&review)?);
         }
     }

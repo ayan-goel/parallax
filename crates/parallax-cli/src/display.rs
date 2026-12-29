@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use diffstone_engine::{policy::Outcome, verify::Report};
+use parallax_engine::{policy::Outcome, verify::Report};
 
 use crate::Files;
 
@@ -42,7 +42,7 @@ pub(super) fn summary(report: &Report, files: &Files) -> anyhow::Result<()> {
             println!("  Inputs  {inputs}");
             println!("  Outputs {}", serde_json::to_string(&point.outputs)?);
             println!(
-                "  Replay  diffstone evaluate --spec {} --model {} --inputs '{inputs}'",
+                "  Replay  parallax evaluate --spec {} --model {} --inputs '{inputs}'",
                 quote(&files.spec),
                 quote(&files.model)
             );

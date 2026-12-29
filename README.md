@@ -1,12 +1,12 @@
-# Diffstone
+# Parallax
 
 **Formal verification for software changes**
 
-When you change one rule, what else changes with it? Diffstone checks that the new behavior matches an approved requirement where the change applies and preserves the old behavior everywhere else in scope.
+When you change one rule, what else changes with it? Parallax checks that the new behavior matches an approved requirement where the change applies and preserves the old behavior everywhere else in scope.
 
-Today you describe both calculations in a [typed model](docs/model-format.md). Diffstone checks each claim with Z3, replays counterexamples in Rust and gives you a report you can inspect without an AI account.
+Today you describe both calculations in a [typed model](docs/model-format.md). Parallax checks each claim with Z3, replays counterexamples in Rust and gives you a report you can inspect without an AI account.
 
-The first example is a merchant discount. An enterprise customer qualifies when prior monthly settlements **exceed** $1 million. Change `>` to `>=` and a $100 payment at exactly the threshold now costs $2.50 instead of $2.90. Diffstone identifies the broken requirement, shows the inputs and checks the four remaining requirements independently.
+The first example is a merchant discount. An enterprise customer qualifies when prior monthly settlements **exceed** $1 million. Change `>` to `>=` and a $100 payment at exactly the threshold now costs $2.50 instead of $2.90. Parallax identifies the broken requirement, shows the inputs and checks the four remaining requirements independently.
 
 ## Try the fee comparison
 
@@ -15,19 +15,19 @@ Use the pinned Rust 1.88 toolchain and install Z3 on your `PATH`. Verification r
 ```sh
 cargo build --locked --release
 export PATH="$PWD/target/release:$PATH"
-diffstone doctor
+parallax doctor
 
 # All five requirements hold. Exit 0.
-diffstone verify --spec examples/fees/spec.json --model examples/fees/correct.json
+parallax verify --spec examples/fees/spec.json --model examples/fees/correct.json
 
 # FEE-01 fails at the exact threshold. Exit 1.
-diffstone verify --spec examples/fees/spec.json --model examples/fees/threshold.json
+parallax verify --spec examples/fees/spec.json --model examples/fees/threshold.json
 ```
 
 The solver can pick any payment that exposes the bug. Reproduce the 40-cent difference directly with the following command.
 
 ```sh
-diffstone evaluate --spec examples/fees/spec.json --model examples/fees/threshold.json \
+parallax evaluate --spec examples/fees/spec.json --model examples/fees/threshold.json \
   --inputs '{"amount":"10000","monthly_volume":"100000000","enterprise":"true"}'
 ```
 
@@ -46,7 +46,7 @@ Add `--format json` for [replayable evidence](docs/model-format.md#evidence). Us
 
 ```sh
 codex login status
-diffstone review examples/fees/rule.txt
+parallax review examples/fees/rule.txt
 ```
 
 This command sends the selected text to Codex using your local ChatGPT login and consumes subscription usage. It returns draft findings, ambiguities and boundary cases. It cannot approve requirements or decide a proof. There is no API-key fallback. See [agent setup and constraints](docs/agents.md).

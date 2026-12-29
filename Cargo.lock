@@ -151,40 +151,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "diffstone-agents"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
-]
-
-[[package]]
-name = "diffstone-cli"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "diffstone-agents",
- "diffstone-engine",
- "serde_json",
- "tempfile",
- "tokio",
-]
-
-[[package]]
-name = "diffstone-engine"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "sha2",
- "tokio",
-]
-
-[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -348,6 +314,40 @@ name = "once_cell_polyfill"
 version = "1.70.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
+
+[[package]]
+name = "parallax-agents"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "parallax-cli"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "parallax-agents",
+ "parallax-engine",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "parallax-engine"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+]
 
 [[package]]
 name = "pin-project-lite"

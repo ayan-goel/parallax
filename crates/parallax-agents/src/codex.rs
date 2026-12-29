@@ -20,7 +20,7 @@ const SCHEMA: &str = r#"{
 fn command(binary: &Path, directory: &Path) -> Command {
     let mut cmd = Command::new(binary);
     // An inherited API key or a remote endpoint could silently switch billing.
-    // Let Codex manage its own credentials without reading them into Diffstone.
+    // Let Codex manage its own credentials without reading them into Parallax.
     cmd.env_clear();
     for name in ["PATH", "HOME", "USER", "CODEX_HOME", "TMPDIR", "SystemRoot"] {
         if let Some(value) = env::var_os(name) {

@@ -1,12 +1,12 @@
 [workspace]
 resolver = "2"
-members = ["crates/diffstone-engine", "crates/diffstone-agents", "crates/diffstone-cli"]
+members = ["crates/parallax-engine", "crates/parallax-agents", "crates/parallax-cli"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
-repository = "https://github.com/ayan-goel/diffstone"
+repository = "https://github.com/ayan-goel/parallax"
 description = "Formal verification of intended software changes using typed models and Z3"
 rust-version = "1.88"
 

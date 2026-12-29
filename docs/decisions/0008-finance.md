@@ -2,7 +2,7 @@
 
 **Accepted · 2026-12-29** · [Specification](../../SPEC.md#2-current-implementation)
 
-[Decision 0011](0011-diffstone.md) supersedes the original roadmap. The workspace reset, financial example and model boundary remain in effect.
+[Decision 0011](0011-parallax.md) supersedes the original roadmap. The workspace reset, financial example and model boundary remain in effect.
 
 ## Context and decision
 

@@ -1,5 +1,5 @@
 [package]
-name = "diffstone-cli"
+name = "parallax-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -12,11 +12,11 @@ serde_json.workspace = true
 anyhow.workspace = true
 tokio.workspace = true
 clap.workspace = true
-diffstone-engine = { path = "../diffstone-engine" }
-diffstone-agents = { path = "../diffstone-agents" }
+parallax-engine = { path = "../parallax-engine" }
+parallax-agents = { path = "../parallax-agents" }
 
 [[bin]]
-name = "diffstone"
+name = "parallax"
 path = "src/main.rs"
 
 [dev-dependencies]

@@ -1,5 +1,5 @@
 [package]
-name = "diffstone-agents"
+name = "parallax-agents"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

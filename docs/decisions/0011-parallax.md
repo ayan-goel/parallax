@@ -1,10 +1,10 @@
-# 0011 · Diffstone and continuous verification
+# 0011 · Parallax and continuous verification
 
 **Accepted · 2026-12-29** · [Specification](../../SPEC.md#5-roadmap)
 
 ## Context and decision
 
-The project needs a distinct name and a clear purpose across industries. Diffstone takes its name from the software diff under review. Use one name for the repository, executable and Rust package family. Keep the current three-crate structure and the fee example. Payments remain the first application.
+The project needs a distinct name and a clear purpose across industries. Parallax reflects how comparing two perspectives reveals a difference. The owner selected this final name after the provisional branding at revision `491410d`. Use one name for the repository, executable and Rust package family. Keep the current three-crate structure and the fee example. Payments remain the first application.
 
 This revises the roadmap in [0008](0008-finance.md). The next question is which guarantees an edit affects. First predict that impact alongside complete verification runs. Then review requirement differences and approvals. Only then evaluate opt-in reuse of proven results. The [acceptance tests](../incremental-verification.md) separate those steps. Source comparison remains milestone 3.
 
@@ -16,15 +16,15 @@ Starting with automated drafting alone leaves changes to the target hard to see.
 
 ## Migration
 
-The last snapshot before the rename is `5c2a860`. Existing clones can set their remote and rebuild from the repository root.
+The last snapshot before the final rename is `491410d`. Existing clones can set their remote and rebuild from the repository root.
 
 ```sh
-git remote set-url origin https://github.com/ayan-goel/diffstone.git
+git remote set-url origin https://github.com/ayan-goel/parallax.git
 cargo build --locked --release
-./target/release/diffstone doctor
+./target/release/parallax doctor
 ```
 
-Use `diffstone` in shell scripts, generated replay commands and CI. Update Cargo dependencies to `diffstone-engine` and `diffstone-agents` and Rust imports to `diffstone_engine` and `diffstone_agents`. The binary package is `diffstone-cli`. Keep generated reports in the ignored `diffstone-out/` directory. Existing v1 evidence needs no conversion. No compatibility executable is installed.
+Use `parallax` in shell scripts, generated replay commands and CI. Update Cargo dependencies to `parallax-engine` and `parallax-agents` and Rust imports to `parallax_engine` and `parallax_agents`. The binary package is `parallax-cli`. Keep generated reports in the ignored `parallax-out/` directory. Existing v1 evidence needs no conversion. No compatibility executable is installed.
 
 ## Validation
 

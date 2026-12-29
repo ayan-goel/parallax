@@ -1,6 +1,6 @@
-# Working on Diffstone
+# Working on Parallax
 
-Diffstone checks whether software changes preserve approved guarantees.
+Parallax checks whether software changes preserve approved guarantees.
 Payment fees are the first regression suite. Keep the engine domain-independent.
 Distinguish model-level proofs from claims about executable source.
 Keep industry vocabulary and target-specific semantics out of shared release policy.

@@ -1,12 +1,12 @@
-# Diffstone specification
+# Parallax specification
 
 **Source of truth · 2026-12-29 · Milestones 0 and 1 complete for typed models**
 
-This document defines what Diffstone is intended to guarantee and how we will decide whether it works. The [implementation map](docs/architecture.md) and [current CLI reference](README.md) describe the existing system. Requirements below are targets until their acceptance tests pass.
+This document defines what Parallax is intended to guarantee and how we will decide whether it works. The [implementation map](docs/architecture.md) and [current CLI reference](README.md) describe the existing system. Requirements below are targets until their acceptance tests pass.
 
 ## 1. Product
 
-Diffstone aims to make formal verification continuous across software revisions. Given two implementations and an approved description of the change, identify what may differ, establish the required relationship and reproduce unauthorized differences. On each revision explain which guarantees are affected, what evidence expired, and which claims require human review. Preserve evidence that still applies only when its dependencies and provenance can be checked.
+Parallax aims to make formal verification continuous across software revisions. Given two implementations and an approved description of the change, identify what may differ, establish the required relationship and reproduce unauthorized differences. On each revision explain which guarantees are affected, what evidence expired, and which claims require human review. Preserve evidence that still applies only when its dependencies and provenance can be checked.
 
 Reducing repeat work is a design goal. Measure end-to-end cost and agreement with fresh decisions before claiming an improvement.
 
@@ -22,7 +22,7 @@ A result covers a particular claim, translation, input domain, environment and a
 
 ## 2. Current implementation
 
-Diffstone 0.1.0 uses Rust 1.88 and three packages, `diffstone-engine`, `diffstone-cli` and `diffstone-agents`. The executable is `diffstone`. The [name change](docs/decisions/0011-diffstone.md) preserves model and report v1, CLI flags, exit codes and proof behavior. The [migration](docs/milestone-0.md) retires previous commands and evidence. The [current interface](README.md) is local and model-only.
+Parallax 0.1.0 uses Rust 1.88 and three packages, `parallax-engine`, `parallax-cli` and `parallax-agents`. The executable is `parallax`. The [name change](docs/decisions/0011-parallax.md) preserves model and report v1, CLI flags, exit codes and proof behavior. The [migration](docs/milestone-0.md) retires previous commands and evidence. The [current interface](README.md) is local and model-only.
 
 | Command | Contract |
 | --- | --- |
@@ -132,4 +132,4 @@ The [development checks](docs/development.md) are the CI acceptance gate for mil
 
 ## 6. Change control
 
-Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools. [Decision 0009](docs/decisions/0009-model-evidence.md) defines the first financial model and report formats. [Decision 0010](docs/decisions/0010-cli-and-review.md) separates verification, concrete evaluation and subscription-backed draft review. The original brief's source comparison is now milestone 3 so the model semantics and evidence can be checked separately first. [Decision 0011](docs/decisions/0011-diffstone.md) introduces Diffstone and supersedes the sequencing in 0008. It keeps financial infrastructure as the first application and places dependency analysis before specification review and evidence reuse.
+Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools. [Decision 0009](docs/decisions/0009-model-evidence.md) defines the first financial model and report formats. [Decision 0010](docs/decisions/0010-cli-and-review.md) separates verification, concrete evaluation and subscription-backed draft review. The original brief's source comparison is now milestone 3 so the model semantics and evidence can be checked separately first. [Decision 0011](docs/decisions/0011-parallax.md) records the final Parallax name, supersedes the sequencing in 0008 and keeps financial infrastructure as the first application and places dependency analysis before specification review and evidence reuse.

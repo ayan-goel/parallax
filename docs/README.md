@@ -1,4 +1,4 @@
-# Diffstone engineering guide
+# Parallax engineering guide
 
 [The specification](../SPEC.md) owns the requirements, delivery order and acceptance criteria.
 
@@ -20,6 +20,6 @@
 | [0008 · Financial verification](decisions/0008-finance.md) | Workspace retained. Roadmap revised by 0011. |
 | [0009 · Checked models and evidence](decisions/0009-model-evidence.md) | Accepted model semantics and report v1 |
 | [0010 · Commands and Codex review](decisions/0010-cli-and-review.md) | Accepted command boundaries and first agent |
-| [0011 · Diffstone and continuous verification](decisions/0011-diffstone.md) | Accepted name, scope and milestone order |
+| [0011 · Parallax and continuous verification](decisions/0011-parallax.md) | Accepted name, scope and milestone order |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

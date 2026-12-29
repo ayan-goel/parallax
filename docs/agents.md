@@ -1,18 +1,18 @@
 # Codex review
 
-The only live agent command in v0.1 is `diffstone review FILE`. It returns a draft with `findings`, `ambiguities` and `boundary_cases`. A reviewer decides how to interpret the suggestions. No generated content is loaded by `verify`.
+The only live agent command in v0.1 is `parallax review FILE`. It returns a draft with `findings`, `ambiguities` and `boundary_cases`. A reviewer decides how to interpret the suggestions. No generated content is loaded by `verify`.
 
 ## Local setup
 
-Install a Codex CLI compatible with the flags in [the adapter](../crates/diffstone-agents/src/codex.rs). The development smoke test used `codex-cli 0.180.0-alpha.5.1`. Use `codex login` to sign in through ChatGPT if needed. Check `codex login status` for `Logged in using ChatGPT`.
+Install a Codex CLI compatible with the flags in [the adapter](../crates/parallax-agents/src/codex.rs). The development smoke test used `codex-cli 0.180.0-alpha.5.1`. Use `codex login` to sign in through ChatGPT if needed. Check `codex login status` for `Logged in using ChatGPT`.
 
 ```sh
-cargo run --locked --bin diffstone -- review examples/fees/rule.txt
+cargo run --locked --bin parallax -- review examples/fees/rule.txt
 ```
 
 This is a live remote request and can consume subscription allowance. Use only text authorized for the provider. The adapter lets Codex manage its own login, checks for the ChatGPT status, forces ChatGPT authentication, clears inherited API keys and ignores user configuration for execution. Incompatible flags, expired login, usage limits and provider failures stop review with exit 3. There is no automatic retry or alternative payment path.
 
-Each invocation uses an ephemeral, read-only session in a temporary directory. Diffstone sends the prompt and supplied UTF-8 text over stdin. It disables shell tools, apps, plugins, browsing, search, memories and nested agents. It accepts at most 16 KiB of input and 64 KiB of response under a 120-second deadline. Schema checks reject extra fields and empty reviews. These controls limit access and output shape. Review accuracy and service-side retention remain outside the verifier's guarantees.
+Each invocation uses an ephemeral, read-only session in a temporary directory. Parallax sends the prompt and supplied UTF-8 text over stdin. It disables shell tools, apps, plugins, browsing, search, memories and nested agents. It accepts at most 16 KiB of input and 64 KiB of response under a 120-second deadline. Schema checks reject extra fields and empty reviews. These controls limit access and output shape. Review accuracy and service-side retention remain outside the verifier's guarantees.
 
 ## Planned specification review
 
