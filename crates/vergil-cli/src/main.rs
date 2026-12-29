@@ -1,7 +1,14 @@
-use std::{path::PathBuf, process::ExitCode};
+use std::{
+    path::{Path, PathBuf},
+    process::ExitCode,
+};
 
-use anyhow::{Context, Result};
-use clap::{Parser, Subcommand};
+use anyhow::{ensure, Context, Result};
+use clap::{Args, Parser, Subcommand, ValueEnum};
+use tokio::io::AsyncReadExt;
+use vergil_engine::{eval::evaluate, verify::verify};
+
+mod display;
 
 #[derive(Parser)]
 #[command(name = "vergil", version, about)]
@@ -10,10 +17,52 @@ struct Cli {
     command: Command,
 }
 
+#[derive(Args)]
+struct Files {
+    /// Version 1 requirement manifest.
+    #[arg(long)]
+    spec: PathBuf,
+    /// Version 1 calculation with the declared outputs.
+    #[arg(long)]
+    model: PathBuf,
+}
+
+impl Files {
+    async fn read(&self) -> Result<(Vec<u8>, Vec<u8>)> {
+        const MAX_BYTES: u64 = 1024 * 1024;
+        tokio::try_join!(read(&self.spec, MAX_BYTES), read(&self.model, MAX_BYTES))
+    }
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum Format {
+    Text,
+    Json,
+}
+
 #[derive(Subcommand)]
 enum Command {
     /// Test local Z3 proof and witness handling without model providers.
     Doctor,
+    /// Check a typed model with Z3. Exit 0 pass, 1 fail, 2 incomplete, 3 error.
+    Verify {
+        #[command(flatten)]
+        files: Files,
+        /// Wall clock limit per solver query. Zero exhausts the budget.
+        #[arg(long, default_value_t = 5000)]
+        timeout_ms: u64,
+        /// JSON includes the exact formulas and all solver assignments.
+        #[arg(long, value_enum, default_value = "text")]
+        format: Format,
+    },
+    /// Evaluate one model input locally. Success means evaluation ran, even for a violation.
+    Evaluate {
+        #[command(flatten)]
+        files: Files,
+        /// JSON object mapping every input name to a decimal or Boolean string.
+        #[arg(long)]
+        inputs: String,
+    },
     /// Send a rule to the signed-in Codex CLI for draft feedback. Consumes ChatGPT usage.
     Review { rule: PathBuf },
 }
@@ -29,6 +78,22 @@ async fn main() -> ExitCode {
     }
 }
 
+async fn read(path: &Path, limit: u64) -> Result<Vec<u8>> {
+    let file = tokio::fs::File::open(path)
+        .await
+        .with_context(|| path.display().to_string())?;
+    // Read one extra byte to reject oversized files without ever accepting a
+    // truncated manifest or sending a partial requirement for review.
+    let mut bytes = Vec::new();
+    file.take(limit + 1).read_to_end(&mut bytes).await?;
+    ensure!(
+        bytes.len() as u64 <= limit,
+        "{} exceeds {limit} bytes",
+        path.display()
+    );
+    Ok(bytes)
+}
+
 async fn run(command: Command) -> Result<u8> {
     match command {
         Command::Doctor => {
@@ -37,9 +102,38 @@ async fn run(command: Command) -> Result<u8> {
                 .map_err(anyhow::Error::msg)?;
             println!("{version}\nProof and witness checks passed.");
         }
+        Command::Verify {
+            files,
+            timeout_ms,
+            format,
+        } => {
+            let (spec, model) = files.read().await?;
+            let report = match verify(&spec, &model, timeout_ms).await {
+                Ok(report) => report,
+                Err(error) => {
+                    // Without a readable manifest there is no reliable list of claims to report.
+                    eprintln!("vergil: {error}");
+                    return Ok(2);
+                }
+            };
+            match format {
+                Format::Json => println!("{}", serde_json::to_string_pretty(&report)?),
+                Format::Text => display::summary(&report, &files)?,
+            }
+            return Ok(report.exit_code);
+        }
+        Command::Evaluate { files, inputs } => {
+            let (spec, model) = files.read().await?;
+            let point = evaluate(
+                &serde_json::from_slice(&spec).context("invalid specification")?,
+                &serde_json::from_slice(&model).context("invalid model")?,
+                &serde_json::from_str(&inputs).context("invalid inputs")?,
+            )
+            .map_err(anyhow::Error::msg)?;
+            println!("{}", serde_json::to_string_pretty(&point)?);
+        }
         Command::Review { rule } => {
-            let text =
-                std::fs::read_to_string(&rule).with_context(|| rule.display().to_string())?;
+            let text = String::from_utf8(read(&rule, 16 * 1024).await?)?;
             let review = vergil_agents::review(&text).await?;
             println!("{}", serde_json::to_string_pretty(&review)?);
         }

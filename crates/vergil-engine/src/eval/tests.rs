@@ -1,5 +1,10 @@
 use super::*;
 
+#[path = "../../../../examples/fees/after.rs"]
+mod after;
+#[path = "../../../../examples/fees/before.rs"]
+mod before;
+
 fn fees() -> (Specification, Model) {
     (
         serde_json::from_str(include_str!("../../../../examples/fees/spec.json")).unwrap(),
@@ -22,6 +27,10 @@ fn golden_cases_and_fixed_seed_differential_arithmetic() {
             ],
         )
         .unwrap();
+        // These separate Rust fixtures test agreement on concrete inputs.
+        // They are never used to generate the universal proof.
+        assert_eq!(before::fee_cents(amount, volume, enterprise), old);
+        assert_eq!(after::fee_cents(amount, volume, enterprise), new);
         assert_eq!(result.outputs["old_fee"], Some(old.to_string()));
         assert_eq!(result.outputs["new_fee"], Some(new.to_string()));
         for check in result.checks.values() {

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "bindings": [
+    {"name": "old_fee", "value": {"narrow": {"div": [{"mul": [{"wide": {"ref": "amount"}}, 290]}, 10000]}}},
+    {"name": "new_fee", "value": {"call": ["external_pricing_service", {"ref": "amount"}]}}
+  ]
+}

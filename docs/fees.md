@@ -1,23 +1,28 @@
-# Milestone 3 · Merchant fee comparison
+# Merchant fee comparison
 
-**Planned source-level comparison.** The compiled Rust fixtures and `compare` command are future work. The [five obligations](../SPEC.md#reference-case) define acceptance.
+An enterprise merchant qualifies for a discount only above $1 million of prior monthly settlements. All inputs use whole USD cents. The current payment is excluded from volume. The [manifest](../examples/fees/spec.json) defines five required claims. It uses 29/1,000 and 1/40 as independent references for 290 and 250 basis points. Multiplication widens first because a valid payment times 290 can exceed the u64 range.
 
-A merchant pays 2.9% on each transaction. Enterprise merchants above $1 million in previously settled monthly volume get a new rate of 2.5%. The current transaction does not contribute to eligibility. All values are USD cents. The threshold is strict.
+## Milestone 1 · Run the models
 
-A candidate fixture could look like this.
+Run from the repository root after [building Vergil](../README.md#try-the-fee-comparison). Each command is independent.
 
-```rust
-pub fn fee_cents(amount: u64, monthly_volume: u64, enterprise: bool) -> u64 {
-    let bps: u128 = if enterprise && monthly_volume > 100_000_000 {
-        250
-    } else {
-        290
-    };
-    ((amount as u128 * bps) / 10_000) as u64
-}
+```sh
+# Pass with five proofs. Capture the v1 evidence locally.
+mkdir -p vergil-out
+vergil verify --spec examples/fees/spec.json --model examples/fees/correct.json \
+  --format json > vergil-out/fees.json
+
+# Exit 1. The discount wrongly starts at equality. FEE-01 fails.
+vergil verify --spec examples/fees/spec.json --model examples/fees/threshold.json
+
+# Exit 2. An external service call has no modeled semantics.
+vergil verify --spec examples/fees/spec.json --model examples/fees/unsupported.json
+
+# Exit 2. The solver has no query budget.
+vergil verify --spec examples/fees/spec.json --model examples/fees/correct.json --timeout-ms 0
 ```
 
-Use a separately authored reference for the rules. Observe returned cents and any execution failure. Widening before multiplying is essential because a valid `u64` amount multiplied by 290 can exceed `u64::MAX`. The widened product fits within 128 bits and the fee cannot exceed the amount. Check the conversions and panic behavior explicitly.
+The [threshold variant](../examples/fees/threshold.json) changes one strict comparison. Z3 can select a payment of 35 cents at the threshold, yielding 1 cent before and 0 after. Other amounts can also expose the bug. Copy the replay command from the text result or pass the JSON witness's `inputs` object to `evaluate --inputs` with the same files.
 
 ## Golden cases
 
@@ -30,17 +35,8 @@ Use a separately authored reference for the rules. Observe returned cents and an
 | Yes | 100,000,001 | 40 | 1 | 1 | Rounding can preserve the fee |
 | Yes | 100,000,001 | 0 | 0 | 0 | Zero |
 
-Exercise below-threshold volume, maximum integers, wrong rate, missing membership, nearest-cent rounding, multiplication before widening, a broken baseline and an equivalent refactor. Compare translated and compiled observations on boundaries and seeded random inputs. Report the seed. These samples test translation fidelity.
+[Golden inputs](../examples/fees/cases.json) include maximum integers. [Differential tests](../crates/vergil-engine/src/eval/tests.rs) check these cases and 2,048 additional inputs using seed 20261229 against the reference arithmetic and [before](../examples/fees/before.rs) and [after](../examples/fees/after.rs) Rust functions. The [integration suite](../crates/vergil-engine/tests/fees.rs) replays the solver's threshold violation against the [compiled regression](../examples/fees/threshold.rs). It also mutates the rate, membership check, rounding, multiplication width and baseline, and checks that an equivalent rewrite still passes.
 
-## First vertical slice
+## Milestone 3 · Planned source comparison
 
-Start with FEE-01. Under the valid input domain, assert that the customer is outside the allowed region and the outputs differ. Check branch feasibility and run the negated preservation query on the real translated sources. For a `>=` regression the first row is a witness with a 40-cent difference. Accept any input that replays the specified violation on both compiled functions. Preserve an unconfirmed model as unknown.
-
-```bash
-# Proposed interface only
-vergil compare --base examples/fees/before.rs \
-  --candidate examples/fees/after.rs \
-  --spec examples/fees/approved.yaml --format json
-```
-
-Include source identities, goal revisions, assumptions, tool versions, exact solver input, results and replay commands. For the full manifest, FEE-02 through FEE-05 remain explicitly unrun until implemented. A proof of FEE-01 alone leaves that comparison incomplete. Include unsupported and timeout cases before calling the demo complete.
+The Rust examples are compiled test oracles today. A future source frontend must translate both functions, prove preservation outside the change region and retain source identities, build flags and unsupported locations. Start with FEE-01. Replay counterexamples against both compiled functions before reporting a source refutation. Keep FEE-02 through FEE-05 visible as unrun until supported on source. A complete model report cannot fill those gaps.

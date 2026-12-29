@@ -4,6 +4,11 @@ use vergil_engine::{
     verify::{verify, Report},
 };
 
+#[path = "../../../examples/fees/before.rs"]
+mod before;
+#[path = "../../../examples/fees/threshold.rs"]
+mod threshold;
+
 const SPEC: &[u8] = include_bytes!("../../../examples/fees/spec.json");
 const CORRECT: &[u8] = include_bytes!("../../../examples/fees/correct.json");
 const THRESHOLD: &[u8] = include_bytes!("../../../examples/fees/threshold.json");
@@ -33,7 +38,13 @@ async fn full_domain_and_strict_threshold() {
     let point = bad.results[0].witness.as_ref().unwrap();
     assert_eq!(point.inputs["enterprise"], "true");
     assert_eq!(point.inputs["monthly_volume"], "100000000");
-    assert_ne!(point.outputs["old_fee"], point.outputs["new_fee"]);
+    let amount = point.inputs["amount"].parse().unwrap();
+    let volume = point.inputs["monthly_volume"].parse().unwrap();
+    let old = before::fee_cents(amount, volume, true);
+    let new = threshold::fee_cents(amount, volume, true);
+    assert_ne!(old, new);
+    assert_eq!(point.outputs["old_fee"], Some(old.to_string()));
+    assert_eq!(point.outputs["new_fee"], Some(new.to_string()));
     assert_eq!(point.checks["FEE-01"].assertion, Some(false));
 }
 

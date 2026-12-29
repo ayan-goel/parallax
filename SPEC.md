@@ -1,6 +1,6 @@
 # Vergil specification
 
-**Source of truth · 2026-12-29 · Milestone 0 complete · Milestone 1 underway**
+**Source of truth · 2026-12-29 · Milestones 0 and 1 complete for the finance model**
 
 This document defines what Vergil is intended to guarantee and how we will decide whether it works. The [implementation map](docs/architecture.md) and [current CLI reference](README.md) describe the existing system. Requirements below are targets until their acceptance tests pass.
 
@@ -20,10 +20,16 @@ A result covers a particular claim, translation, input domain, environment and a
 
 ## 2. Finance-first reset
 
-The previous contract stack is retired. The current CLI provides `doctor` for Z3 satisfiable and unsatisfiable checks, and `review FILE` for opt-in draft comments through the signed-in Codex CLI. The latter accepts up to 16 KiB, has a 120-second deadline, requires ChatGPT login and has no API fallback. These commands return 0 on successful operation and 3 on execution failure. Neither issues a release verdict. Start with three Rust packages for
-the engine, CLI and optional Codex assistance. Milestone 0 replaces the old
-workspace. Milestone 1 proves explicit typed financial models with Z3 and a
-strict deterministic evaluator. Evidence applies to the model only.
+Vergil 0.1.0 replaces the previous workspace with three Rust 1.88 packages for verification, optional assistance and the command line. The [migration](docs/milestone-0.md) retires previous commands and evidence. The [current interface](README.md) is local and model-only.
+
+| Command | Contract |
+| --- | --- |
+| `doctor` | Exercise real Z3 satisfiable and unsatisfiable queries and witness retrieval. |
+| `verify --spec FILE --model FILE` | Check every requirement under the strict exit policy. Default text or `--format json`. Each query has `--timeout-ms 5000` by default. Zero exhausts the budget. The Z3 version probe has a separate five-second deadline. |
+| `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
+| `review FILE` | Opt-in, draft-only [Codex review](docs/agents.md) through local ChatGPT login. No API fallback. Limit input to 16 KiB, response to 64 KiB and the invocation to 120 seconds. |
+
+The CLI limits each spec and model to 1 MiB. Read failures and size violations return 3. Invalid manifest syntax returns 2 with a diagnostic before a verification report can be constructed. Unsupported models and type errors leave every declared claim unsupported. Invalid CLI arguments use exit 2. Only `verify` makes a release decision. The other commands return 0 for successful execution, 3 on execution errors.
 
 ## 3. Requirements and change semantics
 
@@ -65,7 +71,7 @@ One USD transaction uses unsigned 64-bit cents and prior settled monthly volume,
 | FEE-04 | The new fee never exceeds the amount or the old fee. Equality is allowed. |
 | FEE-05 | Both versions terminate without overflow, invalid arithmetic or panic under the modeled semantics. |
 
-The [fixture design](docs/fees.md) specifies golden examples, mutations, translation checks and the proposed command. Keep the reference independent of the candidate.
+The [fixture design](docs/fees.md) specifies golden examples, mutations, translation checks and source verification targets. Keep the reference independent of the candidate.
 
 ## 4. Evidence and release policy
 
@@ -102,13 +108,13 @@ Record **integrity checking** of referenced content, **solver replay** of saved 
 
 ## 5. Roadmap
 
-0. Replace the old workspace and workflows. See [the reset and migration](docs/milestone-0.md).
-1. Build typed mathematical models, concrete evaluation, Z3 queries, witness validation and strict decisions. Introduce opt-in local Codex support.
-2. Add agent-generated specifications, independent critique and explicit human approval.
+0. **Complete.** Replace the old workspace and workflows. See [the reset and migration](docs/milestone-0.md).
+1. **Complete for models.** Prove all five claims, confirm the threshold violation on the faulty variant, replay witnesses, reject unsupported calculations and distinguish timeouts. Check agreement with compiled examples on boundaries and seeded inputs. Introduce opt-in Codex review.
+2. **Next.** Turn the fee rule into draft requirements with source references and contrasting examples. Add independent critique, visible specification diffs and explicit human approval. A weakened guard cannot silently restore success.
 3. Verify paired Rust sources and replay the fee counterexample on compiled code.
 4. Automate proof refinement, diagnosis and repair with checked evidence.
 5. Model refunds, settlement, ledgers and transaction invariants.
 
 ## 6. Change control
 
-Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools. [Decision 0009](docs/decisions/0009-model-evidence.md) defines the first financial model and report formats.
+Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools. [Decision 0009](docs/decisions/0009-model-evidence.md) defines the first financial model and report formats. [Decision 0010](docs/decisions/0010-cli-and-review.md) separates verification, concrete evaluation and subscription-backed draft review. The original brief's source comparison is now milestone 3 so the model semantics and evidence can be checked separately first.

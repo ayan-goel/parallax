@@ -1,6 +1,6 @@
 # 0007 · One specification and focused Rust modules
 
-**Historical · 2026-12-29** · [Change control](../../SPEC.md#7-open-decisions-and-change-control)
+**Historical · 2026-12-29** · [Change control](../../SPEC.md#6-change-control)
 
 [Decision 0008](0008-finance.md) supersedes the earlier migration and layout.
 
