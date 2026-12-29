@@ -28,6 +28,7 @@ Parallax 0.1.0 uses Rust 1.88 and three packages, `parallax-engine`, `parallax-c
 | --- | --- |
 | `doctor` | Exercise real Z3 satisfiable and unsatisfiable queries and witness retrieval. |
 | `verify --spec FILE --model FILE` | Check every requirement under the strict exit policy. Default text or `--format json`. Each query has `--timeout-ms 5000` by default. Zero exhausts the budget. The Z3 version probe has a separate five-second deadline. |
+| `review-spec --baseline-spec FILE --spec FILE` | Compare against a separately trusted revision. Exit 0 for retained approval, 2 for invalid or changed requirements, 3 for execution failures. Text or JSON, same timeout option. |
 | `impact --spec FILE --before FILE --after FILE` | Compare two fresh runs, optionally using `--after-spec FILE`. Report dependency paths, predictions, actual outcomes and solver query counts. Text by default, `--format json` for diagnostic v1. |
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
 | `review FILE` | Opt-in, draft-only [Codex review](docs/agents.md) through local ChatGPT login. No API fallback. Limit input to 16 KiB, response to 64 KiB and the invocation to 120 seconds. |
@@ -36,7 +37,7 @@ The CLI limits each spec and model to 1 MiB. Read failures and size violations r
 
 ## 3. Requirements and change semantics
 
-Both old and new observations currently come from a single typed calculation. Each invocation checks the full manifest from scratch. Dependency diagnostics compare two complete runs. Separate source revisions, formal specification comparison and reuse are targets below.
+Both old and new observations currently come from a single typed calculation. Each invocation checks the full manifest from scratch. Dependency diagnostics compare two complete runs. The optional `verify --baseline-spec FILE` gate compares the trusted and proposed specifications before checking the model. A blocked proposal cannot produce a release decision. Separate source revisions and reuse remain targets below.
 
 ### Model version 1
 
@@ -45,6 +46,8 @@ The [v1 contract](docs/model-format.md) defines the supported expression languag
 The current engine emits one attempt per manifest entry, with file hashes, model scope, typed interface, exact formulas, solver version, timeout, query times and witness inputs. It trusts file approval flags. Authenticated approval, source locations, compiler metadata, resource accounting and independent proof certificates are outside this milestone.
 
 ### Approval
+
+**Current trust boundary.** Plain `verify` assumes a trusted v1 manifest. For proposed revisions supply a baseline from a protected source. Compare every ID and its reachable definitions against this baseline. Changes require human review even when the proposal claims approval, is logically equivalent, or changes only an advisory entry. The caller controls baseline provenance. A guard or assertion witness uses symbolic observations shared by both contracts. Preserve deleted IDs and unresolved comparisons.
 
 A versioned manifest must identify each requirement by stable ID and revision, origin and source span, scope, domain, formal expression, assumptions, observed outputs and effects, required or advisory status, and approval state. A reviewed file committed to the repository suffices for the demo.
 
@@ -123,7 +126,7 @@ Validate the entire model first. Record feasibility and violation dependencies s
 1. **Complete for models.** Prove all five claims, confirm the threshold violation on the faulty variant, replay witnesses, reject unsupported calculations and distinguish timeouts. Check agreement with compiled examples on boundaries and seeded inputs. Introduce opt-in Codex review.
 2. **In progress · Understand repeated changes.** Follow the [milestone 2 acceptance tests](docs/incremental-verification.md) in order. Keep draft assistance optional throughout.
    1. **Implemented.** Predict invalidation for every claim. Always run the full verifier on both models. On the threshold edit only FEE-03 is independent, four claims require fresh evidence and only FEE-01 fails.
-   2. Review specification changes. Show lost coverage or unresolved comparisons and require fresh approval for changed claims. Preserve independent critique of any proposed drafts.
+   2. **Implemented.** Review specification changes. Show lost coverage or unresolved comparisons and require fresh approval for changed claims. Preserve independent critique of any proposed drafts.
    3. Allow opt-in local reuse only for proven, identical obligations with validated evidence. Require per-claim agreement with forced fresh runs, including corruption and timeout cases.
 3. **Paired source verification.** Bind separate baseline and candidate Rust files to shared inputs, distinct namespaces and explicit observations. Specify the supported Rust subset and document lowering, evaluation order, panic, overflow and cast semantics before claiming support. Check the five fee requirements on good and faulty pairs. Replay source violations on compiled code. Include an equivalent rewrite, unsupported construct and a second domain such as class-specific resource scheduling.
 4. **Composition and refinement.** Reprove changed callees. Retain caller evidence only where a checked, unchanged contract applies and preconditions hold. Recheck cycles together or mark them unsupported. Add budgeted backend routing only for a measured gap against Z3. Validate any suggested repair against the frozen requirements.
@@ -141,4 +144,4 @@ Keep follow-ups here until each has a reproducible acceptance test. Limit change
 
 ## 6. Change control
 
-Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools. [Decision 0009](docs/decisions/0009-model-evidence.md) defines the first financial model and report formats. [Decision 0010](docs/decisions/0010-cli-and-review.md) separates verification, concrete evaluation and subscription-backed draft review. The original brief's source comparison is now milestone 3 so the model semantics and evidence can be checked separately first. [Decision 0011](docs/decisions/0011-parallax.md) records the final Parallax name, supersedes the sequencing in 0008 and keeps financial infrastructure as the first application and places dependency analysis before specification review and evidence reuse. [Decision 0012](docs/decisions/0012-impact.md) specifies the fresh comparison diagnostic.
+Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools. [Decision 0009](docs/decisions/0009-model-evidence.md) defines the first financial model and report formats. [Decision 0010](docs/decisions/0010-cli-and-review.md) separates verification, concrete evaluation and subscription-backed draft review. The original brief's source comparison is now milestone 3 so the model semantics and evidence can be checked separately first. [Decision 0011](docs/decisions/0011-parallax.md) records the final Parallax name, supersedes the sequencing in 0008 and keeps financial infrastructure as the first application and places dependency analysis before specification review and evidence reuse. [Decision 0012](docs/decisions/0012-impact.md) specifies the fresh comparison diagnostic. [Decision 0013](docs/decisions/0013-review.md) adds the opt-in approval gate.

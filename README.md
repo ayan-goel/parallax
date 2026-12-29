@@ -62,6 +62,15 @@ parallax impact --spec examples/fees/spec.json \
   --before examples/fees/correct.json --after examples/fees/threshold.json
 ```
 
+**Review a proposed rule.** A copied approval flag can mask a weaker guarantee. Keep a trusted baseline from a protected revision and use `--baseline-spec` in CI. This example exits 2 before checking the model because the proposal removes protection at equality.
+
+```sh
+parallax verify --baseline-spec examples/fees/spec.json \
+  --spec examples/fees/weakened.json --model examples/fees/threshold.json
+```
+
+Use [`review-spec`](docs/incremental-verification.md#2-review-the-requirements-themselves) to inspect the difference separately. Plain `verify` assumes its manifest is already trusted.
+
 Later milestones cover independently supplied Rust revisions, a resource scheduler outside finance, checked module contracts and stateful systems.
 
 [Specification](SPEC.md) · [Engineering guide](docs/README.md) · [Contributing](AGENTS.md) · [Apache-2.0](LICENSE-APACHE)

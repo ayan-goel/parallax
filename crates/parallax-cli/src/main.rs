@@ -5,11 +5,13 @@ use std::{
 
 use anyhow::{ensure, Context, Result};
 use clap::{Args, Parser, Subcommand, ValueEnum};
-use parallax_engine::{eval::evaluate, verify::verify};
+use parallax_engine::eval::evaluate;
 use tokio::io::AsyncReadExt;
 
+mod check;
 mod display;
 mod impact;
+mod review;
 
 const MAX_BYTES: u64 = 1024 * 1024;
 
@@ -47,16 +49,9 @@ enum Command {
     /// Test local Z3 proof and witness handling without model providers.
     Doctor,
     /// Check a typed model with Z3. Exit 0 pass, 1 fail, 2 incomplete, 3 error.
-    Verify {
-        #[command(flatten)]
-        files: Files,
-        /// Wall clock limit per solver query. Zero exhausts the budget.
-        #[arg(long, default_value_t = 5000)]
-        timeout_ms: u64,
-        /// JSON includes the exact formulas and all solver assignments.
-        #[arg(long, value_enum, default_value = "text")]
-        format: Format,
-    },
+    Verify(check::Verify),
+    /// Check a proposed specification against a trusted revision, offline.
+    ReviewSpec(review::ReviewSpec),
     /// Explain affected claims using two fresh runs. Diagnostic only.
     Impact(impact::Impact),
     /// Evaluate one model input locally. Success means evaluation ran, even for a violation.
@@ -107,26 +102,8 @@ async fn run(command: Command) -> Result<u8> {
                 .map_err(anyhow::Error::msg)?;
             println!("{version}\nProof and witness checks passed.");
         }
-        Command::Verify {
-            files,
-            timeout_ms,
-            format,
-        } => {
-            let (spec, model) = files.read().await?;
-            let report = match verify(&spec, &model, timeout_ms).await {
-                Ok(report) => report,
-                Err(error) => {
-                    // Without a readable manifest there is no reliable list of claims to report.
-                    eprintln!("parallax: {error}");
-                    return Ok(2);
-                }
-            };
-            match format {
-                Format::Json => println!("{}", serde_json::to_string_pretty(&report)?),
-                Format::Text => display::summary(&report, &files)?,
-            }
-            return Ok(report.exit_code);
-        }
+        Command::Verify(args) => return args.run().await,
+        Command::ReviewSpec(args) => return args.run().await,
         Command::Evaluate { files, inputs } => {
             let (spec, model) = files.read().await?;
             let point = evaluate(

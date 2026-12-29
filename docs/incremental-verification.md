@@ -1,6 +1,6 @@
 # Milestone 2 · Which proofs need another check?
 
-The [impact command](decisions/0012-impact.md) implements stage 1. The [verification path](architecture.md#model-verification-path) still runs fresh. Stages 2 and 3 are [planned](../SPEC.md#5-roadmap).
+The [impact command](decisions/0012-impact.md) implements stage 1. The [verification path](architecture.md#model-verification-path) still runs fresh. Stage 2 adds [approval checks](decisions/0013-review.md). Stage 3 remains planned.
 
 ```sh
 parallax impact --spec examples/fees/spec.json --before examples/fees/correct.json \
@@ -31,9 +31,22 @@ Produce a separate versioned diagnostic with ID, revision, query purpose, depend
 
 ## 2. Review the requirements themselves
 
+The deliberately [weakened manifest](../examples/fees/weakened.json) copies the approval flag while dropping enterprise customers at equality from the preservation rule. Treat it as an untrusted proposal. Each command below returns 2.
+
+```sh
+parallax review-spec --baseline-spec examples/fees/spec.json --spec examples/fees/weakened.json
+
+parallax verify --baseline-spec examples/fees/spec.json --spec examples/fees/weakened.json \
+  --model examples/fees/threshold.json --format json
+```
+
+`review-spec --format json` returns `spec_review` v1 with context, file digests, before and after claim content, approval retention, solver checks, replay witnesses and unresolved reasons. The solver inputs are listed in `assignment_order`. Concatenate `smt_prefix` and each check's `suffix` to reproduce its satisfiability query.
+
+Guarded verification returns `reviewed_model` v1 with `exit_code`, `review` and `verification`. The last field is null when review blocks verification. Otherwise it contains the ordinary verification report. Pass a baseline from a trusted revision. Neither command writes approvals. For a newly approved revision, update the protected baseline through review.
+
 Compare old and new manifests before crediting evidence. Show deleted claims, required-to-advisory changes, added assumptions, narrower guards and weaker assertions. Bind approval to both revision and formal content. Recompute release policy whenever approval or required status changes.
 
-On compatible domains, seek an input satisfying the original guard but outside the revised one. Within shared guards, check whether the new assertion can hold while the old one fails. Undefined expressions, incompatible domains and inconclusive checks require visible review. A [drafting or critique agent](agents.md#planned-specification-review) can propose examples but cannot approve changes.
+On compatible domains, seek an input satisfying the original guard but outside the revised one. Within shared guards, check whether the new assertion can hold while the old one fails. Undefined expressions, incompatible domains and inconclusive checks require visible review. A [drafting or critique agent](agents.md#specification-review-and-future-drafting) can propose examples but cannot approve changes.
 
 **Acceptance.** Exclude equality from the preservation requirement. Show a lost case at exactly 100,000,000 cents or explicitly mark the comparison unresolved. The altered claim must not inherit approval or turn the failing revision green by itself.
 

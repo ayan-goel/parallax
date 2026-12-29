@@ -14,8 +14,8 @@ This is a live remote request and can consume subscription allowance. Use only t
 
 Each invocation uses an ephemeral, read-only session in a temporary directory. Parallax sends the prompt and supplied UTF-8 text over stdin. It disables shell tools, apps, plugins, browsing, search, memories and nested agents. It accepts at most 16 KiB of input and 64 KiB of response under a 120-second deadline. Schema checks reject extra fields and empty reviews. These controls limit access and output shape. Review accuracy and service-side retention remain outside the verifier's guarantees.
 
-## Planned specification review
+## Specification review and future drafting
 
-After dependency analysis, start the review workflow with [the synthetic rule](../examples/fees/rule.txt). A drafting agent should propose typed requirements and contrasting examples, citing each source passage. A separate critic should challenge threshold equality, units, missing membership checks, rounding and overflow. Both outputs remain drafts. An explicit review must identify any changes to domain, guard, assertion or approval before verification.
+Use `review-spec` to compare a proposed manifest against an independently trusted revision. Codex provides advisory text only. Automated typed drafting remains future work. Start with [the synthetic rule](../examples/fees/rule.txt). A drafting agent should propose typed requirements and contrasting examples, citing each source passage. A separate critic should challenge threshold equality, units, missing membership checks, rounding and overflow. Both outputs remain drafts. An explicit review must identify any changes to domain, guard, assertion or approval before verification.
 
 Keep open business questions visible. For example, this model receives prior settled volume as an input. Defining its calendar, time zone and treatment of reversals belongs to a separate upstream rule. A proof about the fee cannot establish that those inputs were computed correctly.

@@ -34,4 +34,5 @@ pub mod ir;
 mod smt;
 
 pub mod impact;
+pub mod review;
 pub mod verify;

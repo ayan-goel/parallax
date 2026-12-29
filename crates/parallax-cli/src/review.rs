@@ -1,0 +1,86 @@
+//! An explicit trusted baseline protects CI from approvals copied into a proposal.
+use std::path::{Path, PathBuf};
+
+use anyhow::Result;
+use clap::Args;
+use parallax_engine::review::{compare, ReviewReport};
+
+use crate::{read, Format, MAX_BYTES};
+
+#[derive(Args)]
+pub(super) struct ReviewSpec {
+    /// Independently trusted, reviewed manifest.
+    #[arg(long)]
+    baseline_spec: PathBuf,
+    /// Proposed manifest.
+    #[arg(long)]
+    spec: PathBuf,
+    #[arg(long, default_value_t = 5000)]
+    timeout_ms: u64,
+    #[arg(long, value_enum, default_value = "text")]
+    format: Format,
+}
+
+impl ReviewSpec {
+    pub async fn run(self) -> Result<u8> {
+        let proposal = read(&self.spec, MAX_BYTES).await?;
+        let comparison = check(&self.baseline_spec, &proposal, self.timeout_ms).await?;
+        let Some(report) = comparison else {
+            return Ok(2);
+        };
+        match self.format {
+            Format::Text => summary(&report)?,
+            Format::Json => println!("{}", serde_json::to_string_pretty(&report)?),
+        }
+        Ok(report.exit_code)
+    }
+}
+
+pub(super) async fn check(
+    path: &Path,
+    proposal: &[u8],
+    timeout_ms: u64,
+) -> Result<Option<ReviewReport>> {
+    let baseline = read(path, MAX_BYTES).await?;
+    Ok(match compare(&baseline, proposal, timeout_ms).await {
+        Ok(report) => Some(report),
+        Err(e) => {
+            eprintln!("parallax: {e}");
+            None
+        }
+    })
+}
+
+pub(super) fn summary(report: &ReviewReport) -> Result<()> {
+    let status = match report.exit_code {
+        0 => "Approval retained",
+        2 => "Review required",
+        _ => "Review error",
+    };
+    println!("{status} · specification only · exit {}", report.exit_code);
+    if let Some(message) = &report.diagnostic {
+        println!("{message}");
+    }
+    for claim in report.claims.iter().filter(|c| !c.approval_retained) {
+        println!("{} · no retained approval · {:?}", claim.id, claim.changes);
+        for check in &claim.checks {
+            println!("  {} · {}", check.purpose, check.status);
+            if let Some(reason) = &check.reason {
+                println!("    {reason}");
+            }
+            if let Some(w) = &check.witness {
+                println!("    Inputs  {}", serde_json::to_string(&w.inputs)?);
+                println!(
+                    "    Symbolic observations  {}",
+                    serde_json::to_string(&w.outputs)?
+                );
+                println!(
+                    "    Before {} → after {}",
+                    serde_json::to_string(&w.before)?,
+                    serde_json::to_string(&w.after)?
+                );
+            }
+        }
+    }
+    Ok(())
+}
