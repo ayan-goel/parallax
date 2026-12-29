@@ -1,6 +1,7 @@
 //! Check one total call against an approved contract, then reason about all
 //! return values permitted by that contract. Only caller proofs may be reused.
 
+pub mod graph;
 mod lowering;
 
 use lowering::{Caller, Contract};

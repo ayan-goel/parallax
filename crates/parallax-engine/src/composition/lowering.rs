@@ -2,25 +2,25 @@
 
 use std::collections::BTreeSet;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use crate::ir::{Binding, Expr, Field, Requirement};
 
 const POST: &str = "__parallax_postcondition";
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Contract {
-    version: u32,
-    id: String,
-    revision: u32,
-    scope: String,
-    approved: bool,
-    inputs: Vec<Field>,
-    result: Field,
-    requires: Expr,
-    ensures: Expr,
+    pub(super) version: u32,
+    pub(super) id: String,
+    pub(super) revision: u32,
+    pub(super) scope: String,
+    pub(super) approved: bool,
+    pub(super) inputs: Vec<Field>,
+    pub(super) result: Field,
+    pub(super) requires: Expr,
+    pub(super) ensures: Expr,
 }
 
 #[derive(Deserialize)]
@@ -84,7 +84,7 @@ pub(super) fn validate(contract: &Contract, caller: &Caller) -> Result<(), Strin
     Ok(())
 }
 
-fn uses_hidden(expr: &Expr, names: &BTreeSet<&str>) -> bool {
+pub(super) fn uses_hidden(expr: &Expr, names: &BTreeSet<&str>) -> bool {
     use Expr::*;
     match expr {
         Ref(name) => names.contains(name.as_str()),

@@ -88,7 +88,7 @@ impl Compose {
     }
 }
 
-fn stage(label: &str, report: &Report) -> Result<()> {
+pub(super) fn stage(label: &str, report: &Report) -> Result<()> {
     println!("{label} · {:?}", report.decision);
     if let Some(message) = &report.diagnostic {
         println!("  {message}");

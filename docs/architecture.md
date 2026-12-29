@@ -22,7 +22,7 @@ The default encoder emits one shared prefix. Every run validates the full model.
 
 ## Checked calls
 
-[Composition](decisions/0016-composition.md) builds separate v1 models for the implementation, its use at a call site and the caller under the approved postcondition. Optional inlining refines an abstract failure without changing the original caller claims. These are model-level checks. The Rust frontend does not translate calls between functions.
+[Composition](decisions/0016-composition.md) builds separate v1 models for the implementation, its use at a call site and the caller under the approved postcondition. Optional inlining refines an abstract failure without changing the original caller claims. For [call graphs](decisions/0023-call-graphs.md), inline predecessors at each site before using all checked contracts together. These are model-level checks. The Rust frontend does not translate calls between functions.
 
 ## State transitions
 

@@ -11,6 +11,7 @@ use tokio::io::AsyncReadExt;
 mod check;
 mod compose;
 mod display;
+mod graph;
 mod impact;
 mod review;
 mod search;
@@ -58,6 +59,8 @@ enum Command {
     Search(search::Search),
     /// Check one call via an approved contract and prove the caller's guarantees.
     Compose(compose::Compose),
+    /// Verify an acyclic graph of named calls and the caller's guarantees.
+    Graph(graph::Graph),
     /// Verify two restricted Rust functions and compile validated replay samples.
     Compare(source::Compare),
     /// Reproduce one input on a restricted Rust pair without Z3.
@@ -115,6 +118,7 @@ async fn run(command: Command) -> Result<u8> {
         Command::Trace(args) => return args.run().await,
         Command::Search(args) => return args.run().await,
         Command::Compose(args) => return args.run().await,
+        Command::Graph(args) => return args.run().await,
         Command::Compare(args) => return args.run().await,
         Command::Replay(args) => return args.run().await,
         Command::Impact(args) => return args.run().await,

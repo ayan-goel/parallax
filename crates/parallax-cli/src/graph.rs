@@ -1,0 +1,86 @@
+use std::path::PathBuf;
+
+use anyhow::Result;
+use clap::Args;
+use parallax_engine::{
+    composition::graph::{check, GraphReport},
+    policy::Decision,
+    verify::CacheOptions,
+};
+
+use crate::{compose::stage, read, Format, MAX_BYTES};
+
+#[derive(Args)]
+pub(super) struct Graph {
+    /// Graph containing the caller, contracts, implementations and call arguments.
+    #[arg(long)]
+    graph: PathBuf,
+    /// Trusted private store for abstract caller proofs. Always recheck each call.
+    #[arg(long)]
+    cache_dir: Option<PathBuf>,
+    /// Force fresh verification even if the cache has a matching proof.
+    #[arg(long, requires = "cache_dir")]
+    fresh: bool,
+    /// Check an abstract violation against the inlined implementations.
+    #[arg(long)]
+    refine: bool,
+    /// Time budget for each solver query in milliseconds.
+    #[arg(long, default_value_t = 5000)]
+    timeout_ms: u64,
+    #[arg(long, value_enum, default_value = "text")]
+    format: Format,
+}
+
+impl Graph {
+    pub async fn run(self) -> Result<u8> {
+        let bytes = read(&self.graph, MAX_BYTES).await?;
+        let options = self.cache_dir.as_deref().map(|dir| CacheOptions {
+            dir,
+            fresh: self.fresh,
+        });
+        let report = match check(&bytes, self.timeout_ms, options, self.refine).await {
+            Ok(report) => report,
+            Err(error) => {
+                eprintln!("parallax: {error}");
+                return Ok(2);
+            }
+        };
+        match self.format {
+            Format::Json => println!("{}", serde_json::to_string_pretty(&report)?),
+            Format::Text => summary(&report)?,
+        }
+        Ok(report.exit_code)
+    }
+}
+
+fn summary(report: &GraphReport) -> Result<()> {
+    println!(
+        "{:?} (exit {}) · {} modeled calls",
+        report.decision,
+        report.exit_code,
+        report.calls.len()
+    );
+    for call in &report.calls {
+        println!("Call {}", call.name);
+        if !call.dependencies.is_empty() {
+            println!("  Depends on {}", call.dependencies.join(", "));
+        }
+        stage("Callee", &call.callee)?;
+        stage("Call site", &call.precondition)?;
+    }
+    if let Some(caller) = &report.abstract_caller {
+        stage("Abstract caller", caller)?;
+        if caller.decision == Decision::Fail && report.concrete_caller.is_none() {
+            println!(
+                "Concrete reachability is unknown. Use --refine to check the implementations."
+            );
+        }
+    }
+    if let Some(caller) = &report.concrete_caller {
+        stage("Inlined caller", caller)?;
+    }
+    for claim in &report.blocked {
+        println!("{} · not run · {}", claim.id, claim.reason);
+    }
+    Ok(())
+}

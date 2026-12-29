@@ -33,5 +33,6 @@
 | [0020 · Settlement](decisions/0020-settlement.md) | First matching notification and delivery order |
 | [0021 · Recovery](decisions/0021-recovery.md) | Lost acknowledgement and provider deduplication |
 | [0022 · Bounded search](decisions/0022-bounded-search.md) | Shortest observed failure over a finite event alphabet |
+| [0023 · Call graphs](decisions/0023-call-graphs.md) | Concrete call sites and joint contract assumptions |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.
