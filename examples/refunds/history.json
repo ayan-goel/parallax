@@ -1,0 +1,7 @@
+{
+  "constants": {"paid": "100"},
+  "events": [
+    {"requested": "30"},
+    {"requested": "30"}
+  ]
+}

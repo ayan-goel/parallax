@@ -79,4 +79,6 @@ Use [`review-spec`](docs/incremental-verification.md#2-review-the-requirements-t
 
 The [capacity example](examples/capacity/) checks a scheduler policy through the same Rust frontend. [Checked contracts](docs/decisions/0016-composition.md) let Parallax reuse a caller proof across a helper refactor after rechecking the helper and its arguments. Use `parallax compose --help` for options.
 
+**Check stateful behavior.** [Refunds](examples/refunds/README.md) shows a retry that credits money twice while preserving the balance equation. Use `parallax induct` to prove initialization and preservation for a supplied invariant. Use `parallax trace` to reproduce the two events from reset.
+
 [Specification](SPEC.md) · [Engineering guide](docs/README.md) · [Contributing](AGENTS.md) · [Apache-2.0](LICENSE-APACHE)

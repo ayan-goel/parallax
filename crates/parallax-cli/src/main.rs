@@ -14,6 +14,7 @@ mod display;
 mod impact;
 mod review;
 mod source;
+mod state;
 
 const MAX_BYTES: u64 = 1024 * 1024;
 
@@ -48,6 +49,10 @@ enum Format {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Prove a supplied invariant at reset and across every modeled event.
+    Induct(state::Induct),
+    /// Simulate a finite history from reset. Completed traces are diagnostic only.
+    Trace(state::Trace),
     /// Check one call via an approved contract and prove the caller's guarantees.
     Compose(compose::Compose),
     /// Verify two restricted Rust functions and compile validated replay samples.
@@ -103,6 +108,8 @@ async fn read(path: &Path, limit: u64) -> Result<Vec<u8>> {
 
 async fn run(command: Command) -> Result<u8> {
     match command {
+        Command::Induct(args) => return args.run().await,
+        Command::Trace(args) => return args.run().await,
         Command::Compose(args) => return args.run().await,
         Command::Compare(args) => return args.run().await,
         Command::Replay(args) => return args.run().await,

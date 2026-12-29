@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "scope": "One payment, one durable refund key. Each step receives a whole-cent request. Apply requests serially and atomically. Only the first valid request credits money. No external effects.",
+  "inputs": [
+    {"name": "paid", "type": "u64"},
+    {"name": "balance", "type": "u64"},
+    {"name": "refunded", "type": "u64"},
+    {"name": "processed", "type": "bool"},
+    {"name": "requested", "type": "u64"}
+  ],
+  "outputs": [
+    {"name": "initial_balance", "type": "u64"},
+    {"name": "initial_refunded", "type": "u64"},
+    {"name": "initial_processed", "type": "bool"},
+    {"name": "credit", "type": "u64"},
+    {"name": "next_balance", "type": "u64"},
+    {"name": "next_refunded", "type": "u64"},
+    {"name": "next_processed", "type": "bool"}
+  ],
+  "definitions": [
+    {"name": "funds_match", "value": {"eq": [
+      {"add": [{"wide": {"ref": "balance"}}, {"wide": {"ref": "refunded"}}]},
+      {"wide": {"ref": "paid"}}
+    ]}},
+    {"name": "key_matches", "value": {"eq": [
+      {"ref": "processed"}, {"lt": [{"u64": 0}, {"ref": "refunded"}]}
+    ]}},
+    {"name": "invariant", "value": {"and": [{"ref": "funds_match"}, {"ref": "key_matches"}]}},
+    {"name": "unused", "value": {"and": [{"ref": "invariant"}, {"not": {"ref": "processed"}}]}},
+    {"name": "permitted", "value": {"and": [
+      {"lt": [{"u64": 0}, {"ref": "requested"}]},
+      {"le": [{"ref": "requested"}, {"ref": "paid"}]}
+    ]}}
+  ],
+  "requirements": [
+    {
+      "id": "REF-01", "revision": 1, "required": true, "approved": true,
+      "description": "Initialization exposes the full payment, no prior refund and an unused key.",
+      "assert": {"and": [
+        {"eq": [{"ref": "initial_balance"}, {"ref": "paid"}]},
+        {"and": [
+          {"eq": [{"ref": "initial_refunded"}, {"u64": 0}]},
+          {"not": {"ref": "initial_processed"}}
+        ]}
+      ]}
+    },
+    {
+      "id": "REF-02", "revision": 1, "required": true, "approved": true,
+      "description": "Every step from a valid state preserves the payment total and key invariant.",
+      "when": {"ref": "invariant"},
+      "assert": {"and": [
+        {"eq": [
+          {"add": [{"wide": {"ref": "next_balance"}}, {"wide": {"ref": "next_refunded"}}]},
+          {"wide": {"ref": "paid"}}
+        ]},
+        {"eq": [{"ref": "next_processed"}, {"lt": [{"u64": 0}, {"ref": "next_refunded"}]}]}
+      ]}
+    },
+    {
+      "id": "REF-03", "revision": 1, "required": true, "approved": true,
+      "description": "Each newly issued credit is debited from balance and added to refunded cents exactly once.",
+      "when": {"ref": "invariant"},
+      "assert": {"and": [
+        {"eq": [
+          {"add": [{"wide": {"ref": "next_balance"}}, {"wide": {"ref": "credit"}}]},
+          {"wide": {"ref": "balance"}}
+        ]},
+        {"eq": [
+          {"add": [{"wide": {"ref": "refunded"}}, {"wide": {"ref": "credit"}}]},
+          {"wide": {"ref": "next_refunded"}}
+        ]}
+      ]}
+    },
+    {
+      "id": "REF-04", "revision": 1, "required": true, "approved": true,
+      "description": "A first valid request issues exactly the requested credit and consumes the key.",
+      "when": {"and": [{"ref": "unused"}, {"ref": "permitted"}]},
+      "assert": {"and": [
+        {"eq": [{"ref": "credit"}, {"ref": "requested"}]},
+        {"ref": "next_processed"}
+      ]}
+    },
+    {
+      "id": "REF-05", "revision": 1, "required": true, "approved": true,
+      "description": "A processed key issues no further credit and keeps the entire state, even with a different request.",
+      "when": {"and": [{"ref": "invariant"}, {"ref": "processed"}]},
+      "assert": {"and": [
+        {"eq": [{"ref": "credit"}, {"u64": 0}]},
+        {"and": [
+          {"eq": [{"ref": "next_balance"}, {"ref": "balance"}]},
+          {"and": [
+            {"eq": [{"ref": "next_refunded"}, {"ref": "refunded"}]},
+            {"ref": "next_processed"}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "REF-06", "revision": 1, "required": true, "approved": true,
+      "description": "Zero or excessive amounts issue no credit and leave the unused key available.",
+      "when": {"and": [{"ref": "unused"}, {"not": {"ref": "permitted"}}]},
+      "assert": {"and": [
+        {"eq": [{"ref": "credit"}, {"u64": 0}]},
+        {"and": [
+          {"eq": [{"ref": "next_balance"}, {"ref": "balance"}]},
+          {"and": [
+            {"eq": [{"ref": "next_refunded"}, {"ref": "refunded"}]},
+            {"not": {"ref": "next_processed"}}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "REF-07", "revision": 1, "required": true, "approved": true,
+      "description": "Credit and successor state are defined without arithmetic failure on every valid step.",
+      "when": {"ref": "invariant"},
+      "assert": {"and": [
+        {"and": [{"defined": {"ref": "credit"}}, {"defined": {"ref": "next_processed"}}]},
+        {"and": [{"defined": {"ref": "next_balance"}}, {"defined": {"ref": "next_refunded"}}]}
+      ]}
+    }
+  ]
+}

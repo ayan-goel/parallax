@@ -1,6 +1,6 @@
 # Parallax specification
 
-**Source of truth · 2026-12-29 · Milestones 0–3 implemented for the documented subsets**
+**Source of truth · 2026-12-29 · Implemented through single-call composition and sequential state invariants**
 
 This document defines what Parallax is intended to guarantee and how we will decide whether it works. The [implementation map](docs/architecture.md) and [current CLI reference](README.md) describe the existing system. Requirements below are targets until their acceptance tests pass.
 
@@ -26,6 +26,8 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 
 | Command | Contract |
 | --- | --- |
+| `induct --spec FILE --model FILE --system FILE` | Check the reviewed claims and a supplied invariant at initialization and across every modeled step. Supports `--format` and `--timeout-ms`. |
+| `trace --spec FILE --model FILE --system FILE --history FILE` | Evaluate a finite history from reset, limited to 256 events and 32,768 observations. Exit 0 for a completed diagnostic, including any demonstrated violations, 2 for invalid or stopped traces. No universal proof or release authority. |
 | `compose --contract FILE --callee FILE --caller FILE` | Check a single modeled call. Reprove both prerequisites. Allow downstream `--cache-dir`, `--fresh`, optional `--refine`, `--format` and `--timeout-ms`. |
 | `compare --spec FILE --base FILE --candidate FILE` | Compare two restricted Rust functions, using fresh Z3 queries and compiled replay. Supports `--baseline-spec`, `--timeout-ms` and `--format`. |
 | `replay --spec FILE --base FILE --candidate FILE --inputs JSON` | Compile and evaluate one assignment on both functions, without a solver. |
@@ -36,7 +38,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
 | `review FILE` | Opt-in, draft-only [Codex review](docs/agents.md) through local ChatGPT login. No API fallback. Limit input to 16 KiB, response to 64 KiB and the invocation to 120 seconds. |
 
-The CLI limits each spec and model to 1 MiB. Read failures and size violations return 3. Invalid manifest syntax returns 2 with a diagnostic before a verification report can be constructed. Unsupported models and type errors leave every declared claim unsupported. Invalid CLI arguments use exit 2. `verify`, `compare` and `compose` apply the strict release decision to their respective targets. The impact diagnostic returns 0 on complete comparisons, including a confirmed regression, 2 on incomplete comparisons and 3 on tool failures or a contradicted prediction. Other commands return 0 for successful execution, 3 on execution errors.
+The CLI limits each spec and model to 1 MiB. Read failures and size violations return 3. Invalid manifest syntax returns 2 with a diagnostic before a verification report can be constructed. Unsupported models and type errors leave every declared claim unsupported. Invalid CLI arguments use exit 2. `verify`, `compare`, `compose` and `induct` apply the strict release decision to their respective targets. The impact diagnostic returns 0 on complete comparisons, including a confirmed regression, 2 on incomplete comparisons and 3 on tool failures or a contradicted prediction. Review and trace exits are defined above. Other diagnostic commands return 0 for successful execution, 3 on execution errors.
 
 ## 3. Requirements and change semantics
 
@@ -137,7 +139,7 @@ Validate the entire model first. Record feasibility and violation dependencies s
    3. **Implemented.** Allow opt-in local reuse only for proven, identical obligations with validated evidence. Require per-claim agreement with forced fresh runs, including corruption and timeout cases.
 3. **Implemented for restricted pairs.** Bind separate baseline and candidate Rust files to shared inputs, distinct namespaces and explicit observations. Specify the supported Rust subset and document lowering, evaluation order, panic, overflow and cast semantics before claiming support. Check the five fee requirements on good and faulty pairs. Replay source violations on compiled code. Include an equivalent rewrite, unsupported construct and a second domain such as class-specific resource scheduling.
 4. **Implemented for a single modeled call.** [Composition](docs/decisions/0016-composition.md) checks contract validity and applicability before using the postcondition. Abstract failures leave the run incomplete unless `--refine` rechecks the actual callee with the unchanged caller requirements. Reprove changed callees. Retain caller evidence only where a checked, unchanged contract applies and preconditions hold. Recheck cycles together or mark them unsupported. Add budgeted backend routing only for a measured gap against Z3. Validate any suggested repair against the frozen requirements.
-5. **Stateful systems.** Model refunds, idempotency, settlement and ledger operations with explicit events, order and environment. Establish inductive invariants when possible. Label finite trace bounds and preserve their limits in release decisions.
+5. **Implemented for sequential transitions and single-key refunds.** [State verification](docs/decisions/0017-induction.md) checks base and successor obligations for a supplied invariant. Keep history replay finite and diagnostic. The [refund fixture](examples/refunds/README.md) covers one payment, one durable idempotency key and serial atomic requests. Concurrent delivery, crash recovery, settlement services and ledgers are outside this example.
 
 The [development checks](docs/development.md) are the CI acceptance gate for milestones 0 and 1. Exercise the release binary against real Z3 and keep live agent calls out of CI.
 
@@ -145,13 +147,28 @@ The [development checks](docs/development.md) are the CI acceptance gate for mil
 
 Keep follow-ups here until each has a reproducible acceptance test. Limit changes to one independently verified checkpoint at a time.
 
+- **Stateful systems.** Add a two-key refund and settlement ledger. Check aggregate credits against settled funds, duplicate deliveries, reordered events, and crash boundaries. Require explicit event assumptions and a reproducible trace for each reachable failure.
 - **Composition.** Extend the single-call grammar to multiple named calls, reject cycles explicitly and verify transitive invalidation. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
 - **Rust coverage.** Extend branch expressions and track spans per expression. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
 - **Impact scaling.** Benchmark wide and diamond-shaped dependency graphs near the 4,096-node limit. Verify stable explanations and bounded memory before adding parallel execution.
 - **Cache investigations.** Add durable cross-process quarantine for contradictory evidence and a storage eviction limit. A race between two workers must never revive a quarantined attempt.
 - **Evidence replay.** Add a standalone command to check both input digests and replay each saved query. Report integrity, solver agreement and independent certificate checking separately. Reject edited and truncated evidence.
+- **Agent proposals.** Draft typed requirements with source references and independently critique the proposal. Test rejection of a copied approval, examples on both sides of a threshold and deterministic fallback without a provider.
 - **Approval history.** Add an explicit review record tied to the complete reviewed content and reviewer identity. Changing a guard or scope must invalidate that record, even if an approval flag was copied.
 
 ## 6. Change control
 
-Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools. [Decision 0009](docs/decisions/0009-model-evidence.md) defines the first financial model and report formats. [Decision 0010](docs/decisions/0010-cli-and-review.md) separates verification, concrete evaluation and subscription-backed draft review. The original brief's source comparison is now milestone 3 so the model semantics and evidence can be checked separately first. [Decision 0011](docs/decisions/0011-parallax.md) records the final Parallax name, supersedes the sequencing in 0008 and keeps financial infrastructure as the first application and places dependency analysis before specification review and evidence reuse. [Decision 0012](docs/decisions/0012-impact.md) specifies the fresh comparison diagnostic. [Decision 0013](docs/decisions/0013-review.md) adds the opt-in approval gate. [Decision 0014](docs/decisions/0014-local-reuse.md) specifies isolated model queries, trust assumptions and report v2. [Decision 0015](docs/decisions/0015-restricted-rust.md) adds compiled replay for a restricted Rust subset. [Decision 0016](docs/decisions/0016-composition.md) defines checked composition and optional inlining.
+Reconcile every change with this file and the [decision register](docs/README.md). Preserve the distinction between shipped contracts, trusted assumptions and queued work.
+
+| Decision | Scope |
+| --- | --- |
+| [0008](docs/decisions/0008-finance.md) | Reset the workspace and retire legacy compatibility. |
+| [0009](docs/decisions/0009-model-evidence.md) | Establish typed models and report v1. |
+| [0010](docs/decisions/0010-cli-and-review.md) | Separate verification, concrete evaluation and Codex review. |
+| [0011](docs/decisions/0011-parallax.md) | Adopt Parallax and prioritize repeated verification across revisions. |
+| [0012](docs/decisions/0012-impact.md) | Compare dependencies against two fresh runs. |
+| [0013](docs/decisions/0013-review.md) | Check changes against a trusted manifest. |
+| [0014](docs/decisions/0014-local-reuse.md) | Isolate proof queries for local reuse with report v2. |
+| [0015](docs/decisions/0015-restricted-rust.md) | Compare independent restricted Rust functions. |
+| [0016](docs/decisions/0016-composition.md) | Check a single call and refine abstract failures. |
+| [0017](docs/decisions/0017-induction.md) | Generate induction obligations and simulate finite histories. |

@@ -24,6 +24,10 @@ The default encoder emits one shared prefix. Every run validates the full model.
 
 [Composition](decisions/0016-composition.md) builds separate v1 models for the implementation, its use at a call site and the caller under the approved postcondition. Optional inlining refines an abstract failure without changing the original caller claims. These are model-level checks. The Rust frontend does not translate calls between functions.
 
+## State transitions
+
+The [system adapter](../crates/parallax-engine/src/system.rs) substitutes the initial and successor observations into a reviewed predicate, then checks those generated obligations with the ordinary verifier. A [finite history](../examples/refunds/README.md) uses the interpreter instead. A preserved invariant and a replayed sequence answer different questions.
+
 ## Agent boundaries
 
 Code understanding identifies the relevant definitions. A specification agent proposes formal claims, then a separate critic challenges assumptions and boundaries. A human reviews the resulting contract. A proof agent can propose lemmas or decompositions, provided the engine checks their implication and discharges all subgoals. A diagnosis agent can suggest repairs and request another run against the unchanged approved specification.

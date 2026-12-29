@@ -4,7 +4,7 @@
 
 ## Context and decision
 
-The project needs a distinct name and a clear purpose across industries. Parallax reflects how comparing two perspectives reveals a difference. The owner selected this final name after the provisional branding at revision `491410d`. Use one name for the repository, executable and Rust package family. Keep the current three-crate structure and the fee example. Payments remain the first application.
+The project needs a distinct name and a clear purpose across industries. Parallax reflects how comparing two perspectives reveals a difference. The owner selected this final name after the provisional branding at revision `491410d`. Use one name for the repository, executable and Rust package family. Keep the three-crate foundation and fee example. [Decision 0015](0015-restricted-rust.md) later added a fourth crate to isolate Rust parsing and compilation. Payments remain the first application.
 
 This revises the roadmap in [0008](0008-finance.md). The next question is which guarantees an edit affects. First predict that impact alongside complete verification runs. Then review requirement differences and approvals. Only then evaluate opt-in reuse of proven results. The [acceptance tests](../incremental-verification.md) separate those steps. Source comparison remains milestone 3.
 

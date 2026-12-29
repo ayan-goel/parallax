@@ -4,7 +4,7 @@
 
 ## Decision
 
-Keep parsing and compilation separate from the model engine in [parallax-rust](../../crates/parallax-rust/). Each revision supplies one independent function with the same interface. The manifest owns the shared domain, change region and claims. Map the first output to the baseline and the second to the candidate. The compiler harness isolates them in separate modules.
+Extending the workspace in [0011](0011-parallax.md), keep parsing and compilation separate from the model engine in [parallax-rust](../../crates/parallax-rust/). Each revision supplies one independent function with the same interface. The manifest owns the shared domain, change region and claims. Map the first output to the baseline and the second to the candidate. The compiler harness isolates them in separate modules.
 
 A compiler-level frontend could support broader programs but would add a dependency on compiler internals. Use a narrow, fully consumed grammar via `syn` and `proc-macro2` instead. Reject anything outside the grammar. Z3 checks the translation. A temporary harness built from the accepted token streams replays the interpreted inputs using the local Rust toolchain. This adds evidence about specific assignments. Translation correctness and the local compiler remain trusted.
 

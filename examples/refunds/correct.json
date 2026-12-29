@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "bindings": [
+    {"name": "initial_balance", "value": {"ref": "paid"}},
+    {"name": "initial_refunded", "value": {"u64": 0}},
+    {"name": "initial_processed", "value": {"bool": false}},
+    {"name": "key_available", "value": {"not": {"ref": "processed"}}},
+    {"name": "payable", "value": {"and": [
+      {"not": {"eq": [{"ref": "requested"}, {"u64": 0}]}},
+      {"le": [{"ref": "requested"}, {"ref": "balance"}]}
+    ]}},
+    {"name": "apply", "value": {"and": [{"ref": "key_available"}, {"ref": "payable"}]}},
+    {"name": "credit", "value": {"if": [{"ref": "apply"}, {"ref": "requested"}, {"u64": 0}]}},
+    {"name": "next_balance", "value": {"sub": [{"ref": "balance"}, {"ref": "credit"}]}},
+    {"name": "next_refunded", "value": {"add": [{"ref": "refunded"}, {"ref": "credit"}]}},
+    {"name": "next_processed", "value": {"or": [{"ref": "processed"}, {"ref": "apply"}]}}
+  ]
+}

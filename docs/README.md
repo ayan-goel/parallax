@@ -6,8 +6,9 @@
 - [Codex review](agents.md) explains authentication, data flow and draft-only results.
 - [Development](development.md) covers tools, tests and documentation.
 - [Model and report v1](model-format.md) specifies operators, checks and evidence.
+- [Refunds](../examples/refunds/README.md) shows how conservation can hold despite a duplicate credit.
 - [Merchant fees](fees.md) defines the financial example and boundary cases.
-- [Incremental verification](incremental-verification.md) gives milestone 2 acceptance tests and the limits on reuse.
+- [Incremental verification](incremental-verification.md) describes milestone 2 and the limits on reuse.
 - [Evaluation](evaluation.md) defines metrics and evidence quality.
 - [Milestone 0](milestone-0.md) records the reset and release decision tests.
 
@@ -26,5 +27,6 @@
 | [0014 · Local proof reuse](decisions/0014-local-reuse.md) | Opt-in, private storage and report v2 |
 | [0015 · Restricted Rust](decisions/0015-restricted-rust.md) | Accepted paired source grammar and compiled replay |
 | [0016 · Composition](decisions/0016-composition.md) | One modeled call, prerequisite checks and optional refinement |
+| [0017 · State invariants](decisions/0017-induction.md) | Supplied invariants and finite histories |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

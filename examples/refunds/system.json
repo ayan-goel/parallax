@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "revision": 1,
+  "approved": true,
+  "state": ["balance", "refunded", "processed"],
+  "events": ["requested"],
+  "invariant": {"and": [
+    {"eq": [
+      {"add": [{"wide": {"ref": "balance"}}, {"wide": {"ref": "refunded"}}]},
+      {"wide": {"ref": "paid"}}
+    ]},
+    {"eq": [{"ref": "processed"}, {"lt": [{"u64": 0}, {"ref": "refunded"}]}]}
+  ]}
+}
