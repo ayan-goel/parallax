@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "reviewer": "agent/ledger",
+  "author": "legacy-examples/bb073db",
+  "rationale": "I reviewed FEE-01 through FEE-05 revision 1 against examples/fees/rule.txt and the reference case in SPEC.md. The discount applies only to enterprise customers above 100,000,000 cents of prior settled volume. Equality and non-enterprise payments retain the old fee. The guards cover both regions. The independent floor formulas use 29/1000 and 1/40. Widening before multiplication protects the full u64 range. All nine fixture cases matched independent calculations, including the first discounted cent and maximum amounts. This review covers the synthetic model only, with no fixed fee or external state.",
+  "spec_sha256": "e47e5dec3f6a1f7103e404861585434b96afe0f4eeb7639ffee668dcba06ca9a",
+  "source_sha256": "2d5cddfbf298416b4b57fbe55b046c5fe3cc49db1e12151a425bb19c13e7c6b7"
+}

@@ -1,0 +1,74 @@
+# Check a proof strategy or a proposed repair
+
+Both commands check [typed models](model-format.md) locally with Z3. They read the supplied files without editing them or contacting an AI provider. An exit code of 0 confirms the diagnostic succeeded. Neither command approves a requirement or authorizes a release.
+
+Run the examples from the repository root with `parallax` and `z3` on your path. Each file is limited to 1 MiB. Both commands emit JSON and accept `--timeout-ms` with a default of 5,000 ms **per solver query**. Each run starts fresh without cached proofs.
+
+## Split a claim into cases
+
+```sh
+parallax check-split --spec examples/fees/spec.json \
+  --model examples/fees/correct.json --plan examples/agents/split.json
+```
+
+The [plan](../examples/agents/split.json) divides FEE-04 into payments that qualify for the discount and those that do not. Each case must establish that the new fee exceeds neither the payment nor the old fee.
+
+```json
+{
+  "version": 1,
+  "id": "FEE-04",
+  "cases": [
+    {"ref": "discount_applies"},
+    {"not": {"ref": "discount_applies"}}
+  ]
+}
+```
+
+Name one required claim and supply 2–16 Boolean expressions. Cases can use inputs and specification definitions. They cannot read model outputs or private bindings. Overlap is allowed.
+
+The engine verifies the full original manifest. It also generates a separate set of obligations for the selected claim with guard `G` and assertion `A`.
+
+1. **SPLIT-COVERAGE** checks that whenever `G` holds, every case predicate is defined and at least one is true. Strict Boolean OR makes an undefined predicate visible even if another case holds.
+2. **SPLIT-1** through **SPLIT-N** each check the unchanged `A` under `if G then case else false`. A predicate can be undefined outside the original region. Each guarded case must have a feasible input, so an empty case cannot earn a proof.
+
+The example exits 0. Substitute `examples/fees/threshold.json` to see exit 1. The selected FEE-04 still holds, but the original FEE-01 fails at equality. A coverage gap alone refutes the proposed split and leaves the original verdict intact. A split cannot discharge an unresolved original attempt.
+
+## Check a one-binding repair
+
+```sh
+parallax check-repair --spec examples/fees/spec.json \
+  --model examples/fees/threshold.json --replacement examples/fees/correct.json
+```
+
+Supply the complete replacement model with exactly one changed binding expression. Preserve the version, binding names, count and order. The engine compares typed expressions, so JSON formatting changes do not count. This bounds the edit to one binding without claiming it is the smallest possible expression change.
+
+The example exits 0. It changes `eligible` at `/bindings/0/value` to exclude equality. Both models use the exact same specification bytes. The original model must have an approved required violation and all its claims must be approved and conclusive. The engine verifies both models in full and evaluates each original counterexample on the replacement. Disabling all discounts would fix the equality example but violate FEE-02 for eligible merchants.
+
+## Read the reports
+
+Both v1 reports include `release_authority: false`, `exit_code`, a nullable `diagnostic` and the full `original` [verification report](model-format.md#evidence).
+
+| Target | Additional fields |
+| --- | --- |
+| `case_split` | `id`, `plan_sha256` and `obligations`. Read the individual outcomes. Generated obligations are required and unapproved, so their nested decision remains incomplete even when each outcome is proven. |
+| `model_repair` | `replacement` holds the full second report. `binding` and its JSON pointer `location` are null without a single qualifying edit. `diagnoses` contains one entry per original refutation. |
+
+A diagnosis records the claim ID and description, witness `inputs`, outputs `before` and `after`, and `repaired` for that assignment only. The latter two values are null if the replacement cannot be evaluated. The `dependencies` list includes bindings in both branches of conditional expressions. It indicates which bindings merit inspection without establishing causation.
+
+| Exit | Split | Repair |
+| --- | --- | --- |
+| 0 | All original claims approved and proven, coverage and every case proven | Eligible edit, all prior witnesses resolved, every replacement claim approved and proven |
+| 1 | Approved required violation in the original | A qualifying repair attempt still violates a required claim |
+| 2 | Invalid plan, missing approval or incomplete proof | Ineligible edit, missing original violation or incomplete evidence |
+| 3 | File or execution error, or contradictory evidence | File or execution error, or contradictory evidence |
+
+Malformed inputs may produce a diagnostic on stderr before a report exists. Timeouts and unsupported expressions cannot establish a proof. These checks trust the model encoding, interpreter and solver. They provide neither independent certificates nor evidence that a production implementation matches the model.
+
+## Regression checks
+
+```sh
+cargo test --locked -p parallax-engine --lib strategy::
+cargo test --locked -p parallax-cli --test agents
+```
+
+The [engine tests](../crates/parallax-engine/src/strategy/tests.rs) cover missing equality, partial predicates, vacuous cases, hidden outputs, witness replay, regressions in other claims and overbroad edits. The [CLI tests](../crates/parallax-cli/tests/agents.rs) check both examples and their JSON results.

@@ -1,7 +1,10 @@
 //! Optional review of explicitly supplied financial requirements.
 //! Suggestions belong to an independent reviewer and never enter the verification engine.
 
+pub mod advice;
 mod codex;
+pub mod proposal;
+pub mod workflow;
 
 use std::{path::Path, time::Duration};
 
@@ -47,11 +50,15 @@ async fn review_with(binary: &Path, text: &str, deadline: Duration) -> Result<Re
     );
     // A single deadline covers authentication, request delivery and output. A retry
     // might charge a second request even if the first response was lost.
-    let response = timeout(deadline, codex::run(binary, &prompt))
+    let response = timeout(deadline, codex::run(binary, &prompt, codex::SCHEMA))
         .await
         .context("Codex review timed out")??;
+    parse_review(&response)
+}
+
+fn parse_review(response: &[u8]) -> Result<Review> {
     // Serde's diagnostic can quote provider output, including a confidential rule.
-    let suggestions: Suggestions = serde_json::from_slice(&response).map_err(|e| {
+    let suggestions: Suggestions = serde_json::from_slice(response).map_err(|e| {
         anyhow::anyhow!(
             "invalid Codex review JSON at line {}, column {}",
             e.line(),

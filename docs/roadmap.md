@@ -1,0 +1,27 @@
+# Proposed product integration
+
+These are acceptance criteria for future work. Keep the [current CLI and evidence contracts](../SPEC.md#2-current-implementation) as the reference. Start with local fixtures and saved reports. Defer hosted storage and a web interface until the workflow below is reproducible.
+
+## 1. Compare Git revisions locally
+
+Resolve the selected base and candidate to commit IDs. Record both paths, blob IDs, content digests and the protected specification revision. Test an unchanged file, an equivalent rewrite, the [fee threshold regression](fees.md), a rename, a deletion and a missing commit. Require identical per-claim outcomes to a direct comparison of the same bytes. Report unresolved inputs explicitly. Leave a dirty checkout unchanged.
+
+## 2. Discover dependencies and review requirement changes
+
+Compare discovered dependencies with hand-labeled chains, diamonds and disconnected components. Account for every expected changed dependency and report extra edges. Unknown edges must trigger broader checking. Compare every selected run with a fresh full run and block adoption on any missed regression.
+
+Show added, removed and changed claims separately from code edits. Exercise changes to guards, assertions, assumptions, scope, domains, observations, definitions and source identity individually. Each must invalidate stale approval. Reject copied flags and self-review. Retain the [independent review](decisions/0018-delegated-review.md), rationale and exact reviewed inputs.
+
+## 3. Verify pull requests and publish CI reports
+
+Use a trusted verifier and base policy. Test synthetic pull requests for all four [exit codes](../SPEC.md#4-evidence-and-release-policy), including a proposed policy change that hides a failing boundary. Require the CI decision, versioned JSON and readable summary to agree on every required ID and outcome. Include scope, assumptions, open work, witnesses and replay commands. Annotate the correct revision and line when known. Use a summary entry for unmapped findings. A repeated run must produce no duplicate annotations. Test fork submissions without write credentials.
+
+## 4. Track evidence and regressions
+
+Retain immutable reports by revision, input identities and run settings. Replay a passing revision, a regression and a fix. Identify the first failing revision and affected IDs. Distinguish changed requirements and incomplete runs from fixes. Reject missing, truncated or mismatched evidence. Label unsupported replay formats explicitly.
+
+## 5. Evaluate larger financial changes
+
+Combine [settlement ordering](../examples/settlement/README.md) and [recovery](../examples/recovery/README.md) with competing refund keys. Reproduce duplicate credit, lost reservation and excess refund from reset. Compare with an independent ledger interpreter at zero, exact balance and maximum amounts.
+
+Freeze a versioned corpus with held-out cases. Follow the [evaluation guide](evaluation.md) and [cache benchmark](cache-benchmark.md). Report denominators, seeds, versions, timeouts, median and p95 latency, peak memory, solver calls and reuse. Require complete ID accounting, zero accepted known violations and zero disagreements with definitive fresh results before claiming improvement.

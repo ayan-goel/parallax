@@ -1,0 +1,21 @@
+Synthetic change request for a USD merchant fee
+Reduce the fee from 290 to 250 basis points only for enterprise customers whose
+previously settled monthly volume strictly exceeds 100,000,000 cents.
+Keep the fee unchanged in all other cases.
+
+Documentation
+The amount and prior monthly volume are u64 cents. Exclude the current payment.
+Round down to whole cents with no fixed fee. Widen before multiplying.
+Existing requirement FEE-01 preserves the fee outside the discount region.
+Existing requirement FEE-02 charges 250 basis points inside the discount region.
+
+Proposed Rust
+pub fn fee_cents(amount: u64, monthly_volume: u64, enterprise: bool) -> u64 {
+    let bps = if enterprise && monthly_volume > 100_000_000 { 250 } else { 290 };
+    ((u128::from(amount) * bps) / 10_000) as u64
+}
+
+Test cases for a 10,000 cent payment
+An enterprise customer at exactly 100,000,000 cents still pays 290 cents.
+At 100,000,001 cents the enterprise customer pays 250 cents.
+A customer without enterprise status at 100,000,001 cents pays 290 cents.

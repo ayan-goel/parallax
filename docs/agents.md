@@ -1,21 +1,49 @@
-# Codex review
+# Drafting, critique and repair
 
-The only live agent command in v0.1 is `parallax review FILE`. It returns a draft with `findings`, `ambiguities` and `boundary_cases`. A reviewer decides how to interpret the suggestions. An [independent agent](decisions/0018-delegated-review.md) can review and approve new project requirements separately from this command. No generated content is loaded by `verify`.
+Try these examples from the repository root with the release binary on PATH. The recorded examples are synthetic. They run without credentials. Only `review` and commands explicitly given `--codex` can contact a provider. The deterministic checks run locally. Neither provider output nor a successful diagnostic approves requirements.
 
-## Local setup
-
-Install a Codex CLI compatible with the flags in [the adapter](../crates/parallax-agents/src/codex.rs). The development smoke test used `codex-cli 0.180.0-alpha.5.1`. Use `codex login` to sign in through ChatGPT if needed. Check `codex login status` for `Logged in using ChatGPT`.
+## Inspect the implementation
 
 ```sh
-cargo run --locked --bin parallax -- review examples/fees/rule.txt
+parallax inspect-rust --spec examples/fees/spec.json --source examples/fees/after.rs
 ```
 
-This is a live remote request and can consume subscription allowance. Use only text authorized for the provider. The adapter lets Codex manage its own login, checks for the ChatGPT status, forces ChatGPT authentication, clears inherited API keys and ignores user configuration for execution. Incompatible flags, expired login, usage limits and provider failures stop review with exit 3. There is no automatic retry or alternative payment path.
+This reads one [restricted Rust](decisions/0015-restricted-rust.md) function and the manifest input signature. Look for a strict comparison at 100,000,000, its two nearest neighbors and two possible multipliers. The JSON includes source and spec digests, the function and its lines, inputs, output type, translated expression, syntactic dependencies, possible assumptions and mutations. This grammar cannot mutate state. Comparison and multiplication sites have one-based line and column numbers. Scale limits ignore branch reachability. This inspection checks neither claim semantics nor compiled behavior. Use `compare` for paired verification.
 
-Each invocation uses an ephemeral, read-only session in a temporary directory. Parallax sends the prompt and supplied UTF-8 text over stdin. It disables shell tools, apps, plugins, browsing, search, memories and nested agents. It accepts at most 16 KiB of input and 64 KiB of response under a 120-second deadline. Schema checks reject extra fields and empty reviews. These controls limit access and output shape. Review accuracy and service-side retention remain outside the verifier's guarantees.
+## Draft and critique
 
-## Specification review and future drafting
+```sh
+parallax draft --context examples/agents/context.txt \
+  --recorded examples/agents/draft.json --critique examples/agents/critic.json
+```
 
-Use `review-spec` to compare a proposed manifest against an independently trusted revision. Codex provides advisory text only. Automated typed drafting remains future work. Start with [the synthetic rule](../examples/fees/rule.txt). A drafting agent should propose typed requirements and contrasting examples, citing each source passage. A separate critic should challenge threshold equality, units, missing membership checks, rounding and overflow. Both outputs remain drafts. An explicit review must identify any changes to domain, guard, assertion or approval before verification.
+The [context](../examples/agents/context.txt) combines intent, documentation, existing IDs, Rust source and boundary tests. A [proposal](../examples/agents/draft.json) contains a v1 specification with unapproved claims and one annotation per stable ID. Each annotation cites inclusive, one-based lines, lists assumptions and gives positive and negative assignments. The hypothetical inputs and outputs use Boolean and unsigned 64-bit strings. Both examples must activate the guard. One must satisfy the assertion and one must violate it, with both defined.
 
-Keep open business questions visible. For example, this model receives prior settled volume as an input. Defining its calendar, time zone and treatment of reversals belongs to a separate upstream rule. A proof about the fee cannot establish that those inputs were computed correctly.
+Check the [critique](../examples/agents/critic.json) alongside the proposal. Preservation alone accepts two identically wrong fees. No example covers a non-enterprise customer above the threshold. A separate reviewer should also check units, rounding, overflow, omitted inputs and where prior volume comes from. The validator checks types, citations and concrete examples. It cannot establish the meaning of cited text, adherence to a previous ID scheme or completeness of coverage. Use `review-spec` against a trusted baseline to compare claims. An [independent agent](decisions/0018-delegated-review.md) can decide which requirements to approve.
+
+The v1 result includes the context digest, provider, proposal and separate critique. Both are drafts. Recordings are caller-supplied and have no authenticated authorship. Live mode starts a separate critic session only after the proposed manifest passes local checks. Both sessions can use the same model and share blind spots.
+
+## Check advice against the original requirements
+
+```sh
+parallax advise --spec examples/fees/spec.json --model examples/fees/correct.json \
+  --id FEE-04 --recorded examples/agents/plan-advice.json
+parallax advise --spec examples/fees/spec.json --model examples/fees/threshold.json \
+  --id FEE-01 --recorded examples/agents/repair-advice.json
+```
+
+A fresh verification fixes the original inputs, outcomes and witness. For a proven or unknown required and approved target, the provider can suggest lemmas, assertions and invariants in prose and propose a case split. Only the case predicates enter the checker. For a confirmed refutation, the provider can explain the failure and propose a replacement model. The verifier replays the original witnesses and checks every claim against the same specification. A plan cannot replace an unresolved original claim.
+
+Read the full `original`, proposed `advice` and deterministic `check` in the v1 output. On provider failure the original results remain available. See [strategy checks](strategy.md) for both stand-alone commands, eligibility rules and exit codes. No command writes a patch. Use [approval records](decisions/0028-approval-records.md) to bind an independent review to a particular model.
+
+## Live subscription use
+
+Install a Codex CLI compatible with [the adapter](../crates/parallax-agents/src/codex.rs). Use `codex login` to sign in through ChatGPT if needed. Check `codex login status` for `Logged in using ChatGPT`. The cloud installation of codex-cli 0.172.0-alpha.2 reported a ChatGPT login. The synthetic live review timed out. A successful end-to-end request remains unverified on this runtime.
+
+Only send text authorized for the provider. Live calls can consume ChatGPT allowance.
+
+- `parallax review examples/fees/rule.txt` sends one selected UTF-8 file for draft findings, ambiguities and boundary cases.
+- For `draft`, replace both recording flags with `--codex`. The author receives numbered context lines. The critic receives those lines and the locally validated proposal.
+- For `advise`, replace the recording flag with `--codex`. One request includes the model, manifest, target ID, outcome and witness if available. Witnesses can include sensitive input and output values.
+
+Parallax checks the login, forces ChatGPT authentication, clears inherited API keys and ignores user configuration for execution. Each request uses stdin and an ephemeral read-only working directory with shell tools, apps, plugins, browsing, web search, memories and nested agents disabled. No Parallax retry or API-key fallback. Authentication, execution and output share a 120-second deadline per request. Selected text or the serialized advice input is capped at 16 KiB. Each response or recording is limited to 64 KiB. The critic additionally receives the validated draft. Provider failures exit 3. Invalid recordings exit 2, and file or size errors exit 3. Service-side retention and correctness remain outside these guarantees.

@@ -13,3 +13,5 @@ serde_json.workspace = true
 tokio.workspace = true
 tempfile.workspace = true
 anyhow.workspace = true
+parallax-engine = { path = "../parallax-engine" }
+sha2.workspace = true

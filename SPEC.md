@@ -39,6 +39,12 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `review-spec --baseline-spec FILE --spec FILE` | Compare against a separately trusted revision. Exit 0 for retained approval, 2 for invalid or changed requirements, 3 for execution failures. Text or JSON, same timeout option. |
 | `impact --spec FILE --before FILE --after FILE` | Compare two fresh runs, optionally using `--after-spec FILE`. Report dependency paths, predictions, actual outcomes and solver query counts. Text by default, `--format json` for diagnostic v1. |
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
+| `approval-identity --spec FILE --model FILE` | Compute exact digests for an independent review. No approval or solver call. Reject invalid pairs with exit 2. |
+| `inspect-rust --spec FILE --source FILE` | Inspect one restricted function, its arithmetic and comparison sites. Exit 2 for an unsupported function or invalid signature. |
+| `draft --context FILE` | Require `--recorded FILE --critique FILE` or explicit `--codex`. Validate an unapproved manifest and contrasting examples. Keep the critique separate. |
+| `advise --spec FILE --model FILE --id ID` | Require `--recorded FILE` or explicit `--codex`. Freeze the original attempt, then check a proposed split or repair. |
+| `check-split --spec FILE --model FILE --plan FILE` | Prove coverage, each feasible case and the complete original manifest. |
+| `check-repair --spec FILE --model FILE --replacement FILE` | Check one changed binding, replay the original violations and reverify all claims. |
 | `review FILE` | Opt-in, draft-only [Codex review](docs/agents.md) through local ChatGPT login. No API fallback. Limit input to 16 KiB, response to 64 KiB and the invocation to 120 seconds. |
 
 The CLI limits each spec and model to 1 MiB. Read failures and size violations return 3. Invalid manifest syntax returns 2 with a diagnostic before a verification report can be constructed. Unsupported models and type errors leave every declared claim unsupported. Invalid CLI arguments use exit 2. `verify`, `compare`, `compose`, `graph` and `induct` apply the strict release decision to their respective targets. The impact diagnostic returns 0 on complete comparisons, including a confirmed regression, 2 on incomplete comparisons and 3 on tool failures or a contradicted prediction. Evidence replay, review, search and trace exits are defined above. Other diagnostic commands return 0 for successful execution, 3 on execution errors.
@@ -60,6 +66,8 @@ The [v1 contract](docs/model-format.md) defines the supported expression languag
 The current engine emits one attempt per manifest entry, with file hashes, model scope, typed interface, exact formulas, solver version, timeout, query times and witness inputs. It trusts file approval flags. Authenticated approval, source locations, compiler metadata, resource accounting and independent proof certificates are outside this milestone.
 
 ### Approval
+
+Optional `verify --approval-record FILE` requires a separately trusted [review record](docs/decisions/0028-approval-records.md) for these exact manifest and model bytes. Check independent reviewer and author handles, rationale, the complete typed manifest and all approval flags before baseline review, cache lookup and solving. Exit 2 if rejected, 3 on file errors. Wrap successful checks and subsequent results under JSON target `approved_model` v1. Even a matching record cannot promote a draft, authenticate authorship or override the original release policy.
 
 **Current trust boundary.** Plain `verify` assumes a trusted v1 manifest. For proposed revisions supply a baseline from a protected source. Compare every ID and its reachable definitions against this baseline. Changes require independent review even when the proposal claims approval, is logically equivalent, or changes only an advisory entry. The caller controls baseline provenance. A guard or assertion witness uses symbolic observations shared by both contracts. Preserve deleted IDs and unresolved comparisons.
 
@@ -140,6 +148,12 @@ Keep three identities distinct. A **claim** binds its reviewed ID, revision, typ
 
 Validate the entire model first. Record feasibility and violation dependencies separately. Trace both branches, conversions, definedness and transitive definitions. Internal node indices are local to a compilation. Neither a matching requirement ID nor a matching SMT suffix establishes identical evidence. Use separate, versioned diagnostics so v1 reports retain their meaning.
 
+### Agent workflow
+
+[Agent diagnostics](docs/agents.md) are JSON v1 with no release authority. Validate citations, nonempty assumptions and exactly one pair of complete, guard-active examples with opposite defined assertion values per draft ID. Reject copied approval. A separate critic reviews coverage, vacuity, boundaries and deviations from intent. Its judgment remains advisory. Recorded inputs are synthetic by default. ChatGPT access is opt-in, with 120 seconds and 64 KiB per response. Limit context and serialized advice input to 16 KiB. The critic also receives the proposal. Use two separate sessions for live drafting and critique, one for advice. Invalid recordings exit 2, provider failures exit 3.
+
+Use fresh model checks and retain every original outcome for [strategy diagnostics](docs/strategy.md). Require 2–16 cases, defined and exhaustive under the original guard, with feasible subgoals that keep the original assertion. A repair needs an approved required violation, replay of each counterexample and a fresh proof of every replacement claim against the same specification bytes. Restrict edits to one binding value. Exit 0 for a checked diagnostic, 1 for a required violation remaining in scope, 2 for invalid or incomplete work and 3 for execution failures or contradictory evidence. Accept `--timeout-ms` on all three solver-backed diagnostics. No provider can set a proof result.
+
 ## 5. Roadmap
 
 0. **Complete.** Replace the old workspace and workflows. See [the reset and migration](docs/milestone-0.md).
@@ -151,6 +165,8 @@ Validate the entire model first. Record feasibility and violation dependencies s
 3. **Implemented for restricted pairs.** Bind separate baseline and candidate Rust files to shared inputs, distinct namespaces and explicit observations. Specify the supported Rust subset and document lowering, evaluation order, panic, overflow and cast semantics before claiming support. Check the five fee requirements on good and faulty pairs. Replay source violations on compiled code. Include an equivalent rewrite, unsupported construct and a second domain such as class-specific resource scheduling.
 4. **Implemented for single calls and acyclic call graphs.** [Composition](docs/decisions/0016-composition.md) checks contract validity and applicability before using the postcondition. Abstract failures leave the run incomplete unless `--refine` rechecks the actual callee with the unchanged caller requirements. Reprove changed callees. Retain caller evidence only where a checked, unchanged contract applies and preconditions hold. Recheck cycles together or mark them unsupported. Add budgeted backend routing only for a measured gap against Z3. Validate any suggested repair against the frozen requirements.
 5. **Implemented for sequential transitions and one- and two-key refunds.** [State verification](docs/decisions/0017-induction.md) checks base and successor obligations for a supplied invariant. Keep history replay finite and diagnostic. The [refund fixture](examples/refunds/README.md) covers one payment, one durable idempotency key and serial atomic requests. Concurrent delivery, crash recovery, settlement services and ledgers are outside this example.
+
+The [proposed integration roadmap](docs/roadmap.md) defines Git, pull request, review, history and evaluation criteria.
 
 The [development checks](docs/development.md) are the CI acceptance gate for milestones 0 and 1. Exercise the release binary against real Z3 and keep live agent calls out of CI.
 
@@ -194,8 +210,8 @@ Keep follow-ups here until each has a reproducible acceptance test. Limit change
 - **Impact scaling.** Measure impact explanations against the [large graph workloads](docs/cache-benchmark.md). Verify stable explanations and bounded memory before adding parallel execution.
 - **Cache investigations.** Investigate simultaneous cold disagreements and cross-store provenance. Require an explicit reconciliation protocol before sharing evidence across machines.
 - **Evidence replay.** Extend the [model diagnostic](docs/decisions/0025-evidence-replay.md) to source and composition wrappers. Require exact regeneration of intermediate inputs, proof identifiers and compiler replay before reporting agreement.
-- **Agent proposals.** Draft typed requirements with source references and independently critique the proposal. Test rejection of a copied approval, examples on both sides of a threshold and deterministic fallback without a provider.
-- **Approval history.** Add an explicit review record tied to the complete reviewed content and reviewer identity. Changing a guard or scope must invalidate that record, even if an approval flag was copied.
+- **Agent integration.** Confirm subscription access on a compatible runtime with the synthetic fee example. Verify author and critic requests separately without API credentials. Test binding recordings to their precise context and enforcing unchanged IDs across drafts before claiming continuity.
+- **Approval history.** Model receipts require trusted distribution. Before accepting remotely supplied approvals, define signer identity, revocation and replay rules. Test aliasing, tampering, expired authority and replaced records.
 
 ## 6. Change control
 
@@ -222,3 +238,5 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0024](docs/decisions/0024-branch-returns.md) | Check nested conditional returns and direct comparisons in Rust. |
 | [0025](docs/decisions/0025-evidence-replay.md) | Validate and rerun saved model queries without trusting report commands. |
 | [0026](docs/decisions/0026-store-coordination.md) | Coordinate Unix proof storage, eviction and quarantine. |
+| [0027](docs/decisions/0027-agent-workflow.md) | Check structured drafts, splits and proposed single-binding repairs. |
+| [0028](docs/decisions/0028-approval-records.md) | Pin independent review to exact manifest and model bytes. |

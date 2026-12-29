@@ -10,7 +10,7 @@ Use a 1 MiB limit per model or specification file to bound local reads of the sm
 
 ## Alternatives and consequences
 
-An automatic agent in the proof loop would couple local checks to network availability, spending and model output. An API-key fallback could change billing without the user's knowledge. Keeping drafts advisory requires human work but leaves CI reproducible. The command-line adapter depends on a compatible Codex executable and login status format. Document the tested version and fail closed.
+An automatic agent in the proof loop would couple local checks to network availability, spending and model output. An API-key fallback could change billing without the user's knowledge. Keeping drafts advisory requires independent review and leaves CI reproducible. [Delegated review](0018-delegated-review.md) and [structured proposals](0027-agent-workflow.md) extend this workflow. The command-line adapter depends on a compatible Codex executable and login status format. Document the tested version and fail closed.
 
 ## Migration and validation
 

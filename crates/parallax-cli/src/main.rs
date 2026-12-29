@@ -8,6 +8,7 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 use parallax_engine::eval::evaluate;
 use tokio::io::AsyncReadExt;
 
+mod agents;
 mod check;
 mod compose;
 mod display;
@@ -52,6 +53,18 @@ enum Format {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Propose and check a case split or repair against a fresh model result.
+    Advise(agents::Advise),
+    /// Compute exact identities for independent review. No approval is granted.
+    ApprovalIdentity(Files),
+    /// Inspect one restricted function offline. JSON diagnostic only.
+    InspectRust(agents::Inspect),
+    /// Validate a formal draft and preserve a separate critique. No approval.
+    Draft(agents::Draft),
+    /// Check case coverage and every original goal. JSON diagnostic only.
+    CheckSplit(agents::Split),
+    /// Replay violations and verify a one-binding model repair. JSON diagnostic only.
+    CheckRepair(agents::Repair),
     /// Prove a supplied invariant at reset and across every modeled event.
     Induct(state::Induct),
     /// Simulate a finite history from reset. Completed traces are diagnostic only.
@@ -117,6 +130,21 @@ async fn read(path: &Path, limit: u64) -> Result<Vec<u8>> {
 
 async fn run(command: Command) -> Result<u8> {
     match command {
+        Command::Advise(args) => return args.run().await,
+        Command::ApprovalIdentity(files) => {
+            let (spec, model) = files.read().await?;
+            match parallax_engine::approval::identity(&spec, &model) {
+                Ok(ids) => println!("{}", serde_json::to_string_pretty(&ids)?),
+                Err(e) => {
+                    eprintln!("parallax: {e}");
+                    return Ok(2);
+                }
+            }
+        }
+        Command::InspectRust(args) => return args.run().await,
+        Command::Draft(args) => return args.run().await,
+        Command::CheckSplit(args) => return args.run().await,
+        Command::CheckRepair(args) => return args.run().await,
         Command::Induct(args) => return args.run().await,
         Command::Trace(args) => return args.run().await,
         Command::Search(args) => return args.run().await,

@@ -62,9 +62,11 @@ async fn private_stdin_isolated_workspace_and_draft_only_result() {
         "--sandbox\nread-only",
         "--ignore-user-config",
         "--ephemeral",
-        "--no-subagents",
+        "--disable\nmulti_agent",
+        "--disable\nmulti_agent_v2",
+        "--disable\nmemories",
         "--disable\nshell_tool",
-        "--web-search\ndisabled",
+        "web_search=\"disabled\"",
         "forced_login_method=\"chatgpt\"",
     ] {
         assert!(args.contains(option), "missing {option}");
@@ -151,4 +153,43 @@ async fn hung_review_expires() {
         .await
         .unwrap_err();
     assert!(err.to_string().contains("timed out"));
+}
+
+#[tokio::test]
+async fn separate_author_and_critic_sessions_do_not_confer_approval() {
+    let context = include_str!("../../../examples/agents/context.txt");
+    let proposal = include_str!("../../../examples/agents/draft.json");
+    let response = serde_json::json!({"document":proposal});
+    let mock = FakeCodex::new(
+        LOGIN,
+        &format!(
+            r#"
+if grep -q 'Independently critique' "$0.input"; then
+    grep -q 'FEE-02' "$0.input"
+    test "$(cat "$0.author")" != "$PWD"
+    echo '{VALID}'
+else
+    pwd > "$0.author"
+    cat "$0.reply"
+fi"#
+        ),
+    );
+    fs::write(mock.binary.with_extension("reply"), response.to_string()).unwrap();
+    let result = workflow::run(context, workflow::Provider::Codex, &mock.binary)
+        .await
+        .unwrap();
+    assert!(!result.proposal.spec.requirements[0].approved);
+    assert_eq!(result.critique.suggestions.boundary_cases, ["equal"]);
+}
+
+#[tokio::test]
+async fn rejected_author_response_stops_before_second_request() {
+    let mock = FakeCodex::new(LOGIN, r#"echo '{"document":"{}"}'"#);
+    assert!(
+        workflow::run("line", workflow::Provider::Codex, &mock.binary)
+            .await
+            .is_err()
+    );
+    assert!(mock.capture("input").contains("Never approve"));
+    assert!(!mock.capture("input").contains("Independently critique"));
 }

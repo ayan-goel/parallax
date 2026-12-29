@@ -2,6 +2,7 @@
 //! from the nested model proof and includes compiled observations.
 
 mod compiler;
+pub mod inspect;
 mod parse;
 mod point;
 pub use point::{replay, Point};

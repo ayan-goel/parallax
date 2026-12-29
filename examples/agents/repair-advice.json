@@ -1,0 +1,92 @@
+{
+  "explanation": "The eligible binding includes equality, so an enterprise payment exactly at the threshold can be discounted. Use strict comparison.",
+  "hints": [
+    "Replay the equality witness. Preserve the first eligible volume one cent above it."
+  ],
+  "plan": null,
+  "replacement": {
+    "version": 1,
+    "bindings": [
+      {
+        "name": "eligible",
+        "value": {
+          "and": [
+            {
+              "ref": "enterprise"
+            },
+            {
+              "lt": [
+                {
+                  "u64": 100000000
+                },
+                {
+                  "ref": "monthly_volume"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "wide_amount",
+        "value": {
+          "wide": {
+            "ref": "amount"
+          }
+        }
+      },
+      {
+        "name": "old_fee",
+        "value": {
+          "narrow": {
+            "div": [
+              {
+                "mul": [
+                  {
+                    "ref": "wide_amount"
+                  },
+                  290
+                ]
+              },
+              10000
+            ]
+          }
+        }
+      },
+      {
+        "name": "reduced_fee",
+        "value": {
+          "narrow": {
+            "div": [
+              {
+                "mul": [
+                  {
+                    "ref": "wide_amount"
+                  },
+                  250
+                ]
+              },
+              10000
+            ]
+          }
+        }
+      },
+      {
+        "name": "new_fee",
+        "value": {
+          "if": [
+            {
+              "ref": "eligible"
+            },
+            {
+              "ref": "reduced_fee"
+            },
+            {
+              "ref": "old_fee"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

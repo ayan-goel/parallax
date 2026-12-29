@@ -320,8 +320,10 @@ name = "parallax-agents"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "parallax-engine",
  "serde",
  "serde_json",
+ "sha2",
  "tempfile",
  "tokio",
 ]

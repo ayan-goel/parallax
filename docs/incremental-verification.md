@@ -46,7 +46,7 @@ Guarded verification returns `reviewed_model` v1 with `exit_code`, `review` and 
 
 Compare old and new manifests before crediting evidence. Show deleted claims, required-to-advisory changes, added assumptions, narrower guards and weaker assertions. Bind approval to both revision and formal content. Recompute release policy whenever approval or required status changes.
 
-On compatible domains, seek an input satisfying the original guard but outside the revised one. Within shared guards, check whether the new assertion can hold while the old one fails. Undefined expressions, incompatible domains and inconclusive checks require visible review. A [drafting or critique agent](agents.md#specification-review-and-future-drafting) can propose examples but cannot approve changes.
+On compatible domains, seek an input satisfying the original guard but outside the revised one. Within shared guards, check whether the new assertion can hold while the old one fails. Undefined expressions, incompatible domains and inconclusive checks require visible review. A [drafting or critique agent](agents.md#draft-and-critique) can propose examples but cannot approve changes.
 
 **Acceptance.** Exclude equality from the preservation requirement. Show a lost case at exactly 100,000,000 cents or explicitly mark the comparison unresolved. The altered claim must not inherit approval or turn the failing revision green by itself.
 

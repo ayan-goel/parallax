@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "FEE-04",
+  "cases": [
+    {"ref": "discount_applies"},
+    {"not": {"ref": "discount_applies"}}
+  ]
+}

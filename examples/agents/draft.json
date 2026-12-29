@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "spec": {
+    "version": 1,
+    "scope": "Synthetic USD fee change for one payment. Amounts are whole cents.",
+    "inputs": [
+      {"name": "amount", "type": "u64"},
+      {"name": "monthly_volume", "type": "u64"},
+      {"name": "enterprise", "type": "bool"}
+    ],
+    "outputs": [
+      {"name": "old_fee", "type": "u64"},
+      {"name": "new_fee", "type": "u64"}
+    ],
+    "definitions": [
+      {"name": "eligible", "value": {"and": [
+        {"ref": "enterprise"},
+        {"lt": [{"u64": 100000000}, {"ref": "monthly_volume"}]}
+      ]}}
+    ],
+    "requirements": [
+      {
+        "id": "FEE-01",
+        "revision": 1,
+        "description": "Preserve the prior fee whenever the discount does not apply.",
+        "required": true,
+        "approved": false,
+        "when": {"not": {"ref": "eligible"}},
+        "assert": {"eq": [{"ref": "new_fee"}, {"ref": "old_fee"}]}
+      },
+      {
+        "id": "FEE-02",
+        "revision": 1,
+        "description": "Charge eligible customers 250 basis points rounded down to cents.",
+        "required": true,
+        "approved": false,
+        "when": {"ref": "eligible"},
+        "assert": {"eq": [{"ref": "new_fee"}, {"div": [{"ref": "amount"}, 40]}]}
+      }
+    ]
+  },
+  "annotations": [
+    {
+      "id": "FEE-01",
+      "source_lines": [2, 9],
+      "assumptions": [
+        "Prior settlements exclude the current payment.",
+        "The old fee is the trusted baseline for preservation."
+      ],
+      "positive": {
+        "inputs": {"amount": "10000", "monthly_volume": "100000000", "enterprise": "true"},
+        "outputs": {"old_fee": "290", "new_fee": "290"}
+      },
+      "negative": {
+        "inputs": {"amount": "10000", "monthly_volume": "100000000", "enterprise": "true"},
+        "outputs": {"old_fee": "290", "new_fee": "250"}
+      }
+    },
+    {
+      "id": "FEE-02",
+      "source_lines": [2, 10],
+      "assumptions": ["The input flag establishes enterprise membership.", "There is no fixed fee."],
+      "positive": {
+        "inputs": {"amount": "10000", "monthly_volume": "100000001", "enterprise": "true"},
+        "outputs": {"old_fee": "290", "new_fee": "250"}
+      },
+      "negative": {
+        "inputs": {"amount": "10000", "monthly_volume": "100000001", "enterprise": "true"},
+        "outputs": {"old_fee": "290", "new_fee": "290"}
+      }
+    }
+  ]
+}

@@ -6,7 +6,7 @@ use tokio::{
     process::Command,
 };
 
-const SCHEMA: &str = r#"{
+pub(super) const SCHEMA: &str = r#"{
   "type": "object",
   "properties": {
     "findings": {"type": "array", "items": {"type": "string"}},
@@ -58,14 +58,14 @@ async fn require_chatgpt(binary: &Path, directory: &Path) -> Result<()> {
     Ok(())
 }
 
-pub(super) async fn run(binary: &Path, prompt: &str) -> Result<Vec<u8>> {
+pub(super) async fn run(binary: &Path, prompt: &str, schema_text: &str) -> Result<Vec<u8>> {
     let directory = tempfile::tempdir().context("create isolated Codex working directory")?;
     require_chatgpt(binary, directory.path()).await?;
 
     // Only the schema lives in the temporary working directory. Keep sensitive
     // rule text off the command line, out of the project and out of error reports.
     let schema = directory.path().join("review.schema.json");
-    std::fs::write(&schema, SCHEMA)?;
+    tokio::fs::write(&schema, schema_text).await?;
     let mut cmd = command(binary, directory.path());
     cmd.args([
         "--no-daemon",
@@ -77,10 +77,8 @@ pub(super) async fn run(binary: &Path, prompt: &str) -> Result<Vec<u8>> {
         "--skip-git-repo-check",
         "--sandbox",
         "read-only",
-        "--no-read-memories",
-        "--no-subagents",
-        "--web-search",
-        "disabled",
+        "-c",
+        "web_search=\"disabled\"",
         "-c",
         "forced_login_method=\"chatgpt\"",
         "-c",
@@ -99,6 +97,8 @@ pub(super) async fn run(binary: &Path, prompt: &str) -> Result<Vec<u8>> {
         "view_image",
         "image_generation",
         "memories",
+        "multi_agent",
+        "multi_agent_v2",
     ] {
         cmd.args(["--disable", feature]);
     }

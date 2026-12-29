@@ -1,0 +1,220 @@
+//! Explicitly selected provider inputs and offline, JSON-only diagnostics.
+
+use std::path::PathBuf;
+
+use anyhow::Result;
+use clap::Args;
+use parallax_agents::workflow::{draft, Provider};
+use parallax_engine::strategy;
+
+use crate::{read, Files, MAX_BYTES};
+
+#[derive(Args)]
+pub(super) struct Inspect {
+    #[arg(long)]
+    spec: PathBuf,
+    #[arg(long)]
+    source: PathBuf,
+}
+
+impl Inspect {
+    pub async fn run(self) -> Result<u8> {
+        let spec = read(&self.spec, MAX_BYTES).await?;
+        let source = read(&self.source, MAX_BYTES).await?;
+        match parallax_rust::inspect::inspect(&spec, &source) {
+            Ok(report) => {
+                println!("{}", serde_json::to_string_pretty(&report)?);
+                Ok(0)
+            }
+            Err(e) => invalid(e),
+        }
+    }
+}
+
+fn invalid(message: impl std::fmt::Display) -> Result<u8> {
+    eprintln!("parallax: {message}");
+    Ok(2)
+}
+
+#[derive(Args)]
+pub(super) struct Draft {
+    /// UTF-8 text including intent, source, documentation or examples, up to 16 KiB.
+    #[arg(long)]
+    context: PathBuf,
+    /// Offline v1 proposal, checked against this context.
+    #[arg(long, requires = "critique", required_unless_present = "codex")]
+    recorded: Option<PathBuf>,
+    /// Independent recorded findings, ambiguities and boundary cases.
+    #[arg(long, requires = "recorded")]
+    critique: Option<PathBuf>,
+    /// Send the context to two Codex sessions. Consumes ChatGPT usage.
+    #[arg(long, conflicts_with_all=["recorded","critique"])]
+    codex: bool,
+}
+
+impl Draft {
+    pub async fn run(self) -> Result<u8> {
+        let context = String::from_utf8(read(&self.context, 16384).await?)?;
+        let result = if let (Some(proposal), Some(critique)) = (self.recorded, self.critique) {
+            let proposal = read(&proposal, 65536).await?;
+            let critique = read(&critique, 65536).await?;
+            match draft(
+                &context,
+                Provider::Recorded {
+                    proposal: &proposal,
+                    critique: &critique,
+                },
+            )
+            .await
+            {
+                Ok(value) => value,
+                Err(e) => return invalid(e),
+            }
+        } else if self.codex {
+            draft(&context, Provider::Codex).await?
+        } else {
+            return invalid("choose recorded inputs or explicitly request Codex");
+        };
+        println!("{}", serde_json::to_string_pretty(&result)?);
+        Ok(0)
+    }
+}
+
+#[derive(Args)]
+pub(super) struct Split {
+    #[command(flatten)]
+    files: Files,
+    /// Proposed Boolean case predicates for a required ID.
+    #[arg(long)]
+    plan: PathBuf,
+    #[arg(long, default_value_t = 5000)]
+    timeout_ms: u64,
+}
+
+impl Split {
+    pub async fn run(self) -> Result<u8> {
+        let (spec, model) = self.files.read().await?;
+        let plan = read(&self.plan, MAX_BYTES).await?;
+        match strategy::split(&spec, &model, &plan, self.timeout_ms).await {
+            Ok(report) => {
+                println!("{}", serde_json::to_string_pretty(&report)?);
+                Ok(report.exit_code)
+            }
+            Err(e) => invalid(e),
+        }
+    }
+}
+
+#[derive(Args)]
+pub(super) struct Repair {
+    #[command(flatten)]
+    files: Files,
+    /// Candidate model containing one changed binding value.
+    #[arg(long)]
+    replacement: PathBuf,
+    #[arg(long, default_value_t = 5000)]
+    timeout_ms: u64,
+}
+
+impl Repair {
+    pub async fn run(self) -> Result<u8> {
+        let (spec, model) = self.files.read().await?;
+        let replacement = read(&self.replacement, MAX_BYTES).await?;
+        match strategy::repair(&spec, &model, &replacement, self.timeout_ms).await {
+            Ok(report) => {
+                println!("{}", serde_json::to_string_pretty(&report)?);
+                Ok(report.exit_code)
+            }
+            Err(e) => invalid(e),
+        }
+    }
+}
+
+#[derive(Args)]
+pub(super) struct Advise {
+    #[command(flatten)]
+    files: Files,
+    /// Approved required claim to target.
+    #[arg(long)]
+    id: String,
+    /// Recorded hints and a proposed case split or single-binding edit.
+    #[arg(long, required_unless_present = "codex")]
+    recorded: Option<PathBuf>,
+    /// Send the model, manifest, target outcome and witness to Codex. Consumes ChatGPT usage.
+    #[arg(long, conflicts_with = "recorded")]
+    codex: bool,
+    #[arg(long, default_value_t = 5000)]
+    timeout_ms: u64,
+}
+
+impl Advise {
+    pub async fn run(self) -> Result<u8> {
+        let (spec, model) = self.files.read().await?;
+        let recording = if let Some(path) = self.recorded {
+            Some(read(&path, 65536).await?)
+        } else if self.codex {
+            None
+        } else {
+            return invalid("select a recording or Codex");
+        };
+        let baseline = match strategy::Baseline::check(&spec, &model, self.timeout_ms).await {
+            Ok(r) => r,
+            Err(e) => return invalid(e),
+        };
+        let original = baseline.report();
+        let mut report = serde_json::json!({
+            "version":1,"target":"advice","release_authority":false,
+            "provider":if self.codex{"codex"}else{"recorded"},
+            "id":self.id,"original":original,"advice":null,"check":null,
+        });
+        let code = if original.exit_code == 3 {
+            3
+        } else {
+            match parallax_agents::advice::propose(
+                &spec,
+                &model,
+                original,
+                &self.id,
+                recording.as_deref(),
+            )
+            .await
+            {
+                Err(e) => {
+                    report["diagnostic"] = e.to_string().into();
+                    if self.codex {
+                        3
+                    } else {
+                        2
+                    }
+                }
+                Ok(advice) => {
+                    report["advice"] = serde_json::to_value(&advice)?;
+                    let check = if let Some(plan) = advice.plan {
+                        baseline
+                            .split(&serde_json::to_vec(&plan)?)
+                            .await
+                            .map(|r| (r.exit_code, serde_json::to_value(r)))
+                    } else {
+                        baseline
+                            .repair(&serde_json::to_vec(&advice.replacement)?)
+                            .await
+                            .map(|r| (r.exit_code, serde_json::to_value(r)))
+                    };
+                    match check {
+                        Ok((code, value)) => {
+                            report["check"] = value?;
+                            code
+                        }
+                        Err(e) => {
+                            report["diagnostic"] = e.into();
+                            2
+                        }
+                    }
+                }
+            }
+        };
+        report["exit_code"] = code.into();
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        Ok(code)
+    }
+}

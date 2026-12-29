@@ -3,7 +3,9 @@
 [The specification](../SPEC.md) owns the requirements, delivery order and acceptance criteria.
 
 - [Architecture](architecture.md) explains component responsibilities and trust boundaries.
-- [Codex review](agents.md) explains authentication, data flow and draft-only results.
+- [Agent workflow](agents.md) covers offline inspection, typed drafts, critique and optional Codex access.
+- [Strategy checks](strategy.md) validate case splits and one-binding repairs.
+- [Product roadmap](roadmap.md) defines proposed acceptance tests for Git and CI integration.
 - [Development](development.md) covers tools, tests and documentation.
 - [Model and report v1](model-format.md) specifies operators, checks and evidence.
 - [Refunds](../examples/refunds/README.md) shows how conservation can hold despite a duplicate credit.
@@ -38,5 +40,7 @@
 | [0024 · Rust branches](decisions/0024-branch-returns.md) | Nested return expressions and lossless scales |
 | [0025 · Evidence replay](decisions/0025-evidence-replay.md) | Input digests, concrete observations and fresh Z3 agreement |
 | [0026 · Store coordination](decisions/0026-store-coordination.md) | Durable quarantine, eviction and process coordination |
+| [0027 · Agent workflow](decisions/0027-agent-workflow.md) | Draft and critique proposals, check case coverage and replay repairs |
+| [0028 · Approval records](decisions/0028-approval-records.md) | Optional exact-file review gate with independent roles |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

@@ -59,6 +59,14 @@ This command sends the selected text to Codex using your local ChatGPT login and
 parallax compare --spec examples/fees/spec.json --base examples/fees/before.rs --candidate examples/fees/after.rs
 ```
 
+**Try the agent workflow offline.** [Inspect a Rust function, review a draft or check a repair](docs/agents.md) using the recorded examples. Run this from the repository root to reproduce the threshold violation and check its proposed fix. The JSON includes both attempts and the concrete witness.
+
+```sh
+parallax advise --spec examples/fees/spec.json --model examples/fees/threshold.json --id FEE-01 --recorded examples/agents/repair-advice.json
+```
+
+For independently reviewed model changes, add [`--approval-record FILE`](docs/decisions/0028-approval-records.md) to `verify`. The record must come from a trusted source. See the [proposed integration roadmap](docs/roadmap.md) for Git and CI acceptance criteria.
+
 **Model reuse.** Verification starts fresh by default. Add [`--cache-dir DIR`](docs/incremental-verification.md#3-reuse-only-validated-evidence) to reuse proven claims from a dedicated [private directory](docs/decisions/0026-store-coordination.md). Add `--fresh` to recheck them. The compiled Rust examples test agreement on selected inputs. A model proof cannot establish that a production program implements the model.
 
 **See what the change affects.** [Impact analysis](docs/incremental-verification.md) runs the full verifier twice. Four claims read the new fee even though only one fails. The fifth checks the old fee independently. Impact is a diagnostic and can exit successfully when the second model fails. Use `verify` for a release decision.

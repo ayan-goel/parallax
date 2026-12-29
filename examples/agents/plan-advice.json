@@ -1,0 +1,21 @@
+{
+  "explanation": "Split on discount eligibility. Both prices must be bounded by the payment.",
+  "hints": [
+    "For nonnegative whole cents the floor preserves ordering. Show first that 250 basis points never exceeds 290."
+  ],
+  "plan": {
+    "version": 1,
+    "id": "FEE-04",
+    "cases": [
+      {
+        "ref": "discount_applies"
+      },
+      {
+        "not": {
+          "ref": "discount_applies"
+        }
+      }
+    ]
+  },
+  "replacement": null
+}

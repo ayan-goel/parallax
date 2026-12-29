@@ -33,6 +33,7 @@ pub mod eval;
 pub mod ir;
 mod smt;
 
+pub mod approval;
 pub mod impact;
 pub mod review;
 mod slice;
@@ -41,5 +42,6 @@ pub mod verify;
 
 pub mod composition;
 
+pub mod strategy;
 pub mod system;
 pub mod trace;

@@ -17,3 +17,5 @@ The user vouches for the local directory, ancestors, machine and writing account
 ## Migration and validation
 
 Uncached runs keep report v1. With `--cache-dir` use [report v2](../model-format.md#report-v2). Existing reports are never imported as cache entries. The local store costs I/O, memory and trust. Keep it optional. Test repeated runs, reversion, edits, malformed entries, tool drift, conflicting evidence and [actual solver calls](../incremental-verification.md#3-reuse-only-validated-evidence).
+
+[Decision 0026](0026-store-coordination.md) extends the store with cross-process locking, quarantine markers and capacity limits.
