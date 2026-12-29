@@ -149,11 +149,15 @@ The [two-key example](examples/ledger/README.md) uses a fixed settled payment, r
 
 Check reset and preservation separately, require feasible business guards and compare histories with an independent implementation. Reproduce bad reset, duplicate credit, wrong selection, cross-key interference, aggregate excess, rejection consuming a key and arithmetic overflow from reset. Keep approval independent of proof outcomes.
 
+### 5B · Settlement delivery
+
+The [settlement fixture](examples/settlement/README.md) models one expected payment. Start unfunded. Only a first matching positive settlement may make funds available. Ignore duplicates, including conflicts. Ignore premature refund requests without consuming keys or scheduling work. A later delivery is a fresh attempt. Once funded, apply the two-key policy. Test both order-sensitive histories and harmless reorderings, delays, conflicting data, the u64 boundary and duplicate settlement after spending. Prove reset, induction, definedness, funding, movement, the shared cap and all rejection paths.
+
 ### Engineering queue
 
 Keep follow-ups here until each has a reproducible acceptance test. Limit changes to one independently verified checkpoint at a time.
 
-- **Stateful systems.** Extend the two-key ledger to settlement events. Check aggregate credits against settled funds, duplicate deliveries, reordered events, and crash boundaries. Require explicit event assumptions and a reproducible trace for each reachable failure.
+- **Stateful systems.** Check crash boundaries between durable intent, credit and completion. Distinguish external idempotency from local storage. Explore bounded histories from reset and minimize reproductions without implying universal coverage. Require explicit event assumptions and a reproducible trace for each reachable failure.
 - **Composition.** Extend the single-call grammar to multiple named calls, reject cycles explicitly and verify transitive invalidation. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
 - **Rust coverage.** Extend branch expressions and track spans per expression. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
 - **Impact scaling.** Benchmark wide and diamond-shaped dependency graphs near the 4,096-node limit. Verify stable explanations and bounded memory before adding parallel execution.
@@ -180,3 +184,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0017](docs/decisions/0017-induction.md) | Generate induction obligations and simulate finite histories. |
 | [0018](docs/decisions/0018-delegated-review.md) | Permit independent agents to approve requirements. |
 | [0019](docs/decisions/0019-ledger.md) | Check a shared refund limit across two durable keys. |
+| [0020](docs/decisions/0020-settlement.md) | Check settlement notifications and refund ordering. |

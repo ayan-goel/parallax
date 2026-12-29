@@ -1,0 +1,16 @@
+{
+  "constants": {"paid": "100"},
+  "events": [
+    {"settlement": "false", "key_b": "true",  "requested": "30"},
+    {"settlement": "true",  "key_b": "false", "requested": "99"},
+    {"settlement": "true",  "key_b": "true",  "requested": "100"},
+    {"settlement": "false", "key_b": "true",  "requested": "30"},
+    {"settlement": "true",  "key_b": "false", "requested": "100"},
+    {"settlement": "false", "key_b": "true",  "requested": "20"},
+    {"settlement": "false", "key_b": "false", "requested": "71"},
+    {"settlement": "true",  "key_b": "true",  "requested": "101"},
+    {"settlement": "false", "key_b": "false", "requested": "70"},
+    {"settlement": "false", "key_b": "true",  "requested": "30"},
+    {"settlement": "true",  "key_b": "true",  "requested": "100"}
+  ]
+}

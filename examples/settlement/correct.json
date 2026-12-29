@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "bindings": [
+    {"name": "initial_balance", "value": {"u64": 0}},
+    {"name": "initial_refunded", "value": {"u64": 0}},
+    {"name": "initial_amount_a", "value": {"u64": 0}},
+    {"name": "initial_amount_b", "value": {"u64": 0}},
+    {"name": "initial_processed_a", "value": {"bool": false}},
+    {"name": "initial_processed_b", "value": {"bool": false}},
+    {"name": "initial_settled", "value": {"bool": false}},
+    {"name": "matches", "value": {"and": [{"lt": [{"u64": 0}, {"ref": "paid"}]}, {"eq": [{"ref": "requested"}, {"ref": "paid"}]}]}},
+    {"name": "fund", "value": {"and": [{"ref": "settlement"}, {"and": [{"ref": "matches"}, {"not": {"ref": "settled"}}]}]}},
+    {"name": "selected_processed", "value": {"if": [{"ref": "key_b"}, {"ref": "processed_b"}, {"ref": "processed_a"}]}},
+    {"name": "payable", "value": {"and": [{"lt": [{"u64": 0}, {"ref": "requested"}]}, {"le": [{"ref": "requested"}, {"ref": "balance"}]}]}},
+    {"name": "apply", "value": {"and": [
+      {"and": [{"not": {"ref": "settlement"}}, {"ref": "settled"}]},
+      {"and": [{"not": {"ref": "selected_processed"}}, {"ref": "payable"}]}
+    ]}},
+    {"name": "credit", "value": {"if": [{"ref": "apply"}, {"ref": "requested"}, {"u64": 0}]}},
+    {"name": "apply_a", "value": {"and": [{"ref": "apply"}, {"not": {"ref": "key_b"}}]}},
+    {"name": "apply_b", "value": {"and": [{"ref": "apply"}, {"ref": "key_b"}]}},
+    {"name": "next_settled", "value": {"or": [{"ref": "settled"}, {"ref": "fund"}]}},
+    {"name": "next_balance", "value": {"if": [{"ref": "fund"}, {"ref": "paid"}, {"sub": [{"ref": "balance"}, {"ref": "credit"}]}]}},
+    {"name": "next_refunded", "value": {"add": [{"ref": "refunded"}, {"ref": "credit"}]}},
+    {"name": "next_amount_a", "value": {"if": [{"ref": "apply_a"}, {"ref": "credit"}, {"ref": "amount_a"}]}},
+    {"name": "next_amount_b", "value": {"if": [{"ref": "apply_b"}, {"ref": "credit"}, {"ref": "amount_b"}]}},
+    {"name": "next_processed_a", "value": {"or": [{"ref": "processed_a"}, {"ref": "apply_a"}]}},
+    {"name": "next_processed_b", "value": {"or": [{"ref": "processed_b"}, {"ref": "apply_b"}]}}
+  ]
+}

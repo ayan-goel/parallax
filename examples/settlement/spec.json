@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "scope": "One expected payment paid in whole cents. Each atomic delivery is a settlement notification or a refund for key A or B. requested is the event amount. Settlement ignores key_b. Serial delivery in any order. No external effects.",
+  "inputs": [
+    {"name": "paid", "type": "u64"},
+    {"name": "balance", "type": "u64"},
+    {"name": "refunded", "type": "u64"},
+    {"name": "amount_a", "type": "u64"},
+    {"name": "amount_b", "type": "u64"},
+    {"name": "processed_a", "type": "bool"},
+    {"name": "processed_b", "type": "bool"},
+    {"name": "settled", "type": "bool"},
+    {"name": "settlement", "type": "bool"},
+    {"name": "key_b", "type": "bool"},
+    {"name": "requested", "type": "u64"}
+  ],
+  "outputs": [
+    {"name": "initial_balance", "type": "u64"},
+    {"name": "initial_refunded", "type": "u64"},
+    {"name": "initial_amount_a", "type": "u64"},
+    {"name": "initial_amount_b", "type": "u64"},
+    {"name": "initial_processed_a", "type": "bool"},
+    {"name": "initial_processed_b", "type": "bool"},
+    {"name": "initial_settled", "type": "bool"},
+    {"name": "credit", "type": "u64"},
+    {"name": "next_balance", "type": "u64"},
+    {"name": "next_refunded", "type": "u64"},
+    {"name": "next_amount_a", "type": "u64"},
+    {"name": "next_amount_b", "type": "u64"},
+    {"name": "next_processed_a", "type": "bool"},
+    {"name": "next_processed_b", "type": "bool"},
+    {"name": "next_settled", "type": "bool"}
+  ],
+  "definitions": [
+    {"name": "invariant", "value": {"and": [
+      {"and": [
+        {"and": [
+          {"or": [{"not": {"ref": "settled"}}, {"lt": [{"u64": 0}, {"ref": "paid"}]}]},
+          {"eq": [
+            {"add": [{"wide": {"ref": "balance"}}, {"wide": {"ref": "refunded"}}]},
+            {"wide": {"if": [{"ref": "settled"}, {"ref": "paid"}, {"u64": 0}]}}
+          ]}
+        ]},
+        {"eq": [
+          {"add": [{"wide": {"ref": "amount_a"}}, {"wide": {"ref": "amount_b"}}]},
+          {"wide": {"ref": "refunded"}}
+        ]}
+      ]},
+      {"and": [
+        {"eq": [{"ref": "processed_a"}, {"lt": [{"u64": 0}, {"ref": "amount_a"}]}]},
+        {"eq": [{"ref": "processed_b"}, {"lt": [{"u64": 0}, {"ref": "amount_b"}]}]}
+      ]}
+    ]}},
+    {"name": "notice", "value": {"and": [{"ref": "invariant"}, {"ref": "settlement"}]}},
+    {"name": "eligible", "value": {"and": [
+      {"not": {"ref": "settled"}},
+      {"and": [{"lt": [{"u64": 0}, {"ref": "paid"}]}, {"eq": [{"ref": "requested"}, {"ref": "paid"}]}]}
+    ]}},
+    {"name": "refund", "value": {"and": [{"ref": "invariant"}, {"not": {"ref": "settlement"}}]}},
+    {"name": "active", "value": {"and": [{"ref": "refund"}, {"ref": "settled"}]}},
+    {"name": "used", "value": {"if": [{"ref": "key_b"}, {"ref": "processed_b"}, {"ref": "processed_a"}]}},
+    {"name": "available", "value": {"and": [{"ref": "active"}, {"not": {"ref": "used"}}]}},
+    {"name": "valid_amount", "value": {"and": [{"lt": [{"u64": 0}, {"ref": "requested"}]}, {"le": [{"ref": "requested"}, {"ref": "balance"}]}]}}
+  ],
+  "requirements": [
+    {
+      "id": "SET-01", "revision": 1, "required": true, "approved": true,
+      "description": "Reset leaves the payment unsettled, with zero funds and two unused keys.",
+      "assert": {"and": [
+        {"and": [
+          {"not": {"ref": "initial_settled"}},
+          {"and": [
+            {"eq": [{"ref": "initial_balance"}, {"u64": 0}]},
+            {"eq": [{"ref": "initial_refunded"}, {"u64": 0}]}
+          ]}
+        ]},
+        {"and": [
+          {"and": [
+            {"eq": [{"ref": "initial_amount_a"}, {"u64": 0}]},
+            {"eq": [{"ref": "initial_amount_b"}, {"u64": 0}]}
+          ]},
+          {"and": [{"not": {"ref": "initial_processed_a"}}, {"not": {"ref": "initial_processed_b"}}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "SET-02", "revision": 1, "required": true, "approved": true,
+      "description": "Only the first matching positive notice funds the ledger. It credits neither key.",
+      "when": {"and": [{"ref": "notice"}, {"ref": "eligible"}]},
+      "assert": {"and": [
+        {"and": [
+          {"and": [{"ref": "next_settled"}, {"eq": [{"ref": "next_balance"}, {"ref": "paid"}]}]},
+          {"and": [{"eq": [{"ref": "credit"}, {"u64": 0}]}, {"eq": [{"ref": "next_refunded"}, {"u64": 0}]}]}
+        ]},
+        {"and": [
+          {"and": [{"eq": [{"ref": "next_amount_a"}, {"u64": 0}]}, {"eq": [{"ref": "next_amount_b"}, {"u64": 0}]}]},
+          {"and": [{"not": {"ref": "next_processed_a"}}, {"not": {"ref": "next_processed_b"}}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "SET-03", "revision": 1, "required": true, "approved": true,
+      "description": "Any duplicate, conflicting or invalid settlement issues no credit and changes no state.",
+      "when": {"and": [{"ref": "notice"}, {"not": {"ref": "eligible"}}]},
+      "assert": {"and": [
+        {"and": [
+          {"and": [{"eq": [{"ref": "credit"}, {"u64": 0}]}, {"eq": [{"ref": "next_balance"}, {"ref": "balance"}]}]},
+          {"and": [
+            {"eq": [{"ref": "next_refunded"}, {"ref": "refunded"}]},
+            {"eq": [{"ref": "next_amount_a"}, {"ref": "amount_a"}]}
+          ]}
+        ]},
+        {"and": [
+          {"and": [
+            {"eq": [{"ref": "next_amount_b"}, {"ref": "amount_b"}]},
+            {"eq": [{"ref": "next_processed_a"}, {"ref": "processed_a"}]}
+          ]},
+          {"and": [
+            {"eq": [{"ref": "next_processed_b"}, {"ref": "processed_b"}]},
+            {"eq": [{"ref": "next_settled"}, {"ref": "settled"}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "SET-04", "revision": 1, "required": true, "approved": true,
+      "description": "Before settlement any refund leaves the entire ledger unchanged and issues no credit.",
+      "when": {"and": [{"ref": "refund"}, {"not": {"ref": "settled"}}]},
+      "assert": {"and": [
+        {"and": [
+          {"and": [{"eq": [{"ref": "credit"}, {"u64": 0}]}, {"eq": [{"ref": "next_balance"}, {"ref": "balance"}]}]},
+          {"and": [
+            {"eq": [{"ref": "next_refunded"}, {"ref": "refunded"}]},
+            {"eq": [{"ref": "next_amount_a"}, {"ref": "amount_a"}]}
+          ]}
+        ]},
+        {"and": [
+          {"and": [
+            {"eq": [{"ref": "next_amount_b"}, {"ref": "amount_b"}]},
+            {"eq": [{"ref": "next_processed_a"}, {"ref": "processed_a"}]}
+          ]},
+          {"and": [
+            {"eq": [{"ref": "next_processed_b"}, {"ref": "processed_b"}]},
+            {"eq": [{"ref": "next_settled"}, {"ref": "settled"}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "SET-05", "revision": 1, "required": true, "approved": true,
+      "description": "A valid request on an unused key credits the requested amount and records it under that key.",
+      "when": {"and": [{"ref": "available"}, {"ref": "valid_amount"}]},
+      "assert": {"and": [
+        {"eq": [{"ref": "credit"}, {"ref": "requested"}]},
+        {"if": [
+          {"ref": "key_b"},
+          {"and": [{"ref": "next_processed_b"}, {"eq": [{"ref": "next_amount_b"}, {"ref": "requested"}]}]},
+          {"and": [{"ref": "next_processed_a"}, {"eq": [{"ref": "next_amount_a"}, {"ref": "requested"}]}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "SET-06", "revision": 1, "required": true, "approved": true,
+      "description": "Any retry of a processed key, including a conflicting amount, issues no credit and leaves all state unchanged.",
+      "when": {"and": [{"ref": "active"}, {"ref": "used"}]},
+      "assert": {"and": [
+        {"and": [
+          {"and": [{"eq": [{"ref": "credit"}, {"u64": 0}]}, {"eq": [{"ref": "next_balance"}, {"ref": "balance"}]}]},
+          {"and": [
+            {"eq": [{"ref": "next_refunded"}, {"ref": "refunded"}]},
+            {"eq": [{"ref": "next_amount_a"}, {"ref": "amount_a"}]}
+          ]}
+        ]},
+        {"and": [
+          {"and": [
+            {"eq": [{"ref": "next_amount_b"}, {"ref": "amount_b"}]},
+            {"eq": [{"ref": "next_processed_a"}, {"ref": "processed_a"}]}
+          ]},
+          {"and": [
+            {"eq": [{"ref": "next_processed_b"}, {"ref": "processed_b"}]},
+            {"eq": [{"ref": "next_settled"}, {"ref": "settled"}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "SET-07", "revision": 1, "required": true, "approved": true,
+      "description": "A zero or excessive request on an unused key issues no credit and preserves the ledger for a later retry.",
+      "when": {"and": [{"ref": "available"}, {"not": {"ref": "valid_amount"}}]},
+      "assert": {"and": [
+        {"and": [
+          {"and": [{"eq": [{"ref": "credit"}, {"u64": 0}]}, {"eq": [{"ref": "next_balance"}, {"ref": "balance"}]}]},
+          {"and": [
+            {"eq": [{"ref": "next_refunded"}, {"ref": "refunded"}]},
+            {"eq": [{"ref": "next_amount_a"}, {"ref": "amount_a"}]}
+          ]}
+        ]},
+        {"and": [
+          {"and": [
+            {"eq": [{"ref": "next_amount_b"}, {"ref": "amount_b"}]},
+            {"eq": [{"ref": "next_processed_a"}, {"ref": "processed_a"}]}
+          ]},
+          {"and": [
+            {"eq": [{"ref": "next_processed_b"}, {"ref": "processed_b"}]},
+            {"eq": [{"ref": "next_settled"}, {"ref": "settled"}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "SET-08", "revision": 1, "required": true, "approved": true,
+      "description": "Every refund preserves the other key's recorded amount and processing status.",
+      "when": {"ref": "refund"},
+      "assert": {"if": [
+        {"ref": "key_b"},
+        {"and": [
+          {"eq": [{"ref": "next_amount_a"}, {"ref": "amount_a"}]},
+          {"eq": [{"ref": "next_processed_a"}, {"ref": "processed_a"}]}
+        ]},
+        {"and": [
+          {"eq": [{"ref": "next_amount_b"}, {"ref": "amount_b"}]},
+          {"eq": [{"ref": "next_processed_b"}, {"ref": "processed_b"}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "SET-09", "revision": 1, "required": true, "approved": true,
+      "description": "Refund requests preserve settlement status and move exactly the issued credit from balance to cumulative refunds.",
+      "when": {"ref": "refund"},
+      "assert": {"and": [
+        {"eq": [{"ref": "next_settled"}, {"ref": "settled"}]},
+        {"and": [
+          {"eq": [
+            {"add": [{"wide": {"ref": "next_balance"}}, {"wide": {"ref": "credit"}}]},
+            {"wide": {"ref": "balance"}}
+          ]},
+          {"eq": [
+            {"add": [{"wide": {"ref": "refunded"}}, {"wide": {"ref": "credit"}}]},
+            {"wide": {"ref": "next_refunded"}}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "SET-10", "revision": 1, "required": true, "approved": true,
+      "description": "Credits across keys sum to the refunded total, never exceed settled funds and leave the difference available.",
+      "when": {"ref": "invariant"},
+      "assert": {"and": [
+        {"le": [{"ref": "next_refunded"}, {"if": [{"ref": "next_settled"}, {"ref": "paid"}, {"u64": 0}]}]},
+        {"and": [
+          {"eq": [
+            {"add": [{"wide": {"ref": "next_balance"}}, {"wide": {"ref": "next_refunded"}}]},
+            {"wide": {"if": [{"ref": "next_settled"}, {"ref": "paid"}, {"u64": 0}]}}
+          ]},
+          {"eq": [
+            {"add": [{"wide": {"ref": "next_amount_a"}}, {"wide": {"ref": "next_amount_b"}}]},
+            {"wide": {"ref": "next_refunded"}}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "SET-11", "revision": 1, "required": true, "approved": true,
+      "description": "Credit and every successor field are defined on all admitted steps.",
+      "when": {"ref": "invariant"},
+      "assert": {"and": [
+        {"and": [
+          {"and": [{"defined": {"ref": "credit"}}, {"defined": {"ref": "next_balance"}}]},
+          {"and": [{"defined": {"ref": "next_refunded"}}, {"defined": {"ref": "next_amount_a"}}]}
+        ]},
+        {"and": [
+          {"and": [{"defined": {"ref": "next_amount_b"}}, {"defined": {"ref": "next_processed_a"}}]},
+          {"and": [{"defined": {"ref": "next_processed_b"}}, {"defined": {"ref": "next_settled"}}]}
+        ]}
+      ]}
+    }
+  ]
+}

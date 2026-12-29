@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "revision": 1,
+  "approved": true,
+  "state": ["balance", "refunded", "amount_a", "amount_b", "processed_a", "processed_b", "settled"],
+  "events": ["settlement", "key_b", "requested"],
+  "invariant": {"and": [
+    {"and": [
+      {"and": [
+        {"or": [{"not": {"ref": "settled"}}, {"lt": [{"u64": 0}, {"ref": "paid"}]}]},
+        {"eq": [
+          {"add": [{"wide": {"ref": "balance"}}, {"wide": {"ref": "refunded"}}]},
+          {"wide": {"if": [{"ref": "settled"}, {"ref": "paid"}, {"u64": 0}]}}
+        ]}
+      ]},
+      {"eq": [
+        {"add": [{"wide": {"ref": "amount_a"}}, {"wide": {"ref": "amount_b"}}]},
+        {"wide": {"ref": "refunded"}}
+      ]}
+    ]},
+    {"and": [
+      {"eq": [{"ref": "processed_a"}, {"lt": [{"u64": 0}, {"ref": "amount_a"}]}]},
+      {"eq": [{"ref": "processed_b"}, {"lt": [{"u64": 0}, {"ref": "amount_b"}]}]}
+    ]}
+  ]}
+}

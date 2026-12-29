@@ -30,5 +30,6 @@
 | [0017 · State invariants](decisions/0017-induction.md) | Supplied invariants and finite histories |
 | [0018 · Delegated review](decisions/0018-delegated-review.md) | Independent agents can approve project requirements |
 | [0019 · Two-key ledger](decisions/0019-ledger.md) | Shared refund cap and durable per-key credits |
+| [0020 · Settlement](decisions/0020-settlement.md) | First matching notification and delivery order |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.
