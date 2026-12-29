@@ -1,0 +1,11 @@
+[
+  {"amount": 10000, "monthly_volume": 100000000, "enterprise": true, "old_fee": 290, "new_fee": 290},
+  {"amount": 10000, "monthly_volume": 100000001, "enterprise": true, "old_fee": 290, "new_fee": 250},
+  {"amount": 10000, "monthly_volume": 100000001, "enterprise": false, "old_fee": 290, "new_fee": 290},
+  {"amount": 39, "monthly_volume": 100000001, "enterprise": true, "old_fee": 1, "new_fee": 0},
+  {"amount": 40, "monthly_volume": 100000001, "enterprise": true, "old_fee": 1, "new_fee": 1},
+  {"amount": 0, "monthly_volume": 100000001, "enterprise": true, "old_fee": 0, "new_fee": 0},
+  {"amount": 10000, "monthly_volume": 99999999, "enterprise": true, "old_fee": 290, "new_fee": 290},
+  {"amount": 18446744073709551615, "monthly_volume": 18446744073709551615, "enterprise": true, "old_fee": 534955578137576996, "new_fee": 461168601842738790},
+  {"amount": 18446744073709551615, "monthly_volume": 18446744073709551615, "enterprise": false, "old_fee": 534955578137576996, "new_fee": 534955578137576996}
+]

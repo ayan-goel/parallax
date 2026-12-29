@@ -27,3 +27,10 @@ pub async fn check_solver() -> Result<String, String> {
     }
     Ok(version)
 }
+
+mod compile;
+pub mod eval;
+pub mod ir;
+mod smt;
+
+pub mod verify;

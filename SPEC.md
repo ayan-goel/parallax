@@ -27,6 +27,12 @@ strict deterministic evaluator. Evidence applies to the model only.
 
 ## 3. Requirements and change semantics
 
+### Model version 1
+
+The [v1 contract](docs/model-format.md) defines the supported expression language and evidence. The engine accepts a separate manifest and computation. Inputs are independent full-width unsigned integers and booleans. Arithmetic is checked after every operation. Branches are lazy, Boolean operators strict. Guards must be feasible and cannot reference implementation outputs. A proof requires a replayed feasibility sample and an unsatisfiable violation query. A concrete replay must confirm any reported violation.
+
+The current engine emits one attempt per manifest entry, with file hashes, model scope, typed interface, exact formulas, solver version, timeout, query times and witness inputs. It trusts file approval flags. Authenticated approval, source locations, compiler metadata, resource accounting and independent proof certificates are outside this milestone.
+
 ### Approval
 
 A versioned manifest must identify each requirement by stable ID and revision, origin and source span, scope, domain, formal expression, assumptions, observed outputs and effects, required or advisory status, and approval state. A reviewed file committed to the repository suffices for the demo.
@@ -105,4 +111,4 @@ Record **integrity checking** of referenced content, **solver replay** of saved 
 
 ## 6. Change control
 
-Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools.
+Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools. [Decision 0009](docs/decisions/0009-model-evidence.md) defines the first financial model and report formats.

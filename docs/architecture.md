@@ -2,7 +2,7 @@
 
 | Package | Responsibility |
 | --- | --- |
-| [vergil-engine](../crates/vergil-engine/) | Pure release policy and the planned typed model, concrete interpreter and Z3 adapter. |
+| [vergil-engine](../crates/vergil-engine/) | Pure release policy and the typed model, concrete interpreter and Z3 adapter. |
 | [vergil-cli](../crates/vergil-cli/) | Local entry point. Commands own file access, presentation and process exit codes. |
 | [vergil-agents](../crates/vergil-agents/) | Optional Codex integration. Model outputs have no release authority. |
 

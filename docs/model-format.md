@@ -1,0 +1,40 @@
+# Financial model format v1
+
+The [fee manifest](../examples/fees/spec.json) and [calculation](../examples/fees/correct.json) form a complete example. Both use JSON objects with integer `version` 1.
+
+## Manifest
+
+Declare a nonblank `scope` and nonempty `inputs` and `outputs` arrays. Each field has a `name` and `type` of `bool`, `u64` or `u128`. Each input ranges independently over its full type. Scope describes the interpretation for reviewers. Only the expressions constrain behavior.
+
+Optional `definitions` use inputs and prior definitions. Each entry in `requirements` has a unique `id`, positive integer `revision`, nonblank `description`, explicit `required` and `approved` booleans, an optional Boolean `when` (default true), and a Boolean `assert`. Only assertions can reference declared outputs. Approval is a reviewed file convention for this demo. Protect changes to the file in review.
+
+## Calculation
+
+An ordered `bindings` array computes outputs by name and type. Bindings in both files have `name` and `value`. Model bindings can use only inputs and earlier model bindings. No shadowing within a namespace, cycles or forward references. Names and IDs use 1–128 ASCII letters, digits, hyphens or underscores. Allow at most 128 requirements and 4,096 compiled nodes across both files.
+
+## Expressions
+
+Each object contains exactly one operator. For example, `{"div":[{"ref":"amount"},40]}` computes a fee rounded down. Numeric JSON literals must preserve integer precision.
+
+| Operator | Operand | Meaning |
+| --- | --- | --- |
+| `ref`, `bool`, `u64` | Name, Boolean, unsigned 64-bit literal respectively | Lookup or constant |
+| `wide`, `narrow` | One u64 or u128 expression respectively | Convert to the other width with range checking |
+| `add`, `sub` | Two same-width numbers in an array | Checked sum or difference |
+| `mul`, `div` | Number and raw u64 literal in an array | Checked product or floor quotient of the original width |
+| `eq`, `lt`, `le` | Two values of the same type in an array | Equality, less than, less than or equal. Only equality accepts booleans. |
+| `not`, `and`, `or` | One Boolean or array of two booleans | Strict Boolean operations |
+| `if` | Array of test and two same-type branches | Evaluate the chosen branch when the test is defined |
+| `defined` | One expression | Boolean indicating a valid result |
+
+Overflow, underflow, division by zero and narrowing out of range are undefined. Undefined values propagate through strict operands. An unused binding has no independent effect. Add explicit definedness requirements for outputs that must always succeed.
+
+## Evidence
+
+The engine keeps one result per manifest entry in order. It first asks for a defined true guard and checks that sample concretely. An infeasible guard leaves the claim unknown. It then asks whether the guard is undefined anywhere or a true guard admits a false or undefined assertion. Only an unsatisfiable second query establishes a proof. Undefined guards or mismatched replays leave that claim unknown. A replayed true guard with a false or undefined assertion confirms a violation.
+
+Report v1 includes the model-only target, SHA-256 of both original byte streams, engine and solver versions, types, scope, per-query timeout, decision and exit code. Each result includes the requirement, outcome, optional reason, queries and any confirmed witness. Shared preparation failures appear in `diagnostic`. Invalid manifest syntax is rejected before a report can be formed. The complete typed program must compile before any query runs.
+
+Concatenate `smt_prefix` with a query's `suffix` and a newline for the input to `z3 -in -smt2`. For `sat` the solver then receives `(get-value (i0 i1 ...))` in input order. The recorded assignment is in this same order. Query times include startup and model retrieval. Times and satisfying assignments can vary by run.
+
+Keep both input files alongside the report. Hashes identify bytes. Re-solving checks the emitted formulas. Witness replay checks one concrete observation. None of these independently checks an unsatisfiability certificate or proves a compiled source file.

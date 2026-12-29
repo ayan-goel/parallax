@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "scope": "Synthetic USD example approvals for rule.txt only. One payment, no fixed fee or external state. Monthly volume counts prior settlements and excludes this payment. All amounts are whole cents.",
+  "inputs": [
+    {"name": "amount", "type": "u64"},
+    {"name": "monthly_volume", "type": "u64"},
+    {"name": "enterprise", "type": "bool"}
+  ],
+  "outputs": [
+    {"name": "old_fee", "type": "u64"},
+    {"name": "new_fee", "type": "u64"}
+  ],
+  "definitions": [
+    {
+      "name": "discount_applies",
+      "value": {"and": [
+        {"ref": "enterprise"},
+        {"not": {"le": [{"ref": "monthly_volume"}, {"u64": 100000000}]}}
+      ]}
+    },
+    {
+      "name": "reference_standard",
+      "value": {"narrow": {"div": [{"mul": [{"wide": {"ref": "amount"}}, 29]}, 1000]}}
+    },
+    {
+      "name": "reference_discount",
+      "value": {"div": [{"ref": "amount"}, 40]}
+    }
+  ],
+  "requirements": [
+    {
+      "id": "FEE-01",
+      "revision": 1,
+      "description": "Preserve every fee outside the approved discount region.",
+      "required": true,
+      "approved": true,
+      "when": {"not": {"ref": "discount_applies"}},
+      "assert": {"eq": [{"ref": "new_fee"}, {"ref": "old_fee"}]}
+    },
+    {
+      "id": "FEE-02",
+      "revision": 1,
+      "description": "Charge eligible merchants 250 basis points rounded down.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "discount_applies"},
+      "assert": {"eq": [{"ref": "new_fee"}, {"ref": "reference_discount"}]}
+    },
+    {
+      "id": "FEE-03",
+      "revision": 1,
+      "description": "The baseline charges 290 basis points rounded down for every payment.",
+      "required": true,
+      "approved": true,
+      "assert": {"eq": [{"ref": "old_fee"}, {"ref": "reference_standard"}]}
+    },
+    {
+      "id": "FEE-04",
+      "revision": 1,
+      "description": "The new fee cannot exceed the payment or the old fee.",
+      "required": true,
+      "approved": true,
+      "assert": {"and": [
+        {"le": [{"ref": "new_fee"}, {"ref": "amount"}]},
+        {"le": [{"ref": "new_fee"}, {"ref": "old_fee"}]}
+      ]}
+    },
+    {
+      "id": "FEE-05",
+      "revision": 1,
+      "description": "Both fee calculations must finish without arithmetic errors.",
+      "required": true,
+      "approved": true,
+      "assert": {"and": [
+        {"defined": {"ref": "old_fee"}},
+        {"defined": {"ref": "new_fee"}}
+      ]}
+    }
+  ]
+}
