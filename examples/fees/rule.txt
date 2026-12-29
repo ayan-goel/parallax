@@ -1,0 +1,5 @@
+Synthetic USD merchant fee change. The old fee is 290 basis points. Reduce it
+to 250 basis points for enterprise customers whose previously settled monthly
+volume strictly exceeds 100,000,000 cents. Preserve all other fees. Round down
+to whole cents, without a fixed fee. Both volume and amount are u64 cents.
+Widen before multiplication. No external state or current payment in volume.

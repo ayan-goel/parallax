@@ -1,0 +1,108 @@
+# Vergil specification
+
+**Source of truth · 2026-12-29 · Milestone 0 complete · Milestone 1 underway**
+
+This document defines what Vergil is intended to guarantee and how we will decide whether it works. The [implementation map](docs/architecture.md) and [current CLI reference](README.md) describe the existing system. Requirements below are targets until their acceptance tests pass.
+
+## 1. Product
+
+Give an engineer two program revisions and an approved description of the intended change. Show which requirements hold, reproduce any demonstrated violation and identify exactly what remains unverified. Keep that evidence attached to revisions so an engineer or coding agent can tell when it becomes stale.
+
+The initial market is financial infrastructure. Begin with deterministic payment, billing and ledger rules because an engineer can specify inputs, arithmetic and observations precisely. The first paired example is a merchant fee. Industry-specific rules belong in reviewed specifications and fixtures. Each language adapter must justify its own semantics.
+
+Three questions share this foundation.
+
+1. **Functional correctness** asks whether one implementation meets a stated property.
+2. **Equivalence** asks whether two implementations preserve selected observations.
+3. **Intentional change** asks whether a difference is authorized, correct where permitted, and absent everywhere else in scope. Lead with this question.
+
+A result covers a particular claim, translation, input domain, environment and assumptions. No general guarantee of program correctness follows. A proof of the wrong requirement can still be valid. Review, tests, fuzzing and simulation remain useful.
+
+## 2. Finance-first reset
+
+The previous contract stack is retired. The current CLI provides `doctor` for Z3 satisfiable and unsatisfiable checks, and `review FILE` for opt-in draft comments through the signed-in Codex CLI. The latter accepts up to 16 KiB, has a 120-second deadline, requires ChatGPT login and has no API fallback. These commands return 0 on successful operation and 3 on execution failure. Neither issues a release verdict. Start with three Rust packages for
+the engine, CLI and optional Codex assistance. Milestone 0 replaces the old
+workspace. Milestone 1 proves explicit typed financial models with Z3 and a
+strict deterministic evaluator. Evidence applies to the model only.
+
+## 3. Requirements and change semantics
+
+### Approval
+
+A versioned manifest must identify each requirement by stable ID and revision, origin and source span, scope, domain, formal expression, assumptions, observed outputs and effects, required or advisory status, and approval state. A reviewed file committed to the repository suffices for the demo.
+
+Track requirement edits separately from implementation edits. Show the old and new claims and examples around important boundaries. Require review when narrowing a domain, strengthening a precondition, weakening a guarantee, expanding permitted changes, deleting a claim or adding assumptions. Check implication when supported. An inconclusive comparison requires visible review.
+
+Models may propose claims, lemmas, examples, splits or repairs. Keep proposals exploratory until independently approved. An agent cannot approve its own revised goal. A proof split must establish that its subgoals jointly imply the original claim and must discharge each required subgoal. Preserve the original goal and every attempt.
+
+### Paired obligations
+
+Let `X` be the declared input domain, `P` the baseline, `Q` the candidate, `D` the approved change region and `R` the required relationship there. Observations include every declared effect and execution error. Quantify over **every** input in `X`.
+
+| Scope | Required relationship |
+| --- | --- |
+| Outside the change | `¬D(x) ⇒ observe(Q,x) = observe(P,x)` |
+| Inside the change | `D(x) ⇒ R(x, observe(P,x), observe(Q,x))` |
+| Throughout the domain | Independently stated candidate invariants hold. Check baseline obligations separately. |
+
+Check that assumptions are consistent and relevant regions feasible. A vacuous result cannot silently discharge an intended case. Preserve both versions' input, output and error semantics. Reject unmodeled behavior with a source location.
+
+### Reference case
+
+One USD transaction uses unsigned 64-bit cents and prior settled monthly volume, plus an enterprise flag. No fixed fee or external state. The old rate is 290 basis points. Exactly when enterprise is true and volume exceeds 100,000,000 cents, use 250. Widen to unsigned 128-bit before multiplying, divide by 10,000 rounding down and return unsigned 64-bit cents.
+
+| ID | Approved target for the demo |
+| --- | --- |
+| FEE-01 | Preserve the old fee outside the change region. |
+| FEE-02 | Inside it, return floor(amount × 250 / 10,000). |
+| FEE-03 | Independently check the old fee against floor(amount × 290 / 10,000) everywhere. Distinguish a faulty baseline. |
+| FEE-04 | The new fee never exceeds the amount or the old fee. Equality is allowed. |
+| FEE-05 | Both versions terminate without overflow, invalid arithmetic or panic under the modeled semantics. |
+
+The [fixture design](docs/fees.md) specifies golden examples, mutations, translation checks and the proposed command. Keep the reference independent of the candidate.
+
+## 4. Evidence and release policy
+
+Start from the full manifest. Associate attempts with the exact requirement revision, encoding and assumptions. Several candidate attempts may address one requirement. A successful attempt for one ID gives no credit to another. Distinguish requirements, generated obligations and attempts in reports.
+
+| Outcome | Meaning | Strict treatment |
+| --- | --- | --- |
+| Proven | Established throughout the declared domain under recorded semantics | Satisfies this obligation |
+| Bounded | Additional exploration or execution limit | Incomplete for a broader claim |
+| Refuted | Validated witness violating the claim | Required violation |
+| Unknown | Timeout, inconclusive result, unconfirmed witness or unresolved analysis | Incomplete |
+| Unsupported | Unsupported code or property semantics | Incomplete with location |
+| Not run | Missing, disabled, skipped or out of budget | Incomplete with reason |
+| Infrastructure error | Dependency failure, tool crash or malformed response | Execution failure |
+
+Exhausting the full declared machine integer domain can prove a claim about that domain. Sampling values, reducing a range for convenience or unrolling a general loop introduces further limits. Always display bounds and assumptions.
+
+**Strict exit policy**, evaluated in the order shown. See the current CLI reference for existing behavior.
+
+| Priority and code | Condition |
+| --- | --- |
+| 3 | Infrastructure failure or inconsistent definitive evidence for the same claim and semantics |
+| 1 | At least one approved required claim has a confirmed violation |
+| 2 | No required claims, missing approval, incomplete coverage or unresolved required work |
+| 0 | A nonempty approved required set is completely proven with no higher-priority condition |
+
+Preserve every outcome for mixed runs. A valid alternative proof of the identical claim can resolve an inconclusive attempt. Keep advisory results visible and separate from required coverage. Treat contradictory definitive evidence as an investigation. Never convert unsupported analysis into test-only success. Use one deterministic evaluator across text, JSON, CI and agent integrations. Keep non-verifying commands such as listing applicable checks separate.
+
+### Evidence contract
+
+Bind every result to source and spec identities, relevant spans, build flags, compiler and frontend versions, environment, dependencies, assumptions, bounds, solver version and settings, exact query or proof reference, elapsed time and resource usage. Retain witnesses and reproduction commands. Show the overall decision first, then failing or open IDs, inputs and observations, scope and replay instructions. Version the machine-readable artifact.
+
+Record **integrity checking** of referenced content, **solver replay** of saved queries and **independent certificate checking** separately. Hashes establish identity. Replaying the same encoding leaves translation correctness in the trusted base. Spell out trusted components and missing evidence for each backend.
+
+## 5. Roadmap
+
+0. Replace the old workspace and workflows. See [the reset and migration](docs/milestone-0.md).
+1. Build typed mathematical models, concrete evaluation, Z3 queries, witness validation and strict decisions. Introduce opt-in local Codex support.
+2. Add agent-generated specifications, independent critique and explicit human approval.
+3. Verify paired Rust sources and replay the fee counterexample on compiled code.
+4. Automate proof refinement, diagnosis and repair with checked evidence.
+5. Model refunds, settlement, ledgers and transaction invariants.
+
+## 6. Change control
+
+Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools.
