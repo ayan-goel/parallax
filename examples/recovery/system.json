@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "revision": 1,
+  "approved": true,
+  "state": ["intent", "issued", "done", "ack"],
+  "events": ["action"],
+  "invariant": {"and": [
+    {"and": [
+      {"or": [{"not": {"ref": "done"}}, {"ref": "issued"}]},
+      {"or": [{"not": {"ref": "issued"}}, {"ref": "intent"}]}
+    ]},
+    {"and": [
+      {"or": [{"not": {"ref": "intent"}}, {"lt": [{"u64": 0}, {"ref": "amount"}]}]},
+      {"or": [
+        {"not": {"ref": "ack"}},
+        {"and": [{"ref": "issued"}, {"not": {"ref": "done"}}]}
+      ]}
+    ]}
+  ]}
+}

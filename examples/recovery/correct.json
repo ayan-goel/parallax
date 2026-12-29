@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "bindings": [
+    {"name": "initial_intent", "value": {"bool": false}},
+    {"name": "initial_issued", "value": {"bool": false}},
+    {"name": "initial_done", "value": {"bool": false}},
+    {"name": "initial_ack", "value": {"bool": false}},
+    {"name": "persist", "value": {"and": [
+      {"eq": [{"ref": "action"}, {"u64": 0}]},
+      {"lt": [{"u64": 0}, {"ref": "amount"}]}
+    ]}},
+    {"name": "send", "value": {"and": [
+      {"eq": [{"ref": "action"}, {"u64": 1}]},
+      {"and": [{"ref": "intent"}, {"not": {"ref": "done"}}]}
+    ]}},
+    {"name": "complete", "value": {"and": [{"eq": [{"ref": "action"}, {"u64": 2}]}, {"ref": "ack"}]}},
+    {"name": "crash", "value": {"eq": [{"ref": "action"}, {"u64": 3}]}},
+    {"name": "credit", "value": {"if": [
+      {"and": [{"ref": "send"}, {"not": {"ref": "issued"}}]},
+      {"ref": "amount"}, {"u64": 0}
+    ]}},
+    {"name": "next_intent", "value": {"or": [{"ref": "intent"}, {"ref": "persist"}]}},
+    {"name": "next_issued", "value": {"or": [{"ref": "issued"}, {"ref": "send"}]}},
+    {"name": "next_done", "value": {"or": [{"ref": "done"}, {"ref": "complete"}]}},
+    {"name": "next_ack", "value": {"if": [
+      {"or": [{"ref": "crash"}, {"ref": "complete"}]},
+      {"bool": false},
+      {"or": [{"ref": "ack"}, {"ref": "send"}]}
+    ]}}
+  ]
+}

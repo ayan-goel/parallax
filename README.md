@@ -83,4 +83,6 @@ The [capacity example](examples/capacity/) checks a scheduler policy through the
 
 The [two-key ledger](examples/ledger/README.md) checks two independent refund keys against one balance. Replay a conflicting retry and an over-budget request followed by a corrected amount. The [settlement example](examples/settlement/README.md) adds early refunds, delayed funding and duplicate notifications.
 
+The [recovery example](examples/recovery/README.md) interrupts processing after a credit. It shows how retrying can pay twice when the provider lacks durable deduplication.
+
 [Specification](SPEC.md) · [Engineering guide](docs/README.md) · [Contributing](AGENTS.md) · [Apache-2.0](LICENSE-APACHE)

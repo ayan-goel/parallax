@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "scope": "One stable payment key with a fixed whole-cent amount. Atomic serial events. Local intent and completion and the provider's issued receipt are durable. Only the acknowledgement is volatile. A zero amount is rejected. No delivery or eventual completion guarantee.",
+  "inputs": [
+    {"name": "amount", "type": "u64"},
+    {"name": "intent", "type": "bool"},
+    {"name": "issued", "type": "bool"},
+    {"name": "done", "type": "bool"},
+    {"name": "ack", "type": "bool"},
+    {"name": "action", "type": "u64"}
+  ],
+  "outputs": [
+    {"name": "initial_intent", "type": "bool"},
+    {"name": "initial_issued", "type": "bool"},
+    {"name": "initial_done", "type": "bool"},
+    {"name": "initial_ack", "type": "bool"},
+    {"name": "credit", "type": "u64"},
+    {"name": "next_intent", "type": "bool"},
+    {"name": "next_issued", "type": "bool"},
+    {"name": "next_done", "type": "bool"},
+    {"name": "next_ack", "type": "bool"}
+  ],
+  "definitions": [
+    {"name": "invariant", "value": {"and": [
+      {"and": [
+        {"or": [{"not": {"ref": "done"}}, {"ref": "issued"}]},
+        {"or": [{"not": {"ref": "issued"}}, {"ref": "intent"}]}
+      ]},
+      {"and": [
+        {"or": [{"not": {"ref": "intent"}}, {"lt": [{"u64": 0}, {"ref": "amount"}]}]},
+        {"or": [
+          {"not": {"ref": "ack"}},
+          {"and": [{"ref": "issued"}, {"not": {"ref": "done"}}]}
+        ]}
+      ]}
+    ]}},
+    {"name": "record", "value": {"and": [
+      {"eq": [{"ref": "action"}, {"u64": 0}]},
+      {"lt": [{"u64": 0}, {"ref": "amount"}]}
+    ]}},
+    {"name": "dispatch", "value": {"and": [
+      {"eq": [{"ref": "action"}, {"u64": 1}]},
+      {"and": [{"ref": "intent"}, {"not": {"ref": "done"}}]}
+    ]}},
+    {"name": "finish", "value": {"and": [
+      {"eq": [{"ref": "action"}, {"u64": 2}]},
+      {"ref": "ack"}
+    ]}},
+    {"name": "interrupt", "value": {"eq": [{"ref": "action"}, {"u64": 3}]}},
+    {"name": "enabled", "value": {"or": [
+      {"or": [{"ref": "record"}, {"ref": "dispatch"}]},
+      {"or": [{"ref": "finish"}, {"ref": "interrupt"}]}
+    ]}}
+  ],
+  "requirements": [
+    {
+      "id": "REC-01", "revision": 1, "required": true, "approved": true,
+      "description": "Reset starts with no intent, payment, completion or acknowledgement.",
+      "assert": {"and": [
+        {"and": [{"not": {"ref": "initial_intent"}}, {"not": {"ref": "initial_issued"}}]},
+        {"and": [{"not": {"ref": "initial_done"}}, {"not": {"ref": "initial_ack"}}]}
+      ]}
+    },
+    {
+      "id": "REC-02", "revision": 1, "required": true, "approved": true,
+      "description": "Recording a positive amount persists intent without paying or changing any other field.",
+      "when": {"and": [{"ref": "invariant"}, {"ref": "record"}]},
+      "assert": {"and": [
+        {"and": [{"ref": "next_intent"}, {"eq": [{"ref": "credit"}, {"u64": 0}]}]},
+        {"and": [
+          {"eq": [{"ref": "next_issued"}, {"ref": "issued"}]},
+          {"and": [
+            {"eq": [{"ref": "next_done"}, {"ref": "done"}]},
+            {"eq": [{"ref": "next_ack"}, {"ref": "ack"}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "REC-03", "revision": 1, "required": true, "approved": true,
+      "description": "The first dispatch with pending intent pays the exact amount, records issuance and returns an acknowledgement.",
+      "when": {"and": [
+        {"ref": "invariant"},
+        {"and": [{"ref": "dispatch"}, {"not": {"ref": "issued"}}]}
+      ]},
+      "assert": {"and": [
+        {"eq": [{"ref": "credit"}, {"ref": "amount"}]},
+        {"and": [
+          {"and": [{"ref": "next_intent"}, {"ref": "next_issued"}]},
+          {"and": [{"not": {"ref": "next_done"}}, {"ref": "next_ack"}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "REC-04", "revision": 1, "required": true, "approved": true,
+      "description": "A repeated dispatch, even after loss of the acknowledgement, restores it without a second credit.",
+      "when": {"and": [
+        {"ref": "invariant"},
+        {"and": [{"ref": "dispatch"}, {"ref": "issued"}]}
+      ]},
+      "assert": {"and": [
+        {"eq": [{"ref": "credit"}, {"u64": 0}]},
+        {"and": [
+          {"and": [{"ref": "next_intent"}, {"ref": "next_issued"}]},
+          {"and": [{"not": {"ref": "next_done"}}, {"ref": "next_ack"}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "REC-05", "revision": 1, "required": true, "approved": true,
+      "description": "Completion consumes the acknowledgement and persists completion without another credit.",
+      "when": {"and": [{"ref": "invariant"}, {"ref": "finish"}]},
+      "assert": {"and": [
+        {"eq": [{"ref": "credit"}, {"u64": 0}]},
+        {"and": [
+          {"and": [{"ref": "next_intent"}, {"ref": "next_issued"}]},
+          {"and": [{"ref": "next_done"}, {"not": {"ref": "next_ack"}}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "REC-06", "revision": 1, "required": true, "approved": true,
+      "description": "A crash clears only the acknowledgement and issues no credit.",
+      "when": {"and": [{"ref": "invariant"}, {"ref": "interrupt"}]},
+      "assert": {"and": [
+        {"and": [{"not": {"ref": "next_ack"}}, {"eq": [{"ref": "credit"}, {"u64": 0}]}]},
+        {"and": [
+          {"eq": [{"ref": "next_intent"}, {"ref": "intent"}]},
+          {"and": [
+            {"eq": [{"ref": "next_issued"}, {"ref": "issued"}]},
+            {"eq": [{"ref": "next_done"}, {"ref": "done"}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "REC-07", "revision": 1, "required": true, "approved": true,
+      "description": "Disabled and unknown actions preserve every field and never pay.",
+      "when": {"and": [{"ref": "invariant"}, {"not": {"ref": "enabled"}}]},
+      "assert": {"and": [
+        {"eq": [{"ref": "credit"}, {"u64": 0}]},
+        {"and": [
+          {"and": [
+            {"eq": [{"ref": "next_intent"}, {"ref": "intent"}]},
+            {"eq": [{"ref": "next_issued"}, {"ref": "issued"}]}
+          ]},
+          {"and": [
+            {"eq": [{"ref": "next_done"}, {"ref": "done"}]},
+            {"eq": [{"ref": "next_ack"}, {"ref": "ack"}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "REC-08", "revision": 1, "required": true, "approved": true,
+      "description": "Every step from an admitted state defines the credit and all successor fields.",
+      "when": {"ref": "invariant"},
+      "assert": {"and": [
+        {"defined": {"ref": "credit"}},
+        {"and": [
+          {"and": [{"defined": {"ref": "next_intent"}}, {"defined": {"ref": "next_issued"}}]},
+          {"and": [{"defined": {"ref": "next_done"}}, {"defined": {"ref": "next_ack"}}]}
+        ]}
+      ]}
+    }
+  ]
+}
