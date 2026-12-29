@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "scope": "One unconditional allocation from a positive allowance derived from a request.",
+  "inputs": [{"name": "request", "type": "u64"}],
+  "arguments": [
+    {"name": "allowance", "value": {"add": [{"div": [{"ref": "request"}, 2]}, {"u64": 1}]}}
+  ],
+  "outputs": [{"name": "remaining", "type": "u64"}],
+  "bindings": [
+    {"name": "remaining", "value": {"sub": [{"ref": "allowance"}, {"ref": "granted"}]}}
+  ],
+  "requirements": [
+    {
+      "id": "BUDGET",
+      "revision": 1,
+      "description": "Subtracting the grant never underflows.",
+      "required": true,
+      "approved": true,
+      "assert": {"defined": {"ref": "remaining"}}
+    }
+  ]
+}

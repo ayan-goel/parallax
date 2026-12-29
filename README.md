@@ -77,6 +77,6 @@ parallax verify --baseline-spec examples/fees/spec.json \
 
 Use [`review-spec`](docs/incremental-verification.md#2-review-the-requirements-themselves) to inspect the difference separately. Plain `verify` assumes its manifest is already trusted.
 
-The [capacity example](examples/capacity/) checks a scheduler policy through the same Rust frontend. Checked module contracts and stateful examples come next.
+The [capacity example](examples/capacity/) checks a scheduler policy through the same Rust frontend. [Checked contracts](docs/decisions/0016-composition.md) let Parallax reuse a caller proof across a helper refactor after rechecking the helper and its arguments. Use `parallax compose --help` for options.
 
 [Specification](SPEC.md) · [Engineering guide](docs/README.md) · [Contributing](AGENTS.md) · [Apache-2.0](LICENSE-APACHE)

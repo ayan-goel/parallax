@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "bindings": [
+    {"name": "granted", "value": {"add": [{"ref": "allowance"}, {"u64": 1}]}}
+  ]
+}

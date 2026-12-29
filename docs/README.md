@@ -25,5 +25,6 @@
 | [0013 · Specification approval](decisions/0013-review.md) | Accepted comparison and trusted baseline gate |
 | [0014 · Local proof reuse](decisions/0014-local-reuse.md) | Opt-in, private storage and report v2 |
 | [0015 · Restricted Rust](decisions/0015-restricted-rust.md) | Accepted paired source grammar and compiled replay |
+| [0016 · Composition](decisions/0016-composition.md) | One modeled call, prerequisite checks and optional refinement |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

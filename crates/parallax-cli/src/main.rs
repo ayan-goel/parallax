@@ -9,6 +9,7 @@ use parallax_engine::eval::evaluate;
 use tokio::io::AsyncReadExt;
 
 mod check;
+mod compose;
 mod display;
 mod impact;
 mod review;
@@ -47,6 +48,8 @@ enum Format {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Check one call via an approved contract and prove the caller's guarantees.
+    Compose(compose::Compose),
     /// Verify two restricted Rust functions and compile validated replay samples.
     Compare(source::Compare),
     /// Reproduce one input on a restricted Rust pair without Z3.
@@ -100,6 +103,7 @@ async fn read(path: &Path, limit: u64) -> Result<Vec<u8>> {
 
 async fn run(command: Command) -> Result<u8> {
     match command {
+        Command::Compose(args) => return args.run().await,
         Command::Compare(args) => return args.run().await,
         Command::Replay(args) => return args.run().await,
         Command::Impact(args) => return args.run().await,

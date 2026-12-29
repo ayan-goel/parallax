@@ -38,3 +38,5 @@ pub mod review;
 mod slice;
 mod store;
 pub mod verify;
+
+pub mod composition;

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "GRANT",
+  "revision": 2,
+  "scope": "Synthetic allocator. Each total call receives a positive allowance in units.",
+  "approved": true,
+  "inputs": [{"name": "allowance", "type": "u64"}],
+  "result": {"name": "granted", "type": "u64"},
+  "requires": {"lt": [{"u64": 0}, {"ref": "allowance"}]},
+  "ensures": {"eq": [{"ref": "granted"}, {"ref": "allowance"}]}
+}

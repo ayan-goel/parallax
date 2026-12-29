@@ -20,6 +20,10 @@ The engine has no dependency on the agent crate. Every decision starts with a co
 
 The default encoder emits one shared prefix. Every run validates the full model. Without a cache the verifier recomputes all claims. The [impact diagnostic](incremental-verification.md) uses resolved, typed dependencies to explain why evidence would expire. Its predictions have no role in the release decision. The [opt-in cache](decisions/0014-local-reuse.md) uses the same dependency graph and a separate deterministic SMT slice per claim. The full evaluator checks any reused feasibility sample. The default [v1 evidence contract](model-format.md#evidence) is unchanged.
 
+## Checked calls
+
+[Composition](decisions/0016-composition.md) builds separate v1 models for the implementation, its use at a call site and the caller under the approved postcondition. Optional inlining refines an abstract failure without changing the original caller claims. These are model-level checks. The Rust frontend does not translate calls between functions.
+
 ## Agent boundaries
 
 Code understanding identifies the relevant definitions. A specification agent proposes formal claims, then a separate critic challenges assumptions and boundaries. A human reviews the resulting contract. A proof agent can propose lemmas or decompositions, provided the engine checks their implication and discharges all subgoals. A diagnosis agent can suggest repairs and request another run against the unchanged approved specification.
