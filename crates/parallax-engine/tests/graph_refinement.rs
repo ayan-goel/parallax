@@ -65,7 +65,7 @@ fn keys(graph: &GraphReport) -> Vec<&str> {
 #[tokio::test]
 async fn a_weaker_contract_requires_new_abstract_checks_and_fresh_refinement() {
     let store = tempfile::tempdir().unwrap();
-    let dir = store.path();
+    let dir = &store.path().join("proofs");
     let original = compare(dir, PAYMENT, 0).await;
     assert_eq!(original.decision, Decision::Pass);
 
@@ -116,7 +116,7 @@ async fn a_weaker_contract_requires_new_abstract_checks_and_fresh_refinement() {
 #[tokio::test]
 async fn widening_the_sum_result_requires_explicit_conversion_and_new_proofs() {
     let store = tempfile::tempdir().unwrap();
-    let dir = store.path();
+    let dir = &store.path().join("proofs");
     let original = compare(dir, PAYMENT, 0).await;
     let mut graph: Value = serde_json::from_slice(PAYMENT).unwrap();
     let sum = &mut graph["calls"][0];
