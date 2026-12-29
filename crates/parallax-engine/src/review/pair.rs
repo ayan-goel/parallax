@@ -132,7 +132,7 @@ impl Pair {
         for node in &after.program.nodes[shared..] {
             nodes.push(Node {
                 ty: node.ty,
-                op: remap(node.op, map),
+                op: crate::slice::map_operands(node.op, map),
             });
         }
         let revised_goals = after
@@ -157,26 +157,5 @@ impl Pair {
             input_count,
             revised_goals,
         })
-    }
-}
-
-fn remap(op: Op, id: impl Fn(usize) -> usize) -> Op {
-    use Op::*;
-    match op {
-        Input(_) | Bool(_) | U64(_) => op,
-        Wide(a) => Wide(id(a)),
-        Narrow(a) => Narrow(id(a)),
-        Defined(a) => Defined(id(a)),
-        Not(a) => Not(id(a)),
-        And(a, b) => And(id(a), id(b)),
-        Or(a, b) => Or(id(a), id(b)),
-        Eq(a, b) => Eq(id(a), id(b)),
-        Lt(a, b) => Lt(id(a), id(b)),
-        Le(a, b) => Le(id(a), id(b)),
-        Add(a, b) => Add(id(a), id(b)),
-        Sub(a, b) => Sub(id(a), id(b)),
-        Mul(a, k) => Mul(id(a), k),
-        Div(a, k) => Div(id(a), k),
-        If(a, b, c) => If(id(a), id(b), id(c)),
     }
 }

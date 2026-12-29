@@ -23,5 +23,6 @@
 | [0011 · Parallax and continuous verification](decisions/0011-parallax.md) | Accepted name, scope and milestone order |
 | [0012 · Impact diagnostics](decisions/0012-impact.md) | Accepted fresh comparison and diagnostic v1 |
 | [0013 · Specification approval](decisions/0013-review.md) | Accepted comparison and trusted baseline gate |
+| [0014 · Local proof reuse](decisions/0014-local-reuse.md) | Opt-in, private storage and report v2 |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

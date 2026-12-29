@@ -1,5 +1,8 @@
 //! Verify each manifest entry independently, retaining the exact solver obligations.
 
+mod cache;
+pub use cache::{CacheOptions, CacheRecord, CacheSummary};
+
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
@@ -31,6 +34,8 @@ pub struct Report {
     pub diagnostic: Option<String>,
     pub results: Vec<Finding>,
     pub smt_prefix: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache: Option<CacheSummary>,
 }
 
 #[derive(Debug, Serialize)]
@@ -41,6 +46,8 @@ pub struct Finding {
     pub reason: Option<String>,
     pub witness: Option<Evaluation>,
     pub queries: Vec<Query>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache: Option<CacheRecord>,
 }
 
 #[derive(Debug, Serialize)]
@@ -63,6 +70,7 @@ struct Session<'a> {
 #[derive(Default)]
 struct Evidence {
     queries: Vec<Query>,
+    cache: Option<CacheRecord>,
     witness: Option<Evaluation>,
 }
 
@@ -73,9 +81,8 @@ impl Session<'_> {
         &self,
         evidence: &mut Evidence,
         purpose: &'static str,
-        predicate: String,
+        suffix: String,
     ) -> Result<Option<Evaluation>, Failure> {
-        let suffix = format!("(assert {predicate})\n(check-sat)");
         let query = format!("{}{suffix}", self.prefix);
         let start = Instant::now();
         let answer = solver::solve(&query, self.spec.inputs.len(), self.timeout).await;
@@ -115,16 +122,11 @@ impl Session<'_> {
         goal: Goal,
         evidence: &mut Evidence,
     ) -> Result<Outcome, Failure> {
-        let Goal {
-            when: w,
-            assertion: a,
-        } = goal;
+        let [feasibility, violation] = obligations(goal);
         // A false guard would make any implication trivially true. Require a
         // concrete member of the intended region before accepting a proof.
-        let sample = self
-            .query(evidence, "feasibility", format!("(and ok{w} v{w})"))
-            .await?;
-        match sample {
+        let sample = self.query(evidence, "feasibility", feasibility).await?;
+        let sample = match sample {
             None => {
                 return Err((
                     Outcome::Unknown,
@@ -134,13 +136,22 @@ impl Session<'_> {
             Some(point) if point.checks[id].when != Some(true) => {
                 return Err((Outcome::Unknown, "guard witness did not replay".into()))
             }
-            Some(_) => {}
-        }
+            Some(point) => point,
+        };
 
         // Undefined guards cannot silently shrink the domain. Undefined assertions
         // inside it violate the requirement, including checked arithmetic failures.
-        let violation = format!("(or (not ok{w}) (and v{w} (or (not ok{a}) (not v{a}))))");
+
         let Some(point) = self.query(evidence, "violation", violation).await? else {
+            // A feasible input is also an independent concrete check. Never
+            // accept UNSAT if that same sample already falsifies this guarantee.
+            if sample.checks[id].assertion != Some(true) {
+                evidence.witness = Some(sample);
+                return Err((
+                    Outcome::InfrastructureError,
+                    "solver proof contradicted by feasibility replay".into(),
+                ));
+            }
             return Ok(Outcome::Proven);
         };
         let check = &point.checks[id];
@@ -159,6 +170,17 @@ impl Session<'_> {
     }
 }
 
+fn obligations(goal: Goal) -> [String; 2] {
+    let Goal {
+        when: w,
+        assertion: a,
+    } = goal;
+    [
+        format!("(assert (and ok{w} v{w}))\n(check-sat)"),
+        format!("(assert (or (not ok{w}) (and v{w} (or (not ok{a}) (not v{a})))))\n(check-sat)"),
+    ]
+}
+
 /// Parse the exact bytes bound into the report. A malformed manifest cannot
 /// identify its claims reliably and is rejected before creating a report.
 pub async fn verify(
@@ -166,11 +188,35 @@ pub async fn verify(
     model_bytes: &[u8],
     timeout_ms: u64,
 ) -> Result<Report, String> {
+    run(spec_bytes, model_bytes, timeout_ms, None).await
+}
+
+/// Opt-in report v2 uses isolated obligations. A regular verify run stays v1.
+pub async fn verify_cached(
+    spec_bytes: &[u8],
+    model_bytes: &[u8],
+    timeout_ms: u64,
+    options: CacheOptions<'_>,
+) -> Result<Report, String> {
+    run(spec_bytes, model_bytes, timeout_ms, Some(options)).await
+}
+
+async fn run(
+    spec_bytes: &[u8],
+    model_bytes: &[u8],
+    timeout_ms: u64,
+    options: Option<CacheOptions<'_>>,
+) -> Result<Report, String> {
+    let started = Instant::now();
+    let spec_sha256 = format!("{:x}", Sha256::digest(spec_bytes));
+    let model_sha256 = format!("{:x}", Sha256::digest(model_bytes));
     let spec: Specification =
         serde_json::from_slice(spec_bytes).map_err(|e| format!("invalid specification: {e}"))?;
-    let program = serde_json::from_slice(model_bytes)
-        .map_err(|e| format!("invalid model: {e}"))
-        .and_then(|model| compile(&spec, &model));
+    let model = serde_json::from_slice(model_bytes).map_err(|e| format!("invalid model: {e}"));
+    let program = model
+        .as_ref()
+        .map_err(Clone::clone)
+        .and_then(|model| compile(&spec, model));
 
     let mut solver_version = None;
     let mut prefix = String::new();
@@ -194,17 +240,34 @@ pub async fn verify(
             });
         }
         Ok((program, version)) => {
-            solver_version = Some(version);
-            prefix = smt::encode(program);
+            solver_version = Some(version.clone());
+            if options.is_none() {
+                prefix = smt::encode(program);
+            }
             let session = Session {
                 spec: &spec,
                 program,
                 prefix: &prefix,
                 timeout: Duration::from_millis(timeout_ms),
             };
+            let cache = if let (Some(opts), Ok(model)) = (options, model.as_ref()) {
+                Some(cache::Context::new(
+                    opts,
+                    &spec,
+                    model,
+                    &version,
+                    &spec_sha256,
+                    &model_sha256,
+                )?)
+            } else {
+                None
+            };
             for (req, &goal) in spec.requirements.iter().zip(&program.goals) {
                 let mut evidence = Evidence::default();
-                let outcome = session.check(&req.id, goal, &mut evidence).await;
+                let outcome = match &cache {
+                    Some(ctx) => ctx.check(&session, req, goal, &mut evidence).await,
+                    None => session.check(&req.id, goal, &mut evidence).await,
+                };
                 attempts.push((outcome, evidence));
             }
         }
@@ -229,6 +292,7 @@ pub async fn verify(
                 reason,
                 witness: evidence.witness,
                 queries: evidence.queries,
+                cache: evidence.cache,
             }
         })
         .collect();
@@ -244,17 +308,18 @@ pub async fn verify(
     Ok(Report {
         decision,
         exit_code: decision.exit_code(),
-        version: 1,
+        version: if options.is_some() { 2 } else { 1 },
         target: "model_only",
         engine_version: env!("CARGO_PKG_VERSION"),
-        spec_sha256: format!("{:x}", Sha256::digest(spec_bytes)),
-        model_sha256: format!("{:x}", Sha256::digest(model_bytes)),
+        spec_sha256,
+        model_sha256,
         scope: spec.scope,
         inputs: spec.inputs,
         outputs: spec.outputs,
         timeout_ms,
         solver_version,
         diagnostic,
+        cache: options.map(|o| CacheSummary::new(&results, started, o.fresh)),
         results,
         smt_prefix: prefix,
     })

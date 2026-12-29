@@ -20,6 +20,12 @@ pub(super) fn summary(report: &Report, files: &Files) -> anyhow::Result<()> {
         "{:?} (exit {}) · model only · {proven}/{total} required claims approved and proven",
         report.decision, report.exit_code
     );
+    if let Some(stats) = &report.cache {
+        println!(
+            "{} fresh · {} reused · {} solver calls · {} ms total",
+            stats.fresh, stats.reused, stats.solver_calls, stats.elapsed_ms
+        );
+    }
     if let Some(error) = &report.diagnostic {
         println!("{error}");
     }
@@ -34,6 +40,10 @@ pub(super) fn summary(report: &Report, files: &Files) -> anyhow::Result<()> {
             "{} r{} · {:?} · {kind}, {state} · {}",
             req.id, req.revision, finding.outcome, req.description
         );
+        if let Some(record) = &finding.cache {
+            let kind = if record.reused { "Reused" } else { "Fresh" };
+            println!("  {kind} · {}", record.reason);
+        }
         if let Some(reason) = &finding.reason {
             println!("  {reason}");
         }

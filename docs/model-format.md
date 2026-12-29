@@ -1,4 +1,4 @@
-# Typed model format v1
+# Typed model v1 and evidence formats
 
 The [fee manifest](../examples/fees/spec.json) and [calculation](../examples/fees/correct.json) form a complete example. Both use JSON objects with integer `version` 1.
 
@@ -38,3 +38,7 @@ Report v1 includes the model-only target, SHA-256 of both original byte streams,
 Concatenate `smt_prefix` with a query's `suffix` and a newline for the input to `z3 -in -smt2`. For `sat` the solver then receives `(get-value (i0 i1 ...))` in input order. The recorded assignment is in this same order. Query times include startup and model retrieval. Times and satisfying assignments can vary by run.
 
 Keep both input files alongside the report. Hashes identify bytes. Re-solving checks the emitted formulas. Witness replay checks one concrete observation. None of these independently checks an unsatisfiability certificate or proves a compiled source file.
+
+## Report v2
+
+With `--cache-dir` the top-level shared prefix is empty. Concatenate each result's `cache.smt_prefix` and query suffix for replay. Each cache record includes a key, reuse flag, reason, actual solver call count and original file identities. The queries retain the original assignment and elapsed times even when reused. The top-level cache summary measures this invocation, including lookup and validation. Preflight failures leave all claims visible without claiming any query or reuse. See [trust and migration](decisions/0014-local-reuse.md).

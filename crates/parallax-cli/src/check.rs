@@ -1,7 +1,7 @@
 use crate::{display, review, Files, Format};
 use anyhow::Result;
 use clap::Args;
-use parallax_engine::verify::verify;
+use parallax_engine::verify::{verify, verify_cached, CacheOptions};
 use serde_json::json;
 use std::path::PathBuf;
 
@@ -19,6 +19,12 @@ pub(super) struct Verify {
     /// Require approval to carry over from a trusted copy before model verification.
     #[arg(long)]
     baseline_spec: Option<PathBuf>,
+    /// Reuse verified obligations only from this trusted, private local directory.
+    #[arg(long)]
+    cache_dir: Option<PathBuf>,
+    /// Recompute every obligation, checking for conflicts with prior evidence.
+    #[arg(long, requires = "cache_dir")]
+    fresh: bool,
 }
 
 impl Verify {
@@ -49,7 +55,22 @@ impl Verify {
         } else {
             None
         };
-        let report = match verify(&spec, &model, self.timeout_ms).await {
+        let checked = match self.cache_dir.as_deref() {
+            Some(dir) => {
+                verify_cached(
+                    &spec,
+                    &model,
+                    self.timeout_ms,
+                    CacheOptions {
+                        dir,
+                        fresh: self.fresh,
+                    },
+                )
+                .await
+            }
+            None => verify(&spec, &model, self.timeout_ms).await,
+        };
+        let report = match checked {
             Ok(report) => report,
             Err(e) => {
                 eprintln!("parallax: {e}");

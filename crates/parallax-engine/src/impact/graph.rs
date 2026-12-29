@@ -41,6 +41,21 @@ impl Graph {
         }
         let spec: Specification = serde_json::from_slice(spec).map_err(|e| e.to_string())?;
         let model: Model = serde_json::from_slice(model).map_err(|e| e.to_string())?;
+        Self::validated(&spec, &model).map(Some)
+    }
+
+    pub(crate) fn relevant(&self, id: &str) -> Vec<(String, &Fact)> {
+        self.dependencies(id)
+            .violation
+            .into_iter()
+            .map(|name| {
+                let fact = &self.0[&name];
+                (name, fact)
+            })
+            .collect()
+    }
+
+    pub(crate) fn validated(spec: &Specification, model: &Model) -> Result<Self, String> {
         let mut graph = Self::default();
         let mut names = BTreeMap::new();
         for field in &spec.inputs {
@@ -81,7 +96,7 @@ impl Graph {
                 &req.assert,
             )?;
         }
-        Ok(Some(graph))
+        Ok(graph)
     }
 
     fn insert(

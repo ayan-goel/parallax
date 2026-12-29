@@ -1,6 +1,6 @@
 # Milestone 2 · Which proofs need another check?
 
-The [impact command](decisions/0012-impact.md) implements stage 1. The [verification path](architecture.md#model-verification-path) still runs fresh. Stage 2 adds [approval checks](decisions/0013-review.md). Stage 3 remains planned.
+The [impact command](decisions/0012-impact.md) implements stage 1. The [verification path](architecture.md#model-verification-path) still runs fresh. Stage 2 adds [approval checks](decisions/0013-review.md). Stage 3 implements [local reuse](decisions/0014-local-reuse.md).
 
 ```sh
 parallax impact --spec examples/fees/spec.json --before examples/fees/correct.json \
@@ -51,6 +51,18 @@ On compatible domains, seek an input satisfying the original guard but outside t
 **Acceptance.** Exclude equality from the preservation requirement. Show a lost case at exactly 100,000,000 cents or explicitly mark the comparison unresolved. The altered claim must not inherit approval or turn the failing revision green by itself.
 
 ## 3. Reuse only validated evidence
+
+Use a fresh, trusted private directory for this experiment. Keep shared CI caches and pull request artifacts out of this path.
+
+```sh
+cache=$(mktemp -d)
+parallax verify --cache-dir "$cache" --spec examples/fees/spec.json --model examples/fees/correct.json
+parallax verify --cache-dir "$cache" --spec examples/fees/spec.json --model examples/fees/correct.json
+parallax verify --cache-dir "$cache" --spec examples/fees/spec.json --model examples/fees/threshold.json
+parallax verify --cache-dir "$cache" --fresh --spec examples/fees/spec.json --model examples/fees/correct.json
+```
+
+Expect ten, zero, eight and ten solver queries respectively, excluding the version probe on every invocation. The third command exits 1. Only the independent baseline proof is reused on that edit. A second run of the faulty variant must recheck the violation. Omit `--cache-dir` to return to ordinary v1 full-model verification.
 
 Introduce an opt-in trusted local cache with versioned entries, atomic writes, corruption checks and an explicit fresh-run path. Generate deterministic, self-contained queries with stable symbols and complete input bounds. Compare these against the full encoding. Preserve the original bytes and provenance of any reused proof. Never combine an old suffix with a new prefix.
 

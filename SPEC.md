@@ -37,7 +37,7 @@ The CLI limits each spec and model to 1 MiB. Read failures and size violations r
 
 ## 3. Requirements and change semantics
 
-Both old and new observations currently come from a single typed calculation. Each invocation checks the full manifest from scratch. Dependency diagnostics compare two complete runs. The optional `verify --baseline-spec FILE` gate compares the trusted and proposed specifications before checking the model. A blocked proposal cannot produce a release decision. Separate source revisions and reuse remain targets below.
+Both old and new observations currently come from a single typed calculation. Each invocation checks the full manifest from scratch. Dependency diagnostics compare two complete runs. The optional `verify --baseline-spec FILE` gate compares the trusted and proposed specifications before checking the model. A blocked proposal cannot produce a release decision. Separate source revisions remain a target. The optional `verify --cache-dir DIR` uses isolated queries and emits report v2. `--fresh` requires this flag and runs the solver even on a validated hit. Both modes still validate the entire input, run the solver version probe and enforce current approval policy.
 
 ### Model version 1
 
@@ -114,7 +114,7 @@ Bind every result to source and spec identities, relevant spans, build flags, co
 
 Record **integrity checking** of referenced content, **solver replay** of saved queries and **independent certificate checking** separately. Hashes establish identity. Replaying the same encoding leaves translation correctness in the trusted base. Spell out trusted components and missing evidence for each backend.
 
-### Evidence across revisions · target
+### Evidence across model revisions
 
 Keep three identities distinct. A **claim** binds its reviewed ID, revision, typed guard and assertion, input domain, observations, semantics, assumptions and relevant calculation dependencies. An **attempt** adds the check purpose, encoder, exact solver input, backend version, settings, limits and evidence method. A **run** retains the original file identities, complete manifest, review metadata and policy decision. A run must identify the origin of any reused attempt.
 
@@ -124,10 +124,10 @@ Validate the entire model first. Record feasibility and violation dependencies s
 
 0. **Complete.** Replace the old workspace and workflows. See [the reset and migration](docs/milestone-0.md).
 1. **Complete for models.** Prove all five claims, confirm the threshold violation on the faulty variant, replay witnesses, reject unsupported calculations and distinguish timeouts. Check agreement with compiled examples on boundaries and seeded inputs. Introduce opt-in Codex review.
-2. **In progress · Understand repeated changes.** Follow the [milestone 2 acceptance tests](docs/incremental-verification.md) in order. Keep draft assistance optional throughout.
+2. **Implemented for models · Understand repeated changes.** Follow the [milestone 2 acceptance tests](docs/incremental-verification.md) in order. Keep draft assistance optional throughout.
    1. **Implemented.** Predict invalidation for every claim. Always run the full verifier on both models. On the threshold edit only FEE-03 is independent, four claims require fresh evidence and only FEE-01 fails.
    2. **Implemented.** Review specification changes. Show lost coverage or unresolved comparisons and require fresh approval for changed claims. Preserve independent critique of any proposed drafts.
-   3. Allow opt-in local reuse only for proven, identical obligations with validated evidence. Require per-claim agreement with forced fresh runs, including corruption and timeout cases.
+   3. **Implemented.** Allow opt-in local reuse only for proven, identical obligations with validated evidence. Require per-claim agreement with forced fresh runs, including corruption and timeout cases.
 3. **Paired source verification.** Bind separate baseline and candidate Rust files to shared inputs, distinct namespaces and explicit observations. Specify the supported Rust subset and document lowering, evaluation order, panic, overflow and cast semantics before claiming support. Check the five fee requirements on good and faulty pairs. Replay source violations on compiled code. Include an equivalent rewrite, unsupported construct and a second domain such as class-specific resource scheduling.
 4. **Composition and refinement.** Reprove changed callees. Retain caller evidence only where a checked, unchanged contract applies and preconditions hold. Recheck cycles together or mark them unsupported. Add budgeted backend routing only for a measured gap against Z3. Validate any suggested repair against the frozen requirements.
 5. **Stateful systems.** Model refunds, idempotency, settlement and ledger operations with explicit events, order and environment. Establish inductive invariants when possible. Label finite trace bounds and preserve their limits in release decisions.
@@ -139,9 +139,10 @@ The [development checks](docs/development.md) are the CI acceptance gate for mil
 Keep follow-ups here until each has a reproducible acceptance test. Limit changes to one independently verified checkpoint at a time.
 
 - **Impact scaling.** Benchmark wide and diamond-shaped dependency graphs near the 4,096-node limit. Verify stable explanations and bounded memory before adding parallel execution.
+- **Cache investigations.** Add durable cross-process quarantine for contradictory evidence and a storage eviction limit. A race between two workers must never revive a quarantined attempt.
 - **Evidence replay.** Add a standalone command to check both input digests and replay each saved query. Report integrity, solver agreement and independent certificate checking separately. Reject edited and truncated evidence.
 - **Approval history.** Add an explicit review record tied to the complete reviewed content and reviewer identity. Changing a guard or scope must invalidate that record, even if an approval flag was copied.
 
 ## 6. Change control
 
-Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools. [Decision 0009](docs/decisions/0009-model-evidence.md) defines the first financial model and report formats. [Decision 0010](docs/decisions/0010-cli-and-review.md) separates verification, concrete evaluation and subscription-backed draft review. The original brief's source comparison is now milestone 3 so the model semantics and evidence can be checked separately first. [Decision 0011](docs/decisions/0011-parallax.md) records the final Parallax name, supersedes the sequencing in 0008 and keeps financial infrastructure as the first application and places dependency analysis before specification review and evidence reuse. [Decision 0012](docs/decisions/0012-impact.md) specifies the fresh comparison diagnostic. [Decision 0013](docs/decisions/0013-review.md) adds the opt-in approval gate.
+Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools. [Decision 0009](docs/decisions/0009-model-evidence.md) defines the first financial model and report formats. [Decision 0010](docs/decisions/0010-cli-and-review.md) separates verification, concrete evaluation and subscription-backed draft review. The original brief's source comparison is now milestone 3 so the model semantics and evidence can be checked separately first. [Decision 0011](docs/decisions/0011-parallax.md) records the final Parallax name, supersedes the sequencing in 0008 and keeps financial infrastructure as the first application and places dependency analysis before specification review and evidence reuse. [Decision 0012](docs/decisions/0012-impact.md) specifies the fresh comparison diagnostic. [Decision 0013](docs/decisions/0013-review.md) adds the opt-in approval gate. [Decision 0014](docs/decisions/0014-local-reuse.md) specifies isolated model queries, trust assumptions and report v2.
