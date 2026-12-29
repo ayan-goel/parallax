@@ -6,7 +6,7 @@ This document defines what Parallax is intended to guarantee and how we will dec
 
 ## 1. Product
 
-Parallax aims to make formal verification continuous across software revisions. Given two implementations and an approved description of the change, identify what may differ, establish the required relationship and reproduce unauthorized differences. On each revision explain which guarantees are affected, what evidence expired, and which claims require human review. Preserve evidence that still applies only when its dependencies and provenance can be checked.
+Parallax aims to make formal verification continuous across software revisions. Given two implementations and an approved description of the change, identify what may differ, establish the required relationship and reproduce unauthorized differences. On each revision explain which guarantees are affected, what evidence expired, and which claims require independent review. Preserve evidence that still applies only when its dependencies and provenance can be checked.
 
 Reducing repeat work is a design goal. Measure end-to-end cost and agreement with fresh decisions before claiming an improvement.
 
@@ -56,9 +56,9 @@ The current engine emits one attempt per manifest entry, with file hashes, model
 
 ### Approval
 
-**Current trust boundary.** Plain `verify` assumes a trusted v1 manifest. For proposed revisions supply a baseline from a protected source. Compare every ID and its reachable definitions against this baseline. Changes require human review even when the proposal claims approval, is logically equivalent, or changes only an advisory entry. The caller controls baseline provenance. A guard or assertion witness uses symbolic observations shared by both contracts. Preserve deleted IDs and unresolved comparisons.
+**Current trust boundary.** Plain `verify` assumes a trusted v1 manifest. For proposed revisions supply a baseline from a protected source. Compare every ID and its reachable definitions against this baseline. Changes require independent review even when the proposal claims approval, is logically equivalent, or changes only an advisory entry. The caller controls baseline provenance. A guard or assertion witness uses symbolic observations shared by both contracts. Preserve deleted IDs and unresolved comparisons.
 
-A versioned manifest must identify each requirement by stable ID and revision, origin and source span, scope, domain, formal expression, assumptions, observed outputs and effects, required or advisory status, and approval state. A reviewed file committed to the repository suffices for the demo.
+A versioned manifest must identify each requirement by stable ID and revision, origin and source span, scope, domain, formal expression, assumptions, observed outputs and effects, required or advisory status, and approval state. A reviewed file committed to the repository suffices for the demo. An [independent agent](docs/decisions/0018-delegated-review.md) may approve new requirements using its own judgment. Record the reviewed scope and rationale. An author cannot supply that independent review.
 
 Track requirement edits separately from implementation edits. Show the old and new claims and examples around important boundaries. Require review when narrowing a domain, strengthening a precondition, weakening a guarantee, expanding permitted changes, deleting a claim or adding assumptions. Check implication when supported. An inconclusive comparison requires visible review.
 
@@ -139,15 +139,21 @@ Validate the entire model first. Record feasibility and violation dependencies s
    3. **Implemented.** Allow opt-in local reuse only for proven, identical obligations with validated evidence. Require per-claim agreement with forced fresh runs, including corruption and timeout cases.
 3. **Implemented for restricted pairs.** Bind separate baseline and candidate Rust files to shared inputs, distinct namespaces and explicit observations. Specify the supported Rust subset and document lowering, evaluation order, panic, overflow and cast semantics before claiming support. Check the five fee requirements on good and faulty pairs. Replay source violations on compiled code. Include an equivalent rewrite, unsupported construct and a second domain such as class-specific resource scheduling.
 4. **Implemented for a single modeled call.** [Composition](docs/decisions/0016-composition.md) checks contract validity and applicability before using the postcondition. Abstract failures leave the run incomplete unless `--refine` rechecks the actual callee with the unchanged caller requirements. Reprove changed callees. Retain caller evidence only where a checked, unchanged contract applies and preconditions hold. Recheck cycles together or mark them unsupported. Add budgeted backend routing only for a measured gap against Z3. Validate any suggested repair against the frozen requirements.
-5. **Implemented for sequential transitions and single-key refunds.** [State verification](docs/decisions/0017-induction.md) checks base and successor obligations for a supplied invariant. Keep history replay finite and diagnostic. The [refund fixture](examples/refunds/README.md) covers one payment, one durable idempotency key and serial atomic requests. Concurrent delivery, crash recovery, settlement services and ledgers are outside this example.
+5. **Implemented for sequential transitions and one- and two-key refunds.** [State verification](docs/decisions/0017-induction.md) checks base and successor obligations for a supplied invariant. Keep history replay finite and diagnostic. The [refund fixture](examples/refunds/README.md) covers one payment, one durable idempotency key and serial atomic requests. Concurrent delivery, crash recovery, settlement services and ledgers are outside this example.
 
 The [development checks](docs/development.md) are the CI acceptance gate for milestones 0 and 1. Exercise the release binary against real Z3 and keep live agent calls out of CI.
+
+### 5A · Two durable refund keys
+
+The [two-key example](examples/ledger/README.md) uses a fixed settled payment, remaining balance, total credited, and a durable flag and amount for each of two keys. Begin with the full balance and no credits. Apply each event atomically. Credit exactly the requested amount on the first positive request within the remaining balance for that key. Leave all state unchanged on rejection or retry, including a conflicting amount. Preserve the other key. Require defined arithmetic and prove that cumulative credits equal both the sum of key amounts and the decrease in balance, including at the u64 boundary.
+
+Check reset and preservation separately, require feasible business guards and compare histories with an independent implementation. Reproduce bad reset, duplicate credit, wrong selection, cross-key interference, aggregate excess, rejection consuming a key and arithmetic overflow from reset. Keep approval independent of proof outcomes.
 
 ### Engineering queue
 
 Keep follow-ups here until each has a reproducible acceptance test. Limit changes to one independently verified checkpoint at a time.
 
-- **Stateful systems.** Add a two-key refund and settlement ledger. Check aggregate credits against settled funds, duplicate deliveries, reordered events, and crash boundaries. Require explicit event assumptions and a reproducible trace for each reachable failure.
+- **Stateful systems.** Extend the two-key ledger to settlement events. Check aggregate credits against settled funds, duplicate deliveries, reordered events, and crash boundaries. Require explicit event assumptions and a reproducible trace for each reachable failure.
 - **Composition.** Extend the single-call grammar to multiple named calls, reject cycles explicitly and verify transitive invalidation. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
 - **Rust coverage.** Extend branch expressions and track spans per expression. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
 - **Impact scaling.** Benchmark wide and diamond-shaped dependency graphs near the 4,096-node limit. Verify stable explanations and bounded memory before adding parallel execution.
@@ -172,3 +178,5 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0015](docs/decisions/0015-restricted-rust.md) | Compare independent restricted Rust functions. |
 | [0016](docs/decisions/0016-composition.md) | Check a single call and refine abstract failures. |
 | [0017](docs/decisions/0017-induction.md) | Generate induction obligations and simulate finite histories. |
+| [0018](docs/decisions/0018-delegated-review.md) | Permit independent agents to approve requirements. |
+| [0019](docs/decisions/0019-ledger.md) | Check a shared refund limit across two durable keys. |

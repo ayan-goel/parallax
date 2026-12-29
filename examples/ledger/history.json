@@ -1,0 +1,12 @@
+{
+  "constants": {"paid": "100"},
+  "events": [
+    {"key_b": "false", "requested": "30"},
+    {"key_b": "false", "requested": "30"},
+    {"key_b": "false", "requested": "20"},
+    {"key_b": "true", "requested": "71"},
+    {"key_b": "true", "requested": "70"},
+    {"key_b": "true", "requested": "70"},
+    {"key_b": "false", "requested": "1"}
+  ]
+}

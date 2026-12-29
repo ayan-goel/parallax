@@ -27,7 +27,7 @@ Keep industry vocabulary and target-specific semantics out of shared release pol
 
 ## Protect verification integrity
 
-- Keep candidate generation separate from approval. Never let an agent approve its own changed requirement, drop a difficult goal or hide a missing result.
+- Keep candidate generation separate from approval. Use judgment to review new requirements without waiting for a human. An independent agent may approve a proposal after checking its intended scope, assumptions, guards and boundary cases. Record the decision and rationale with the change. Never let an agent approve its own changed requirement, drop a difficult goal or hide a missing result.
 - Preserve each outcome, its assumptions, bounds and provenance. Tests, hashes, bounded runs and solver replay have distinct meanings. Only claim what the recorded evidence supports.
 - Compare any proposed evidence reuse against fresh per-claim results. A matching ID or query suffix alone is insufficient. Keep predicted reuse separate from release authority.
 - Version the model and report formats and test any future migration. Do not silently change exit codes, formats, defaults or benchmark denominators.

@@ -1,5 +1,5 @@
 //! Optional review of explicitly supplied financial requirements.
-//! Suggestions belong to a human reviewer and never enter the verification engine.
+//! Suggestions belong to an independent reviewer and never enter the verification engine.
 
 mod codex;
 

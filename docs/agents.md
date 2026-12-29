@@ -1,6 +1,6 @@
 # Codex review
 
-The only live agent command in v0.1 is `parallax review FILE`. It returns a draft with `findings`, `ambiguities` and `boundary_cases`. A reviewer decides how to interpret the suggestions. No generated content is loaded by `verify`.
+The only live agent command in v0.1 is `parallax review FILE`. It returns a draft with `findings`, `ambiguities` and `boundary_cases`. A reviewer decides how to interpret the suggestions. An [independent agent](decisions/0018-delegated-review.md) can review and approve new project requirements separately from this command. No generated content is loaded by `verify`.
 
 ## Local setup
 

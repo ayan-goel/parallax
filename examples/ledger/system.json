@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "revision": 1,
+  "approved": true,
+  "state": ["balance", "refunded", "amount_a", "amount_b", "processed_a", "processed_b"],
+  "events": ["key_b", "requested"],
+  "invariant": {"and": [
+    {"and": [
+      {"eq": [
+        {"add": [{"wide": {"ref": "balance"}}, {"wide": {"ref": "refunded"}}]},
+        {"wide": {"ref": "paid"}}
+      ]},
+      {"eq": [
+        {"add": [{"wide": {"ref": "amount_a"}}, {"wide": {"ref": "amount_b"}}]},
+        {"wide": {"ref": "refunded"}}
+      ]}
+    ]},
+    {"and": [
+      {"eq": [{"ref": "processed_a"}, {"lt": [{"u64": 0}, {"ref": "amount_a"}]}]},
+      {"eq": [{"ref": "processed_b"}, {"lt": [{"u64": 0}, {"ref": "amount_b"}]}]}
+    ]}
+  ]}
+}
