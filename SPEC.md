@@ -167,12 +167,16 @@ Enumerate words over explicit event assignments at fixed constants, in increasin
 
 Accept a typed acyclic graph of named model calls. Require deterministic dependency order and report every transitive dependency. Prove each implementation independently and every concrete call site's preconditions over all top-level inputs. Only then check the caller for every joint result allowed by the contracts. Preserve blocked claims, retain abstract failures as incomplete unless refined with the actual computations, and reject cycles, shadowing and ill-typed wiring. Exercise shared dependencies in a split-payment example.
 
+### 4C · Incremental graph verification
+
+The [graph regression suite](examples/graph/README.md#reuse-across-revisions) checks the following contract. Bind each abstract caller proof to all typed contracts and wiring in deterministic order. Permit reuse across a safe implementation rewrite only after every prerequisite passes afresh. A changed contract, typed interface or source edge must invalidate dependent caller evidence. Compare outcomes by requirement against forced fresh checks for diamonds, transitive chains, multiple callers and refinement. Never allow a warm caller to mask a broken implementation.
+
 ### Engineering queue
 
 Keep follow-ups here until each has a reproducible acceptance test. Limit changes to one independently verified checkpoint at a time.
 
 - **Stateful systems.** Combine recovery and shared balance reservations under overlapping keys. Require histories covering conflicting retries before claiming safe concurrency. Before increasing search limits, benchmark repeated compilation against a shared interpreter and require identical first witnesses and unresolved outcomes. Require explicit event assumptions and a reproducible trace for each reachable failure.
-- **Composition.** Exercise transitive invalidation across chains and shared dependencies against forced fresh runs. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
+- **Composition.** Measure the cost of rechecking all concrete predecessors before attempting finer-grained reuse. Require per-claim agreement with forced fresh checks across the graph suite. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
 - **Rust coverage.** Extend branch expressions and track spans per expression. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
 - **Impact scaling.** Benchmark wide and diamond-shaped dependency graphs near the 4,096-node limit. Verify stable explanations and bounded memory before adding parallel execution.
 - **Cache investigations.** Add durable cross-process quarantine for contradictory evidence and a storage eviction limit. A race between two workers must never revive a quarantined attempt.
