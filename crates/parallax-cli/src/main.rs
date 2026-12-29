@@ -13,6 +13,7 @@ mod compose;
 mod display;
 mod impact;
 mod review;
+mod search;
 mod source;
 mod state;
 
@@ -53,6 +54,8 @@ enum Command {
     Induct(state::Induct),
     /// Simulate a finite history from reset. Completed traces are diagnostic only.
     Trace(state::Trace),
+    /// Search bounded event histories from reset for a violation. Diagnostic only.
+    Search(search::Search),
     /// Check one call via an approved contract and prove the caller's guarantees.
     Compose(compose::Compose),
     /// Verify two restricted Rust functions and compile validated replay samples.
@@ -110,6 +113,7 @@ async fn run(command: Command) -> Result<u8> {
     match command {
         Command::Induct(args) => return args.run().await,
         Command::Trace(args) => return args.run().await,
+        Command::Search(args) => return args.run().await,
         Command::Compose(args) => return args.run().await,
         Command::Compare(args) => return args.run().await,
         Command::Replay(args) => return args.run().await,

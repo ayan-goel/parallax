@@ -27,6 +27,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | Command | Contract |
 | --- | --- |
 | `induct --spec FILE --model FILE --system FILE` | Check the reviewed claims and a supplied invariant at initialization and across every modeled step. Supports `--format` and `--timeout-ms`. |
+| `search --spec FILE --model FILE --system FILE --alphabet FILE --depth N` | [Bounded diagnostic](docs/decisions/0022-bounded-search.md) over 1–16 event assignments and depth 0–16, up to 4,096 histories. Exit 0 on discovery or exhaustion, 2 for incomplete or invalid searches. |
 | `trace --spec FILE --model FILE --system FILE --history FILE` | Evaluate a finite history from reset, limited to 256 events and 32,768 observations. Exit 0 for a completed diagnostic, including any demonstrated violations, 2 for invalid or stopped traces. No universal proof or release authority. |
 | `compose --contract FILE --callee FILE --caller FILE` | Check a single modeled call. Reprove both prerequisites. Allow downstream `--cache-dir`, `--fresh`, optional `--refine`, `--format` and `--timeout-ms`. |
 | `compare --spec FILE --base FILE --candidate FILE` | Compare two restricted Rust functions, using fresh Z3 queries and compiled replay. Supports `--baseline-spec`, `--timeout-ms` and `--format`. |
@@ -38,7 +39,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
 | `review FILE` | Opt-in, draft-only [Codex review](docs/agents.md) through local ChatGPT login. No API fallback. Limit input to 16 KiB, response to 64 KiB and the invocation to 120 seconds. |
 
-The CLI limits each spec and model to 1 MiB. Read failures and size violations return 3. Invalid manifest syntax returns 2 with a diagnostic before a verification report can be constructed. Unsupported models and type errors leave every declared claim unsupported. Invalid CLI arguments use exit 2. `verify`, `compare`, `compose` and `induct` apply the strict release decision to their respective targets. The impact diagnostic returns 0 on complete comparisons, including a confirmed regression, 2 on incomplete comparisons and 3 on tool failures or a contradicted prediction. Review and trace exits are defined above. Other diagnostic commands return 0 for successful execution, 3 on execution errors.
+The CLI limits each spec and model to 1 MiB. Read failures and size violations return 3. Invalid manifest syntax returns 2 with a diagnostic before a verification report can be constructed. Unsupported models and type errors leave every declared claim unsupported. Invalid CLI arguments use exit 2. `verify`, `compare`, `compose` and `induct` apply the strict release decision to their respective targets. The impact diagnostic returns 0 on complete comparisons, including a confirmed regression, 2 on incomplete comparisons and 3 on tool failures or a contradicted prediction. Review, search and trace exits are defined above. Other diagnostic commands return 0 for successful execution, 3 on execution errors.
 
 ## 3. Requirements and change semantics
 
@@ -157,11 +158,15 @@ The [settlement fixture](examples/settlement/README.md) models one expected paym
 
 The [recovery fixture](examples/recovery/README.md) separates durable intent and completion from a volatile acknowledgement and a provider's durable record. Require a positive amount and stable key, one payment on the first send, no movement on replay, explicit completion only after acknowledgement and preservation of durable state across crashes. Check a retry with and without provider deduplication, a lost intent and a premature completion. Reproduce failures from reset. State delivery and atomicity assumptions explicitly. No liveness claim follows from these safety checks.
 
+### 5D · Bounded histories
+
+Enumerate words over explicit event assignments at fixed constants, in increasing length and input order. Start with reset. Return a replayable, shortest observed failure within the supplied alphabet. Report incomplete execution separately. Reject oversized searches before enumeration. Validate even unvisited event assignments. No bounded result may authorize release or discharge an induction obligation. Test a refuted induction step unreachable from reset, a reachable retry, malformed inputs and exhausted bounds.
+
 ### Engineering queue
 
 Keep follow-ups here until each has a reproducible acceptance test. Limit changes to one independently verified checkpoint at a time.
 
-- **Stateful systems.** Combine recovery and shared balance reservations under overlapping keys. Require histories covering conflicting retries before claiming safe concurrency. Explore bounded histories from reset and minimize reproductions without implying universal coverage. Require explicit event assumptions and a reproducible trace for each reachable failure.
+- **Stateful systems.** Combine recovery and shared balance reservations under overlapping keys. Require histories covering conflicting retries before claiming safe concurrency. Before increasing search limits, benchmark repeated compilation against a shared interpreter and require identical first witnesses and unresolved outcomes. Require explicit event assumptions and a reproducible trace for each reachable failure.
 - **Composition.** Extend the single-call grammar to multiple named calls, reject cycles explicitly and verify transitive invalidation. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
 - **Rust coverage.** Extend branch expressions and track spans per expression. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
 - **Impact scaling.** Benchmark wide and diamond-shaped dependency graphs near the 4,096-node limit. Verify stable explanations and bounded memory before adding parallel execution.
@@ -190,3 +195,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0019](docs/decisions/0019-ledger.md) | Check a shared refund limit across two durable keys. |
 | [0020](docs/decisions/0020-settlement.md) | Check settlement notifications and refund ordering. |
 | [0021](docs/decisions/0021-recovery.md) | Separate durable provider receipts from volatile acknowledgements. |
+| [0022](docs/decisions/0022-bounded-search.md) | Enumerate finite histories and reproduce shortest failures. |

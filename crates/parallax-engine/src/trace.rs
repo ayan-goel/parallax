@@ -1,4 +1,5 @@
 //! Finite, deterministic simulation. No trace can authorize a release.
+pub mod search;
 
 use serde::{
     de::{MapAccess, Visitor},
