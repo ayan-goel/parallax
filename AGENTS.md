@@ -1,6 +1,7 @@
-# Working on Vergil
+# Working on Diffstone
 
-Vergil verifies deterministic financial rules. The first target is payment fees.
+Diffstone checks whether software changes preserve approved guarantees.
+Payment fees are the first regression suite. Keep the engine domain-independent.
 Distinguish model-level proofs from claims about executable source.
 Keep industry vocabulary and target-specific semantics out of shared release policy.
 
@@ -28,6 +29,7 @@ Keep industry vocabulary and target-specific semantics out of shared release pol
 
 - Keep candidate generation separate from approval. Never let an agent approve its own changed requirement, drop a difficult goal or hide a missing result.
 - Preserve each outcome, its assumptions, bounds and provenance. Tests, hashes, bounded runs and solver replay have distinct meanings. Only claim what the recorded evidence supports.
+- Compare any proposed evidence reuse against fresh per-claim results. A matching ID or query suffix alone is insufficient. Keep predicted reuse separate from release authority.
 - Version the model and report formats and test any future migration. Do not silently change exit codes, formats, defaults or benchmark denominators.
 - Keep examples reproducible without credentials. Use synthetic inputs, mocks and recorded responses by default. Live calls, paid sweeps and external uploads require explicit authorization.
 

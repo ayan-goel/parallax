@@ -1,0 +1,39 @@
+# Milestone 2 · Which proofs need another check?
+
+**Planned.** The current [verification path](architecture.md#model-verification-path) always runs fresh. These are acceptance tests for the [roadmap](../SPEC.md#5-roadmap). They add no command or release policy today.
+
+## 1. Explain dependency changes
+
+Use [the same manifest](../examples/fees/spec.json) and change the calculation from [strict](../examples/fees/correct.json) to [inclusive](../examples/fees/threshold.json) eligibility. Keep every requirement in manifest order. Run both models in full through the existing verifier.
+
+| ID | Dependency path | Prediction for the edit | Fresh threshold result |
+| --- | --- | --- | --- |
+| FEE-01 | Preservation → new fee → eligibility | Rerun | Refuted |
+| FEE-02 | Discount rate → new fee → eligibility | Rerun | Proven |
+| FEE-03 | Baseline → old fee and reference → amount | Potentially reusable | Proven |
+| FEE-04 | Fee limits → new fee → eligibility | Rerun | Proven |
+| FEE-05 | Definedness → new fee → eligibility | Rerun | Proven |
+
+A changed dependency can leave an outcome unchanged. FEE-02 still holds because the approved discount region excludes equality. Its calculation depends on the edited comparison, so the conservative prediction is to rerun it. FEE-03 does not read the new fee at all. In the experiment it must still run.
+
+Validate all bindings, even unused ones, before tracing dependencies. Walk backward through resolved references, types, checked casts, control flow, strict Boolean operands and definedness. Include both conditional branches. Distinguish what makes a guard feasible from what establishes a violation.
+
+Produce a separate versioned diagnostic with ID, revision, query purpose, dependencies before and after, first differing fact, predicted action and reason, fresh outcome and actual solver calls. Preserve exact v1 reports. Do not infer stability from node numbers, the outcome alone or a query suffix that depends on a shared prefix.
+
+**Acceptance.** Check the table against fresh runs. Verify full dependency paths, stable ordering, the 40-cent [replay](../README.md#try-the-fee-comparison) and unchanged strict decisions. Mutate a shared helper, guard, type, approval and unrelated binding independently. Include a malformed unused binding. Any unsupported prediction must fall back to fresh work. One unjustified reuse prediction blocks activation.
+
+## 2. Review the requirements themselves
+
+Compare old and new manifests before crediting evidence. Show deleted claims, required-to-advisory changes, added assumptions, narrower guards and weaker assertions. Bind approval to both revision and formal content. Recompute release policy whenever approval or required status changes.
+
+On compatible domains, seek an input satisfying the original guard but outside the revised one. Within shared guards, check whether the new assertion can hold while the old one fails. Undefined expressions, incompatible domains and inconclusive checks require visible review. A [drafting or critique agent](agents.md#planned-specification-review) can propose examples but cannot approve changes.
+
+**Acceptance.** Exclude equality from the preservation requirement. Show a lost case at exactly 100,000,000 cents or explicitly mark the comparison unresolved. The altered claim must not inherit approval or turn the failing revision green by itself.
+
+## 3. Reuse only validated evidence
+
+Introduce an opt-in trusted local cache with versioned entries, atomic writes, corruption checks and an explicit fresh-run path. Generate deterministic, self-contained queries with stable symbols and complete input bounds. Compare these against the full encoding. Preserve the original bytes and provenance of any reused proof. Never combine an old suffix with a new prefix.
+
+Only identical, supported, fully proven obligations qualify. Revalidate feasibility in the current interpreter. Recompute refutations and inconclusive results. Missing evidence, changed semantics, tool versions or settings, untrusted storage and unresolved dependencies force fresh checks. Respect a zero budget, validate the manifest and require tool availability even on a hit. Contradictory definitive evidence disables the affected reuse and triggers the existing error policy.
+
+**Acceptance.** Test repetition, threshold edit, reversion, tool changes, reordering, assumption changes, damaged evidence and disabled caching. Compare decisions and each claim with a full run. Count real solver invocations, invalidations, stale results and total time including lookup and validation. Different legal witnesses are acceptable. Report slowdowns as well as savings. Follow the [evaluation guide](evaluation.md).

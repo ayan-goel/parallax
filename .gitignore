@@ -1,7 +1,7 @@
 # Rust and generated verification evidence
 /target/
 **/target/
-**/vergil-out/
+**/diffstone-out/
 *.profraw
 *.rs.bk
 

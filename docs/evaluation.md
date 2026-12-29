@@ -21,3 +21,9 @@ For each task, compare existing tests, property-based testing, historical replay
 | Reuse | Eligible and reused counts, invalidation errors and disagreement with full reruns. |
 
 Record hardware, tool versions, flags, seeds, repetitions and cold or warm state. Compare paired runs. Median describes typical latency with less sensitivity to outliers, while p95 shows slow reviews. Publish sample sizes and avoid extrapolating from small samples. Zero known incorrect approvals in a finite corpus establishes only that observation.
+
+## Repeated revision checks
+
+Run the [milestone 2 sequence](incremental-verification.md) against fresh verification on every revision. Report claims affected, actual backend calls, reuse eligibility and hits, stale decisions, and elapsed time including analysis and storage. Record misses and their reasons. Separate predicted savings from measured work avoided. A mismatch on any definitive result requires investigation before rollout.
+
+For tool comparisons, freeze the same reviewed requirements, input domains, observations, assumptions, revisions, budgets and strict handling of missing results. Record tool versions, supported subsets, trusted translation and evidence strength. Include unit and property tests as a baseline. Compare source verification only when both tools accept the same source pair. A model result belongs in a separate category.

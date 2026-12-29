@@ -1,13 +1,13 @@
 [workspace]
 resolver = "2"
-members = ["crates/vergil-engine", "crates/vergil-agents", "crates/vergil-cli"]
+members = ["crates/diffstone-engine", "crates/diffstone-agents", "crates/diffstone-cli"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
-repository = "https://github.com/ayan-goel/vergil"
-description = "Formal verification of financial rules and intentional software changes"
+repository = "https://github.com/ayan-goel/diffstone"
+description = "Formal verification of intended software changes using typed models and Z3"
 rust-version = "1.88"
 
 [workspace.dependencies]

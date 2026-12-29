@@ -1,8 +1,8 @@
-use serde_json::{json, Value};
-use vergil_engine::{
+use diffstone_engine::{
     policy::{Decision, Outcome},
     verify::{verify, Report},
 };
+use serde_json::{json, Value};
 
 #[path = "../../../examples/fees/before.rs"]
 mod before;

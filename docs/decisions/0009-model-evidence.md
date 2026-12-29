@@ -16,4 +16,4 @@ Model evidence trusts the specification, type checker, lowering, encoder and sol
 
 ## Migration and validation
 
-This introduces the first financial artifact version. Reject malformed, unknown and incompatible forms. No previous artifact is promoted. Run `cargo test --locked -p vergil-engine` with Z3. Require proofs for the correct example, replayed violations for each faulty variant, incomplete outcomes for vacuous and undefined regions, and acceptance of an equivalent rewrite.
+This introduces the first financial artifact version. Reject malformed, unknown and incompatible forms. No previous artifact is promoted. Run `cargo test --locked -p diffstone-engine` with Z3. Require proofs for the correct example, replayed violations for each faulty variant, incomplete outcomes for vacuous and undefined regions, and acceptance of an equivalent rewrite.

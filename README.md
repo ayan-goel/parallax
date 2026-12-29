@@ -1,10 +1,12 @@
-# Vergil
+# Diffstone
 
-**Formal verification for financial infrastructure**
+**Formal verification for software changes**
 
-Vergil checks whether a change to a financial calculation does exactly what its requirements allow. It proves properties of [typed models](docs/model-format.md) with Z3 and replays counterexamples using checked Rust arithmetic.
+When you change one rule, what else changes with it? Diffstone checks that the new behavior matches an approved requirement where the change applies and preserves the old behavior everywhere else in scope.
 
-The first example is a merchant discount. An enterprise customer qualifies when prior monthly settlements **exceed** $1 million. Change `>` to `>=` and a $100 payment at exactly the threshold now costs $2.50 instead of $2.90. Vergil identifies the broken requirement, shows the inputs and checks the four remaining requirements independently.
+Today you describe both calculations in a [typed model](docs/model-format.md). Diffstone checks each claim with Z3, replays counterexamples in Rust and gives you a report you can inspect without an AI account.
+
+The first example is a merchant discount. An enterprise customer qualifies when prior monthly settlements **exceed** $1 million. Change `>` to `>=` and a $100 payment at exactly the threshold now costs $2.50 instead of $2.90. Diffstone identifies the broken requirement, shows the inputs and checks the four remaining requirements independently.
 
 ## Try the fee comparison
 
@@ -13,19 +15,19 @@ Use the pinned Rust 1.88 toolchain and install Z3 on your `PATH`. Verification r
 ```sh
 cargo build --locked --release
 export PATH="$PWD/target/release:$PATH"
-vergil doctor
+diffstone doctor
 
 # All five requirements hold. Exit 0.
-vergil verify --spec examples/fees/spec.json --model examples/fees/correct.json
+diffstone verify --spec examples/fees/spec.json --model examples/fees/correct.json
 
 # FEE-01 fails at the exact threshold. Exit 1.
-vergil verify --spec examples/fees/spec.json --model examples/fees/threshold.json
+diffstone verify --spec examples/fees/spec.json --model examples/fees/threshold.json
 ```
 
 The solver can pick any payment that exposes the bug. Reproduce the 40-cent difference directly with the following command.
 
 ```sh
-vergil evaluate --spec examples/fees/spec.json --model examples/fees/threshold.json \
+diffstone evaluate --spec examples/fees/spec.json --model examples/fees/threshold.json \
   --inputs '{"amount":"10000","monthly_volume":"100000000","enterprise":"true"}'
 ```
 
@@ -44,13 +46,17 @@ Add `--format json` for [replayable evidence](docs/model-format.md#evidence). Us
 
 ```sh
 codex login status
-vergil review examples/fees/rule.txt
+diffstone review examples/fees/rule.txt
 ```
 
 This command sends the selected text to Codex using your local ChatGPT login and consumes subscription usage. It returns draft findings, ambiguities and boundary cases. It cannot approve requirements or decide a proof. There is no API-key fallback. See [agent setup and constraints](docs/agents.md).
 
 ## Scope
 
-Milestones 0 and 1 cover the finance workspace and checked mathematical models. Compiled Rust fixtures test agreement on sampled inputs. Vergil does not yet translate arbitrary Rust programs or establish that a production system implements the model. Next comes specification drafting, critique and human approval.
+**Working today.** Both calculations live in one model. Each verification run starts fresh. The compiled Rust examples test agreement on selected inputs. A model proof cannot establish that a production program implements the model.
+
+**Next.** [Milestone 2](docs/incremental-verification.md) will explain which claims depend on an edit. For the threshold change, four claims read the new fee even though only one fails. The fifth checks the old fee independently. First we will test those predictions against full runs, then review changes to requirements before enabling any reuse of prior proofs.
+
+Later milestones cover independently supplied Rust revisions, a resource scheduler outside finance, checked module contracts and stateful systems.
 
 [Specification](SPEC.md) · [Engineering guide](docs/README.md) · [Contributing](AGENTS.md) · [Apache-2.0](LICENSE-APACHE)

@@ -1,6 +1,6 @@
 # 0010 · Separate model decisions, concrete evaluation and Codex drafts
 
-**Accepted · 2026-12-29** · [Specification](../../SPEC.md#2-finance-first-reset)
+**Accepted · 2026-12-29** · [Specification](../../SPEC.md#2-current-implementation)
 
 ## Context and decision
 
@@ -14,4 +14,4 @@ An automatic agent in the proof loop would couple local checks to network availa
 
 ## Migration and validation
 
-Adds `verify` and `evaluate` alongside milestone 0 commands. There is no source comparison CLI yet. [Command tests](../../crates/vergil-cli/tests/commands.rs) exercise all four decision codes, unsupported work, exact solver query replay, false witnesses and offline evaluation. [Adapter tests](../../crates/vergil-agents/src/tests.rs) use subprocess doubles for credential selection, schema enforcement and failures. Run a live review only with explicit authorization.
+Adds `verify` and `evaluate` alongside milestone 0 commands. There is no source comparison CLI yet. [Command tests](../../crates/diffstone-cli/tests/commands.rs) exercise all four decision codes, unsupported work, exact solver query replay, false witnesses and offline evaluation. [Adapter tests](../../crates/diffstone-agents/src/tests.rs) use subprocess doubles for credential selection, schema enforcement and failures. Run a live review only with explicit authorization.

@@ -1,4 +1,4 @@
-//! Deterministic checks for financial models. No model provider is required.
+//! Deterministic checks for typed models. No model provider is required.
 
 pub mod policy;
 mod solver;

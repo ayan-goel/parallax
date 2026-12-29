@@ -1,4 +1,4 @@
-# Vergil engineering guide
+# Diffstone engineering guide
 
 [The specification](../SPEC.md) owns the requirements, delivery order and acceptance criteria.
 
@@ -7,6 +7,7 @@
 - [Development](development.md) covers tools, tests and documentation.
 - [Model and report v1](model-format.md) specifies operators, checks and evidence.
 - [Merchant fees](fees.md) defines the financial example and boundary cases.
+- [Incremental verification](incremental-verification.md) gives milestone 2 acceptance tests and the limits on reuse.
 - [Evaluation](evaluation.md) defines metrics and evidence quality.
 - [Milestone 0](milestone-0.md) records the reset and release decision tests.
 
@@ -16,8 +17,9 @@
 | --- | --- |
 | [0006 · Intentional change](decisions/0006-verification-scope.md) | Change semantics retained. Migration superseded by 0008. |
 | [0007 · Repository structure](decisions/0007-repository-structure.md) | Documentation conventions retained. Layout superseded by 0008. |
-| [0008 · Financial verification](decisions/0008-finance.md) | Accepted workspace and roadmap |
+| [0008 · Financial verification](decisions/0008-finance.md) | Workspace retained. Roadmap revised by 0011. |
 | [0009 · Checked models and evidence](decisions/0009-model-evidence.md) | Accepted model semantics and report v1 |
 | [0010 · Commands and Codex review](decisions/0010-cli-and-review.md) | Accepted command boundaries and first agent |
+| [0011 · Diffstone and continuous verification](decisions/0011-diffstone.md) | Accepted name, scope and milestone order |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

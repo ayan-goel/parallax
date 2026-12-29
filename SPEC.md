@@ -1,12 +1,14 @@
-# Vergil specification
+# Diffstone specification
 
-**Source of truth · 2026-12-29 · Milestones 0 and 1 complete for the finance model**
+**Source of truth · 2026-12-29 · Milestones 0 and 1 complete for typed models**
 
-This document defines what Vergil is intended to guarantee and how we will decide whether it works. The [implementation map](docs/architecture.md) and [current CLI reference](README.md) describe the existing system. Requirements below are targets until their acceptance tests pass.
+This document defines what Diffstone is intended to guarantee and how we will decide whether it works. The [implementation map](docs/architecture.md) and [current CLI reference](README.md) describe the existing system. Requirements below are targets until their acceptance tests pass.
 
 ## 1. Product
 
-Give an engineer two program revisions and an approved description of the intended change. Show which requirements hold, reproduce any demonstrated violation and identify exactly what remains unverified. Keep that evidence attached to revisions so an engineer or coding agent can tell when it becomes stale.
+Diffstone aims to make formal verification continuous across software revisions. Given two implementations and an approved description of the change, identify what may differ, establish the required relationship and reproduce unauthorized differences. On each revision explain which guarantees are affected, what evidence expired, and which claims require human review. Preserve evidence that still applies only when its dependencies and provenance can be checked.
+
+Reducing repeat work is a design goal. Measure end-to-end cost and agreement with fresh decisions before claiming an improvement.
 
 The initial market is financial infrastructure. Begin with deterministic payment, billing and ledger rules because an engineer can specify inputs, arithmetic and observations precisely. The first paired example is a merchant fee. Industry-specific rules belong in reviewed specifications and fixtures. Each language adapter must justify its own semantics.
 
@@ -18,9 +20,9 @@ Three questions share this foundation.
 
 A result covers a particular claim, translation, input domain, environment and assumptions. No general guarantee of program correctness follows. A proof of the wrong requirement can still be valid. Review, tests, fuzzing and simulation remain useful.
 
-## 2. Finance-first reset
+## 2. Current implementation
 
-Vergil 0.1.0 replaces the previous workspace with three Rust 1.88 packages for verification, optional assistance and the command line. The [migration](docs/milestone-0.md) retires previous commands and evidence. The [current interface](README.md) is local and model-only.
+Diffstone 0.1.0 uses Rust 1.88 and three packages, `diffstone-engine`, `diffstone-cli` and `diffstone-agents`. The executable is `diffstone`. The [name change](docs/decisions/0011-diffstone.md) preserves model and report v1, CLI flags, exit codes and proof behavior. The [migration](docs/milestone-0.md) retires previous commands and evidence. The [current interface](README.md) is local and model-only.
 
 | Command | Contract |
 | --- | --- |
@@ -32,6 +34,8 @@ Vergil 0.1.0 replaces the previous workspace with three Rust 1.88 packages for v
 The CLI limits each spec and model to 1 MiB. Read failures and size violations return 3. Invalid manifest syntax returns 2 with a diagnostic before a verification report can be constructed. Unsupported models and type errors leave every declared claim unsupported. Invalid CLI arguments use exit 2. Only `verify` makes a release decision. The other commands return 0 for successful execution, 3 on execution errors.
 
 ## 3. Requirements and change semantics
+
+Both old and new observations currently come from a single typed calculation. Each invocation checks the full manifest from scratch. Separate source revisions, dependency diagnostics, specification comparison and reuse are targets below.
 
 ### Model version 1
 
@@ -106,17 +110,26 @@ Bind every result to source and spec identities, relevant spans, build flags, co
 
 Record **integrity checking** of referenced content, **solver replay** of saved queries and **independent certificate checking** separately. Hashes establish identity. Replaying the same encoding leaves translation correctness in the trusted base. Spell out trusted components and missing evidence for each backend.
 
+### Evidence across revisions · target
+
+Keep three identities distinct. A **claim** binds its reviewed ID, revision, typed guard and assertion, input domain, observations, semantics, assumptions and relevant calculation dependencies. An **attempt** adds the check purpose, encoder, exact solver input, backend version, settings, limits and evidence method. A **run** retains the original file identities, complete manifest, review metadata and policy decision. A run must identify the origin of any reused attempt.
+
+Validate the entire model first. Record feasibility and violation dependencies separately. Trace both branches, conversions, definedness and transitive definitions. Internal node indices are local to a compilation. Neither a matching requirement ID nor a matching SMT suffix establishes identical evidence. Use separate, versioned diagnostics so v1 reports retain their meaning.
+
 ## 5. Roadmap
 
 0. **Complete.** Replace the old workspace and workflows. See [the reset and migration](docs/milestone-0.md).
 1. **Complete for models.** Prove all five claims, confirm the threshold violation on the faulty variant, replay witnesses, reject unsupported calculations and distinguish timeouts. Check agreement with compiled examples on boundaries and seeded inputs. Introduce opt-in Codex review.
-2. **Next.** Turn the fee rule into draft requirements with source references and contrasting examples. Add independent critique, visible specification diffs and explicit human approval. A weakened guard cannot silently restore success.
-3. Verify paired Rust sources and replay the fee counterexample on compiled code.
-4. Automate proof refinement, diagnosis and repair with checked evidence.
-5. Model refunds, settlement, ledgers and transaction invariants.
+2. **Next · Understand repeated changes.** Follow the [milestone 2 acceptance tests](docs/incremental-verification.md) in order. Keep draft assistance optional throughout.
+   1. Predict invalidation for every claim. Always run the full verifier on both models. On the threshold edit only FEE-03 is independent, four claims require fresh evidence and only FEE-01 fails.
+   2. Review specification changes. Show lost coverage or unresolved comparisons and require fresh approval for changed claims. Preserve independent critique of any proposed drafts.
+   3. Allow opt-in local reuse only for proven, identical obligations with validated evidence. Require per-claim agreement with forced fresh runs, including corruption and timeout cases.
+3. **Paired source verification.** Bind separate baseline and candidate Rust files to shared inputs, distinct namespaces and explicit observations. Specify the supported Rust subset and document lowering, evaluation order, panic, overflow and cast semantics before claiming support. Check the five fee requirements on good and faulty pairs. Replay source violations on compiled code. Include an equivalent rewrite, unsupported construct and a second domain such as class-specific resource scheduling.
+4. **Composition and refinement.** Reprove changed callees. Retain caller evidence only where a checked, unchanged contract applies and preconditions hold. Recheck cycles together or mark them unsupported. Add budgeted backend routing only for a measured gap against Z3. Validate any suggested repair against the frozen requirements.
+5. **Stateful systems.** Model refunds, idempotency, settlement and ledger operations with explicit events, order and environment. Establish inductive invariants when possible. Label finite trace bounds and preserve their limits in release decisions.
 
 The [development checks](docs/development.md) are the CI acceptance gate for milestones 0 and 1. Exercise the release binary against real Z3 and keep live agent calls out of CI.
 
 ## 6. Change control
 
-Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools. [Decision 0009](docs/decisions/0009-model-evidence.md) defines the first financial model and report formats. [Decision 0010](docs/decisions/0010-cli-and-review.md) separates verification, concrete evaluation and subscription-backed draft review. The original brief's source comparison is now milestone 3 so the model semantics and evidence can be checked separately first.
+Reconcile every change with this file and the [decision register](docs/README.md). On 2026-12-29 [decision 0008](docs/decisions/0008-finance.md) superseded the previous migration plan. The new engine has no compatibility requirement for retired tools. [Decision 0009](docs/decisions/0009-model-evidence.md) defines the first financial model and report formats. [Decision 0010](docs/decisions/0010-cli-and-review.md) separates verification, concrete evaluation and subscription-backed draft review. The original brief's source comparison is now milestone 3 so the model semantics and evidence can be checked separately first. [Decision 0011](docs/decisions/0011-diffstone.md) introduces Diffstone and supersedes the sequencing in 0008. It keeps financial infrastructure as the first application and places dependency analysis before specification review and evidence reuse.

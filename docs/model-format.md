@@ -1,4 +1,4 @@
-# Financial model format v1
+# Typed model format v1
 
 The [fee manifest](../examples/fees/spec.json) and [calculation](../examples/fees/correct.json) form a complete example. Both use JSON objects with integer `version` 1.
 

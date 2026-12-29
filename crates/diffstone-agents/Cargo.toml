@@ -1,5 +1,5 @@
 [package]
-name = "vergil-cli"
+name = "diffstone-agents"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,16 +8,8 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+serde.workspace = true
 serde_json.workspace = true
-anyhow.workspace = true
 tokio.workspace = true
-clap.workspace = true
-vergil-engine = { path = "../vergil-engine" }
-vergil-agents = { path = "../vergil-agents" }
-
-[[bin]]
-name = "vergil"
-path = "src/main.rs"
-
-[dev-dependencies]
 tempfile.workspace = true
+anyhow.workspace = true

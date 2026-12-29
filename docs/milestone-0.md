@@ -4,7 +4,7 @@ The finance project starts at version 0.1.0. The prior verifier, provider code, 
 
 ## Verification
 
-The three packages compile with the pinned toolchain. The [policy suite](../crates/vergil-engine/src/policy/tests.rs) checks each mixed case in both orders where applicable.
+The three packages compile with the pinned toolchain. The [policy suite](../crates/diffstone-engine/src/policy/tests.rs) checks each mixed case in both orders where applicable.
 
 | Evidence | Decision |
 | --- | --- |

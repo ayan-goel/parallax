@@ -1,19 +1,23 @@
-# Financial verification architecture
+# Diffstone architecture
 
 | Package | Responsibility |
 | --- | --- |
-| [vergil-engine](../crates/vergil-engine/) | Pure release policy and the typed model, concrete interpreter and Z3 adapter. |
-| [vergil-cli](../crates/vergil-cli/) | Local entry point. Commands own file access, presentation and process exit codes. |
-| [vergil-agents](../crates/vergil-agents/) | Optional Codex integration. Model outputs have no release authority. |
+| [diffstone-engine](../crates/diffstone-engine/) | Pure release policy and the typed model, concrete interpreter and Z3 adapter. |
+| [diffstone-cli](../crates/diffstone-cli/) | Local entry point. Commands own file access, presentation and process exit codes. |
+| [diffstone-agents](../crates/diffstone-agents/) | Optional Codex integration. Model outputs have no release authority. |
 
 The engine has no dependency on the agent crate. Every decision starts with a complete manifest. Match evidence by exact ID, revision, encoding and assumptions. Keep advisory checks visible. Incomplete work and execution failures remain distinct.
 
 ## Model verification path
 
-1. [IR](../crates/vergil-engine/src/ir.rs) parses the manifest and calculation. [Compilation](../crates/vergil-engine/src/compile.rs) resolves names, checks types and isolates the reference rules from the candidate.
-2. [Encoding](../crates/vergil-engine/src/smt.rs) emits a shared SMT-LIB prefix. [Verification](../crates/vergil-engine/src/verify.rs) adds feasibility and violation predicates for each ID.
-3. The [Z3 adapter](../crates/vergil-engine/src/solver.rs) handles one query per process. The [interpreter](../crates/vergil-engine/src/eval.rs) rechecks assignments without SMT.
-4. [Policy](../crates/vergil-engine/src/policy.rs) derives the exit code from all outcomes. The CLI renders the same report as text or JSON.
+1. [IR](../crates/diffstone-engine/src/ir.rs) parses the manifest and calculation. [Compilation](../crates/diffstone-engine/src/compile.rs) resolves names, checks types and isolates the reference rules from the candidate.
+2. [Encoding](../crates/diffstone-engine/src/smt.rs) emits a shared SMT-LIB prefix. [Verification](../crates/diffstone-engine/src/verify.rs) adds feasibility and violation predicates for each ID.
+3. The [Z3 adapter](../crates/diffstone-engine/src/solver.rs) handles one query per process. The [interpreter](../crates/diffstone-engine/src/eval.rs) rechecks assignments without SMT.
+4. [Policy](../crates/diffstone-engine/src/policy.rs) derives the exit code from all outcomes. The CLI renders the same report as text or JSON.
+
+## Repeated verification
+
+The current encoder emits one shared prefix. Every run validates the full model and recomputes all claims. The [planned dependency analysis](incremental-verification.md) will use resolved, typed dependencies to explain why evidence would expire. Its predictions have no role in the release decision. Maintain the [v1 evidence contract](model-format.md#evidence) throughout the experiment.
 
 ## Agent boundaries
 

@@ -63,7 +63,7 @@ async fn z3_unsat_does_not_request_an_unavailable_model() {
 async fn solver_and_launch_failures_are_errors() {
     let query = "(assert missing_symbol) (assert false) (check-sat)";
     assert!(matches!(solve(query, 1, BUDGET).await, Answer::Error(_)));
-    let missing = Command::new("missing-vergil-test-executable");
+    let missing = Command::new("missing-diffstone-test-executable");
     assert!(matches!(
         run(missing, query, 1, BUDGET).await,
         Answer::Error(_)

@@ -1,5 +1,5 @@
 [package]
-name = "vergil-engine"
+name = "diffstone-engine"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
