@@ -38,7 +38,7 @@ The default encoder emits one shared prefix. Every run validates the full model.
 
 ## State transitions
 
-The [system adapter](../crates/parallax-engine/src/system.rs) substitutes the initial and successor observations into a reviewed predicate, then checks those generated obligations with the ordinary verifier. A [finite history](../examples/refunds/README.md) uses the interpreter instead. A preserved invariant and a replayed sequence answer different questions. [Bounded search](decisions/0022-bounded-search.md) enumerates histories with the same interpreter and never changes a release decision.
+The [system adapter](../crates/parallax-engine/src/system.rs) substitutes the initial and successor observations into a reviewed predicate, then checks those generated obligations with the ordinary verifier. A [finite history](../examples/refunds/README.md) uses the interpreter instead. A preserved invariant and a replayed sequence answer different questions. [Bounded search](decisions/0022-bounded-search.md) enumerates histories with the same interpreter and never changes a release decision. [Shared prefixes](decisions/0077-search-prefixes.md) keep only the common steps of the preceding clean word.
 
 ## Agent boundaries
 

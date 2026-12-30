@@ -112,5 +112,6 @@
 | [0074 · Focused advice](decisions/0074-focused-advice.md) | Filter candidate comparisons at a compiled violation before requesting a suggestion |
 | [0075 · Offline fee review](decisions/0075-fee-review.md) | Exercise local policy, source checks, advice and history together |
 | [0076 · Transfer before receipt](decisions/0076-provider-gap.md) | Distinguish a lost payment from a duplicate after a crash |
+| [0077 · Bounded search prefixes](decisions/0077-search-prefixes.md) | Reuse only identical event positions from the previous successful history |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

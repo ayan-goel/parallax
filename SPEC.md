@@ -258,7 +258,7 @@ The [recovery fixture](examples/recovery/README.md) separates durable intent and
 
 Enumerate words over explicit event assignments at fixed constants, in increasing length and input order. Start with reset. Return a replayable, shortest observed failure within the supplied alphabet. Report incomplete execution separately. Reject oversized searches before enumeration. Validate even unvisited event assignments. No bounded result may authorize release or discharge an induction obligation. Test a refuted induction step unreachable from reset, a reachable retry, malformed inputs and exhausted bounds.
 
-Compile the transition and invariant once per search and validate the complete alphabet before exploring any word. Start each word from reset. Preserve history identity, shortest witnesses, invalid inputs and incomplete outcomes with the [differential benchmark](docs/state-search-cost.md). Search limits remain unchanged.
+Compile the transition and invariant once per search and validate the complete alphabet before exploring any word. Each word has reset semantics. Within a search, [retain the exact common prefix](docs/decisions/0077-search-prefixes.md) of the previous clean history and recompute every divergent step. Apply every byte and observation limit to the full word. Preserve history identity, shortest witnesses, invalid inputs and incomplete outcomes with the [differential benchmark](docs/state-search-cost.md). Search limits remain unchanged.
 
 ### 5E · Shared reservations
 
@@ -396,3 +396,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0074](docs/decisions/0074-focused-advice.md) | Limit Rust advice requests to options that can resolve one compiled violation. |
 | [0075](docs/decisions/0075-fee-review.md) | Exercise the protected fee review from a lost boundary through the corrected file. |
 | [0076](docs/decisions/0076-provider-gap.md) | Reconcile external credits across a crash before a separate receipt write. |
+| [0077](docs/decisions/0077-search-prefixes.md) | Reuse exact common prefixes in bounded search without changing enumeration. |

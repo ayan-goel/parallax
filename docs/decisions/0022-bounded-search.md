@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-29** · [Specification](../../SPEC.md#5d--bounded-histories)
 
+[Decision 0077](0077-search-prefixes.md) supersedes the choice to recompute every transition of a shared prefix.
+
 A refuted induction step can start in a state no event sequence reaches. [Trace](0017-induction.md) can demonstrate a reachable issue given the right inputs. Add a separate diagnostic to find those inputs within explicit limits. Never alter a proof outcome on the basis of search.
 
 ## Enumeration

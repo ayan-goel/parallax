@@ -162,3 +162,32 @@ fn enforce_observation_limit_again_for_longer_generated_words() {
         "trace exceeds 256 events or 32768 input/output/check observations"
     );
 }
+
+#[test]
+fn late_failure_and_undefined_successor_retain_every_exact_prefix_step() {
+    // Search must backtrack to a shorter shared prefix several times before
+    // reaching this four-event crash. An earlier sibling can leave different state.
+    let spec = include_bytes!("../../../examples/provider-gap/spec.json");
+    let system = include_bytes!("../../../examples/provider-gap/system.json");
+    let model = include_bytes!("../../../examples/provider-gap/retry.json");
+    let choices = json!({"constants":{"amount":"00040"},"events":[
+        {"action":"3"},{"action":"1"},{"action":"0000"},{"action":"2"}
+    ]});
+    compare(spec, model, system, choices.clone(), 4);
+    let mut edited: Value = serde_json::from_slice(model).unwrap();
+    let row = edited["bindings"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|b| b["name"] == "next_posted")
+        .unwrap();
+    row["value"] = json!({"if":[{"and":[{"ref":"posted"},{"ref":"post"}]},
+        {"eq":[{"div":[{"ref":"amount"},0]},{"u64":0}]},row["value"]]});
+    compare(
+        spec,
+        &serde_json::to_vec(&edited).unwrap(),
+        system,
+        choices,
+        4,
+    );
+}

@@ -70,6 +70,14 @@ struct Word<'a> {
     events: Vec<&'a Values>,
 }
 
+fn common_prefix(previous: &[usize], current: &[usize]) -> usize {
+    previous
+        .iter()
+        .zip(current)
+        .take_while(|(a, b)| a == b)
+        .count()
+}
+
 /// The alphabet uses the trace input shape. Its events are alternatives with
 /// replacement. Input order breaks ties between equal-length witnesses.
 pub fn search(
@@ -106,6 +114,10 @@ pub fn search(
         history: None,
         trace: None,
     };
+    // Keep at most the preceding clean trace. Reuse follows literal event
+    // positions, never inferred state equivalence or an outcome from a sibling.
+    let mut previous = Vec::new();
+    let mut steps = Vec::new();
     let mut words = 1;
     for length in 0..=depth {
         for ordinal in 0..words {
@@ -122,7 +134,9 @@ pub fn search(
                 events: positions.iter().map(|&i| &choices.events[i].0).collect(),
             };
             let bytes = serde_json::to_vec(&history).map_err(|e| e.to_string())?;
-            let run = prepared.run(&bytes, positions.into_iter())?;
+            let shared = common_prefix(&previous, &positions);
+            steps.truncate(shared);
+            let run = prepared.run(&bytes, steps, positions[shared..].iter().copied())?;
             report.histories_checked += 1;
             if let Some((status, exit)) = classify(&run) {
                 report.status = status;
@@ -131,8 +145,44 @@ pub fn search(
                 report.trace = Some(run);
                 return Ok(report);
             }
+            // No unresolved or failing step can enter the next word, so all
+            // retained counts are zero and each step has a defined successor.
+            previous = positions;
+            steps = run.steps;
         }
         words *= width;
     }
     Ok(report)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::common_prefix;
+
+    #[test]
+    fn only_identical_event_positions_can_be_retained() {
+        assert_eq!(common_prefix(&[], &[1]), 0);
+        assert_eq!(common_prefix(&[1, 0, 1], &[1, 0, 0]), 2);
+        assert_eq!(common_prefix(&[1, 1], &[0, 0, 0]), 0);
+        assert_eq!(common_prefix(&[0, 0], &[0, 0, 0]), 2);
+    }
+
+    #[test]
+    fn depth_five_only_replays_the_changed_suffix_across_four_choices() {
+        let mut previous = Vec::new();
+        let mut replayed = 0;
+        let mut total = 0;
+        for depth in 0..=5 {
+            for index in 0..4_usize.pow(depth) {
+                let word: Vec<_> = (0..depth)
+                    .rev()
+                    .map(|i| (index / 4_usize.pow(i)) % 4)
+                    .collect();
+                replayed += word.len() - common_prefix(&previous, &word);
+                total += word.len();
+                previous = word;
+            }
+        }
+        assert_eq!((replayed, total), (1812, 6372));
+    }
 }

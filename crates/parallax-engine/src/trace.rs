@@ -114,7 +114,7 @@ pub fn trace(
     let prepared = prepare(spec_bytes, model_bytes, system_bytes, || {
         serde_json::from_slice(history_bytes).map_err(|e| format!("invalid history: {e}"))
     })?;
-    prepared.run(history_bytes, 0..prepared.history.events.len())
+    prepared.run(history_bytes, Vec::new(), 0..prepared.history.events.len())
 }
 
 // A preparation lives for one trace or search. Only indices into the fully
@@ -272,17 +272,35 @@ fn invariant(
 }
 
 impl Prepared {
+    fn set_state(&self, inputs: &mut [String], next: &Values) {
+        for (slot, field) in self.spec.inputs.iter().enumerate() {
+            if let Some(value) = next.get(&field.name) {
+                inputs[slot].clone_from(value);
+            }
+        }
+    }
+
     fn run(
         &self,
         history_bytes: &[u8],
+        prefix: Vec<Step>,
         positions: impl ExactSizeIterator<Item = usize>,
     ) -> Result<Trace, String> {
         // Repetition can make a generated history larger than its alphabet.
         if history_bytes.len() > 1024 * 1024 {
             return Err("trace inputs may not exceed 1 MiB each".into());
         }
-        check_observations(&self.spec, positions.len())?;
+        let events_requested = prefix.len() + positions.len();
+        check_observations(&self.spec, events_requested)?;
         let mut inputs = self.initial_inputs.clone();
+        // Only a previously classified clean prefix is eligible. Restore just
+        // the modeled state fields. Each event still supplies every event slot.
+        if let Some(last) = prefix.last() {
+            self.set_state(
+                &mut inputs,
+                &state(&self.state_names, &last.evaluation, "next")?,
+            );
+        }
         let mut result = Trace {
             version: 1,
             target: "finite_trace",
@@ -295,13 +313,14 @@ impl Prepared {
             history_sha256: digest(history_bytes),
             initial_state: self.initial_state.clone(),
             initial_invariant: self.initial_invariant,
-            events_requested: positions.len(),
+            events_requested,
             stopped_reason: None,
             required_violations: 0,
             unresolved_required: 0,
-            steps: vec![],
+            steps: prefix,
         };
-        for (i, index) in positions.enumerate() {
+        for index in positions {
+            let i = result.steps.len();
             let event = &self.history.events[index];
             for &slot in &self.event_slots {
                 inputs[slot] = event.0[&self.spec.inputs[slot].name].clone();
@@ -330,11 +349,7 @@ impl Prepared {
             // undefined successor with zero or let an event overwrite it.
             match state(&self.state_names, &step.evaluation, "next") {
                 Ok(next) => {
-                    for (slot, f) in self.spec.inputs.iter().enumerate() {
-                        if let Some(value) = next.get(&f.name) {
-                            inputs[slot] = value.clone();
-                        }
-                    }
+                    self.set_state(&mut inputs, &next);
                     step.post_invariant = invariant(&self.predicate, &self.checker, &inputs)?;
                 }
                 Err(reason) => result.stopped_reason = Some(format!("event {}: {reason}", i + 1)),

@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#5d--bounded-histories)
 
+[Decision 0077](0077-search-prefixes.md) supersedes the choice to recompute every transition of a shared prefix.
+
 ## Decision
 
 [Decision 0022](0022-bounded-search.md) chose repeated trace compilation to keep one implementation of the state machine. For a successful four-choice search through depth four this compiled the transition and invariant programs 342 times each, counting the alphabet validation run. The programs, reset values and event declarations are identical for every word.
