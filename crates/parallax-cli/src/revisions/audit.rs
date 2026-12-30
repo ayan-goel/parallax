@@ -12,7 +12,7 @@ use super::{ci, Failure, Revisions};
 use crate::{read, MAX_BYTES};
 
 #[derive(Serialize)]
-struct Audit {
+pub(super) struct Audit {
     target: &'static str,
     version: u32,
     release_authority: bool,
@@ -23,11 +23,24 @@ struct Audit {
     source_audit: Option<SourceAudit>,
     ci_matches: Option<bool>,
     diagnostic: Option<String>,
-    exit_code: u8,
+    pub(super) exit_code: u8,
 }
 
 pub(super) async fn run(args: &Revisions, path: &Path) -> anyhow::Result<u8> {
-    let mut audit = Audit {
+    let result = match read(path, 16 * MAX_BYTES).await {
+        Ok(bytes) => audit_bytes(args, &bytes).await,
+        Err(_) => Audit {
+            exit_code: 3,
+            diagnostic: Some("cannot read Git report within 16 MiB limit".into()),
+            ..initial(args)
+        },
+    };
+    println!("{}", ci::encode(&result)?);
+    Ok(result.exit_code)
+}
+
+fn initial(args: &Revisions) -> Audit {
+    Audit {
         target: "git_evidence_replay",
         version: 1,
         release_authority: false,
@@ -39,8 +52,12 @@ pub(super) async fn run(args: &Revisions, path: &Path) -> anyhow::Result<u8> {
         ci_matches: None,
         diagnostic: None,
         exit_code: 2,
-    };
-    match audit.check(args, path).await {
+    }
+}
+
+pub(super) async fn audit_bytes(args: &Revisions, bytes: &[u8]) -> Audit {
+    let mut audit = initial(args);
+    match audit.check(args, bytes).await {
         Ok(()) => audit.exit_code = 0,
         Err(Failure::Input(reason)) => audit.diagnostic = Some(reason),
         Err(Failure::Tool(reason)) => {
@@ -48,8 +65,7 @@ pub(super) async fn run(args: &Revisions, path: &Path) -> anyhow::Result<u8> {
             audit.exit_code = 3;
         }
     }
-    println!("{}", ci::encode(&audit)?);
-    Ok(audit.exit_code)
+    audit
 }
 
 fn invalid(reason: &str) -> Failure {
@@ -57,12 +73,9 @@ fn invalid(reason: &str) -> Failure {
 }
 
 impl Audit {
-    async fn check(&mut self, args: &Revisions, path: &Path) -> Result<(), Failure> {
-        let bytes = read(path, 16 * MAX_BYTES)
-            .await
-            .map_err(|_| Failure::Tool("cannot read Git report within 16 MiB limit".into()))?;
-        self.report_sha256 = Some(format!("{:x}", Sha256::digest(&bytes)));
-        let mut document = parse_document(&bytes)
+    async fn check(&mut self, args: &Revisions, bytes: &[u8]) -> Result<(), Failure> {
+        self.report_sha256 = Some(format!("{:x}", Sha256::digest(bytes)));
+        let mut document = parse_document(bytes)
             .map_err(|_| invalid("invalid or duplicate-key Git report JSON"))?;
         let mut saved = if args.ci {
             if document["target"] != "git_revisions_ci" || document["version"] != 1 {

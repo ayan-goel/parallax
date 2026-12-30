@@ -14,6 +14,8 @@ mod impact;
 mod modules;
 #[path = "revisions/policy.rs"]
 mod policy;
+#[path = "revisions/repository.rs"]
+mod repository;
 #[path = "revisions/state_policy.rs"]
 mod state_policy;
 

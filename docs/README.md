@@ -2,6 +2,7 @@
 
 [The specification](../SPEC.md) owns the requirements, delivery order and acceptance criteria.
 
+- [Check your repository](repository.md) runs an ordered list of Rust checks under a protected base commit.
 - [Offline fee review](fee-review.md) follows one policy change and compiled regression through a verified fix.
 - [Architecture](architecture.md) explains component responsibilities and trust boundaries.
 - [Policy replay](policy-replay.md) rechecks saved coverage and assertion witnesses on local or committed manifests.
@@ -160,5 +161,6 @@
 | [0115 · Private helper methods](decisions/0115-fallible-helpers.md) | Bind private method calls and argument order to both revisions |
 | [0116 · Custom errors](decisions/0116-custom-errors.md) | Distinguish explicit fieldless errors in model and native replay |
 | [0117 · External trait declarations](decisions/0117-external-trait.md) | Compile a separately checked signature and bind both implementations to it |
+| [0118 · Repository checks](decisions/0118-repository-checks.md) | Run a protected check list and audit every selected Git comparison |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

@@ -43,7 +43,7 @@ fn envelope(args: &Revisions, inputs: &Inputs, contract: Option<&Contract>, code
     doc
 }
 
-async fn compare(args: &Revisions) -> Result<(u8, Value), Failure> {
+pub(super) async fn compare(args: &Revisions) -> Result<(u8, Value), Failure> {
     let inputs = args.resolve().await?;
     let contract = resolve(args, &inputs).await?;
     let result = fallible::compare_with_trait(
@@ -65,7 +65,11 @@ async fn audit(args: &Revisions, path: &std::path::Path) -> Result<(u8, Value), 
     let bytes = read(path, 16 * MAX_BYTES)
         .await
         .map_err(|_| Failure::Tool("cannot read Git report within 16 MiB limit".into()))?;
-    let mut saved = parse_document(&bytes).map_err(Failure::Input)?;
+    audit_bytes(args, &bytes).await
+}
+
+pub(super) async fn audit_bytes(args: &Revisions, bytes: &[u8]) -> Result<(u8, Value), Failure> {
+    let mut saved = parse_document(bytes).map_err(Failure::Input)?;
     let nested = saved
         .get_mut("comparison")
         .ok_or_else(|| Failure::Input("missing comparison".into()))?
@@ -106,7 +110,7 @@ async fn audit(args: &Revisions, path: &std::path::Path) -> Result<(u8, Value), 
         result.exit_code,
         json!({
             "version":1,"target":"git_fallible_replay","release_authority":false,
-            "report_sha256":format!("{:x}",Sha256::digest(&bytes)),
+            "report_sha256":format!("{:x}",Sha256::digest(bytes)),
             "source_audit":result,"exit_code":result.exit_code
         }),
     ))

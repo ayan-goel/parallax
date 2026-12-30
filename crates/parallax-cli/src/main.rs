@@ -60,6 +60,8 @@ enum Format {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Run all checks listed in the trusted base commit and account for changed Rust files.
+    CheckRepo(revisions::repository::CheckRepo),
     /// Archive and replay revision-labeled model and source evidence. JSON diagnostic.
     History(history::History),
     /// Compare typed call dependencies and audit predictions with fresh runs. JSON diagnostic.
@@ -169,6 +171,7 @@ async fn run(command: Command) -> Result<u8> {
         Command::History(args) => return args.run().await,
         Command::Discover(args) => return args.run().await,
         Command::DiscoverRevisions(args) => return args.run().await,
+        Command::CheckRepo(args) => return args.run().await,
         Command::Revisions(args) => return args.run().await,
         Command::Advise(args) => return args.run().await,
         Command::AdviseRust(args) => return args.run().await,

@@ -7,6 +7,7 @@ mod git;
 pub(super) mod impact;
 pub(super) mod modules;
 pub(super) mod policy;
+pub(super) mod repository;
 pub(super) mod sources;
 
 use std::path::PathBuf;

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "fees",
+      "kind": "function",
+      "spec": "examples/fees/spec.json",
+      "path": "examples/fees/before.rs",
+      "candidate_path": "examples/fees/after.rs"
+    },
+    {
+      "id": "balance",
+      "kind": "result",
+      "spec": "examples/fallible/debit.json",
+      "path": "examples/fallible/debit.rs",
+      "candidate_path": "examples/fallible/helpers.rs"
+    },
+    {
+      "id": "transfer",
+      "kind": "result",
+      "spec": "examples/fallible/errors.json",
+      "path": "examples/fallible/contract/original.rs",
+      "candidate_path": "examples/fallible/contract/proposed.rs",
+      "trait_file": "examples/fallible/contract/lib.rs"
+    }
+  ]
+}

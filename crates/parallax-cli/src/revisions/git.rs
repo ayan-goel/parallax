@@ -175,6 +175,50 @@ impl Git<'_> {
         Ok(id.into())
     }
 
+    pub async fn changes(&self, base: &str, candidate: &str) -> Result<Vec<(bool, String)>> {
+        // Use tree objects alone. Rename detection would hide the old path,
+        // and line-based output would misinterpret legal Git filenames.
+        let raw = self
+            .required(
+                &[
+                    "diff-tree",
+                    "--no-commit-id",
+                    "--no-renames",
+                    "--no-ext-diff",
+                    "--no-textconv",
+                    "--ignore-submodules=none",
+                    "--name-status",
+                    "-r",
+                    "-z",
+                    base,
+                    candidate,
+                    "--",
+                ],
+                MAX_BYTES,
+            )
+            .await?;
+        if raw.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut changes = vec![];
+        let mut fields = raw
+            .strip_suffix(&[0])
+            .ok_or_else(|| Failure::Tool("truncated Git change list".into()))?
+            .split(|b| *b == 0);
+        while let Some(status) = fields.next() {
+            if !matches!(status, b"A" | b"M" | b"D" | b"T") {
+                return Err(Failure::Input("unsupported change status".into()));
+            }
+            let path = fields
+                .next()
+                .ok_or_else(|| Failure::Tool("missing Git path".into()))?;
+            let path = std::str::from_utf8(path)
+                .map_err(|_| Failure::Input("non-UTF-8 change path".into()))?;
+            changes.push((status == b"D", path.to_owned()));
+        }
+        Ok(changes)
+    }
+
     pub async fn blob(&self, commit: &str, path: &str) -> Result<Blob> {
         if path.contains(['\\', '\n', '\r', '\t'])
             || path.split('/').any(|s| matches!(s, "" | "." | ".."))

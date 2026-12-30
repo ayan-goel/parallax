@@ -12,6 +12,10 @@ For fallible methods, [compare a debit and a signed ledger adjustment](docs/fall
 
 Use [committed method comparison](docs/fallible-rust.md#compare-commits-under-the-base-policy) to keep the original requirements when a proposed revision changes the policy file. A [shared trait crate](docs/fallible-rust.md#use-a-separate-trait-crate) can supply the method signature for both revisions.
 
+## Check your own repository
+
+[Configure your repository once](docs/repository.md) with a protected list of functions and Result methods. Run `parallax check-repo --base refs/heads/main --candidate HEAD` from the repository root. The report shows each rule and any changed Rust files outside the list. Use `--format json` for replayable evidence.
+
 ## Try the fee comparison
 
 Use the pinned Rust 1.88 toolchain and install Z3 on your `PATH`. Verification runs locally without credentials.

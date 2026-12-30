@@ -2,6 +2,8 @@
 
 Use [Git revision comparison](revisions.md) with `--ci` to obtain one JSON document containing the full report, a readable GitHub step summary and a separate array of annotations. This option never contacts GitHub or starts a provider. It preserves the [source decision and exit code](../SPEC.md#4-evidence-and-release-policy).
 
+For multiple scalar or fallible checks, use the [repository workflow](repository.md#use-in-a-local-ci-job) with a protected configuration and an independently installed binary.
+
 ## Try locally
 
 Run from the repository root with the release binary on PATH, Git, Z3, Rust and jq. The threshold regression returns 1. Save the status before rendering anything.
