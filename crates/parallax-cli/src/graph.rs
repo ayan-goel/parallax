@@ -171,7 +171,7 @@ pub(super) struct CheckHelper {
     /// Named graph call site.
     #[arg(long)]
     site: String,
-    /// Single restricted Rust function named for the helper contract.
+    /// Single restricted Rust function named for the contract. Allows u64 div_ceil or saturating_add as the whole body.
     #[arg(long)]
     source: PathBuf,
     /// Rebuild a saved helper comparison, including the compiled observations.

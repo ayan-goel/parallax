@@ -12,6 +12,13 @@ args=(check-helper --graph "$d/payment.json" --site capped)
 parallax "${args[@]}" --source "$d/helpers/cap.rs" > "$work/cap.json"
 parallax check-helper --graph "$d/payment.json" --site merchant \
   --source "$d/helpers/merchant.rs" > "$work/merchant.json"
+parallax check-helper --graph "$d/payment.json" --site reserve \
+  --source "$d/helpers/reserve.rs" > "$work/reserve.json"
+parallax check-helper --graph "$d/payment.json" --site combined \
+  --source "$d/helpers/sum.rs" > "$work/sum.json"
+jq -s -e 'length == 4 and all(.[]; .exit_code == 0 and
+  (.report.results | length == 2 and all(.[]; .outcome == "proven")))' \
+  "$work"/{cap,merchant,reserve,sum}.json
 sed 's/{ 10_000 }/{ 9_999 }/' "$d/helpers/cap.rs" > "$work/wrong.rs"
 status=0
 parallax "${args[@]}" --source "$work/wrong.rs" > "$work/failure.json" || status=$?
@@ -20,7 +27,7 @@ jq '.report.results[] | {id, outcome, approved}' "$work/failure.json"
 jq '.observations[] | select(.purpose == "violation")' "$work/failure.json"
 ```
 
-The reference CAP rule still passes. The edited Rust result is 9,999 cents on a payment above the cap, where the model returns 10,000. Check that the interpreted and compiled Rust values agree on this witness. Both unedited examples pass. The merchant share uses floor division over admitted inputs no greater than 10,000.
+The reference CAP rule still passes. The edited Rust result is 9,999 cents on a payment above the cap, where the model returns 10,000. Check that the interpreted and compiled Rust values agree on this witness. All four unedited examples pass. For a pool of 9,999 cents the merchant gets 4,999 and the reserve gets 5,000. Their sum is 9,999.
 
 ## Read the two claims
 
@@ -30,7 +37,13 @@ The generated equality is always unapproved. On two proofs the nested release de
 
 The graph must validate as a whole. Use the exact case-sensitive contract ID for the function name and the contract's formal input names in order, subject to the [restricted grammar](decisions/0015-restricted-rust.md). The existing 16 KiB source limit, 1–16 Boolean or u64 inputs, u64 result, 1 MiB graph and generated input limits and `--timeout-ms 5000` per query apply. Both identity digests match the graph's typed contract and implementation serialization. Every confirming observation includes the original inputs, the modeled value or null if undefined, and the interpreted and compiled Rust values.
 
-The test covers one helper, under its precondition. Run the full graph separately to check the site arguments and caller. The example's plain addition in SUM and subtraction in RESERVE are outside the executable Rust grammar. Matching the two supplied functions says nothing about the remaining helpers, actual module resolution or the correctness of arbitrary compiled code. See [decision 0084](decisions/0084-rust-helper.md).
+The test covers one helper, under its precondition. Run the full graph separately to check the site arguments and caller. Checking each helper separately does not establish actual module resolution or the correctness of arbitrary compiled code. See [decision 0084](decisions/0084-rust-helper.md).
+
+## Round a share and total both shares
+
+The [reserve](../examples/graph/helpers/reserve.rs) uses `base.div_ceil(2)`. The [total](../examples/graph/helpers/sum.rs) uses `left.saturating_add(right)`. Under the contract each input to SUM is at most 10,000, so saturation never changes a valid allocation. The Rust operation remains defined even at the largest u64 values.
+
+Only a complete helper body may use either method. Use u64 parameters and, for division, a positive decimal u64 literal without a suffix. No chained calls, infix arithmetic or nested expressions are accepted in this form. [These helpers](decisions/0086-helper-methods.md) use `0.1.0+methods.1`. Ordinary helpers retain `0.1.0+chains.1`. The paired source commands still exclude methods.
 
 ## Audit a saved helper check
 

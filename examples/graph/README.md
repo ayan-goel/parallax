@@ -18,6 +18,8 @@ Run from the repository root after building the release workspace. All four comm
 
 See [decision 0023](../../docs/decisions/0023-call-graphs.md) for failure semantics. If a contract permits a result that violates a caller claim, use `--refine` to check that claim against the actual graph. A failed implementation or precondition blocks the caller even with refinement.
 
+[Check the four Rust helpers](../../docs/rust-helper.md) individually against their modeled bodies. [Inspect the caller](../../docs/rust-calls.md) separately for argument order and dependencies.
+
 ## Reuse across revisions
 
 Run the differential checks from the repository root.

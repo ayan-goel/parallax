@@ -301,3 +301,56 @@ fn audit_never_accepts_a_different_budget_or_a_missing_tool() {
     let doc: Value = serde_json::from_slice(&duplicate.stdout).unwrap();
     assert!(doc["model_audit"].is_null());
 }
+
+#[test]
+fn replay_binds_the_method_grammar_and_keeps_existing_reports_compatible() {
+    let dir = tempfile::tempdir().unwrap();
+    let d = dir.path();
+    for (site, source, tag, other) in [
+        ("capped", CAP, "0.1.0+chains.1", "0.1.0+methods.1"),
+        (
+            "reserve",
+            include_str!("../../../examples/graph/helpers/reserve.rs"),
+            "0.1.0+methods.1",
+            "0.1.0+chains.1",
+        ),
+        (
+            "combined",
+            include_str!("../../../examples/graph/helpers/sum.rs"),
+            "0.1.0+methods.1",
+            "0.1.0+chains.1",
+        ),
+    ] {
+        let mut saved = run(&mut command(d, GRAPH, site, source), 0);
+        assert_eq!(saved["frontend_version"], tag);
+        assert_eq!(saved["report"]["results"][1]["outcome"], "proven");
+        let replay = audit(d, GRAPH, site, source, &saved, 0);
+        assert_eq!(replay["compiled_replays"], 2);
+        saved["frontend_version"] = json!(other);
+        let rejected = audit(d, GRAPH, site, source, &saved, 2);
+        assert!(rejected["model_audit"].is_null());
+    }
+}
+
+#[test]
+fn wrong_divisor_and_repeated_operand_both_produce_compiled_discrepancies() {
+    let dir = tempfile::tempdir().unwrap();
+    for (site, source) in [
+        (
+            "reserve",
+            "pub fn RESERVE(base:u64)->u64 { base.div_ceil(3) }",
+        ),
+        (
+            "combined",
+            "pub fn SUM(left:u64,_right:u64)->u64 { left.saturating_add(left) }",
+        ),
+    ] {
+        let saved = run(&mut command(dir.path(), GRAPH, site, source), 1);
+        let violation = &saved["observations"][2];
+        assert_eq!(violation["purpose"], "violation");
+        assert_eq!(violation["compiled"], violation["interpreted"]);
+        assert_ne!(violation["compiled"], violation["modeled"]);
+        let result = audit(dir.path(), GRAPH, site, source, &saved, 0);
+        assert_eq!(result["saved_exit_code"], 1);
+    }
+}

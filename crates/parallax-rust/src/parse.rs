@@ -1,6 +1,7 @@
 //! An allowlist grammar. Unsupported syntax never reaches rustc.
 
 mod guards;
+mod methods;
 
 use parallax_engine::ir::{Expr, Field, Type};
 use proc_macro2::{Span, TokenStream};
@@ -23,6 +24,7 @@ pub(crate) enum Grammar {
     Branches,
     Guards,
     Chains,
+    Method,
 }
 
 pub(crate) fn translate(bytes: &[u8], fields: &[Field]) -> std::result::Result<Function, String> {
@@ -323,7 +325,13 @@ fn function(stream: ParseStream, fields: &[Field], grammar: Grammar) -> Result<F
     expect(stream, "u64")?;
     let body;
     let end_line = braced!(body in stream).span.close().end().line;
-    let value = inputs.body(&body)?;
+    // Method bodies are a separate whole-function grammar. The paired
+    // source frontend and all historical reports keep their rejection rules.
+    let value = if grammar == Grammar::Method {
+        inputs.method(&body)?
+    } else {
+        inputs.body(&body)?
+    };
     end(&body)?;
     Ok(Function {
         name: id.to_string(),

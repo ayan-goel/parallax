@@ -14,6 +14,7 @@ use std::collections::BTreeMap;
 
 use crate::{compiler, digest, parse, Build, Unit, FRONTEND};
 
+const METHOD_FRONTEND: &str = concat!(env!("CARGO_PKG_VERSION"), "+methods.1");
 const RETURN: &str = "__pg_source";
 const CORRESPONDENCE: &str = "__pg_correspondence";
 
@@ -84,7 +85,17 @@ impl Check {
         if !(1..=16).contains(&spec.inputs.len()) || spec.outputs[0].ty != Type::U64 {
             return Err("expected 1 to 16 parameters and a u64 result".into());
         }
-        let function = parse::translate(source, &spec.inputs)?;
+        // Infer the grammar from the supplied source even during an audit.
+        // A saved tag cannot opt an ordinary function into a different parser.
+        let function = match parse::translate(source, &spec.inputs) {
+            Ok(function) => function,
+            Err(original) => {
+                let function = parse::translate_with(source, &spec.inputs, parse::Grammar::Method)
+                    .map_err(|_| original)?;
+                self.frontend_version = METHOD_FRONTEND;
+                function
+            }
+        };
         if function.name != req.id {
             return Err("expected the graph contract ID as the function name".into());
         }

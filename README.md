@@ -85,7 +85,7 @@ This command sends the selected text to Codex using your local ChatGPT login and
 
 **Check overlapping refunds.** The [two-worker example](examples/interleaving/README.md) finds a duplicate credit and an overpayment in four events each. The corrected model rechecks the key and available funds at commit.
 
-**Check a Rust helper.** [Verify CAP against its graph model](docs/rust-helper.md) and reproduce a one-cent source discrepancy with compiled Rust. [Audit the saved failure](docs/rust-helper.md#audit-a-saved-helper-check) with the original inputs.
+**Check a Rust helper.** [Check all four payment helpers](docs/rust-helper.md) and reproduce a one-cent source discrepancy with compiled Rust. [Audit the saved failure](docs/rust-helper.md#audit-a-saved-helper-check) with the original inputs.
 
 **Inspect a Rust caller.** [Compare the calls and their ordered arguments](docs/rust-calls.md) with the payment graph. Use [committed callers](docs/rust-calls.md#check-both-callers-from-git) to inspect both revisions without switching branches. Even a swap that preserves the edge list is visible.
 
