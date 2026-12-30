@@ -1,0 +1,4 @@
+{
+  "constants": {"amount": "40"},
+  "events": [{"action": "0"}, {"action": "1"}, {"action": "4"}, {"action": "5"}, {"action": "2"}]
+}

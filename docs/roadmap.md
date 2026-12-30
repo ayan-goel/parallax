@@ -42,6 +42,8 @@ The [two-slot example](../examples/inflight/README.md) checks delayed retries un
 
 The [separate receipt example](../examples/provider-gap/README.md) compares recovery before and after a transfer using a final external lookup. It exposes both a missing payment and a duplicated payment when that observation is ignored.
 
+The [late settlement example](../examples/late-settlement/README.md) keeps timed-out transfers pending until final resolution. It tests both blind retry and permanent suppression after a timeout.
+
 ## 7. Check suggested Rust edits
 
 [Implemented for one operator](rust-advice.md). Exercise an agent-proposed comparison change on a compiled threshold regression. Preserve all requirements and the original violation. Check that a proposal resolving that one input can still fail other inputs. Reject fabricated source, stale sessions and a passing target before any edit. Require the corrected candidate to satisfy every required claim and reproduce all earlier counterexamples on compiled functions. Keep files unchanged. The [offline audit](rust-advice.md#audit-a-saved-suggestion) now also rechecks the relationship between the two source reports and all original counterexamples. See [the source advisor](rust-advice.md).

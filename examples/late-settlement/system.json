@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "revision": 1,
+  "approved": true,
+  "state": ["primary", "retry", "timed_out"],
+  "events": ["action"],
+  "invariant": {"and": [
+    {"and": [{"le": [{"ref": "primary"}, {"u64": 3}]}, {"le": [{"ref": "retry"}, {"u64": 3}]}]},
+    {"and": [
+      {"or": [{"not": {"lt": [{"u64": 0}, {"ref": "primary"}]}}, {"lt": [{"u64": 0}, {"ref": "amount"}]}]},
+      {"and": [
+        {"or": [{"not": {"ref": "timed_out"}}, {"lt": [{"u64": 0}, {"ref": "primary"}]}]},
+        {"or": [{"not": {"lt": [{"u64": 0}, {"ref": "retry"}]}}, {"eq": [{"ref": "primary"}, {"u64": 3}]}]}
+      ]}
+    ]}
+  ]}
+}

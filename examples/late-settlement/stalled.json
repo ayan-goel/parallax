@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "bindings": [
+    {"name": "initial_primary", "value": {"u64": 0}},
+    {"name": "initial_retry", "value": {"u64": 0}},
+    {"name": "initial_timed_out", "value": {"bool": false}},
+    {
+      "name": "retry_allowed",
+      "value": {"and": [{"eq": [{"ref": "primary"}, {"u64": 3}]}, {"not": {"ref": "timed_out"}}]}
+    },
+    {"name": "first_pending", "value": {"eq": [{"ref": "primary"}, {"u64": 1}]}},
+    {"name": "retry_pending", "value": {"eq": [{"ref": "retry"}, {"u64": 1}]}},
+    {
+      "name": "next_timed_out",
+      "value": {"or": [{"ref": "timed_out"}, {"and": [{"eq": [{"ref": "action"}, {"u64": 1}]}, {"ref": "first_pending"}]}]}
+    },
+    {
+      "name": "start_primary",
+      "value": {"and": [
+        {"eq": [{"ref": "action"}, {"u64": 0}]},
+        {"and": [{"lt": [{"u64": 0}, {"ref": "amount"}]}, {"eq": [{"ref": "primary"}, {"u64": 0}]}]}
+      ]}
+    },
+    {
+      "name": "start_retry",
+      "value": {"and": [
+        {"eq": [{"ref": "action"}, {"u64": 4}]},
+        {"and": [{"ref": "retry_allowed"}, {"eq": [{"ref": "retry"}, {"u64": 0}]}]}
+      ]}
+    },
+    {
+      "name": "next_primary",
+      "value": {"if": [
+        {"ref": "first_pending"},
+        {"if": [
+          {"eq": [{"ref": "action"}, {"u64": 2}]},
+          {"u64": 2},
+          {"if": [{"eq": [{"ref": "action"}, {"u64": 3}]}, {"u64": 3}, {"u64": 1}]}
+        ]},
+        {"if": [{"ref": "start_primary"}, {"u64": 1}, {"ref": "primary"}]}
+      ]}
+    },
+    {
+      "name": "next_retry",
+      "value": {"if": [
+        {"ref": "retry_pending"},
+        {"if": [
+          {"eq": [{"ref": "action"}, {"u64": 5}]},
+          {"u64": 2},
+          {"if": [{"eq": [{"ref": "action"}, {"u64": 6}]}, {"u64": 3}, {"u64": 1}]}
+        ]},
+        {"if": [{"ref": "start_retry"}, {"u64": 1}, {"ref": "retry"}]}
+      ]}
+    },
+    {
+      "name": "credit",
+      "value": {"if": [
+        {"or": [
+          {"and": [{"ref": "first_pending"}, {"eq": [{"ref": "action"}, {"u64": 2}]}]},
+          {"and": [{"ref": "retry_pending"}, {"eq": [{"ref": "action"}, {"u64": 5}]}]}
+        ]},
+        {"ref": "amount"},
+        {"u64": 0}
+      ]}
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "scope": "One authorized refund and two durable attempt IDs. One atomic event at a time. A timeout is provisional, each final outcome is irreversible and the two attempts are not deduplicated against each other. Whole cents. Safety only.",
+  "inputs": [
+    {"name": "amount", "type": "u64"},
+    {"name": "primary", "type": "u64"},
+    {"name": "retry", "type": "u64"},
+    {"name": "timed_out", "type": "bool"},
+    {"name": "action", "type": "u64"}
+  ],
+  "outputs": [
+    {"name": "initial_primary", "type": "u64"},
+    {"name": "initial_retry", "type": "u64"},
+    {"name": "initial_timed_out", "type": "bool"},
+    {"name": "next_primary", "type": "u64"},
+    {"name": "next_retry", "type": "u64"},
+    {"name": "next_timed_out", "type": "bool"},
+    {"name": "credit", "type": "u64"}
+  ],
+  "definitions": [
+    {
+      "name": "valid",
+      "value": {"and": [
+        {"and": [{"le": [{"ref": "primary"}, {"u64": 3}]}, {"le": [{"ref": "retry"}, {"u64": 3}]}]},
+        {"and": [
+          {"or": [{"not": {"lt": [{"u64": 0}, {"ref": "primary"}]}}, {"lt": [{"u64": 0}, {"ref": "amount"}]}]},
+          {"and": [
+            {"or": [{"not": {"ref": "timed_out"}}, {"lt": [{"u64": 0}, {"ref": "primary"}]}]},
+            {"or": [{"not": {"lt": [{"u64": 0}, {"ref": "retry"}]}}, {"eq": [{"ref": "primary"}, {"u64": 3}]}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "name": "submit",
+      "value": {"and": [
+        {"eq": [{"ref": "action"}, {"u64": 0}]},
+        {"and": [{"eq": [{"ref": "primary"}, {"u64": 0}]}, {"lt": [{"u64": 0}, {"ref": "amount"}]}]}
+      ]}
+    },
+    {
+      "name": "timeout",
+      "value": {"and": [{"eq": [{"ref": "action"}, {"u64": 1}]}, {"eq": [{"ref": "primary"}, {"u64": 1}]}]}
+    },
+    {
+      "name": "settle_first",
+      "value": {"and": [{"eq": [{"ref": "action"}, {"u64": 2}]}, {"eq": [{"ref": "primary"}, {"u64": 1}]}]}
+    },
+    {
+      "name": "decline_first",
+      "value": {"and": [{"eq": [{"ref": "action"}, {"u64": 3}]}, {"eq": [{"ref": "primary"}, {"u64": 1}]}]}
+    },
+    {
+      "name": "resubmit",
+      "value": {"and": [
+        {"eq": [{"ref": "action"}, {"u64": 4}]},
+        {"and": [{"eq": [{"ref": "primary"}, {"u64": 3}]}, {"eq": [{"ref": "retry"}, {"u64": 0}]}]}
+      ]}
+    },
+    {
+      "name": "settle_retry",
+      "value": {"and": [{"eq": [{"ref": "action"}, {"u64": 5}]}, {"eq": [{"ref": "retry"}, {"u64": 1}]}]}
+    },
+    {
+      "name": "decline_retry",
+      "value": {"and": [{"eq": [{"ref": "action"}, {"u64": 6}]}, {"eq": [{"ref": "retry"}, {"u64": 1}]}]}
+    }
+  ],
+  "requirements": [
+    {
+      "id": "LATE-01",
+      "revision": 1,
+      "description": "Reset both attempts and the timeout marker.",
+      "required": true,
+      "approved": true,
+      "when": {"bool": true},
+      "assert": {"and": [
+        {"eq": [{"ref": "initial_primary"}, {"u64": 0}]},
+        {"and": [{"eq": [{"ref": "initial_retry"}, {"u64": 0}]}, {"not": {"ref": "initial_timed_out"}}]}
+      ]}
+    },
+    {
+      "id": "LATE-02",
+      "revision": 1,
+      "description": "Submit the first positive refund once.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "valid"}, {"ref": "submit"}]},
+      "assert": {"and": [
+        {"and": [{"eq": [{"ref": "credit"}, {"u64": 0}]}, {"eq": [{"ref": "next_primary"}, {"u64": 1}]}]},
+        {"and": [
+          {"eq": [{"ref": "next_retry"}, {"ref": "retry"}]},
+          {"eq": [{"ref": "next_timed_out"}, {"ref": "timed_out"}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "LATE-03",
+      "revision": 1,
+      "description": "Remember timeout without authorizing another transfer.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "valid"}, {"ref": "timeout"}]},
+      "assert": {"and": [
+        {"and": [{"eq": [{"ref": "credit"}, {"u64": 0}]}, {"eq": [{"ref": "next_primary"}, {"ref": "primary"}]}]},
+        {"and": [{"eq": [{"ref": "next_retry"}, {"ref": "retry"}]}, {"eq": [{"ref": "next_timed_out"}, {"bool": true}]}]}
+      ]}
+    },
+    {
+      "id": "LATE-04",
+      "revision": 1,
+      "description": "An outstanding primary can still pay in full after any timeout.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "valid"}, {"ref": "settle_first"}]},
+      "assert": {"and": [
+        {"and": [{"eq": [{"ref": "credit"}, {"ref": "amount"}]}, {"eq": [{"ref": "next_primary"}, {"u64": 2}]}]},
+        {"and": [
+          {"eq": [{"ref": "next_retry"}, {"ref": "retry"}]},
+          {"eq": [{"ref": "next_timed_out"}, {"ref": "timed_out"}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "LATE-05",
+      "revision": 1,
+      "description": "A definitive decline terminates an unpaid primary.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "valid"}, {"ref": "decline_first"}]},
+      "assert": {"and": [
+        {"and": [{"eq": [{"ref": "credit"}, {"u64": 0}]}, {"eq": [{"ref": "next_primary"}, {"u64": 3}]}]},
+        {"and": [
+          {"eq": [{"ref": "next_retry"}, {"ref": "retry"}]},
+          {"eq": [{"ref": "next_timed_out"}, {"ref": "timed_out"}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "LATE-06",
+      "revision": 1,
+      "description": "Submit one retry only after a definitive decline.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "valid"}, {"ref": "resubmit"}]},
+      "assert": {"and": [
+        {"and": [{"eq": [{"ref": "credit"}, {"u64": 0}]}, {"eq": [{"ref": "next_primary"}, {"ref": "primary"}]}]},
+        {"and": [{"eq": [{"ref": "next_retry"}, {"u64": 1}]}, {"eq": [{"ref": "next_timed_out"}, {"ref": "timed_out"}]}]}
+      ]}
+    },
+    {
+      "id": "LATE-07",
+      "revision": 1,
+      "description": "An eligible retry pays exactly once.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "valid"}, {"ref": "settle_retry"}]},
+      "assert": {"and": [
+        {"and": [{"eq": [{"ref": "credit"}, {"ref": "amount"}]}, {"eq": [{"ref": "next_primary"}, {"ref": "primary"}]}]},
+        {"and": [{"eq": [{"ref": "next_retry"}, {"u64": 2}]}, {"eq": [{"ref": "next_timed_out"}, {"ref": "timed_out"}]}]}
+      ]}
+    },
+    {
+      "id": "LATE-08",
+      "revision": 1,
+      "description": "A declined retry closes unpaid.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "valid"}, {"ref": "decline_retry"}]},
+      "assert": {"and": [
+        {"and": [{"eq": [{"ref": "credit"}, {"u64": 0}]}, {"eq": [{"ref": "next_primary"}, {"ref": "primary"}]}]},
+        {"and": [{"eq": [{"ref": "next_retry"}, {"u64": 3}]}, {"eq": [{"ref": "next_timed_out"}, {"ref": "timed_out"}]}]}
+      ]}
+    },
+    {
+      "id": "LATE-09",
+      "revision": 1,
+      "description": "Ignore all other events including early retries and conflicting final outcomes.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [
+        {"ref": "valid"},
+        {"not": {"or": [
+          {"or": [{"ref": "submit"}, {"or": [{"ref": "timeout"}, {"ref": "settle_first"}]}]},
+          {"or": [
+            {"or": [{"ref": "decline_first"}, {"ref": "resubmit"}]},
+            {"or": [{"ref": "settle_retry"}, {"ref": "decline_retry"}]}
+          ]}
+        ]}}
+      ]},
+      "assert": {"and": [
+        {"and": [{"eq": [{"ref": "credit"}, {"u64": 0}]}, {"eq": [{"ref": "next_primary"}, {"ref": "primary"}]}]},
+        {"and": [
+          {"eq": [{"ref": "next_retry"}, {"ref": "retry"}]},
+          {"eq": [{"ref": "next_timed_out"}, {"ref": "timed_out"}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "LATE-10",
+      "revision": 1,
+      "description": "Both attempts cannot have paid or be simultaneously eligible to settle.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "valid"},
+      "assert": {"or": [{"not": {"lt": [{"u64": 0}, {"ref": "next_retry"}]}}, {"eq": [{"ref": "next_primary"}, {"u64": 3}]}]}
+    },
+    {
+      "id": "LATE-11",
+      "revision": 1,
+      "description": "Every observation is defined.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "valid"},
+      "assert": {"and": [
+        {"and": [
+          {"defined": {"ref": "initial_primary"}},
+          {"and": [{"defined": {"ref": "initial_retry"}}, {"defined": {"ref": "initial_timed_out"}}]}
+        ]},
+        {"and": [
+          {"and": [{"defined": {"ref": "next_primary"}}, {"defined": {"ref": "next_retry"}}]},
+          {"and": [{"defined": {"ref": "next_timed_out"}}, {"defined": {"ref": "credit"}}]}
+        ]}
+      ]}
+    }
+  ]
+}
