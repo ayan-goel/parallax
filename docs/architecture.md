@@ -57,3 +57,5 @@ Rust inspections share the existing bounded lexical gate. Each allowed grammar m
 The restricted compiler module keeps harness construction and execution private. Each harness decodes its own output shape and uses the same toolchain selection, environment allowlist, timeouts and build identity. Its public caller cannot submit a compiler command.
 
 One restricted helper sample is reconstructed from its typed argument list. The same sample builder and two-claim diagnostic classification are used for live checks and evidence replay, keeping the generated equality separate from approval.
+
+The [model advisor](../crates/parallax-cli/src/agents/model.rs) owns provider selection and the lifetime of the original check. Drafting, advisory replay and standalone local strategy checks remain separate. The advisor cannot replace its baseline with a provider-selected attempt.
