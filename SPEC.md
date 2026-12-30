@@ -28,6 +28,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | --- | --- |
 | `induct --spec FILE --model FILE --system FILE` | Check the reviewed claims and a supplied invariant at initialization and across every modeled step. Supports `--format` and `--timeout-ms`. |
 | `search --spec FILE --model FILE --system FILE --alphabet FILE --depth N` | [Bounded diagnostic](docs/decisions/0022-bounded-search.md) over 1–16 event assignments and depth 0–16, up to 4,096 histories. Exit 0 on discovery or exhaustion, 2 for incomplete or invalid searches. |
+| `trace --reduce --spec FILE --model FILE --system FILE --history FILE` | [Remove loops](docs/trace-reduction.md) from an observed failure. Exit 0 for reproduction or no failure, 2 for invalid or incomplete traces and 3 for file errors or replay disagreement. |
 | `trace --spec FILE --model FILE --system FILE --history FILE` | Evaluate a finite history from reset, limited to 256 events and 32,768 observations. Exit 0 for a completed diagnostic, including any demonstrated violations, 2 for invalid or stopped traces. No universal proof or release authority. |
 | `discover-revisions --base REV --candidate REV --wiring PATH --module PATH` | [Compare committed modules](docs/assembly.md#compare-committed-modules) using base wiring. Repeat `--module`. Optional `--repo`, `--candidate-module` list and `--timeout-ms`. |
 | `discover --before FILE --after FILE` | Compare typed call dependencies with two fresh runs. Optional `--expected FILE` and `--timeout-ms`. |
@@ -260,6 +261,8 @@ Enumerate words over explicit event assignments at fixed constants, in increasin
 
 Compile the transition and invariant once per search and validate the complete alphabet before exploring any word. Each word has reset semantics. Within a search, [retain the exact common prefix](docs/decisions/0077-search-prefixes.md) of the previous clean history and recompute every divergent step. Apply every byte and observation limit to the full word. Preserve history identity, shortest witnesses, invalid inputs and incomplete outcomes with the [differential benchmark](docs/state-search-cost.md). Search limits remain unchanged.
 
+[Trace reduction](docs/decisions/0078-trace-reduction.md) preserves the complete input history’s trace and independently replays the shortest ordered subsequence of observed transitions to the same first failure with identical retained pre-states and events. Reject reductions of incomplete histories, including unresolved later steps. Never use a reduced history as a substitute for original cumulative effects or as proof.
+
 ### 5E · Shared reservations
 
 The [two-key fixture](examples/reservations/README.md) reserves settled funds before payment. Model one atomic delivery at a time. Preserve both commitments and provider receipts across crashes, clear only volatile acknowledgements and assume atomic provider deduplication. Require all 12 claims plus reset and step induction. Reproduce overbooking, a lost reservation and duplicate payment from reset. Compare every step with an independent journal at zero, exact capacity and maximum amounts. No concurrency or liveness guarantee.
@@ -397,3 +400,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0075](docs/decisions/0075-fee-review.md) | Exercise the protected fee review from a lost boundary through the corrected file. |
 | [0076](docs/decisions/0076-provider-gap.md) | Reconcile external credits across a crash before a separate receipt write. |
 | [0077](docs/decisions/0077-search-prefixes.md) | Reuse exact common prefixes in bounded search without changing enumeration. |
+| [0078](docs/decisions/0078-trace-reduction.md) | Shorten a failing history and replay every retained observation from reset. |

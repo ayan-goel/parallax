@@ -13,6 +13,7 @@
 - [Strategy checks](strategy.md) validate case splits and one-binding repairs.
 - [Rust replay](source-replay.md) reconstructs the model and repeats compiled observations.
 - [Reviewed replay](reviewed-replay.md) rechecks baseline reviews, model receipts and signed authority.
+- [Trace reduction](trace-reduction.md) removes state-preserving loops before an observed failure.
 - [State replay](state-replay.md) regenerates reset and successor obligations from the original system.
 - [Contract replay](composition-replay.md) checks prerequisites, the abstract attempt and any refinement.
 - [Inspection spans](expression-spans.md) locate arithmetic expressions and branch conditions.
@@ -113,5 +114,6 @@
 | [0075 · Offline fee review](decisions/0075-fee-review.md) | Exercise local policy, source checks, advice and history together |
 | [0076 · Transfer before receipt](decisions/0076-provider-gap.md) | Distinguish a lost payment from a duplicate after a crash |
 | [0077 · Bounded search prefixes](decisions/0077-search-prefixes.md) | Reuse only identical event positions from the previous successful history |
+| [0078 · Trace reduction](decisions/0078-trace-reduction.md) | Shorten a history while preserving every retained transition and the first failure |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

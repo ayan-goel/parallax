@@ -72,6 +72,9 @@ pub(super) struct Trace {
     /// Constant inputs and a finite list of event assignments.
     #[arg(long)]
     history: PathBuf,
+    /// Remove state-preserving loops before the first failure and replay from reset.
+    #[arg(long)]
+    reduce: bool,
     #[arg(long, value_enum, default_value = "text")]
     format: Format,
 }
@@ -83,6 +86,51 @@ impl Trace {
             read(&self.system, MAX_BYTES),
             read(&self.history, MAX_BYTES)
         )?;
+        if self.reduce {
+            let reduced = tokio::task::spawn_blocking(move || {
+                parallax_engine::trace::reduce::reduce(&spec, &model, &system, &history)
+            })
+            .await?;
+            let report = match reduced {
+                Ok(report) => report,
+                Err(reason) => {
+                    eprintln!("parallax: {reason}");
+                    return Ok(2);
+                }
+            };
+            match self.format {
+                Format::Json => println!("{}", serde_json::to_string_pretty(&report)?),
+                Format::Text => {
+                    println!(
+                        "Trace reduction · {} · {} original events · no release authority",
+                        report.status, report.original.events_requested
+                    );
+                    if let (Some(event), Some(history)) = (report.failure_event, &report.history) {
+                        println!(
+                            "First failure at event {event} · kept {:?}",
+                            report.kept_events
+                        );
+                        if event == 0 {
+                            println!("Reset violates the invariant");
+                        } else {
+                            let failure = &report.original.steps[event - 1];
+                            for id in &failure.violated {
+                                println!("  {id} violated");
+                            }
+                            if failure.post_invariant == Some(false) {
+                                println!("  Successor violates the invariant");
+                            }
+                        }
+                        println!("History from reset  {history}");
+                    } else if report.exit_code == 2 {
+                        println!("Incomplete original trace. Inspect JSON for unresolved steps.");
+                    } else if report.exit_code == 3 {
+                        println!("Replay disagrees with the original trace.");
+                    }
+                }
+            }
+            return Ok(report.exit_code);
+        }
         // Keep bounded but CPU-heavy histories off the I/O worker thread.
         let result = tokio::task::spawn_blocking(move || {
             parallax_engine::trace::trace(&spec, &model, &system, &history)
