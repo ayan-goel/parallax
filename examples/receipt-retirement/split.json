@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "id": "IND-STEP",
+  "cases": [{"ref": "closed"}, {"not": {"ref": "closed"}}]
+}

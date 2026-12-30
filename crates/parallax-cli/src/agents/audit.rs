@@ -11,18 +11,24 @@ use serde::Serialize;
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
+use super::manifest::Manifest;
 use crate::{read, MAX_BYTES};
 
 pub(super) async fn strategy(
     path: &Path,
-    spec: &[u8],
+    manifest: &Manifest,
     model: &[u8],
     proposal: Proposal<'_>,
     timeout: u64,
 ) -> Result<u8> {
     let bytes = read(path, 16 * MAX_BYTES).await?;
-    let result = audit(&bytes, spec, model, proposal, timeout).await;
-    println!("{}", serde_json::to_string_pretty(&result)?);
+    let inner = match manifest.unwrap(&bytes) {
+        Ok(inner) => inner,
+        Err(reason) => return manifest.reject_audit("strategy_replay", &bytes, reason),
+    };
+    let mut result = audit(&inner, &manifest.bytes, model, proposal, timeout).await;
+    result.report_sha256 = format!("{:x}", Sha256::digest(&bytes));
+    manifest.print(&result)?;
     Ok(result.exit_code)
 }
 

@@ -2,6 +2,7 @@
 
 mod audit;
 pub(super) mod comparison;
+mod manifest;
 pub(super) mod rust;
 mod session;
 
@@ -190,6 +191,9 @@ impl Draft {
 pub(super) struct Split {
     #[command(flatten)]
     files: Files,
+    /// Include reset and transition obligations from the original system. JSON v2.
+    #[arg(long)]
+    system: Option<PathBuf>,
     /// Proposed Boolean case predicates for a required ID.
     #[arg(long)]
     plan: PathBuf,
@@ -203,20 +207,24 @@ pub(super) struct Split {
 impl Split {
     pub async fn run(self) -> Result<u8> {
         let (spec, model) = self.files.read().await?;
+        let manifest = match manifest::Manifest::prepare(spec, self.system.as_deref()).await? {
+            Ok(manifest) => manifest,
+            Err(reason) => return invalid(reason),
+        };
         let plan = read(&self.plan, MAX_BYTES).await?;
         if let Some(path) = self.audit {
             return audit::strategy(
                 &path,
-                &spec,
+                &manifest,
                 &model,
                 strategy::evidence::Proposal::Split(&plan),
                 self.timeout_ms,
             )
             .await;
         }
-        match strategy::split(&spec, &model, &plan, self.timeout_ms).await {
+        match strategy::split(&manifest.bytes, &model, &plan, self.timeout_ms).await {
             Ok(report) => {
-                println!("{}", serde_json::to_string_pretty(&report)?);
+                manifest.print(&report)?;
                 Ok(report.exit_code)
             }
             Err(e) => invalid(e),
@@ -228,6 +236,9 @@ impl Split {
 pub(super) struct Repair {
     #[command(flatten)]
     files: Files,
+    /// Include reset and transition obligations from the original system. JSON v2.
+    #[arg(long)]
+    system: Option<PathBuf>,
     /// Candidate model containing one changed binding value.
     #[arg(long)]
     replacement: PathBuf,
@@ -241,20 +252,24 @@ pub(super) struct Repair {
 impl Repair {
     pub async fn run(self) -> Result<u8> {
         let (spec, model) = self.files.read().await?;
+        let manifest = match manifest::Manifest::prepare(spec, self.system.as_deref()).await? {
+            Ok(manifest) => manifest,
+            Err(reason) => return invalid(reason),
+        };
         let replacement = read(&self.replacement, MAX_BYTES).await?;
         if let Some(path) = self.audit {
             return audit::strategy(
                 &path,
-                &spec,
+                &manifest,
                 &model,
                 strategy::evidence::Proposal::Repair(&replacement),
                 self.timeout_ms,
             )
             .await;
         }
-        match strategy::repair(&spec, &model, &replacement, self.timeout_ms).await {
+        match strategy::repair(&manifest.bytes, &model, &replacement, self.timeout_ms).await {
             Ok(report) => {
-                println!("{}", serde_json::to_string_pretty(&report)?);
+                manifest.print(&report)?;
                 Ok(report.exit_code)
             }
             Err(e) => invalid(e),

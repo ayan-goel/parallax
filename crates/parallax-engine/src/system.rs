@@ -159,6 +159,12 @@ pub async fn induct(
     })
 }
 
+/// Generate the full manifest used by induction, including both invariant
+/// obligations. Strategy checks must freeze this before evaluating an edit.
+pub fn obligations(spec_bytes: &[u8], system_bytes: &[u8]) -> Result<Vec<u8>, String> {
+    expand(spec_bytes, system_bytes).map(|(_, bytes)| bytes)
+}
+
 // Keep generation and replay on the same typed substitution path.
 fn expand(spec_bytes: &[u8], system_bytes: &[u8]) -> Result<(System, Vec<u8>), String> {
     let mut spec: Specification = serde_json::from_slice(spec_bytes).map_err(|e| e.to_string())?;
