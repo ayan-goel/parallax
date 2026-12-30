@@ -3,6 +3,8 @@
 [The specification](../SPEC.md) owns the requirements, delivery order and acceptance criteria.
 
 - [Architecture](architecture.md) explains component responsibilities and trust boundaries.
+- [Signed approval records](signed-approvals.md) verify a detached reviewer signature under a current policy.
+- [Delivery after a crash](../examples/delivery/README.md) models replies and duplicate dispatches separately.
 - [Agent workflow](agents.md) covers offline inspection, typed drafts, critique and optional Codex access.
 - [Strategy checks](strategy.md) validate case splits and one-binding repairs.
 - [Rust replay](source-replay.md) reconstructs the model and repeats compiled observations.
@@ -76,5 +78,9 @@
 | [0046 · Cold conflicts](decisions/0046-cold-conflicts.md) | Reconcile competing solver results before cache publication |
 | [0047 · Git evidence replay](decisions/0047-git-audit.md) | Reconstruct protected Git inputs and CI output |
 | [0048 · Session review](decisions/0048-review-session.md) | Review prose rules in an existing agent session |
+| [0049 · Delivery](decisions/0049-delivery.md) | Check conflicting retries and delayed replies through crashes |
+| [0050 · Branch coverage](decisions/0050-branch-coverage.md) | Compare guarded return paths with compiled Rust |
+| [0051 · Impact memory](decisions/0051-impact-memory.md) | Measure sampled process-tree memory and tail latency |
+| [0052 · Signed approval](decisions/0052-signed-approval.md) | Bind a detached signature to the protected policy and review |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

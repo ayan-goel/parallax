@@ -20,14 +20,18 @@ CASES = ("small", "shared", "spec")
 SHAPES = ("wide", "deep", "diamond")
 
 
-def measure(args):
+def measure(args, sample=None):
     # Both fresh verifications and JSON serialization are inside the clock.
     # A temporary file avoids blocking the writer on a full output pipe.
     with tempfile.TemporaryFile() as output:
         actions = [(os.POSIX_SPAWN_DUP2, output.fileno(), 1)]
         start = perf_counter_ns()
         pid = os.posix_spawn(args[0], args, os.environ, file_actions=actions)
-        _, status, usage = os.wait4(pid, 0)
+        try:
+            if sample is not None:
+                sample(pid)
+        finally:
+            _, status, usage = os.wait4(pid, 0)
         elapsed = perf_counter_ns() - start
         output.seek(0)
         report = json.load(output)
@@ -37,6 +41,14 @@ def measure(args):
         "solver_calls": report["before_solver_calls"] + report["after_solver_calls"],
         "exit": os.waitstatus_to_exitcode(status),
     }
+    if sample is not None:
+        metrics.update({
+            "before_solver": report["before"]["solver_version"],
+            "engine": [report[side]["engine_version"] for side in ("before", "after")],
+            "calls_per_side": [report[side + "_solver_calls"] for side in ("before", "after")],
+            "removed": report["removed"],
+            "decisions": [report[side]["decision"] for side in ("before", "after")],
+        })
     # Exclude nondeterministic query times and the solver's choice of witness.
     claims = [
         {key: claim[key] for key in (
@@ -75,7 +87,7 @@ def check(case, claims, metrics):
                     raise RuntimeError(f"wrong dependency path for {name}")
 
 
-def benchmark(directory, shape, case, timeout):
+def command(directory, shape, case, timeout):
     args = [str(CLI), "impact", "--format", "json", "--timeout-ms", str(timeout)]
     for flag, revision in (("--spec", "cold"), ("--after-spec", case)):
         path = directory / f"{revision}-spec.json"
@@ -86,6 +98,11 @@ def benchmark(directory, shape, case, timeout):
         path.write_text(json.dumps(WORKLOAD["model"](shape, revision, False)), encoding="ascii")
         args.extend([flag, str(path)])
 
+    return args
+
+
+def benchmark(directory, shape, case, timeout):
+    args = command(directory, shape, case, timeout)
     first, left, solver = measure(args)
     second, right, other_solver = measure(args)
     stable = first == second and solver == other_solver

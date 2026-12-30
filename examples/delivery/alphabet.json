@@ -1,0 +1,9 @@
+{
+  "constants": {"paid": "100"},
+  "events": [
+    {"action": "0", "payload": "60"},
+    {"action": "1", "payload": "90"},
+    {"action": "2", "payload": "0"},
+    {"action": "3", "payload": "90"}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "revision": 1,
+  "approved": true,
+  "state": ["intent", "transit", "receipt", "confirmed", "ack"],
+  "events": ["action", "payload"],
+  "invariant": {"and": [
+    {"and": [
+      {"le": [{"ref": "intent"}, {"ref": "paid"}]},
+      {"or": [{"eq": [{"ref": "transit"}, {"u64": 0}]}, {"eq": [{"ref": "transit"}, {"ref": "intent"}]}]}
+    ]},
+    {"and": [
+      {"or": [{"eq": [{"ref": "receipt"}, {"u64": 0}]}, {"eq": [{"ref": "receipt"}, {"ref": "intent"}]}]},
+      {"and": [
+        {"or": [{"eq": [{"ref": "confirmed"}, {"u64": 0}]}, {"eq": [{"ref": "confirmed"}, {"ref": "receipt"}]}]},
+        {"or": [
+          {"not": {"ref": "ack"}},
+          {"and": [{"lt": [{"u64": 0}, {"ref": "receipt"}]}, {"eq": [{"ref": "confirmed"}, {"u64": 0}]}]}
+        ]}
+      ]}
+    ]}
+  ]}
+}

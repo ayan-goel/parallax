@@ -42,6 +42,10 @@ parallax evaluate --spec examples/fees/spec.json --model examples/fees/threshold
 
 Add `--format json` for [replayable evidence](docs/model-format.md#evidence). Use [`replay-evidence`](docs/model-format.md#replay-a-saved-verification) to check a conclusive model report against its inputs and rerun its queries. You can also [rebuild a Rust comparison](docs/source-replay.md) or [audit a contract check](docs/composition-replay.md) from its original inputs. Use `--timeout-ms` to change the 5,000 ms budget per solver query. See [the worked example](docs/fees.md) for unsupported and timeout runs.
 
+## Review a change
+
+Use [signed approvals](docs/signed-approvals.md) to check an independent review against a protected project policy. Run the disposable demo to see a valid review pass and revocation stop verification before the solver runs.
+
 ## Optional Codex review
 
 Already working in Codex? Use the [session workflow](docs/agents.md#work-in-an-existing-codex-session) for rule reviews, independent drafting and critique, proof splits or repairs. Parallax checks the replies locally. For a direct subscription request, run the following commands.
@@ -54,6 +58,8 @@ parallax review examples/fees/rule.txt
 This command sends the selected text to Codex using your local ChatGPT login and consumes subscription usage. It returns draft findings, ambiguities and boundary cases. It cannot approve requirements or decide a proof. There is no API-key fallback. See [agent setup and constraints](docs/agents.md).
 
 ## Scope
+
+**Check retries across crashes.** The [delivery example](examples/delivery/README.md) demonstrates a late duplicate after local completion. It explicitly separates the provider payment from the reply.
 
 **Check overlapping refunds.** The [two-worker example](examples/interleaving/README.md) finds a duplicate credit and an overpayment in four events each. The corrected model rechecks the key and available funds at commit.
 

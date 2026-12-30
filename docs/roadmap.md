@@ -27,3 +27,9 @@ Use [baseline review](incremental-verification.md#2-review-the-requirements-them
 [Implemented for two interleaved workers](../examples/interleaving/README.md). Separate reads from atomic commits. Test same-key conflicts and different-key competition against an independent serial ledger. Atomic external issuance remains an assumption.
 
 [Implemented for a public synthetic v1 inventory](financial-evaluation.md). Freeze a versioned corpus with held-out cases. Follow the [evaluation guide](evaluation.md) and [cache benchmark](cache-benchmark.md). Report denominators, seeds, versions, timeouts, median and p95 latency, peak memory, solver calls and reuse. Require complete ID accounting, zero accepted known violations and zero disagreements with definitive fresh results before claiming improvement.
+
+## 6. Review and delivery checks
+
+[Signed approval records](signed-approvals.md) bind exact files to an independent reviewer under a current protected policy. Test policy rotation, expiry, tampering and role separation. A deployment still needs its own key custody, clock and rollback protection.
+
+The [delivery example](../examples/delivery/README.md) separates dispatch, provider delivery and local acknowledgement. Reproduce a delayed duplicate after completion and reject a conflicting amount. Preserve the provider deduplication assumption explicitly.

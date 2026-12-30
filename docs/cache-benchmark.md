@@ -98,3 +98,40 @@ On release build `9bbbd55` with the same cloud toolchain and 30,000 ms budget, a
 | diamond | small | 2 | 2886 / 3402 | 76648 |
 | diamond | shared | 2727 | 3462 / 3328 | 52596 |
 | diamond | spec | 1 | 3140 / 2960 | 52596 |
+
+## Process-tree memory and tail latency
+
+The [impact profiler](../tools/profile_impact.py) runs the same three 4,096-node graphs and three edits in repeated serial rounds. It measures wall latency and samples the RSS of the CLI and its descendants together. Use Linux with a readable procfs, Python 3.9 or newer and a kernel that supports `pidfd_open`. Run the [sampler tests](../tools/test_profile_impact.py) before collecting measurements.
+
+```sh
+python3 -B tools/test_profile_impact.py
+python3 -B tools/profile_impact.py --timeout-ms 30000 --repetitions 3 > target/impact-profile.jsonl
+```
+
+Use the release binary from the build above. Keep the executable, Z3 version, affinity mask and CPU quota fixed. Run on an otherwise idle worker without concurrent builds, tests or other benchmarks. Record the CPU model and any remaining load in the results. Include the first round. Select one graph or edit with `--shape` or `--case`. A short smoke check uses `--shape diamond --case shared --repetitions 2`. The default per-query budget is 5,000 ms. The command above uses 30,000 ms throughout.
+
+The first JSON line records the binary digest, platform, Python version, affinity, mounted cgroup v2 CPU limit if present, sampling pause, timeout, case order and planned count. Each `run` line retains outcomes, tool versions, explanation digest, timing, memory and exit status. Each complete invocation requires six fresh solver queries per model. Explanations are compared in full before hashing. Compare only complete sweeps. A nonzero exit, incomplete check, unexpected outcome, changed explanation, inconsistent tool version or absence of a sampled descendant prevents a successful summary. A 1 ms timeout can exercise incomplete reporting.
+
+A three-round sweep has 27 invocations, 324 solver queries and 81 candidate claim observations. The nine `summary` lines group by shape and edit. The p95 is the wall time at rank ⌈0.95 × count⌉ in ascending order. With three repetitions this is the maximum. Use at least 20 rounds for a tail estimate that can differ from the maximum, and repeat on comparably loaded workers before attributing a change to the verifier.
+
+- `sampled_peak_tree_rss_kib` is the largest observed sum of resident pages across the CLI and all processes connected by parent IDs in a scan. Threads share an address space and contribute once per process. Shared pages can be counted by multiple processes. The earlier `peak_rss_kib` still reports the separate Linux high-water metric.
+- `--sample-ms` controls the pause between scans, default 20 ms. Check `samples`, `samples_with_descendants`, `max_resident_processes`, `largest_gap_ms` and `sampler_cpu_ms` to assess coverage and observer cost. The sampler runs in the driver, outside the RSS sum and inside the wall interval.
+- Scans are sequential and approximate. Brief allocations, short-lived or reparented descendants and PID reuse can escape detection. A scan can combine page counts from slightly different instants. Sampling cannot establish an upper bound or certify compliance with a memory limit. [Decision 0051](decisions/0051-impact-memory.md) describes the tradeoffs.
+
+### Cloud profile on 2026-12-30
+
+The Linux x86-64 worker used a Xeon Platinum 8573C, five CPUs in its affinity mask, a four-CPU cgroup quota, Rust 1.88, Python 3.12.14 and Z3 4.15.4. The release binary SHA-256 was `24ae50b31489d601561145a8cc3bc175a49a379eebf3977b8d8e6e0d006986cd`. The run used the command above and a 20 ms sampling pause. No concurrent release rebuild ran during the sweep. Background services and other activity on the shared worker were uncontrolled.
+
+All 27 comparisons completed, with 81 candidate claim observations and 324 solver calls. Each group retained the same explanation and outcome across its three repetitions. The largest sample gap was 65.96 ms. Each invocation had at least 67 samples with a descendant. With three observations per group, the p95 is the largest observation. These numbers describe one serial run and cannot justify a parallel execution or memory budget.
+
+| Shape | Edit | Median ms | p95 ms | Sampled peak tree RSS KiB |
+| --- | --- | ---: | ---: | ---: |
+| wide | small | 1610.27 | 2014.16 | 78,052 |
+| wide | shared | 1603.34 | 1896.49 | 54,968 |
+| wide | spec | 1698.53 | 1708.69 | 55,200 |
+| deep | small | 1746.14 | 1933.61 | 76,416 |
+| deep | shared | 1693.19 | 2138.07 | 55,412 |
+| deep | spec | 1702.02 | 1766.37 | 55,192 |
+| diamond | small | 1789.77 | 1931.06 | 78,756 |
+| diamond | shared | 1966.43 | 2124.11 | 55,396 |
+| diamond | spec | 1832.40 | 2655.57 | 55,392 |

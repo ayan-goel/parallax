@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "scope": "One settled payment and one stable refund key. Atomic persist, dispatch, delivery, reply, completion and local crash events. A provider atomically credits and stores the first receipt. All amounts are whole cents. Safety only.",
+  "inputs": [
+    {"name": "paid", "type": "u64"},
+    {"name": "intent", "type": "u64"},
+    {"name": "transit", "type": "u64"},
+    {"name": "receipt", "type": "u64"},
+    {"name": "confirmed", "type": "u64"},
+    {"name": "ack", "type": "bool"},
+    {"name": "action", "type": "u64"},
+    {"name": "payload", "type": "u64"}
+  ],
+  "outputs": [
+    {"name": "initial_intent", "type": "u64"},
+    {"name": "initial_transit", "type": "u64"},
+    {"name": "initial_receipt", "type": "u64"},
+    {"name": "initial_confirmed", "type": "u64"},
+    {"name": "initial_ack", "type": "bool"},
+    {"name": "next_intent", "type": "u64"},
+    {"name": "next_transit", "type": "u64"},
+    {"name": "next_receipt", "type": "u64"},
+    {"name": "next_confirmed", "type": "u64"},
+    {"name": "next_ack", "type": "bool"},
+    {"name": "credit", "type": "u64"}
+  ],
+  "definitions": [
+    {
+      "name": "invariant",
+      "value": {"and": [
+        {"and": [
+          {"le": [{"ref": "intent"}, {"ref": "paid"}]},
+          {"or": [{"eq": [{"ref": "transit"}, {"u64": 0}]}, {"eq": [{"ref": "transit"}, {"ref": "intent"}]}]}
+        ]},
+        {"and": [
+          {"or": [{"eq": [{"ref": "receipt"}, {"u64": 0}]}, {"eq": [{"ref": "receipt"}, {"ref": "intent"}]}]},
+          {"and": [
+            {"or": [{"eq": [{"ref": "confirmed"}, {"u64": 0}]}, {"eq": [{"ref": "confirmed"}, {"ref": "receipt"}]}]},
+            {"or": [
+              {"not": {"ref": "ack"}},
+              {"and": [{"lt": [{"u64": 0}, {"ref": "receipt"}]}, {"eq": [{"ref": "confirmed"}, {"u64": 0}]}]}
+            ]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "name": "accept",
+      "value": {"and": [
+        {"and": [{"eq": [{"ref": "action"}, {"u64": 0}]}, {"eq": [{"ref": "intent"}, {"u64": 0}]}]},
+        {"and": [{"lt": [{"u64": 0}, {"ref": "payload"}]}, {"le": [{"ref": "payload"}, {"ref": "paid"}]}]}
+      ]}
+    },
+    {
+      "name": "dispatch",
+      "value": {"and": [
+        {"eq": [{"ref": "action"}, {"u64": 1}]},
+        {"and": [{"lt": [{"u64": 0}, {"ref": "intent"}]}, {"eq": [{"ref": "confirmed"}, {"u64": 0}]}]}
+      ]}
+    },
+    {
+      "name": "first_delivery",
+      "value": {"and": [
+        {"eq": [{"ref": "action"}, {"u64": 2}]},
+        {"and": [{"lt": [{"u64": 0}, {"ref": "transit"}]}, {"eq": [{"ref": "receipt"}, {"u64": 0}]}]}
+      ]}
+    },
+    {
+      "name": "matching_ack",
+      "value": {"and": [
+        {"and": [{"eq": [{"ref": "action"}, {"u64": 3}]}, {"lt": [{"u64": 0}, {"ref": "receipt"}]}]},
+        {"and": [{"eq": [{"ref": "payload"}, {"ref": "receipt"}]}, {"eq": [{"ref": "confirmed"}, {"u64": 0}]}]}
+      ]}
+    }
+  ],
+  "requirements": [
+    {
+      "id": "DLV-01",
+      "revision": 1,
+      "description": "Reset both stores, the transport slot and local acknowledgement.",
+      "required": true,
+      "approved": true,
+      "when": {"bool": true},
+      "assert": {"and": [
+        {"and": [{"eq": [{"ref": "initial_intent"}, {"u64": 0}]}, {"eq": [{"ref": "initial_transit"}, {"u64": 0}]}]},
+        {"and": [
+          {"eq": [{"ref": "initial_receipt"}, {"u64": 0}]},
+          {"and": [
+            {"eq": [{"ref": "initial_confirmed"}, {"u64": 0}]},
+            {"eq": [{"ref": "initial_ack"}, {"bool": false}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "DLV-02",
+      "revision": 1,
+      "description": "Only the first positive affordable request can set the durable intent.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "invariant"},
+      "assert": {"eq": [{"ref": "next_intent"}, {"if": [{"ref": "accept"}, {"ref": "payload"}, {"ref": "intent"}]}]}
+    },
+    {
+      "id": "DLV-03",
+      "revision": 1,
+      "description": "Dispatch the durable amount while unfinished. Consume the transport slot only on delivery.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "invariant"},
+      "assert": {"eq": [
+        {"ref": "next_transit"},
+        {"if": [
+          {"eq": [{"ref": "action"}, {"u64": 2}]},
+          {"u64": 0},
+          {"if": [{"ref": "dispatch"}, {"ref": "intent"}, {"ref": "transit"}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "DLV-04",
+      "revision": 1,
+      "description": "Pay the pending amount and durably record it on first delivery.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "invariant"}, {"ref": "first_delivery"}]},
+      "assert": {"and": [{"eq": [{"ref": "credit"}, {"ref": "transit"}]}, {"eq": [{"ref": "next_receipt"}, {"ref": "transit"}]}]}
+    },
+    {
+      "id": "DLV-05",
+      "revision": 1,
+      "description": "All other events preserve the receipt and pay nothing, including late redelivery.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "invariant"}, {"not": {"ref": "first_delivery"}}]},
+      "assert": {"and": [{"eq": [{"ref": "credit"}, {"u64": 0}]}, {"eq": [{"ref": "next_receipt"}, {"ref": "receipt"}]}]}
+    },
+    {
+      "id": "DLV-06",
+      "revision": 1,
+      "description": "Accept only matching replies for an issued, unfinished transfer. Lose acknowledgement on crash or completion.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "invariant"},
+      "assert": {"eq": [
+        {"ref": "next_ack"},
+        {"and": [
+          {"not": {"eq": [{"ref": "action"}, {"u64": 5}]}},
+          {"and": [{"not": {"eq": [{"ref": "action"}, {"u64": 4}]}}, {"or": [{"ref": "ack"}, {"ref": "matching_ack"}]}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "DLV-07",
+      "revision": 1,
+      "description": "Record completion only with a prior acknowledgement. Preserve it through every retry.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "invariant"},
+      "assert": {"eq": [
+        {"ref": "next_confirmed"},
+        {"if": [
+          {"and": [{"eq": [{"ref": "action"}, {"u64": 4}]}, {"ref": "ack"}]},
+          {"ref": "intent"},
+          {"ref": "confirmed"}
+        ]}
+      ]}
+    },
+    {
+      "id": "DLV-08",
+      "revision": 1,
+      "description": "Crashes and unknown actions preserve durable records and any queued message.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "invariant"}, {"le": [{"u64": 5}, {"ref": "action"}]}]},
+      "assert": {"and": [
+        {"and": [
+          {"eq": [{"ref": "next_intent"}, {"ref": "intent"}]},
+          {"eq": [{"ref": "next_transit"}, {"ref": "transit"}]}
+        ]},
+        {"and": [
+          {"eq": [{"ref": "next_receipt"}, {"ref": "receipt"}]},
+          {"eq": [{"ref": "next_confirmed"}, {"ref": "confirmed"}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "DLV-09",
+      "revision": 1,
+      "description": "Every successor and credit must be defined.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "invariant"},
+      "assert": {"and": [
+        {"and": [
+          {"defined": {"ref": "next_intent"}},
+          {"and": [{"defined": {"ref": "next_transit"}}, {"defined": {"ref": "next_receipt"}}]}
+        ]},
+        {"and": [
+          {"defined": {"ref": "next_confirmed"}},
+          {"and": [{"defined": {"ref": "next_ack"}}, {"defined": {"ref": "credit"}}]}
+        ]}
+      ]}
+    }
+  ]
+}

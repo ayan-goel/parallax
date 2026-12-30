@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "bindings": [
+    {"name": "initial_intent", "value": {"u64": 0}},
+    {"name": "initial_transit", "value": {"u64": 0}},
+    {"name": "initial_receipt", "value": {"u64": 0}},
+    {"name": "initial_confirmed", "value": {"u64": 0}},
+    {"name": "initial_ack", "value": {"bool": false}},
+    {
+      "name": "eligible",
+      "value": {"and": [
+        {"lt": [{"u64": 0}, {"ref": "payload"}]},
+        {"and": [{"le": [{"ref": "payload"}, {"ref": "paid"}]}, {"eq": [{"ref": "action"}, {"u64": 0}]}]}
+      ]}
+    },
+    {
+      "name": "next_intent",
+      "value": {"if": [
+        {"eq": [{"ref": "intent"}, {"u64": 0}]},
+        {"if": [{"ref": "eligible"}, {"ref": "payload"}, {"u64": 0}]},
+        {"ref": "intent"}
+      ]}
+    },
+    {
+      "name": "send",
+      "value": {"and": [
+        {"eq": [{"ref": "action"}, {"u64": 1}]},
+        {"and": [{"eq": [{"ref": "confirmed"}, {"u64": 0}]}, {"lt": [{"u64": 0}, {"ref": "intent"}]}]}
+      ]}
+    },
+    {
+      "name": "next_transit",
+      "value": {"if": [
+        {"ref": "send"},
+        {"ref": "intent"},
+        {"if": [{"eq": [{"ref": "action"}, {"u64": 2}]}, {"u64": 0}, {"ref": "transit"}]}
+      ]}
+    },
+    {
+      "name": "delivered",
+      "value": {"if": [{"eq": [{"ref": "action"}, {"u64": 2}]}, {"ref": "transit"}, {"u64": 0}]}
+    },
+    {"name": "credit", "value": {"ref": "delivered"}},
+    {
+      "name": "next_receipt",
+      "value": {"if": [{"lt": [{"u64": 0}, {"ref": "receipt"}]}, {"ref": "receipt"}, {"ref": "delivered"}]}
+    },
+    {
+      "name": "valid_reply",
+      "value": {"and": [
+        {"and": [{"eq": [{"ref": "action"}, {"u64": 3}]}, {"eq": [{"ref": "payload"}, {"ref": "receipt"}]}]},
+        {"and": [{"lt": [{"u64": 0}, {"ref": "payload"}]}, {"eq": [{"ref": "confirmed"}, {"u64": 0}]}]}
+      ]}
+    },
+    {"name": "finish", "value": {"and": [{"eq": [{"ref": "action"}, {"u64": 4}]}, {"ref": "ack"}]}},
+    {
+      "name": "next_ack",
+      "value": {"if": [
+        {"or": [{"eq": [{"ref": "action"}, {"u64": 5}]}, {"ref": "finish"}]},
+        {"bool": false},
+        {"or": [{"ref": "valid_reply"}, {"ref": "ack"}]}
+      ]}
+    },
+    {"name": "next_confirmed", "value": {"if": [{"ref": "finish"}, {"ref": "receipt"}, {"ref": "confirmed"}]}}
+  ]
+}

@@ -48,6 +48,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `review-spec --baseline-spec FILE --spec FILE` | Compare against a separately trusted revision. Exit 0 for retained approval, 2 for invalid or changed requirements, 3 for execution failures. Text or JSON, same timeout option. |
 | `impact --spec FILE --before FILE --after FILE` | Compare two fresh runs, optionally using `--after-spec FILE`. Report dependency paths, predictions, actual outcomes and solver query counts. Text by default, `--format json` for diagnostic v1. |
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
+| `approval-message --spec FILE --model FILE --approval-record FILE --approval-policy FILE` | Validate inputs and emit exact signing bytes. No keys or solver required beyond the public policy. |
 | `approval-identity --spec FILE --model FILE` | Compute exact digests for an independent review. No approval or solver call. Reject invalid pairs with exit 2. |
 | `inspect-rust --spec FILE --source FILE` | Inspect one restricted function, its arithmetic and comparison sites. Add [`--spans`](docs/expression-spans.md) for v2 branch guards and exact expression ranges. Exit 2 for an unsupported function or invalid signature. |
 | `draft --context FILE` | Choose `--recorded FILE --critique FILE`, `--session DIR [--retain-ids PREVIOUS_PROPOSAL]` or explicit `--codex`. Validate an unapproved manifest and contrasting examples. Keep the critique separate. |
@@ -83,6 +84,8 @@ The current engine emits one attempt per manifest entry, with file hashes, model
 ### Approval
 
 Optional `verify --approval-record FILE` requires a separately trusted [review record](docs/decisions/0028-approval-records.md) for these exact manifest and model bytes. Check independent reviewer and author handles, rationale, the complete typed manifest and all approval flags before baseline review, cache lookup and solving. Exit 2 if rejected, 3 on file errors. Wrap successful checks and subsequent results under JSON target `approved_model` v1. Even a matching record cannot promote a draft, authenticate authorship or override the original release policy.
+
+[Signed review](docs/signed-approvals.md) adds `--approval-policy FILE --approval-signature FILE` together with `--approval-record`. Bind exact policy and review bytes to the detached Ed25519 signature. Require canonical role assignments, distinct valid public keys, an active time window and no revocation. Reject mismatches before cache and solver lookup. Emit `signed_model` v1 with the authorization, receipt, review and verification results. Existing unsigned v1 modes remain available. The caller protects the policy, verifier, flags and clock, enforces the current revision, and establishes independent control of the two identities.
 
 **Current trust boundary.** Plain `verify` assumes a trusted v1 manifest. For proposed revisions supply a baseline from a protected source. Compare every ID and its reachable definitions against this baseline. Changes require independent review even when the proposal claims approval, is logically equivalent, or changes only an advisory entry. The caller controls baseline provenance. A guard or assertion witness uses symbolic observations shared by both contracts. Preserve deleted IDs and unresolved comparisons.
 
@@ -225,6 +228,10 @@ The [two-key fixture](examples/reservations/README.md) reserves settled funds be
 
 The [two-worker model](examples/interleaving/README.md) represents concurrent attempts as interleaved atomic reads and commits. A read stages an eligible request without reserving funds. Every commit consumes its own slot. Issue and record a credit atomically only if the staged key is still free and current funds suffice. Check INT-01 through INT-08, reset and preservation. Compare both commit orders with an independent ledger. Require reachable same-key and different-key stale-read failures from reset, including a duplicate that fits the payment cap. No assumption about scheduling fairness or external services follows.
 
+### 5G · Dispatch and delayed delivery
+
+The [delivery model](examples/delivery/README.md) has one stable key and one settled payment. Persist the first affordable positive amount. Preserve one coalescing transport slot through local crashes. Delivery, response and local completion are separate atomic events. Require a matching reply after a durable receipt, preserve the original amount across conflicting retries and prohibit any duplicate credit even after completion. Prove DLV-01 through DLV-09 and both induction obligations. Reproduce payload redirection, acceptance of an incorrect acknowledgement and a late duplicate payout from reset. Assume atomic provider deduplication. No eventual delivery claim.
+
 ### 4B · Multiple unconditional calls
 
 Accept a typed acyclic graph of named model calls. Require deterministic dependency order and report every transitive dependency. Prove each implementation independently and every concrete call site's preconditions over all top-level inputs. Only then check the caller for every joint result allowed by the contracts. Preserve blocked claims, retain abstract failures as incomplete unless refined with the actual computations, and reject cycles, shadowing and ill-typed wiring. Exercise shared dependencies in a split-payment example.
@@ -251,15 +258,15 @@ Serialize each read, publication, eviction and quarantine operation across coope
 
 Keep follow-ups here until each has a reproducible acceptance test. Limit changes to one independently verified checkpoint at a time.
 
-- **Stateful systems.** The combined example assumes atomic reservation. The two-worker fixture checks overlapping attempts with atomic commits. Model separate provider issuance and local persistence with crashes and conflicting retries before extending either guarantee to distributed delivery. Before increasing search limits, measure peak memory and latency on the enlarged workloads. Require explicit event assumptions and a reproducible trace for each reachable failure.
+- **Stateful systems.** The combined example assumes atomic reservation. The two-worker fixture checks overlapping attempts with atomic commits. The single-key delivery example now separates provider issuance from local confirmation. More than one distinct in-flight message and non-atomic provider transactions require additional assumptions. Before increasing search limits, measure peak memory and latency on the enlarged workloads. Require explicit event assumptions and a reproducible trace for each reachable failure.
 - **Composition.** The [graph benchmark](docs/graph-benchmark.md) measures all concrete predecessor costs. Require measurable savings before adopting finer-grained reuse. Require per-claim agreement with forced fresh checks across the graph suite. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
-- **Rust coverage.** Use the expression spans to evaluate branch-local diagnostics on larger supported functions. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
-- **Impact scaling.** Before adding parallel execution, repeat the [large graph workloads](docs/cache-benchmark.md) under controlled load. Measure peak aggregate memory across the process tree and p95 latency. Require stable explanations, unchanged outcomes and a measured improvement within the agreed memory budget.
+- **Rust coverage.** The [differential suite](docs/decisions/0050-branch-coverage.md) checks localized branch edits and unsafe forms. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
+- **Impact scaling.** The [serial impact profile](docs/cache-benchmark.md#process-tree-memory-and-tail-latency) samples process-tree RSS and measures p95 latency. Repeat on dedicated hardware with an explicit memory budget before adding parallel execution. Require stable explanations, unchanged outcomes and a measured improvement within the agreed memory budget.
 - **Cache investigations.** Measure the effect of competing publications on eviction and investigate cross-store provenance. Require an explicit reconciliation protocol before sharing evidence across machines.
 - **Evidence replay.** A comparison carrying a baseline specification review requires separate replay of its approval and semantic change checks. Preserve both revisions and reject missing review evidence.
 - **Agent integration.** Confirm subscription access on a compatible runtime with the synthetic fee example. Verify author and critic requests separately without API credentials. In-session rule review, drafting, critique and repair have exercised the session interface with synthetic inputs. The session option binds tasks to inputs and can retain draft IDs. Existing raw recordings remain unbound. Compare changed semantics independently even when IDs match.
 - **Repository discovery.** Explicit module assembly supports multiple files. Require equivalent evidence for renamed, missing and shared modules before inferring dependencies directly from Rust repositories.
-- **Approval history.** Model receipts require trusted distribution. Before accepting remotely supplied approvals, define signer identity, revocation and replay rules. Test aliasing, tampering, expired authority and replaced records.
+- **Approval history.** Signed records still depend on a protected policy. A hosted installation must establish independent role owners, current revision distribution, key rotation and rollback protection before relying on that policy.
 
 ## 6. Change control
 
@@ -308,3 +315,7 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0046](docs/decisions/0046-cold-conflicts.md) | Reconcile competing solver results before cache publication. |
 | [0047](docs/decisions/0047-git-audit.md) | Reconstruct protected Git inputs and CI output. |
 | [0048](docs/decisions/0048-review-session.md) | Review prose rules in an existing agent session. |
+| [0049](docs/decisions/0049-delivery.md) | Check conflicting retries and delayed replies through crashes. |
+| [0050](docs/decisions/0050-branch-coverage.md) | Compare guarded return paths with compiled Rust. |
+| [0051](docs/decisions/0051-impact-memory.md) | Measure sampled process-tree memory and tail latency. |
+| [0052](docs/decisions/0052-signed-approval.md) | Bind a detached signature to the protected policy and review. |

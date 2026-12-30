@@ -27,3 +27,5 @@ Exact-byte comparison deliberately invalidates the record on formatting changes,
 The gate checks the same bytes that verification consumes, before baseline comparison, solver access and proof reuse. Require a typed, nonempty manifest with every claim approved, including advisory claims. Mismatch exits 2, file errors exit 3. A successful check leaves the full verification policy in force. JSON target `approved_model` wraps the receipt, optional baseline review and nested verification. A blocked gate leaves verification null. Use the nested conclusive model report for evidence replay.
 
 Run `cargo test --locked -p parallax-engine --lib approval::` and `cargo test --locked -p parallax-cli --test approval`. Replace the model with `examples/fees/threshold.json` to exercise a digest mismatch before solver lookup.
+
+[Decision 0052](0052-signed-approval.md) adds an optional detached signature and protected policy without changing trusted v1 record validation.

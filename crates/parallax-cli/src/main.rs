@@ -20,6 +20,7 @@ mod impact;
 mod review;
 mod revisions;
 mod search;
+mod signature;
 mod source;
 mod state;
 
@@ -64,6 +65,8 @@ enum Command {
     Revisions(revisions::Revisions),
     /// Propose and check a case split or repair against a fresh model result.
     Advise(agents::Advise),
+    /// Emit the exact approval message for an external reviewer to sign.
+    ApprovalMessage(signature::ApprovalMessage),
     /// Compute exact identities for independent review. No approval is granted.
     ApprovalIdentity(Files),
     /// Inspect one restricted function offline. JSON diagnostic only.
@@ -145,6 +148,7 @@ async fn run(command: Command) -> Result<u8> {
         Command::Discover(args) => return args.run().await,
         Command::Revisions(args) => return args.run().await,
         Command::Advise(args) => return args.run().await,
+        Command::ApprovalMessage(args) => return args.run().await,
         Command::ApprovalIdentity(files) => {
             let (spec, model) = files.read().await?;
             match parallax_engine::approval::identity(&spec, &model) {

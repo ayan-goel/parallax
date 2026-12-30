@@ -9,6 +9,13 @@
 
 The engine has no dependency on the agent crate. Every decision starts with a complete manifest. Match evidence by exact ID, revision, encoding and assumptions. Keep advisory checks visible. Incomplete work and execution failures remain distinct.
 
+## Input and evidence boundaries
+
+- The CLI can authenticate an independent review with a [protected local policy](signed-approvals.md). It checks exact bytes before passing them to the engine. The engine remains independent of signing infrastructure.
+- [Git comparison](revisions.md) resolves committed source and uses the policy from the selected base. Replaying an archived report [reconstructs the CI output](git-audit.md) without executing commands found in the report.
+- [Graph assembly](assembly.md) resolves explicit modules. [Graph audits](graph-replay.md) reconstruct each concrete predecessor and conditional refinement. [History](history.md) replays standalone model and source results under separate versioned snapshots.
+- The [existing agent session](agents.md#work-in-an-existing-codex-session) handles role-specific tasks without starting another provider client. Neither a session response nor a successful evidence audit issues a release decision.
+
 ## Model verification path
 
 1. [IR](../crates/parallax-engine/src/ir.rs) parses the manifest and calculation. [Compilation](../crates/parallax-engine/src/compile.rs) resolves names, checks types and isolates the reference rules from the candidate.
