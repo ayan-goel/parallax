@@ -28,6 +28,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | --- | --- |
 | `induct --spec FILE --model FILE --system FILE` | Check the reviewed claims and a supplied invariant at initialization and across every modeled step. Supports `--format` and `--timeout-ms`. |
 | `search --spec FILE --model FILE --system FILE --alphabet FILE --depth N` | [Bounded diagnostic](docs/decisions/0022-bounded-search.md) over 1–16 event assignments and depth 0–16, up to 4,096 histories. Exit 0 on discovery or exhaustion, 2 for incomplete or invalid searches. |
+| `trace --replacement FILE --spec FILE --model FILE --system FILE --history FILE` | [Compare two complete traces](docs/trace-comparison.md) from independent resets. Cannot combine with `--reduce`. |
 | `trace --reduce --spec FILE --model FILE --system FILE --history FILE` | [Remove loops](docs/trace-reduction.md) from an observed failure. Exit 0 for reproduction or no failure, 2 for invalid or incomplete traces and 3 for file errors or replay disagreement. |
 | `trace --spec FILE --model FILE --system FILE --history FILE` | Evaluate a finite history from reset, limited to 256 events and 32,768 observations. Exit 0 for a completed diagnostic, including any demonstrated violations, 2 for invalid or stopped traces. No universal proof or release authority. |
 | `discover-revisions --base REV --candidate REV --wiring PATH --module PATH` | [Compare committed modules](docs/assembly.md#compare-committed-modules) using base wiring. Repeat `--module`. Add `--caller PATH` and optional `--candidate-caller PATH` for v2. Optional `--repo`, `--candidate-module` list and `--timeout-ms`. |
@@ -272,6 +273,8 @@ Enumerate words over explicit event assignments at fixed constants, in increasin
 
 Compile the transition and invariant once per search and validate the complete alphabet before exploring any word. Each word has reset semantics. Within a search, [retain the exact common prefix](docs/decisions/0077-search-prefixes.md) of the previous clean history and recompute every divergent step. Apply every byte and observation limit to the full word. Preserve history identity, shortest witnesses, invalid inputs and incomplete outcomes with the [differential benchmark](docs/state-search-cost.md). Search limits remain unchanged.
 
+[Trace comparison](docs/decisions/0093-trace-comparison.md) runs one history on two models under a fixed specification and system. Record each first failure and first output difference, including reset at event zero. A stopped execution or unresolved guard or invariant makes the comparison incomplete. Retain both traces and restrict comparisons to observed events. Exit 0 on completion regardless of observed failures, 2 on invalid or incomplete work and 3 on file errors. No proof or release authority.
+
 [Trace reduction](docs/decisions/0078-trace-reduction.md) preserves the complete input history’s trace and independently replays the shortest ordered subsequence of observed transitions to the same first failure with identical retained pre-states and events. Reject reductions of incomplete histories, including unresolved later steps. Never use a reduced history as a substitute for original cumulative effects or as proof.
 
 ### 5E · Shared reservations
@@ -450,3 +453,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0090](docs/decisions/0090-receipt-retirement.md) | Require sender closure and queue drainage before retiring a refund receipt. |
 | [0091](docs/decisions/0091-state-strategy.md) | Include both generated induction claims in repair, split and replay checks. |
 | [0092](docs/decisions/0092-state-advice.md) | Bind a model advisor to the original state guarantees and generated obligations. |
+| [0093](docs/decisions/0093-trace-comparison.md) | Compare two transitions over one full history with independent resets. |

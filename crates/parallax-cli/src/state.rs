@@ -72,6 +72,9 @@ pub(super) struct Trace {
     /// Constant inputs and a finite list of event assignments.
     #[arg(long)]
     history: PathBuf,
+    /// Replay the full history on this replacement model too. Compare reset and output changes.
+    #[arg(long, conflicts_with = "reduce")]
+    replacement: Option<PathBuf>,
     /// Remove state-preserving loops before the first failure and replay from reset.
     #[arg(long)]
     reduce: bool,
@@ -86,6 +89,55 @@ impl Trace {
             read(&self.system, MAX_BYTES),
             read(&self.history, MAX_BYTES)
         )?;
+        if let Some(path) = self.replacement {
+            let replacement = read(&path, MAX_BYTES).await?;
+            let result = tokio::task::spawn_blocking(move || {
+                parallax_engine::trace::compare::compare(
+                    &spec,
+                    &model,
+                    &replacement,
+                    &system,
+                    &history,
+                )
+            })
+            .await?;
+            let report = match result {
+                Ok(report) => report,
+                Err(reason) => {
+                    eprintln!("parallax: {reason}");
+                    return Ok(2);
+                }
+            };
+            match self.format {
+                Format::Json => println!("{}", serde_json::to_string_pretty(&report)?),
+                Format::Text => {
+                    println!(
+                        "Finite comparison · {} · no release authority",
+                        report.status
+                    );
+                    for (label, first) in [
+                        ("Original", report.original_failure),
+                        ("Replacement", report.replacement_failure),
+                    ] {
+                        if let Some(i) = first {
+                            println!("{label} first failure at event {i} (0 is reset)");
+                        }
+                    }
+                    let mut changes: Vec<_> = report.first_output_changes.iter().collect();
+                    changes.sort_by_key(|(_, c)| c.event);
+                    for (name, change) in changes {
+                        println!(
+                            "Event {} · {} · {} → {}",
+                            change.event,
+                            name,
+                            change.before.as_deref().unwrap_or("undefined"),
+                            change.after.as_deref().unwrap_or("undefined")
+                        );
+                    }
+                }
+            }
+            return Ok(report.exit_code);
+        }
         if self.reduce {
             let reduced = tokio::task::spawn_blocking(move || {
                 parallax_engine::trace::reduce::reduce(&spec, &model, &system, &history)

@@ -83,6 +83,8 @@ This command sends the selected text to Codex using your local ChatGPT login and
 
 **Separate a transfer from its receipt.** [Two crashes](examples/provider-gap/README.md) leave identical local records. A blind retry pays twice in one history and assuming success leaves the other customer unpaid.
 
+**Compare two histories of the same requests.** [Replay a repair](docs/trace-comparison.md) to see the first changed state and the later change in credit.
+
 **Shorten a failing history.** [Replay the late duplicate](docs/trace-reduction.md) in seven events instead of 17 while preserving the completed refund that preceded it.
 
 **Check retries across crashes.** The [delivery example](examples/delivery/README.md) demonstrates a late duplicate after local completion. It explicitly separates the provider payment from the reply.
