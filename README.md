@@ -56,6 +56,12 @@ python3 -B tools/demo_fee_review.py
 
 Use [signed approvals](docs/signed-approvals.md) to check an independent review against a protected project policy. Run the disposable demo to see a valid review pass and revocation stop verification before the solver runs.
 
+To trace a duplicate payment through a proposed repair and replay the resulting history, run the [offline refund review](docs/refund-review.md). It checks all eleven obligations and both example payment sequences.
+
+```sh
+python3 -B tools/demo_state_review.py
+```
+
 ## Optional Codex review
 
 Already working in Codex? Use the [session workflow](docs/agents.md#work-in-an-existing-codex-session) for rule reviews, independent drafting and critique, proof splits or repairs. Parallax checks named JSON replies locally. Use `--retain-ids` with `draft --session` to keep previous requirement IDs.

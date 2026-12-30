@@ -323,6 +323,8 @@ The [late settlement example](examples/late-settlement/README.md) checks one ref
 
 The [receipt retirement model](examples/receipt-retirement/README.md) counts all pending copies for one fixed refund key without coalescing. Require sender closure and an empty queue before discarding a receipt. Prove RET-01 through RET-09 and both induction checks. Reproduce the first unsafe cleanup and subsequent duplicate payment independently for a pending copy and a later send. Assume atomic events, an exact count, no hidden retries and no key reuse. Keep the permanent issuance journal separate from all operational decisions.
 
+The [offline refund review](docs/refund-review.md) must preserve the same committed policy throughout, identify both affected claims, audit the one-binding repair, reproduce the exact credits on two complete histories and report both resolutions after fresh archive replay. Use the supplied replacement throughout. No provider or publication is required.
+
 ### 4B · Multiple unconditional calls
 
 Accept a typed acyclic graph of named model calls. Require deterministic dependency order and report every transitive dependency. Prove each implementation independently and every concrete call site's preconditions over all top-level inputs. Only then check the caller for every joint result allowed by the contracts. Preserve blocked claims, retain abstract failures as incomplete unless refined with the actual computations, and reject cycles, shadowing and ill-typed wiring. Exercise shared dependencies in a split-payment example.
@@ -482,3 +484,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0101](docs/decisions/0101-rust-repair-samples.md) | Challenge edited Rust proofs at every saved and newly observed input. |
 | [0102](docs/decisions/0102-prepared-evaluation.md) | Prepare each translated model once per concrete evaluation batch. |
 | [0103](docs/decisions/0103-committed-state-review.md) | Review the complete specification and system at both committed revisions. |
+| [0104](docs/decisions/0104-refund-review.md) | Reproduce the duplicate refund, verify the actual repair and replay its history. |

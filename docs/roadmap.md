@@ -4,6 +4,8 @@ These criteria track delivered capabilities and proposed work. Keep the [current
 
 The [offline fee review](fee-review.md) exercises the local workflow from policy review through history replay in one command. It uses a recorded suggestion and separate committed paths at one revision.
 
+The [refund review](refund-review.md) exercises the stateful path from pinned policies and impact through a recorded repair, full payment histories and independent replay.
+
 ## 1. Compare Git revisions locally
 
 [Implemented for one restricted Rust pair](revisions.md). Resolve the selected base and candidate to commit IDs. Record both paths, blob IDs, content digests and the protected specification revision. Test an unchanged file, an equivalent rewrite, the [fee threshold regression](fees.md), a rename, a deletion and a missing commit. Require identical per-claim outcomes to a direct comparison of the same bytes. Report unresolved inputs explicitly. Leave a dirty checkout unchanged.
