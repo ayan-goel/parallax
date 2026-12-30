@@ -71,6 +71,7 @@ async fn private_stdin_isolated_workspace_and_draft_only_result() {
         "--sandbox\nread-only",
         "--ignore-user-config",
         "--ephemeral",
+        "--no-subagents",
         "--json",
         "--disable\nmulti_agent",
         "--disable\nmulti_agent_v2",
@@ -310,4 +311,75 @@ async fn startup_and_oversized_output_are_bounded_and_redacted() {
         let mock = FakeCodex::new(LOGIN, script);
         assert!(mock.run().await.unwrap_err().to_string().contains(expected));
     }
+}
+
+#[tokio::test]
+async fn mixed_login_status_never_starts_a_provider_task() {
+    for line in [
+        "echo 'Logged in using an API key' >&2",
+        "echo 'Logged in using another provider'",
+        "echo 'Not logged in'",
+        "echo 'Logged in using ChatGPT'",
+    ] {
+        let mock = FakeCodex::new(&format!("{LOGIN}\n{line}"), &reply(VALID));
+        assert!(mock.run().await.is_err(), "{line}");
+        assert!(!mock.binary.with_extension("args").exists());
+    }
+}
+
+#[tokio::test]
+async fn tool_events_and_ambiguous_messages_cannot_become_advice() {
+    let valid = events(VALID);
+    let comment = valid.replace(
+        "\"agent_message\"",
+        "\"agent_message\",\"phase\":\"commentary\"",
+    );
+    for stream in [
+        format!(
+            r#"{{"type":"item.started","item":{{"type":"command_execution","command":"{RULE}"}}}}
+{valid}"#
+        ),
+        format!(
+            r#"{{"type":"item.completed","item":{{"type":"mcp_tool_call"}}}}
+{valid}"#
+        ),
+        format!(
+            r#"{{"type":"item.updated","item":{{"type":"collab_tool_call"}}}}
+{valid}"#
+        ),
+        format!(
+            r#"{{"type":"item.completed","item":{{"type":"web_search"}}}}
+{valid}"#
+        ),
+        format!(
+            r#"{{"type":"turn.failed","type":"turn.started"}}
+{valid}"#
+        ),
+        format!("{valid}\n{{\"type\":\"error\",\"message\":\"{RULE}\"}}"),
+        format!("{{\"type\":\"thread.started\"}}\n{{\"type\":\"thread.started\"}}\n{valid}"),
+        valid.replace("\"agent_message\"", "\"agent_message\",\"phase\":\"other\""),
+        comment,
+    ] {
+        let mock = FakeCodex::new(LOGIN, &format!("cat <<'DATA'\n{stream}\nDATA"));
+        let error = mock.run().await.unwrap_err();
+        assert!(!format!("{error:#}").contains(RULE));
+    }
+}
+
+#[tokio::test]
+async fn explicit_final_message_after_commentary_is_accepted() {
+    let stream = format!(
+        "{}\n{}\n{}",
+        r#"{"type":"item.completed","item":{"type":"reasoning","text":"internal"}}"#,
+        r#"{"type":"item.completed","item":{"type":"agent_message","phase":"commentary","text":"working"}}"#,
+        events(VALID).replace(
+            "\"agent_message\"",
+            "\"agent_message\",\"phase\":\"final_answer\""
+        )
+    );
+    let mock = FakeCodex::new(LOGIN, &format!("cat <<'DATA'\n{stream}\nDATA"));
+    assert_eq!(
+        mock.run().await.unwrap().suggestions.boundary_cases,
+        ["equal"]
+    );
 }

@@ -64,15 +64,28 @@ async fn require_chatgpt(binary: &Path, directory: &Path) -> Result<()> {
         read_response(login.stdout.take().context("login stdout unavailable")?),
         read_response(login.stderr.take().context("login stderr unavailable")?)
     )?;
-    // Status can be on either stream. Reject unfamiliar formats rather than
-    // accepting a successful status from a separately billed API login.
-    let chatgpt = [stdout, stderr].iter().any(|stream| {
-        String::from_utf8_lossy(stream)
+    // Accept exactly one subscription status across both streams. A second
+    // identity or an unrecognized login line must not silently change billing.
+    let success = login.wait().await?.success();
+    let mut chatgpt = false;
+    for stream in [&stdout, &stderr] {
+        for line in std::str::from_utf8(stream)
+            .context("unrecognized Codex login status")?
             .lines()
-            .any(|line| line.trim() == "Logged in using ChatGPT")
-    });
+            .map(str::trim)
+        {
+            if line.is_empty() || line.starts_with(events::PATH_WARNING) {
+                continue;
+            }
+            ensure!(
+                line == "Logged in using ChatGPT" && !chatgpt,
+                "Codex requires an unambiguous ChatGPT login. Check `codex login status`"
+            );
+            chatgpt = true;
+        }
+    }
     ensure!(
-        login.wait().await?.success() && chatgpt,
+        success && chatgpt,
         "Codex requires a ChatGPT login. Run `codex login` and sign in with ChatGPT"
     );
     Ok(())
@@ -92,6 +105,9 @@ pub(super) async fn run(binary: &Path, prompt: &str, schema_text: &str) -> Resul
         "-a",
         "never",
         "exec",
+        // Modern clients have a thread-level preference in addition to
+        // feature switches. Do not retry without it on an older client.
+        "--no-subagents",
         "--ephemeral",
         "--json",
         "--ignore-user-config",
@@ -147,7 +163,7 @@ pub(super) async fn run(binary: &Path, prompt: &str, schema_text: &str) -> Resul
     ensure!(exit.success() || !read_only, "Codex could not write its runtime state. Run with a writable Codex home using the signed-in account");
     ensure!(
         exit.success(),
-        "codex exec failed ({exit}). Check login, CLI version, connectivity and usage limits"
+        "codex exec failed ({exit}). Check ChatGPT login, CLI support for --no-subagents, connectivity and usage limits"
     );
     sent?;
     response.context("Codex exited without a completed message")

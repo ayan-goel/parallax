@@ -146,5 +146,6 @@
 | [0102 · Prepared evaluation](decisions/0102-prepared-evaluation.md) | Retain type-checked programs within a batch of independent assignments |
 | [0103 · Committed state policies](decisions/0103-committed-state-review.md) | Pin all four state policy inputs before comparison and replay |
 | [0104 · Refund review](decisions/0104-refund-review.md) | Check a recorded edit, both payment histories and the resulting verified revisions |
+| [0105 · Subscription client](decisions/0105-subscription-events.md) | Reject conflicting logins and tool activity in direct Codex requests |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

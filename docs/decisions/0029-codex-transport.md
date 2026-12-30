@@ -9,3 +9,5 @@ Forward only the existing runtime allowlist and HTTP proxy, bypass and certifica
 Require a CLI with newline-delimited JSON events. Read stdout and stderr concurrently with stdin. Cap each stream at 512 KiB to allow framing and escaped JSON while retaining the 64 KiB message limit. Accept only the last completed agent message in a completed turn after a successful process exit. Stop the subprocess on a proxy 403, terminal error or invalid stream. Report fixed diagnostics without exposing the provider text. The deadline still covers login and execution. Parallax never starts a replacement request automatically.
 
 The local command and recording formats are unchanged. No new dependencies. Run `cargo test --locked -p parallax-agents` for proxy settings, failures during reconnection, malformed events, truncated sessions, output limits, redaction and isolated drafting. The [live procedure](../agents.md#live-subscription-use) requires explicit authorization.
+
+[Decision 0105](0105-subscription-events.md) tightens login and event handling and requires a client supporting explicit subagent opt-out.

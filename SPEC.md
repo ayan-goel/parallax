@@ -229,6 +229,8 @@ An existing agent can use [session requests](docs/decisions/0036-agent-session.m
 
 Require named JSON records at every level of a provider reply and prior proposal. Keep list and expression arrays and documented default fields. Reject `--retain-ids` with any provider other than `--session` before reading context or invoking Codex.
 
+The [direct client gate](docs/decisions/0105-subscription-events.md) requires one unambiguous ChatGPT login and explicit `--no-subagents` in addition to the existing feature disables. Reject a reported tool item, unknown stream shape, duplicate key, commentary-only answer, multiple threads or events after completion. Keep the existing session and recorded paths independent of client installation.
+
 The [subscription adapter](docs/decisions/0029-codex-transport.md) preserves host proxy and certificate settings, never API keys or service overrides. Cap Codex event and diagnostic streams at 512 KiB each, reject incomplete or failed turns and report proxy denial without returning provider logs. An active network grant and a writable signed-in runtime are separate from local login status.
 
 Use fresh model checks and retain every original outcome for [strategy diagnostics](docs/strategy.md). Require 2–16 cases, defined and exhaustive under the original guard, with feasible subgoals that keep the original assertion. A repair needs an approved required violation, replay of each counterexample and a fresh proof of every replacement claim against the same specification bytes. Restrict edits to one binding value. Exit 0 for a checked diagnostic, 1 for a required violation remaining in scope, 2 for invalid or incomplete work and 3 for execution failures or contradictory evidence. Accept `--timeout-ms` on all three solver-backed diagnostics. No provider can set a proof result.
@@ -485,3 +487,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0102](docs/decisions/0102-prepared-evaluation.md) | Prepare each translated model once per concrete evaluation batch. |
 | [0103](docs/decisions/0103-committed-state-review.md) | Review the complete specification and system at both committed revisions. |
 | [0104](docs/decisions/0104-refund-review.md) | Reproduce the duplicate refund, verify the actual repair and replay its history. |
+| [0105](docs/decisions/0105-subscription-events.md) | Require unambiguous subscription status and one text-only direct Codex turn. |
