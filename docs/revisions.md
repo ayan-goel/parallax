@@ -55,3 +55,7 @@ Expect lost coverage for an enterprise merchant at exactly 100,000,000 cents. A 
 The `git_spec_review` v1 envelope preserves the [full review](incremental-verification.md#2-review-the-requirements-themselves) and records the commit ID, path, blob ID and exact digest for each available file. Exit 0 means the approved claims retained approval. Exit 2 includes changed, invalid, incomplete or missing policy. Exit 3 covers tool errors and oversized blobs. If the review could not start, `review` is null. Protect the invocation and filenames. Never use a proposed policy to replace the base in the separate source check. See [decision 0072](decisions/0072-git-policy.md).
 
 Use [policy replay](policy-replay.md) with the original selectors to recheck the witnesses and both object identities.
+
+## Fallible methods
+
+Use [revisions --fallible](fallible-rust.md#compare-commits-under-the-base-policy) for closed tuple wrappers returning Result. It keeps the original policy and supports explicit renames, compiled observation checks and replay. The ordinary CI renderer accepts only ordinary source comparisons.

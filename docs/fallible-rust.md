@@ -55,3 +55,26 @@ The accepted file contains one public tuple wrapper around `i64` or `u64` with a
 The default per-query timeout is 5,000 ms. Set `--timeout-ms` explicitly to change it. Exit 0 means approved required claims passed with compiled agreement at the observed inputs. Exit 1 preserves an approved refutation. Exit 2 covers unsupported, invalid or incomplete cases. Exit 3 covers file or execution failure and contradictory observations. Syntax errors can return a diagnostic on stderr before a report exists.
 
 Use `--audit FILE` on the same command and preserve the original budget, solver version, compiler and exact files. A `fallible_rust_replay` v1 success means replay reproduced the saved decision. Read `saved_exit_code` to distinguish a reproduced failure from a pass. The audit reconstructs the model, checks saved evidence, reissues the queries, recompiles the original points and checks fresh assignments outside that set. The 16 MiB report cap applies. As with [ordinary source replay](source-replay.md), compilation verifies concrete points. General correctness relies on the grammar, lowering, compiler and solver.
+
+## Compare commits under the base policy
+
+Use `revisions --fallible` to read the policy and original method from the base commit. The candidate supplies only the proposed method. Use `--candidate-path` to select a renamed file. The following example compares two different committed files at one revision. Use separate commit IDs for an actual change.
+
+```bash
+set -eu
+p=target/release/parallax
+work=$(mktemp -d)
+rev=$(git rev-parse HEAD)
+args=(revisions --fallible --base "$rev" --candidate "$rev" --spec examples/fallible/debit.json
+      --path examples/fallible/debit.rs --candidate-path examples/fallible/regression.rs)
+code=0
+"$p" "${args[@]}" > "$work/git.json" || code=$?
+test "$code" -eq 1
+jq -e --arg rev "$rev" '.target == "git_fallible_rust" and .spec.commit == $rev and
+    .comparison.verification.results[1].outcome == "refuted"' "$work/git.json"
+"$p" "${args[@]}" --audit "$work/git.json" > "$work/replay.json"
+jq -e '.exit_code == 0 and .source_audit.saved_exit_code == 1 and
+    .source_audit.verification.queries_replayed == 6' "$work/replay.json"
+```
+
+The [Git selection rules](revisions.md) apply. Use a trusted local repository. The `git_fallible_rust` v1 envelope contains the resolved commit IDs, paths, blob IDs, SHA-256 digests and complete local comparison. The `git_fallible_replay` v1 audit checks every identity before delegating to the local audit. An identical tree at a different commit is a different input. Protect the original report independently. This diagnostic cannot authorize release or generate the ordinary `--ci` envelope. See [decision 0114](decisions/0114-fallible-revisions.md).

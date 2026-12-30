@@ -40,6 +40,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `graph --graph FILE` | Verify a [typed call graph](docs/decisions/0023-call-graphs.md) with fresh prerequisites by default. Optional `--share-callees` selects v2. Supports `--refine`, `--cache-dir`, `--fresh`, `--timeout-ms` and `--format`. |
 | `assemble --wiring FILE --module FILE` | Resolve up to sixteen [modules](docs/assembly.md) into deterministic graph v1. Repeat `--module` or use `--identity` instead of wiring for one module. |
 | `compose --contract FILE --callee FILE --caller FILE` | Check a single modeled call. Reprove both prerequisites. Allow downstream `--cache-dir`, `--fresh`, optional `--refine`, `--format` and `--timeout-ms`. |
+| `revisions --fallible --base REV --candidate REV --spec PATH --path PATH` | [Committed Result methods](docs/fallible-rust.md#compare-commits-under-the-base-policy). Optional `--candidate-path`, `--repo`, `--timeout-ms` and `--audit FILE`. Excludes `--ci`. |
 | `revisions --base REV --candidate REV --spec PATH --path PATH` | [Git comparison](docs/revisions.md) using the base policy. JSON v1. Optional `--candidate-path`, `--repo`, `--timeout-ms`, [`--ci`](docs/ci.md) and [`--audit FILE`](docs/git-audit.md). |
 | `compare --spec FILE --base FILE --candidate FILE` | Compare two restricted Rust functions, using fresh Z3 queries and compiled replay. Supports `--baseline-spec`, `--timeout-ms` and `--format`. |
 | `replay --spec FILE --base FILE --candidate FILE --inputs JSON` | Compile and evaluate one assignment on both functions, without a solver. |
@@ -101,6 +102,8 @@ Inspection v2 keeps the v1 diagnostic and adds source-order expression IDs, half
 [Decision 0015](docs/decisions/0015-restricted-rust.md) defines the supported grammar, lossless conversions and replay contract. Separate sources share the same typed inputs. Output order is baseline then candidate. Reject unsupported behavior before compiling. Require compiled agreement on conclusive assignments before crediting source results. A model result alone cannot establish source correspondence. Arbitrary crates, side effects, panics, lossy casts and unchecked overflow are outside this frontend.
 
 [Git revisions](docs/decisions/0030-git-revisions.md) resolve exact refs or full commit IDs using trusted local Git metadata. Read only regular blobs from the resolved commits. Read policy exclusively from the base and run the same restricted source comparison without a checkout. Preserve decisions and nested evidence. Report unresolved inputs with exit 2 and tool failures with exit 3.
+
+[Fallible revisions](docs/decisions/0114-fallible-revisions.md) reuse the exact Git selection with distinct v1 JSON targets git_fallible_rust and git_fallible_replay. Verify all three objects and the outer outcome before nested source replay. No release authority.
 
 [Conditional returns](docs/decisions/0024-branch-returns.md) allow at most eight `if` expressions per path, including `else if`. Require total leaves (decimal literals, u64 parameters or lossless fixed scales) and complete branches. Preserve the existing top-level factor local. Reject unsupported arithmetic, trailing tokens and new locals in every branch, including dead code. Check lowered behavior against compiled boundary and seeded examples and replay a threshold regression.
 
@@ -514,3 +517,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0111](docs/decisions/0111-module-replay.md) | Rebuild source selection, observations and solver evidence for a complete module audit. |
 | [0112](docs/decisions/0112-percentage-json.md) | Compose normalized single-entry JSON field selection with percentage validation. |
 | [0113](docs/decisions/0113-fallible-rust.md) | Compare typed Result methods across signed and unsigned revisions with compiled observations. |
+| [0114](docs/decisions/0114-fallible-revisions.md) | Bind fallible methods to the base policy across committed renames. |

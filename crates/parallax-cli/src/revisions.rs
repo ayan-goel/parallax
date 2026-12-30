@@ -2,6 +2,7 @@
 
 mod audit;
 mod ci;
+mod fallible;
 mod git;
 pub(super) mod impact;
 pub(super) mod modules;
@@ -41,6 +42,9 @@ pub(super) struct Revisions {
     /// Wrap the JSON report with a Markdown summary and revision-bound annotations.
     #[arg(long)]
     ci: bool,
+    /// Compare closed Rust Result methods under the base policy. Incompatible with --ci.
+    #[arg(long, conflicts_with = "ci")]
+    fallible: bool,
     /// Audit a saved Git report against these inputs. Add --ci for a saved CI envelope.
     #[arg(long)]
     audit: Option<PathBuf>,
@@ -135,6 +139,9 @@ impl Revisions {
     }
 
     pub async fn run(self) -> anyhow::Result<u8> {
+        if self.fallible {
+            return fallible::run(&self).await;
+        }
         if let Some(path) = &self.audit {
             return audit::run(&self, path).await;
         }

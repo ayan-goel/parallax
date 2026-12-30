@@ -10,6 +10,8 @@ The first example is a merchant discount. An enterprise customer qualifies when 
 
 For fallible methods, [compare a debit and a signed ledger adjustment](docs/fallible-rust.md). The checker distinguishes a rejected debit from a successful zero balance.
 
+Use [committed method comparison](docs/fallible-rust.md#compare-commits-under-the-base-policy) to keep the original requirements when a proposed revision changes the policy file.
+
 ## Try the fee comparison
 
 Use the pinned Rust 1.88 toolchain and install Z3 on your `PATH`. Verification runs locally without credentials.

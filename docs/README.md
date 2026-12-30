@@ -156,5 +156,6 @@
 | [0111 · Module replay](decisions/0111-module-replay.md) | Reconstruct the complete module report and replay the exact proof |
 | [0112 · Percentage JSON](decisions/0112-percentage-json.md) | Distinguish value and field errors and compare the original JSON test sequence |
 | [0113 · Fallible Rust](decisions/0113-fallible-rust.md) | Compare closed tuple wrappers with checked arithmetic and replay both result fields |
+| [0114 · Fallible revisions](decisions/0114-fallible-revisions.md) | Pin fallible method comparison and audit to the same committed objects |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.
