@@ -1,0 +1,162 @@
+[
+  {
+    "repo": "medusajs/medusa",
+    "pr": 2136,
+    "base": "b45335b3515238e6f319380848e6cfa0fe698139",
+    "head": "13052a0aca4f0140baced04b7ce8b04f2d74f635",
+    "path": "packages/medusa/src/utils/calculate-price-tax-amount.ts",
+    "provisional": "refactor"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 2372,
+    "base": "527c587d8fb3d97f87a63e3737384975b834d06e",
+    "head": "3d255302b022a06b492807774412b1db05fa8d06",
+    "path": "packages/medusa/src/services/totals.ts",
+    "provisional": "refactor"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 1759,
+    "base": "f7e300e8cec082cab23626907333682e9a643238",
+    "head": "fee0f88a62d7e00c844fcd021d090f130ab4a532",
+    "path": "packages/medusa/src/services/pricing.ts",
+    "provisional": "change"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 1807,
+    "base": "3e197e3adf0bcd39cdcf30c7dda381cc4b7ac779",
+    "head": "39f2c0c15ee05b5b6941ea2ef16f0b4b1512ce4f",
+    "path": "packages/medusa/src/services/totals.ts",
+    "provisional": "change"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 2087,
+    "base": "f10546af3e5b96cf99931f4adc7c815aa11d52b9",
+    "head": "4f3c9f5e530dce3ecbe54a719794d0242c2493be",
+    "path": "packages/medusa/src/strategies/price-selection.ts",
+    "provisional": "change"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 2123,
+    "base": "a2c908e674802fedbfbfe8b58fc87604abac3130",
+    "head": "2be66262e085f595d4d2742c81fd40df6ae76eb3",
+    "path": "packages/medusa/src/services/totals.ts",
+    "provisional": "change"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 2125,
+    "base": "2be66262e085f595d4d2742c81fd40df6ae76eb3",
+    "head": "b45335b3515238e6f319380848e6cfa0fe698139",
+    "path": "packages/medusa/src/services/pricing.ts",
+    "provisional": "change"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 2130,
+    "base": "0c51aa7b6f0e24f5c17fcd3e8cd9703a3908596b",
+    "head": "7dd285b16e7235f5cfea72230613fe1e76d51282",
+    "path": "packages/medusa/src/services/totals.ts",
+    "provisional": "change"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 2137,
+    "base": "96c21a88688118ad6560be38ca5fb81828de467c",
+    "head": "0c51aa7b6f0e24f5c17fcd3e8cd9703a3908596b",
+    "path": "packages/medusa/src/services/totals.ts",
+    "provisional": "change"
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 2139,
+    "base": "13052a0aca4f0140baced04b7ce8b04f2d74f635",
+    "head": "96c21a88688118ad6560be38ca5fb81828de467c",
+    "path": "packages/medusa/src/services/totals.ts",
+    "provisional": "change"
+  },
+  {
+    "repo": "date-fns/date-fns",
+    "pr": 3091,
+    "base": "345fa6c388dd3a3c6c2659e52f8feabcfa0fdd7c",
+    "head": "b78bef0abdb7583d6f500e6e7a645e4b2ec46159",
+    "path": "src/roundToNearestMinutes/index.ts",
+    "provisional": "change"
+  },
+  {
+    "repo": "toss/es-toolkit",
+    "pr": 753,
+    "base": "7e93953297c116ecdd88a6bf73c65c463e57d185",
+    "head": "c341e1919a99e62773ffb9a585eb9dbf3feda402",
+    "path": "src/math/sumBy.ts",
+    "provisional": "refactor"
+  },
+  {
+    "repo": "remeda/remeda",
+    "pr": 785,
+    "base": "f9a46c42fa9719522f2c9b6a8a34541c4cf19ce5",
+    "head": "785b885c72f4cb0d2a2d325ba63d69668ff5c443",
+    "path": "src/chunk.ts",
+    "provisional": "refactor"
+  },
+  {
+    "repo": "date-fns/date-fns",
+    "pr": 3132,
+    "base": "d461c1966086702e4d84efa63e1c2e900cc196b9",
+    "head": "b15fdacc4ec821edf51cc517a8648b953d9cb18f",
+    "path": "src/roundToNearestMinutes/index.ts",
+    "provisional": "change"
+  },
+  {
+    "repo": "toss/es-toolkit",
+    "pr": 781,
+    "base": "1e0be6ba7f6f26d8d18464a03054d367831aecbb",
+    "head": "7dbf58a90e6da1a85aa5760d139c3f2fb77a8d79",
+    "path": "src/math/range.ts",
+    "provisional": "refactor"
+  },
+  {
+    "repo": "remeda/remeda",
+    "pr": 898,
+    "base": "c35d30950312480627865a6ba21aa25b4a1ac01e",
+    "head": "cfdbb9d9cea69199ecb18fee5847b59c2ad9bce8",
+    "path": "src/mean.ts",
+    "provisional": "change"
+  },
+  {
+    "repo": "toss/es-toolkit",
+    "pr": 686,
+    "base": "274034524d0e84156476b0b5c7fbc36f5f3c7a5d",
+    "head": "c95d40f4b31d8919e57277c6b14ab2ce2cdab3e5",
+    "path": "src/compat/array/drop.ts",
+    "provisional": "change"
+  },
+  {
+    "repo": "remeda/remeda",
+    "pr": 1004,
+    "base": "5042ccf6676d4bab35164c70c1f9eaf9b47737c8",
+    "head": "03d42139cfa4f6698015d50e52533db98362c1bb",
+    "path": "src/internal/withPrecision.ts",
+    "provisional": "change"
+  },
+  {
+    "repo": "toss/es-toolkit",
+    "pr": 701,
+    "base": "59e973708f8aca3e0edd07d36eb4249adfaaa6fd",
+    "head": "76ec5f1f4daf600c376712ad10c13cd1a64f185a",
+    "path": "src/compat/array/take.ts",
+    "provisional": "change"
+  },
+  {
+    "repo": "remeda/remeda",
+    "pr": 1055,
+    "base": "b6562be98e8bfab1b3620b1517aa5c63210d37ed",
+    "head": "ab2ac3918dda4b7589a9a718e8659820393ff653",
+    "path": "packages/remeda/src/internal/withPrecision.ts",
+    "provisional": "change"
+  }
+]

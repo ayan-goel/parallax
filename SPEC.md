@@ -20,6 +20,8 @@ Three questions share this foundation.
 
 A result covers a particular claim, translation, input domain, environment and assumptions. No general guarantee of program correctness follows. A proof of the wrong requirement can still be valid. Review, tests, fuzzing and simulation remain useful.
 
+**TypeScript product track.** The [web app](app/README.md) runs alongside the CLI. [Decision 0122](docs/decisions/0122-typescript-playground.md) starts with finite comparisons of isolated TypeScript functions and exact regression examples. The product stages below are targets beyond this narrower implementation. The Rust engine and all existing approval and evidence contracts remain independent.
+
 ## 2. Current implementation
 
 Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cli`, `parallax-rust` and `parallax-agents`. The executable is `parallax`. The [name change](docs/decisions/0011-parallax.md) preserves model and report v1, CLI flags, exit codes and proof behavior. The [migration](docs/milestone-0.md) retires previous commands and evidence. The [current interface](README.md) supports local models and restricted Rust pairs.
@@ -296,7 +298,7 @@ With [witness filtering](docs/decisions/0074-focused-advice.md), include per-sit
 
 ## 5. Roadmap
 
-Follow the [staged product roadmap](docs/roadmap.md#proposed-delivery-stages). First [test the premise](docs/rulebook-experiment.md) on existing public revisions, counting skipped cases. The proposed trial begins with Rust and tests whether a short, complete account improves human decisions. The hosted rollout and later markets depend on that result. Numerical thresholds are proposals for review.
+Follow the [staged product roadmap](docs/roadmap.md#proposed-delivery-stages). First [test the premise](docs/rulebook-experiment.md) on existing public revisions, counting skipped cases. The original proposal began with Rust. The [current development trial](benchmarks/rulebook/README.md) uses TypeScript and tests whether a short, complete account improves human decisions. The hosted rollout and later markets depend on that result. Numerical thresholds are proposals for review.
 
 ### Engine milestones
 
@@ -545,3 +547,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0119](docs/decisions/0119-init-check.md) | Draft unapproved equivalence policies and validate the complete source grammar. |
 | [0120](docs/decisions/0120-repository-graphs.md) | Bind reviewed graphs and their complete candidate helper inventory to repository checks. |
 | [0121](docs/decisions/0121-living-rulebook.md) | Make reviewed behavior the durable product and test the quality of the change list first. |
+| [0122](docs/decisions/0122-typescript-playground.md) | Compare finite TypeScript behavior in a separate web application. |

@@ -16,6 +16,10 @@ For fallible methods, [compare a debit and a signed ledger adjustment](docs/fall
 
 Use [committed method comparison](docs/fallible-rust.md#compare-commits-under-the-base-policy) to keep the original requirements when a proposed revision changes the policy file. A [shared trait crate](docs/fallible-rust.md#use-a-separate-trait-crate) can supply the method signature for both revisions.
 
+## Try the TypeScript playground
+
+Run the [web app](app/README.md) locally for a no-login, finite behavior comparison. Review the [pilot results](benchmarks/rulebook/README.md) before assuming a repository is supported.
+
 ## Check your own repository
 
 Start with `parallax init-check --id fees --path src/fee.rs` to [draft an unapproved equivalence policy](docs/repository.md#draft-a-first-check) from a supported committed file. Review the rules before adopting them.

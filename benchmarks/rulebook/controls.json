@@ -1,0 +1,113 @@
+{
+  "711": {
+    "path": "packages/calculator-number/src/api/increment.ts",
+    "entry": "increment",
+    "args": [
+      0
+    ],
+    "expected": 1,
+    "hashes": {
+      "packages/calculator-number/src/api/increment.ts": "635dc8e1fef9a64ba4211899e23f18c21c039e15ff3cabef50395ccece651842"
+    }
+  },
+  "3244": {
+    "path": "packages/medusa/src/utils/calculate-price-tax-amount.ts",
+    "entry": "calculatePriceTaxAmount",
+    "args": [
+      {
+        "price": 300,
+        "taxRate": 0.25
+      }
+    ],
+    "expected": 75,
+    "hashes": {
+      "packages/medusa/src/utils/calculate-price-tax-amount.ts": "602b9c8074802c795fc86084fe9cac94ab6f30da8099a105d7ecdb91057fb82b"
+    }
+  },
+  "167": {
+    "path": "src/math/round.ts",
+    "entry": "round",
+    "args": [
+      1.2345,
+      3
+    ],
+    "expected": 1.235,
+    "hashes": {
+      "src/math/round.ts": "b9a3ac6f8c6803e686747292de2cc6ae78471e37d7b01f54cdada5ad75ff1ba8"
+    }
+  },
+  "288": {
+    "path": "src/take.ts",
+    "entry": "take",
+    "args": [
+      [
+        1,
+        2,
+        3
+      ],
+      2
+    ],
+    "expected": [
+      1,
+      2
+    ],
+    "hashes": {
+      "src/take.ts": "989d3e2ee1c3eeb3b7bbbfa7955504400bb1c4d4ca141821eb252a5587b5235c",
+      "src/_reduceLazy.ts": "7a207058d8779f0fa7c623d406641c9abe15233b062e018fc7177ff66c2f23f0"
+    }
+  },
+  "79": {
+    "path": "src/math/sum.ts",
+    "entry": "sum",
+    "args": [
+      [
+        1,
+        2,
+        3
+      ]
+    ],
+    "expected": 6,
+    "hashes": {
+      "src/math/sum.ts": "af95972d068fcbe55375dde8aeddcb9d0e7ce5334250c0017ad9e69fab43bbfb"
+    }
+  },
+  "564": {
+    "path": "src/take.ts",
+    "entry": "take",
+    "args": [
+      [
+        1,
+        2,
+        3
+      ],
+      2
+    ],
+    "expected": [
+      1,
+      2
+    ],
+    "hashes": {
+      "src/take.ts": "5dbd89e70f2643c8161c4b732b853bd80e84d2f132597238e6dc80b5f2e1a84f",
+      "src/_reduceLazy.ts": "beedba19f0bffa88802784f8a3b78bbf6f8bb3764fdce7ef2a4929d4796ee27f"
+    }
+  },
+  "218": {
+    "path": "src/array/take.ts",
+    "entry": "take",
+    "args": [
+      [
+        1,
+        2,
+        3
+      ],
+      2
+    ],
+    "expected": [
+      1,
+      2
+    ],
+    "hashes": {
+      "src/array/take.ts": "03444b40ab735dcc1dc0be731dd0d2704bb308387c95db1b1e2e28a8b779d31e"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # First experiment · Can a reviewer trust a short list of changes?
 
-**Proposed protocol, no results yet.** Run before building the hosted app. The [product](product.md) depends on reviewers understanding what changed without reading every execution path or writing a specification first. The premise fails if real changes are too hard to translate, too numerous to summarize or too ambiguous to classify.
+**Original proposal.** [Decision 0122](decisions/0122-typescript-playground.md) changes the first language to TypeScript. See the [development pilot](../benchmarks/rulebook/README.md) for current results and deviations. The sealed evaluation and human review remain open. Original plan follows. Run before building the hosted app. The [product](product.md) depends on reviewers understanding what changed without reading every execution path or writing a specification first. The premise fails if real changes are too hard to translate, too numerous to summarize or too ambiguous to classify.
 
 ## Choose the language and freeze the cases
 

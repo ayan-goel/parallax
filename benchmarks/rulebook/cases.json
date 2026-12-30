@@ -1,0 +1,432 @@
+[
+  {
+    "repo": "dinerojs/dinero.js",
+    "pr": 711,
+    "base": "274714b7e0bcacb0ce00b970aa11803b4956b45e",
+    "head": "6b30aa09aa5d887cd00170d2659d0bf044081d93",
+    "path": "packages/core/src/divide/up.ts",
+    "entry": "up",
+    "kind": "fix",
+    "intent": "Return the exact quotient at zero and positive multiples. Retain the ceiling on fractions.",
+    "test": "packages/core/src/divide/__tests__/up.test.ts",
+    "inputs": [
+      [
+        0,
+        10
+      ],
+      [
+        10,
+        10
+      ],
+      [
+        20,
+        10
+      ],
+      [
+        1,
+        10
+      ],
+      [
+        15,
+        10
+      ],
+      [
+        -1,
+        10
+      ],
+      [
+        -20,
+        10
+      ],
+      [
+        -15,
+        10
+      ]
+    ],
+    "dependencies": [
+      "packages/core/src/utils/greaterThan.ts",
+      "packages/core/src/utils/greaterThanOrEqual.ts",
+      "packages/core/src/utils/equal.ts",
+      "packages/core/src/types/Calculator.ts",
+      "packages/calculator-number/src/calculator.ts",
+      "packages/calculator-number/src/api/index.ts",
+      "packages/calculator-number/src/api/add.ts",
+      "packages/calculator-number/src/api/compare.ts",
+      "packages/calculator-number/src/api/decrement.ts",
+      "packages/calculator-number/src/api/increment.ts",
+      "packages/calculator-number/src/api/integerDivide.ts",
+      "packages/calculator-number/src/api/modulo.ts",
+      "packages/calculator-number/src/api/multiply.ts",
+      "packages/calculator-number/src/api/power.ts",
+      "packages/calculator-number/src/api/subtract.ts",
+      "packages/calculator-number/src/api/zero.ts"
+    ]
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 3244,
+    "base": "bbbb3d888292391976355c88ecb0fcf8a7c115bc",
+    "head": "4cb44a3a2ec5bcf3d90e3b6a0e1f6bb9ff45e2b6",
+    "path": "packages/medusa/src/strategies/tax-calculation.ts",
+    "entry": "calculate",
+    "kind": "fix",
+    "intent": "Use the allocated line discount once. Tax may still round to the same amount.",
+    "test": "integration-tests/api/__tests__/store/cart/cart.js",
+    "inputs": [
+      [
+        [
+          {
+            "id": "a",
+            "unit_price": 100,
+            "quantity": 3
+          }
+        ],
+        [
+          {
+            "item_id": "a",
+            "rate": 25
+          }
+        ],
+        {
+          "allocation_map": {
+            "a": {
+              "discount": {
+                "amount": 1,
+                "unit_amount": 0
+              }
+            }
+          },
+          "shipping_methods": []
+        }
+      ],
+      [
+        [
+          {
+            "id": "a",
+            "unit_price": 100,
+            "quantity": 3
+          }
+        ],
+        [
+          {
+            "item_id": "a",
+            "rate": 25
+          }
+        ],
+        {
+          "allocation_map": {
+            "a": {
+              "discount": {
+                "amount": 2,
+                "unit_amount": 1
+              }
+            }
+          },
+          "shipping_methods": []
+        }
+      ],
+      [
+        [
+          {
+            "id": "a",
+            "unit_price": 100,
+            "quantity": 3
+          }
+        ],
+        [
+          {
+            "item_id": "a",
+            "rate": 25
+          }
+        ],
+        {
+          "allocation_map": {
+            "a": {
+              "discount": {
+                "amount": 3,
+                "unit_amount": 1
+              }
+            }
+          },
+          "shipping_methods": []
+        }
+      ],
+      [
+        [
+          {
+            "id": "a",
+            "unit_price": 100,
+            "quantity": 3
+          }
+        ],
+        [
+          {
+            "item_id": "a",
+            "rate": 25
+          }
+        ],
+        {
+          "allocation_map": {
+            "a": {
+              "discount": {
+                "amount": 0,
+                "unit_amount": 0
+              }
+            }
+          },
+          "shipping_methods": []
+        }
+      ]
+    ],
+    "dependencies": [
+      "packages/medusa/src/utils/calculate-price-tax-amount.ts",
+      "packages/medusa/src/loaders/feature-flags/tax-inclusive-pricing.ts"
+    ]
+  },
+  {
+    "repo": "toss/es-toolkit",
+    "pr": 167,
+    "base": "6aca4b2f4ada44f273f0c3ae740d6a8ff2be33ac",
+    "head": "34be6d7611be33b610155d5526b88a0fc45485e3",
+    "path": "src/math/sum.ts",
+    "entry": "sum",
+    "kind": "refactor",
+    "intent": "Preserve ordered sum on ordinary dense arrays.",
+    "test": "src/math/sum.spec.ts",
+    "inputs": [
+      [
+        []
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          -10,
+          10
+        ]
+      ],
+      [
+        [
+          0.1,
+          0.2
+        ]
+      ]
+    ],
+    "dependencies": []
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 950,
+    "base": "e89af8a47c375d4f01f05e8b16252a75f654bde2",
+    "head": "d563bfdaede8a6e30f27bd2876b250e40c96bdd9",
+    "path": "packages/medusa/src/services/totals.ts",
+    "entry": "getTaxTotal",
+    "kind": "change",
+    "intent": "Defer manual cart tax unless forced. Compare automatic carts.",
+    "test": "integration-tests/api/__tests__/taxes/manual-taxes.js",
+    "inputs": [],
+    "gap": "TotalsService requires an unreviewed service runtime (medusa-interfaces, provider and model imports). No service graph initialized."
+  },
+  {
+    "repo": "remeda/remeda",
+    "pr": 288,
+    "base": "2c264154975b97cf27abe934112424c7e2d6eb58",
+    "head": "713fb7ea337500a77c49ff5d4e5e0c7a293b126d",
+    "path": "src/chunk.ts",
+    "entry": "chunk",
+    "kind": "refactor",
+    "intent": "Preserve grouping at positive integral sizes.",
+    "test": "src/chunk.test.ts",
+    "inputs": [
+      [
+        [],
+        2
+      ],
+      [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        2
+      ],
+      [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        3
+      ],
+      [
+        [
+          1
+        ],
+        2
+      ]
+    ],
+    "dependencies": [
+      "src/purry.ts"
+    ]
+  },
+  {
+    "repo": "toss/es-toolkit",
+    "pr": 79,
+    "base": "cfc47e4b837294f42641c428ca89f13d9e9b07d4",
+    "head": "92c9db00bac6e7def59c8d36b0b6525836e1dc12",
+    "path": "src/math/round.ts",
+    "entry": "round",
+    "kind": "fix",
+    "intent": "Reject fractional precision. Keep integral precision and omitted default.",
+    "test": "src/math/round.spec.ts",
+    "inputs": [
+      [
+        1.2345,
+        3.1
+      ],
+      [
+        1.2345,
+        3
+      ],
+      [
+        1.2345
+      ],
+      [
+        -12.5,
+        0
+      ]
+    ],
+    "dependencies": []
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 951,
+    "base": "d591fa0e94f0dee156acdf849c00fad9f9b9e9fa",
+    "head": "6d7e2c727ad4929a4008140102a85f1d71e7ab94",
+    "path": "packages/medusa/src/services/totals.ts",
+    "entry": "getTaxTotal",
+    "kind": "change",
+    "intent": "Distinguish carts and orders by type guards. Manual cart deferral should persist. Evidence concerns order completion, direct effect uncertain.",
+    "test": "integration-tests/api/__tests__/taxes/orders.js",
+    "inputs": [],
+    "gap": "TotalsService requires an unreviewed service runtime (medusa-interfaces, provider and model imports). No service graph initialized."
+  },
+  {
+    "repo": "remeda/remeda",
+    "pr": 564,
+    "base": "1e15f0ba31bff82017f98ef4bb320162fdd64cd5",
+    "head": "436c77267e4444da7068fdac2bea17cefede9ab4",
+    "path": "src/chunk.ts",
+    "entry": "chunk",
+    "kind": "refactor",
+    "intent": "Preserve grouping at positive integral sizes.",
+    "test": "src/chunk.test.ts",
+    "inputs": [
+      [
+        [],
+        2
+      ],
+      [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        2
+      ],
+      [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        3
+      ],
+      [
+        [
+          1
+        ],
+        2
+      ]
+    ],
+    "dependencies": [
+      "src/purry.ts"
+    ]
+  },
+  {
+    "repo": "toss/es-toolkit",
+    "pr": 218,
+    "base": "ca4d6a0e53228f7653d1f537a8d56cb4d5c33703",
+    "head": "d5c415aa723c85beac77b29ae5147133e2c26593",
+    "path": "src/array/drop.ts",
+    "entry": "drop",
+    "kind": "fix",
+    "intent": "Clamp negative count to zero. Preserve nonnegative integral counts.",
+    "test": "src/array/drop.spec.ts",
+    "inputs": [
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        -1
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        -3
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        2
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        5
+      ]
+    ],
+    "dependencies": []
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 1236,
+    "base": "6c409160d7222b3cdaa139733a14e84a7703ce19",
+    "head": "877813576161b13a2c019a820fe620267a8870ca",
+    "path": "packages/medusa/src/services/totals.ts",
+    "entry": "getAllocationItemDiscounts",
+    "kind": "change",
+    "intent": "Include line adjustments matching the discount and zero for nonmatches.",
+    "test": "packages/medusa/src/services/__tests__/totals.js",
+    "inputs": [],
+    "gap": "TotalsService requires an unreviewed service runtime (medusa-interfaces, provider and model imports). No service graph initialized."
+  }
+]

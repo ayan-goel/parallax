@@ -1,0 +1,48 @@
+import { equal } from './types.ts'
+import type { Atom, Result, Row } from './types.ts'
+export type Decision = 'Intended' | 'Bug'
+export type Assertion = { input: Row['input']; expected: Atom }
+export type Rule = {
+  id: string
+  operation: string
+  path: string
+  decision: Decision
+  reason: string
+  scope: string
+  owner: string
+  created: string
+  points: Assertion[]
+  unit: string
+  active: boolean
+  source: string
+}
+export type Violation = {
+  id: string
+  failed: number
+  checked: number
+  first?: Assertion & { actual: Atom }
+  gap?: string
+}
+export function assertions(rows: Row[], decision: Decision) {
+  return rows.map((r) => ({ input: r.input, expected: decision === 'Intended' ? r.after : r.before }))
+}
+export function inputKey(a: Assertion) {
+  return JSON.stringify(Object.entries(a.input).sort(([a], [b]) => a.localeCompare(b)))
+}
+export function conflict(rules: Rule[], candidate: Rule) {
+  const index = new Map(candidate.points.map((a) => [inputKey(a), a.expected]))
+  return rules.find(
+    (r) =>
+      r.active &&
+      r.operation === candidate.operation &&
+      r.path === candidate.path &&
+      r.points.some((a) => index.has(inputKey(a)) && !equal(index.get(inputKey(a)), a.expected)),
+  )
+}
+export function selection(result: Result, index: number, single?: number) {
+  const group = result.changes[index]
+  if (!group) throw Error('Unknown change.')
+  const rows = single === undefined ? group.rows : [group.rows[single]]
+  if (!rows[0]) throw Error('Unknown example.')
+  return { rows, scope: single === undefined ? group.when : JSON.stringify(rows[0].input) }
+}

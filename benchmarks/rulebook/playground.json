@@ -1,0 +1,243 @@
+[
+  {
+    "repo": "dinerojs/dinero.js",
+    "pr": 711,
+    "digests": [
+      "6f9515168d875909b6ef29f4ce7c8ec732fa881e6289d4a04ad57c6e40858dff",
+      "5c3cd58ced808db9b3e0aaec94291e331bc6133e8f268674c655c68a95e4fe31"
+    ],
+    "gap": "Paste one standalone function or const arrow. Imports, classes and extra statements are unsupported."
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 3244,
+    "digests": [
+      "4fa6ff832561c16d51c5e056d56ee0ea570a2ba2f982f693772d4c5d80736ec0",
+      "33c5870d899646149410b39d1960f25379da6e6373a43f194d9039c17b538677"
+    ],
+    "gap": "Paste one standalone function or const arrow. Imports, classes and extra statements are unsupported."
+  },
+  {
+    "repo": "toss/es-toolkit",
+    "pr": 167,
+    "digests": [
+      "28b1eab6e8f9f730008948cf752b7d3895e4f7fced4a9ef6d35c28614e8e8099",
+      "57e9ff55dfefb3d0b12e700e0d7c72d6ce0ff92d9856f2b9b4796b39c2e3205b"
+    ],
+    "domains": {
+      "nums": {
+        "values": [
+          [],
+          [
+            0
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    "checked": 4,
+    "changed": 0,
+    "cards": []
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 950,
+    "digests": [
+      "ea420a47cfc98b36d261be0413c999a30021d4612130a9b07f80ba49c005a6ae",
+      "04a2218ef50657fd2d3ac6c3ebfd45ad5b78a866f79d02171fa846c10618c484"
+    ],
+    "gap": "Paste one standalone function or const arrow. Imports, classes and extra statements are unsupported."
+  },
+  {
+    "repo": "remeda/remeda",
+    "pr": 288,
+    "digests": [
+      "687d1095ef6abd1a58c5f3f3257957a885ff95adf55b420fbce15d5dafa4378e",
+      "27e85bc3ab7045b3ccbbd9e1e7e98fa2fe602f967ea53abf863794356d7314d3"
+    ],
+    "gap": "Paste one standalone function or const arrow. Imports, classes and extra statements are unsupported."
+  },
+  {
+    "repo": "toss/es-toolkit",
+    "pr": 79,
+    "digests": [
+      "38ebdb8bd532ebcf7651eb1546d1cc6a8669ea0591ca3ad1d3a6047213c3ee72",
+      "b9a3ac6f8c6803e686747292de2cc6ae78471e37d7b01f54cdada5ad75ff1ba8"
+    ],
+    "domains": {
+      "value": {
+        "values": [
+          1.2345
+        ]
+      },
+      "precision": {
+        "values": [
+          1,
+          2,
+          3,
+          3.1
+        ]
+      }
+    },
+    "checked": 4,
+    "changed": 1,
+    "cards": [
+      {
+        "input": {
+          "value": 1.2345,
+          "precision": 3.1
+        },
+        "before": 1.2343860767615331,
+        "after": {
+          "threw": "Precision must be an integer."
+        }
+      }
+    ]
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 951,
+    "digests": [
+      "04a2218ef50657fd2d3ac6c3ebfd45ad5b78a866f79d02171fa846c10618c484",
+      "7b56f3100568acec1aaaeeb32efcda83b552737d451aaf24058aee6f51a5c67f"
+    ],
+    "gap": "Paste one standalone function or const arrow. Imports, classes and extra statements are unsupported."
+  },
+  {
+    "repo": "remeda/remeda",
+    "pr": 564,
+    "digests": [
+      "1feed3b612d7a20702f0458d8a25649291f7a08c3b90eb5e757610508dc28ed0",
+      "853244a6ee501ffeb92216d5ed7553352efde75911c38a0ddfba0e9183c102dd"
+    ],
+    "gap": "Paste one standalone function or const arrow. Imports, classes and extra statements are unsupported."
+  },
+  {
+    "repo": "toss/es-toolkit",
+    "pr": 218,
+    "digests": [
+      "a783167b7de0e1ac0abdeb1f3b3f4ff5d7b04ff364f49979a871b10e9ca5f86e",
+      "2ca248fd3da37fcd77a66e089a2804c2adcf4f41ad38cea44accf86961719e60"
+    ],
+    "domains": {
+      "arr": {
+        "values": [
+          [],
+          [
+            0
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      },
+      "itemsCount": {
+        "min": -2,
+        "max": 3
+      }
+    },
+    "checked": 24,
+    "changed": 4,
+    "cards": [
+      {
+        "input": {
+          "arr": [
+            1,
+            2,
+            3
+          ],
+          "itemsCount": -2
+        },
+        "before": [
+          2,
+          3
+        ],
+        "after": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": {
+          "arr": [
+            1,
+            2,
+            3
+          ],
+          "itemsCount": -1
+        },
+        "before": [
+          3
+        ],
+        "after": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": {
+          "arr": [
+            -1,
+            0,
+            1
+          ],
+          "itemsCount": -2
+        },
+        "before": [
+          0,
+          1
+        ],
+        "after": [
+          -1,
+          0,
+          1
+        ]
+      },
+      {
+        "input": {
+          "arr": [
+            -1,
+            0,
+            1
+          ],
+          "itemsCount": -1
+        },
+        "before": [
+          1
+        ],
+        "after": [
+          -1,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "repo": "medusajs/medusa",
+    "pr": 1236,
+    "digests": [
+      "6a22b62cd8cc35215a8ebb52d7a9f822842f8761fad6e7c9174f92878d09b598",
+      "5e7eca87c9f199e2c81ea4040db8789b7c4f21b2b3b4391c10abee9a20f1aaf2"
+    ],
+    "gap": "Use one function under 16,000 characters."
+  }
+]

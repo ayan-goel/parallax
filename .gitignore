@@ -30,3 +30,9 @@ api-keys.toml
 .idea/
 .vscode/
 !/.agents/skills/parallax/SKILL.md
+
+# Local rulebook dependencies, builds and private data
+/app/node_modules/
+/app/dist/
+/app/data/
+/app/.vite/

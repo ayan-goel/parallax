@@ -1,0 +1,39 @@
+import { equal } from './types.ts'
+import { parse, evaluate } from './runtime.ts'
+import type { Rule, Violation } from './rules.ts'
+export function enforce(source: string, rules: Rule[]): Violation[] {
+  const p = parse(source)
+  return rules
+    .filter((r) => r.active)
+    .map((r) => {
+      const failure = { id: r.id, failed: 0, checked: 0 }
+      if (
+        r.operation !== p.name ||
+        !r.points.length ||
+        r.points.some(
+          (a) =>
+            Object.keys(a.input).length !== p.params.length ||
+            p.params.some(
+              (f) =>
+                !Object.hasOwn(a.input, f.name) ||
+                (f.kind === 'array'
+                  ? !Array.isArray(a.input[f.name])
+                  : typeof a.input[f.name] !== f.kind) ||
+                (f.allowed && !f.allowed.includes(a.input[f.name])),
+            ),
+        )
+      )
+        return { ...failure, gap: 'The function signature no longer matches this rule.' }
+      const values = evaluate(
+        p,
+        r.points.map((a) => p.params.map((f) => a.input[f.name])),
+      )
+      const bad = values.findIndex((v, i) => !equal(v, r.points[i].expected))
+      return {
+        id: r.id,
+        checked: values.length,
+        failed: values.filter((v, i) => !equal(v, r.points[i].expected)).length,
+        first: bad < 0 ? undefined : { ...r.points[bad], actual: values[bad] },
+      }
+    })
+}

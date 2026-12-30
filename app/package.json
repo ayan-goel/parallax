@@ -1,0 +1,43 @@
+{
+  "name": "parallax-rulebook",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "dev": "node server/main.ts --dev",
+    "start": "node server/main.ts",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test test/*.test.ts",
+    "check": "node scripts/check.ts"
+  },
+  "dependencies": {
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.5",
+    "@fontsource-variable/dm-sans": "6.0.2",
+    "@fontsource-variable/inter": "6.0.2",
+    "@fontsource-variable/source-serif-4": "6.0.3",
+    "@fontsource/ibm-plex-mono": "6.0.2",
+    "@lezer/highlight": "1.2.5",
+    "@uiw/react-codemirror": "4.25.20",
+    "express": "5.3.0",
+    "lucide-react": "1.97.0",
+    "quickjs-emscripten": "0.31.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "prettier": "3.10.3",
+    "vite": "7.3.8"
+  }
+}

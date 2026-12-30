@@ -1,0 +1,55 @@
+import { Worker } from 'node:worker_threads'
+import type { Rule, Violation } from '../engine/rules.ts'
+import type { Pair, Result } from '../engine/types.ts'
+let worker: Worker | undefined
+let tail = Promise.resolve()
+let count = 0
+export const run = (pair: Pair) => schedule<Result>({ type: 'analyze', pair })
+export function check(source: string, rules: Rule[]) {
+  if (
+    !Array.isArray(rules) ||
+    rules.length > 128 ||
+    rules.reduce((n, r) => n + r.points.length, 0) > 48000
+  )
+    throw Error('Rule budget exceeded.')
+  return schedule<Violation[]>({ type: 'check', source, rules })
+}
+function schedule<T>(jobData: unknown): Promise<T> {
+  // Bound concurrent analysis and terminate stalled parsing independently of
+  // the WASM instruction timeout. A failed worker cannot answer a later job.
+  if (count >= 12) throw Error('Analyzer is busy. Try again shortly.')
+  count++
+  const job = tail.then(
+    () =>
+      new Promise<T>((resolve, reject) => {
+        const w = (worker ??= new Worker(new URL('./worker.ts', import.meta.url), {
+          resourceLimits: { maxOldGenerationSizeMb: 192 },
+        }))
+        const fail = () => {
+          worker = undefined
+          w.removeAllListeners()
+          void w.terminate()
+          clearTimeout(timer)
+          reject(Error('Analysis exceeded a resource limit. Narrow the inputs.'))
+        }
+        const timer = setTimeout(fail, 6000)
+        w.once('error', fail)
+        w.once('message', ({ data, error }) => {
+          clearTimeout(timer)
+          w.off('error', fail)
+          if (error) reject(Error(error))
+          else resolve(data)
+        })
+        w.postMessage(jobData)
+      }),
+  )
+  tail = job
+    .then(
+      () => {},
+      () => {},
+    )
+    .finally(() => {
+      count--
+    })
+  return job
+}

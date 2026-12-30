@@ -168,5 +168,6 @@
 | [0119 · Starter checks](decisions/0119-init-check.md) | Draft unapproved equivalence policies and validate the complete source grammar |
 | [0120 · Repository graph checks](decisions/0120-repository-graphs.md) | Bind reviewed graphs and their complete candidate helper inventory to repository checks |
 | [0121 · The living rulebook](decisions/0121-living-rulebook.md) | Accepted product direction and proposed experiment. No runtime change. |
+| [0122 · TypeScript playground](decisions/0122-typescript-playground.md) | Compare isolated functions over explicit finite selections |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

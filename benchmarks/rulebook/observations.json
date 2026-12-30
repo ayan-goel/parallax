@@ -1,0 +1,393 @@
+{
+  "version": 1,
+  "observations": [
+    {
+      "repo": "dinerojs/dinero.js",
+      "pr": 711,
+      "base": [
+        {
+          "value": 1
+        },
+        {
+          "value": 2
+        },
+        {
+          "value": 3
+        },
+        {
+          "value": 1
+        },
+        {
+          "value": 2
+        },
+        {
+          "value": {
+            "number": "-0"
+          }
+        },
+        {
+          "value": -2
+        },
+        {
+          "value": -1
+        }
+      ],
+      "head": [
+        {
+          "value": 0
+        },
+        {
+          "value": 1
+        },
+        {
+          "value": 2
+        },
+        {
+          "value": 1
+        },
+        {
+          "value": 2
+        },
+        {
+          "value": {
+            "number": "-0"
+          }
+        },
+        {
+          "value": -2
+        },
+        {
+          "value": -1
+        }
+      ]
+    },
+    {
+      "repo": "medusajs/medusa",
+      "pr": 3244,
+      "base": [
+        {
+          "value": 75
+        },
+        {
+          "value": 74
+        },
+        {
+          "value": 74
+        },
+        {
+          "value": 75
+        }
+      ],
+      "head": [
+        {
+          "value": 75
+        },
+        {
+          "value": 75
+        },
+        {
+          "value": 74
+        },
+        {
+          "value": 75
+        }
+      ]
+    },
+    {
+      "repo": "toss/es-toolkit",
+      "pr": 167,
+      "base": [
+        {
+          "value": 0
+        },
+        {
+          "value": 6
+        },
+        {
+          "value": 0
+        },
+        {
+          "value": 0.30000000000000004
+        }
+      ],
+      "head": [
+        {
+          "value": 0
+        },
+        {
+          "value": 6
+        },
+        {
+          "value": 0
+        },
+        {
+          "value": 0.30000000000000004
+        }
+      ]
+    },
+    {
+      "repo": "medusajs/medusa",
+      "pr": 950,
+      "gap": "TotalsService requires an unreviewed service runtime (medusa-interfaces, provider and model imports). No service graph initialized."
+    },
+    {
+      "repo": "remeda/remeda",
+      "pr": 288,
+      "base": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1
+            ]
+          ]
+        }
+      ],
+      "head": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "toss/es-toolkit",
+      "pr": 79,
+      "base": [
+        {
+          "value": 1.2343860767615331
+        },
+        {
+          "value": 1.235
+        },
+        {
+          "value": 1
+        },
+        {
+          "value": -12
+        }
+      ],
+      "head": [
+        {
+          "error": "Error",
+          "message": "Precision must be an integer."
+        },
+        {
+          "value": 1.235
+        },
+        {
+          "value": 1
+        },
+        {
+          "value": -12
+        }
+      ]
+    },
+    {
+      "repo": "medusajs/medusa",
+      "pr": 951,
+      "gap": "TotalsService requires an unreviewed service runtime (medusa-interfaces, provider and model imports). No service graph initialized."
+    },
+    {
+      "repo": "remeda/remeda",
+      "pr": 564,
+      "base": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1
+            ]
+          ]
+        }
+      ],
+      "head": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "toss/es-toolkit",
+      "pr": 218,
+      "base": [
+        {
+          "value": [
+            3
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "value": [
+            3
+          ]
+        },
+        {
+          "value": []
+        }
+      ],
+      "head": [
+        {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "value": [
+            3
+          ]
+        },
+        {
+          "value": []
+        }
+      ]
+    },
+    {
+      "repo": "medusajs/medusa",
+      "pr": 1236,
+      "gap": "TotalsService requires an unreviewed service runtime (medusa-interfaces, provider and model imports). No service graph initialized."
+    }
+  ]
+}
