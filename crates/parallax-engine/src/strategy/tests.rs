@@ -44,7 +44,9 @@ async fn split_preserves_all_original_claims_and_checks_each_case_fresh() {
         super::split::classify(
             &super::assessment::Assessment::from(&result.original),
             &super::assessment::Assessment::from(&result.obligations),
-            &result.id
+            &result.id,
+            None,
+            None,
         )
         .0,
         3

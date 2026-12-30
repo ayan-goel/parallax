@@ -6,7 +6,9 @@ use sha2::{Digest, Sha256};
 
 use super::{
     assessment::{Assessment, ResultRow},
-    limits, repair, split,
+    limits,
+    probe::Probe,
+    repair, split,
 };
 use crate::{
     eval::evaluate,
@@ -81,12 +83,13 @@ impl Audit {
         spec: &[u8],
         model: &[u8],
         timeout: u64,
+        observe: &mut evidence::Observer<'_>,
     ) -> Result<Assessment, String> {
         if doc["version"] != 1 {
             return Err("strategy checks require fresh model v1 evidence".into());
         }
         let bytes = serde_json::to_vec(doc).map_err(|e| e.to_string())?;
-        let check = evidence::audit(&bytes, spec, model, timeout).await;
+        let check = evidence::audit_scoped(&bytes, spec, model, timeout, None, observe).await;
         let code = check.exit_code;
         if self.original.is_none() {
             self.original = Some(check);
@@ -150,20 +153,41 @@ impl Audit {
         if original["solver_version"] != follow["solver_version"] {
             return Err("solver changed between attempts".into());
         }
-        let before = self.stage(&original, spec, model, timeout).await?;
         let mut expected = json!({"version":1,"target":target,"release_authority":false,"original":null,(stage):null});
         let (code, diagnostic) = match proposal {
             Proposal::Split(plan) => {
                 let plan: split::Plan =
                     serde_json::from_slice(plan).map_err(|_| "invalid split plan")?;
                 let expanded = plan.expand(spec)?;
-                let after = self.stage(&follow, &expanded, model, timeout).await?;
+                let mut original_probe = Probe::new(spec, model)?;
+                let mut case_probe = Probe::new(&expanded, model)?;
+                let before = self
+                    .stage(&original, spec, model, timeout, &mut |v| {
+                        case_probe.observe(v)
+                    })
+                    .await?;
+                let after = self
+                    .stage(&follow, &expanded, model, timeout, &mut |v| {
+                        original_probe.observe(v)
+                    })
+                    .await?;
                 expected["id"] = json!(plan.id);
                 expected["plan_sha256"] = json!(self.proposal_sha256);
-                split::classify(&before, &after, &plan.id)
+                split::classify(
+                    &before,
+                    &after,
+                    &plan.id,
+                    Some(&original_probe),
+                    Some(&case_probe),
+                )
             }
             Proposal::Repair(replacement) => {
-                let after = self.stage(&follow, spec, replacement, timeout).await?;
+                let before = self
+                    .stage(&original, spec, model, timeout, &mut |_| {})
+                    .await?;
+                let after = self
+                    .stage(&follow, spec, replacement, timeout, &mut |_| {})
+                    .await?;
                 let old: Model = serde_json::from_slice(model).map_err(|e| e.to_string())?;
                 let new: Model = serde_json::from_slice(replacement).map_err(|e| e.to_string())?;
                 let (binding, location) = repair::edit(&old, &new).unzip();

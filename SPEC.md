@@ -231,6 +231,8 @@ The [subscription adapter](docs/decisions/0029-codex-transport.md) preserves hos
 
 Use fresh model checks and retain every original outcome for [strategy diagnostics](docs/strategy.md). Require 2–16 cases, defined and exhaustive under the original guard, with feasible subgoals that keep the original assertion. A repair needs an approved required violation, replay of each counterexample and a fresh proof of every replacement claim against the same specification bytes. Restrict edits to one binding value. Exit 0 for a checked diagnostic, 1 for a required violation remaining in scope, 2 for invalid or incomplete work and 3 for execution failures or contradictory evidence. Accept `--timeout-ms` on all three solver-backed diagnostics. No provider can set a proof result.
 
+[Case split consistency](docs/decisions/0099-split-consistency.md) requires both directions. Interpret original query assignments against every generated obligation and split assignments against every original claim. Use saved and fresh assignments on replay. Any concrete contradiction of a proof returns 3, including on an unrelated claim. Samples cannot establish proof or override an incomplete attempt.
+
 [State strategy checks](docs/decisions/0091-state-strategy.md) on `check-split` and `check-repair` use the same expanded manifest as induction. Retain every original claim plus IND-BASE and IND-STEP with their original approval settings. Freeze those obligations across edits and allow splits of a generated claim. Bind the exact specification, system and expanded manifest digests on v2 reports and audits. Each input and the expanded manifest must fit 1 MiB. Existing strategy policy and nested model formats are unchanged.
 
 For [model repairs](docs/decisions/0071-repair-consistency.md), challenge every proven replacement claim at every original violation input. A contradiction exits 3 even when the original ID is repaired at that input. Keep both full reports and individual diagnoses. Apply the same rule on strategy replay.
@@ -469,3 +471,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0096](docs/decisions/0096-state-review.md) | Review state and event roles as well as generated reset and transition claims. |
 | [0097](docs/decisions/0097-reviewed-induction.md) | Block induction until the complete trusted policy retains approval. |
 | [0098](docs/decisions/0098-git-impact.md) | Compare committed models under the approved base specification and optional system. |
+| [0099](docs/decisions/0099-split-consistency.md) | Reject split proofs contradicted by assignments from the other verification stage. |

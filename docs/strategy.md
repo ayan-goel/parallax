@@ -33,6 +33,8 @@ The engine verifies the full original manifest. It also generates a separate set
 
 The example exits 0. Substitute `examples/fees/threshold.json` to see exit 1. The selected FEE-04 still holds, but the original FEE-01 fails at equality. A coverage gap alone refutes the proposed split and leaves the original verdict intact. A split cannot discharge an unresolved original attempt.
 
+[Cross-check both sets of proofs](decisions/0099-split-consistency.md) using the assignments already present in the two reports. An original example can disprove coverage even if each individual case is feasible. A case example can also disprove a different original claim. Parallax returns 3 for a contradiction and keeps both reports. Replay checks both saved assignments and new assignments chosen by the solver.
+
 ## Check a one-binding repair
 
 ```sh

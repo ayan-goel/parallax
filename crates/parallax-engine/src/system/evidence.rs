@@ -45,9 +45,15 @@ pub async fn audit(
         Err(reason) => result.diagnostic = Some(reason),
         Ok((nested, expanded)) => {
             let system_digest = hash(system);
-            let check =
-                evidence::audit_scoped(&nested, &expanded, model, timeout_ms, Some(&system_digest))
-                    .await;
+            let check = evidence::audit_scoped(
+                &nested,
+                &expanded,
+                model,
+                timeout_ms,
+                Some(&system_digest),
+                &mut |_| {},
+            )
+            .await;
             result.exit_code = check.exit_code;
             result.saved_decision = check
                 .saved_decision

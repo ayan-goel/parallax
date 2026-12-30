@@ -89,7 +89,7 @@ enum Command {
     Draft(agents::Draft),
     /// Compare two unapproved proposals and their examples locally. Exit 2 on changes or unresolved checks.
     CompareDrafts(agents::comparison::CompareDrafts),
-    /// Check case coverage and every original goal. JSON diagnostic only.
+    /// Check case coverage and every original goal. Cross-check samples from both reports. JSON diagnostic only.
     CheckSplit(agents::Split),
     /// Replay violations and verify a one-binding model repair. JSON diagnostic only.
     CheckRepair(agents::Repair),

@@ -21,3 +21,5 @@ Standalone plan and model digests bind exact bytes. A recorded suggestion is com
 ## Validation
 
 Run the release walkthrough and `cargo test --locked -p parallax-cli --test strategy_audit --test agents --test session --test model_advice_transport`. Check changed wrapper outcomes, altered cases, malformed queries, hints, unapproved targets, substituted attempts, missing diagnoses, remaining violations and coverage holes. Require rejection of incomplete proofs, incompatible modes, wrong budgets and missing tools. Run the engine strategy tests and agent crate separately.
+
+[Decision 0099](0099-split-consistency.md) adds a consistency check between the original and generated split samples.

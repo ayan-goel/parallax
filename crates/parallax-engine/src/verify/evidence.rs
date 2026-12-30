@@ -53,8 +53,12 @@ fn ensure(condition: bool, message: &str) -> Result<(), String> {
 /// Audit model-only evidence. The caller controls the expected query timeout.
 /// Do not take an execution budget or a solver command from the saved document.
 pub async fn audit(report: &[u8], spec: &[u8], model: &[u8], timeout_ms: u64) -> Audit {
-    audit_scoped(report, spec, model, timeout_ms, None).await
+    audit_scoped(report, spec, model, timeout_ms, None, &mut |_| {}).await
 }
+
+// A compound audit can check both historical and newly chosen samples
+// against a second manifest without retaining another copy of every input.
+pub(crate) type Observer<'a> = dyn FnMut(&[String]) + Send + 'a;
 
 // Only the induction adapter supplies the digest of the independently
 // selected system. Never recover this namespace from a saved cache key.
@@ -64,6 +68,7 @@ pub(crate) async fn audit_scoped(
     model: &[u8],
     timeout_ms: u64,
     system_sha256: Option<&str>,
+    observe: &mut Observer<'_>,
 ) -> Audit {
     let mut audit = Audit {
         version: 1,
@@ -82,7 +87,7 @@ pub(crate) async fn audit_scoped(
         queries_replayed: 0,
     };
     match audit
-        .run(report, spec, model, timeout_ms, system_sha256)
+        .run(report, spec, model, timeout_ms, system_sha256, observe)
         .await
     {
         Ok(()) => audit.exit_code = 0,
@@ -99,6 +104,7 @@ impl Audit {
         model: &[u8],
         timeout_ms: u64,
         system_sha256: Option<&str>,
+        observe: &mut Observer<'_>,
     ) -> Result<(), String> {
         ensure(
             report.len() <= 16 * 1024 * 1024
@@ -145,15 +151,25 @@ impl Audit {
         self.witnesses = "failed";
         reproduce(&saved, &spec, &program)?;
         self.witnesses = "passed";
+        for query in saved.results.iter().flat_map(|row| &row.queries) {
+            if let Some(values) = &query.assignment {
+                observe(values);
+            }
+        }
         let current = solver::version(Duration::from_secs(5))
             .await
             .inspect_err(|_| self.exit_code = 3)?;
         ensure(current == version, "solver version mismatch")?;
         self.integrity = "passed";
-        self.recheck(&saved, &session).await
+        self.recheck(&saved, &session, observe).await
     }
 
-    async fn recheck(&mut self, saved: &Saved, full: &Session<'_>) -> Result<(), String> {
+    async fn recheck(
+        &mut self,
+        saved: &Saved,
+        full: &Session<'_>,
+        observe: &mut Observer<'_>,
+    ) -> Result<(), String> {
         for (item, &goal) in saved.results.iter().zip(&full.program.goals) {
             let (prefix, goal) = if saved.version == 2 {
                 slice::isolated(full.program, goal)
@@ -171,6 +187,11 @@ impl Audit {
                 .check(&item.requirement.id, goal, &mut evidence)
                 .await;
             self.queries_replayed += evidence.queries.len();
+            for query in &evidence.queries {
+                if let Some(values) = &query.assignment {
+                    observe(values);
+                }
+            }
             for (index, _) in &evidence.challenges {
                 let challenged = &saved.results[*index];
                 if challenged.outcome == "proven" {

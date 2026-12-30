@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
-use super::{assessment::Assessment, limits};
+use super::{assessment::Assessment, limits, probe::Probe};
 use crate::{
     ir::{Expr, Specification},
     policy::{Decision, Outcome},
@@ -79,9 +79,25 @@ pub(super) fn classify(
     original: &Assessment,
     obligations: &Assessment,
     id: &str,
+    original_probe: Option<&Probe>,
+    case_probe: Option<&Probe>,
 ) -> (u8, Option<String>) {
     if original.decision == Decision::Error || obligations.decision == Decision::Error {
         return (3, Some("verification infrastructure error".into()));
+    }
+    if let Some(claim) = original_probe.and_then(|p| p.conflict(original)) {
+        return (
+            3,
+            Some(format!(
+                "split sample contradicts proof of original {claim}"
+            )),
+        );
+    }
+    if let Some(claim) = case_probe.and_then(|p| p.conflict(obligations)) {
+        return (
+            3,
+            Some(format!("original sample contradicts proof of {claim}")),
+        );
     }
     let target = original.results.iter().find(|r| r.id == id).unwrap();
     // A coverage counterexample only refutes the plan. A case refutation
@@ -144,6 +160,8 @@ impl super::Baseline<'_> {
             &Assessment::from(&original),
             &Assessment::from(&obligations),
             &plan.id,
+            Probe::live(spec, model, &original, &obligations)?.as_ref(),
+            Probe::live(&expanded, model, &obligations, &original)?.as_ref(),
         );
         Ok(SplitReport {
             version: 1,

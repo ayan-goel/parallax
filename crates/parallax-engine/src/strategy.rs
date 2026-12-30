@@ -3,6 +3,7 @@
 
 mod assessment;
 pub mod evidence;
+mod probe;
 mod repair;
 mod split;
 

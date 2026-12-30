@@ -248,3 +248,92 @@ fn original_violation_also_challenges_other_claims_about_the_replacement() {
         }
     }
 }
+
+fn split_run(d: &Path, points: &str, audit: bool, expected: i32) -> Value {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_parallax"));
+    command.current_dir(d).env("PATH", d).args([
+        "check-split",
+        "--spec",
+        "spec",
+        "--model",
+        "model",
+        "--plan",
+        "plan",
+    ]);
+    fs::write(d.join("assignments"), format!("{points} \n")).unwrap();
+    if audit {
+        command.args(["--audit", "saved"]);
+    }
+    let out = command.output().unwrap();
+    let result: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(
+        out.status.code(),
+        Some(expected),
+        "audit={audit}, {:?}",
+        result["diagnostic"]
+    );
+    assert_eq!(result["exit_code"], expected);
+    if !audit {
+        fs::write(d.join("saved"), result.to_string()).unwrap();
+    }
+    result
+}
+
+fn split_fixture(cases: Value, extra: bool) -> tempfile::TempDir {
+    let dir = fixture();
+    let d = dir.path();
+    spec(d, if extra { &["C", "A"] } else { &["C"] });
+    let mut data: Value = serde_json::from_slice(&fs::read(d.join("spec")).unwrap()).unwrap();
+    data["requirements"][0]["when"] = json!({"bool":true});
+    data["requirements"][0]["assert"] = json!({"bool":true});
+    fs::write(d.join("spec"), data.to_string()).unwrap();
+    fs::write(
+        d.join("plan"),
+        json!({"version":1,"id":"C","cases":cases}).to_string(),
+    )
+    .unwrap();
+    dir
+}
+
+#[test]
+fn a_case_sample_can_contradict_an_unrelated_original_proof() {
+    let dir = split_fixture(json!([{"ref":"flag"},{"not":{"ref":"flag"}}]), true);
+    // Only the first generated case sees true, which refutes original A.
+    let points = "false false false true false";
+    let result = split_run(dir.path(), points, false, 3);
+    assert_eq!(result["original"]["decision"], "pass");
+    assert!(result["diagnostic"]
+        .as_str()
+        .unwrap()
+        .contains("original A"));
+    let checked = split_run(dir.path(), points, true, 3);
+    assert_eq!(checked["original"]["exit_code"], 0);
+    assert_eq!(checked["follow_up"]["exit_code"], 0);
+}
+
+#[test]
+fn original_sample_exposes_a_coverage_gap_even_if_both_cases_pass() {
+    let dir = split_fixture(
+        json!([{"not":{"ref":"flag"}},{"not":{"ref":"flag"}}]),
+        false,
+    );
+    // Both cases are feasible. Only the original sample is uncovered.
+    let result = split_run(dir.path(), "true false false false", false, 3);
+    assert!(result["diagnostic"]
+        .as_str()
+        .unwrap()
+        .contains("SPLIT-COVERAGE"));
+    split_run(dir.path(), "false false false false", true, 3);
+}
+
+#[test]
+fn a_new_replay_assignment_cannot_be_ignored_across_stages() {
+    let dir = split_fixture(
+        json!([{"not":{"ref":"flag"}},{"not":{"ref":"flag"}}]),
+        false,
+    );
+    // No saved sample shows the issue. Only a new answer to the original
+    // feasibility query challenges the solver's false claim of coverage.
+    split_run(dir.path(), "false false false false", false, 0);
+    split_run(dir.path(), "true false false false", true, 3);
+}
