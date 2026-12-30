@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#evidence-contract)
 
+[Decision 0057](0057-rust-guards.md) defines the two supported Rust frontend versions.
+
 [Decision 0053](0053-reviewed-replay.md) extends replay to reviewed reports.
 
 [Source comparison](0015-restricted-rust.md) emits a generated model and compiled observations. An audit of just the nested proof would miss a substituted source function, changed compiler flags or a forged observation. Repeating the comparison and comparing raw reports would also reject valid evidence when Z3 chooses a different satisfying assignment.

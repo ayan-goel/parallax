@@ -87,6 +87,11 @@ impl SourceAudit {
         if !self.inputs_match {
             return Err("specification or source digest mismatch".into());
         }
+        // A historical report must pass the narrower source grammar on both
+        // sides. Only this known tag can select the compatibility path.
+        if saved["frontend_version"] == crate::PRIOR_FRONTEND {
+            comparison.frontend_version = crate::PRIOR_FRONTEND;
+        }
         let (base, candidate, model) = comparison.lower(&spec, base, candidate)?;
         if saved["frontend_version"] != comparison.frontend_version
             || saved["base"] != json!(comparison.base)

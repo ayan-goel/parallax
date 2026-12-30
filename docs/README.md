@@ -88,5 +88,6 @@
 | [0054 · Input modes](decisions/0054-input-modes.md) | Enforce exclusive CLI modes and named agent fields |
 | [0055 · Publication pressure](decisions/0055-publication-pressure.md) | Check eviction and per-claim origins under competing writers |
 | [0056 · State replay](decisions/0056-state-replay.md) | Bind induction evidence to the original system and claims |
+| [0057 · Rust guards](decisions/0057-rust-guards.md) | Check unsigned comparisons, negated flags and short-circuit alternatives |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

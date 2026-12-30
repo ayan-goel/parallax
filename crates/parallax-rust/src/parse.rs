@@ -1,5 +1,7 @@
 //! An allowlist grammar. Unsupported syntax never reaches rustc.
 
+mod guards;
+
 use parallax_engine::ir::{Expr, Field, Type};
 use proc_macro2::{Span, TokenStream};
 use syn::{
@@ -16,7 +18,21 @@ pub(crate) struct Function {
     pub tokens: String,
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Grammar {
+    Branches,
+    Guards,
+}
+
 pub(crate) fn translate(bytes: &[u8], fields: &[Field]) -> std::result::Result<Function, String> {
+    translate_with(bytes, fields, Grammar::Guards)
+}
+
+pub(crate) fn translate_with(
+    bytes: &[u8],
+    fields: &[Field],
+    grammar: Grammar,
+) -> std::result::Result<Function, String> {
     let source = std::str::from_utf8(bytes).map_err(|_| "1:1 expected UTF-8 Rust source")?;
     // Bound token-tree depth before lexing to avoid recursive parser exhaustion.
     // Branch depth is checked separately because else-if chains are flat tokens.
@@ -43,7 +59,7 @@ pub(crate) fn translate(bytes: &[u8], fields: &[Field]) -> std::result::Result<F
     let tokens = source
         .parse::<TokenStream>()
         .map_err(|e| location(e.span(), e))?;
-    let parser = |stream: ParseStream| function(stream, fields);
+    let parser = |stream: ParseStream| function(stream, fields, grammar);
     let mut parsed = parser
         .parse2(tokens.clone())
         .map_err(|e| location(e.span(), e))?;
@@ -101,11 +117,17 @@ fn number(stream: ParseStream) -> Result<u64> {
     lit.base10_parse()
 }
 
-struct Inputs<'a>(Vec<(String, &'a Field)>);
+struct Inputs<'a> {
+    parameters: Vec<(String, &'a Field)>,
+    grammar: Grammar,
+}
 
 impl<'a> Inputs<'a> {
-    fn parse(args: ParseStream, fields: &'a [Field]) -> Result<Self> {
-        let mut inputs = Self(vec![]);
+    fn parse(args: ParseStream, fields: &'a [Field], grammar: Grammar) -> Result<Self> {
+        let mut inputs = Self {
+            parameters: vec![],
+            grammar,
+        };
         for f in fields {
             let id = name(args)?;
             let spelling = id.to_string();
@@ -126,7 +148,7 @@ impl<'a> Inputs<'a> {
                     Type::U128 => return Err(args.error("only bool and u64 inputs are supported")),
                 },
             )?;
-            inputs.0.push((spelling, f));
+            inputs.parameters.push((spelling, f));
             if !args.is_empty() {
                 args.parse::<Token![,]>()?;
             }
@@ -136,7 +158,7 @@ impl<'a> Inputs<'a> {
     }
 
     fn find(&self, id: &Ident) -> Option<&Field> {
-        self.0
+        self.parameters
             .iter()
             .find(|(n, _)| id == n.as_str())
             .map(|(_, f)| *f)
@@ -148,39 +170,6 @@ impl<'a> Inputs<'a> {
             .filter(|f| f.ty == ty)
             .map(|f| Expr::Ref(f.name.clone()))
             .ok_or_else(|| Error::new(id.span(), format!("expected a {ty:?} parameter")))
-    }
-
-    fn comparison(&self, stream: ParseStream) -> Result<Expr> {
-        let input = self.arg(stream, Type::U64)?;
-        let inclusive = stream.peek(Token![>=]);
-        if inclusive {
-            stream.parse::<Token![>=]>()?;
-        } else {
-            stream.parse::<Token![>]>()?;
-        }
-        let threshold = Box::new(Expr::U64(number(stream)?));
-        Ok(if inclusive {
-            Expr::Le(threshold, Box::new(input))
-        } else {
-            Expr::Lt(threshold, Box::new(input))
-        })
-    }
-
-    fn test(&self, stream: ParseStream) -> Result<Expr> {
-        if stream.peek2(Token![>]) || stream.peek2(Token![>=]) {
-            return self.comparison(stream);
-        }
-        let flag = self.arg(stream, Type::Bool)?;
-        if !stream.peek(Token![&&]) {
-            return Ok(flag);
-        }
-        stream.parse::<Token![&&]>()?;
-        // IR Boolean operators are strict. A conditional preserves Rust's lazy RHS.
-        Ok(Expr::If(
-            Box::new(flag),
-            Box::new(self.comparison(stream)?),
-            Box::new(Expr::Bool(false)),
-        ))
     }
 
     fn choice(&self, stream: ParseStream) -> Result<Choice> {
@@ -316,13 +305,13 @@ impl Choice {
     }
 }
 
-fn function(stream: ParseStream, fields: &[Field]) -> Result<Function> {
+fn function(stream: ParseStream, fields: &[Field], grammar: Grammar) -> Result<Function> {
     let start_line = stream.parse::<Token![pub]>()?.span.start().line;
     stream.parse::<Token![fn]>()?;
     let id = name(stream)?;
     let args;
     parenthesized!(args in stream);
-    let inputs = Inputs::parse(&args, fields)?;
+    let inputs = Inputs::parse(&args, fields, grammar)?;
     stream.parse::<Token![->]>()?;
     expect(stream, "u64")?;
     let body;

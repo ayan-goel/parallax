@@ -20,6 +20,9 @@ use parallax_engine::{
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
+const FRONTEND: &str = concat!(env!("CARGO_PKG_VERSION"), "+guards.1");
+const PRIOR_FRONTEND: &str = "0.1.0+branches.1";
+
 pub use compiler::Build;
 use compiler::Unit;
 
@@ -89,8 +92,9 @@ impl Source {
         bytes: &[u8],
         spec: &Specification,
         index: usize,
+        grammar: parse::Grammar,
     ) -> Result<(Unit, Binding), String> {
-        let f = parse::translate(bytes, &spec.inputs)?;
+        let f = parse::translate_with(bytes, &spec.inputs, grammar)?;
         let name = spec.outputs[index].name.clone();
         self.output = Some(name.clone());
         self.function = Some(f.name.clone());
@@ -114,7 +118,7 @@ impl Comparison {
         Self {
             version: 1,
             target: "restricted_rust",
-            frontend_version: concat!(env!("CARGO_PKG_VERSION"), "+branches.1"),
+            frontend_version: FRONTEND,
             decision: Decision::Incomplete,
             exit_code: 2,
             diagnostic: None,
@@ -181,13 +185,18 @@ impl Comparison {
                 "expected 1–16 inputs and exactly two u64 outputs (base, candidate)".into(),
             );
         }
+        let grammar = match self.frontend_version {
+            FRONTEND => parse::Grammar::Guards,
+            PRIOR_FRONTEND => parse::Grammar::Branches,
+            _ => return Err("unsupported Rust frontend".into()),
+        };
         let (a, first) = self
             .base
-            .lower(base, spec, 0)
+            .lower(base, spec, 0, grammar)
             .map_err(|e| format!("base:{e}"))?;
         let (b, second) = self
             .candidate
-            .lower(candidate, spec, 1)
+            .lower(candidate, spec, 1, grammar)
             .map_err(|e| format!("candidate:{e}"))?;
         if a.name != b.name {
             return Err("candidate:1:1 function name differs from baseline".into());

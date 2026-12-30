@@ -64,3 +64,21 @@ The scheduler example uses a different domain. It doubles capacity for priority 
 ```sh
 parallax compare --spec examples/capacity/spec.json --base examples/capacity/before.rs --candidate examples/capacity/after.rs
 ```
+
+## An exclusion guard
+
+The [exclusion version](../examples/fees/exclusions.rs) charges the standard rate if either the account lacks enterprise status or prior volume is at most 100,000,000 cents. It reverses the order of the two rate choices. The underlying requirements stay fixed.
+
+Run in Bash from the repository root with the release binary on PATH.
+
+```bash
+set -eu
+d=examples/fees
+work=$(mktemp -d)
+pair=(--spec "$d/spec.json" --base "$d/before.rs" --candidate "$d/exclusions.rs")
+parallax inspect-rust --spec "$d/spec.json" --source "$d/exclusions.rs" --spans
+parallax compare "${pair[@]}" --format json > "$work/exclusions.json"
+parallax replay-evidence "${pair[@]}" --report "$work/exclusions.json"
+```
+
+The comparison passes all five requirements. Inspection shows that the volume check runs when `!enterprise` is false. Changing only `<=` to `<` would discount an enterprise payment at exactly the threshold. [The regression test](../crates/parallax-rust/tests/guard_replay.rs) requires FEE-01 to fail on that edit and the compiled functions to reproduce the counterexample.

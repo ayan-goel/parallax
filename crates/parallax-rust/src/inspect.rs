@@ -6,7 +6,7 @@ pub use spans::{inspect_with_spans, Expression, Guard, Position, SourceSpan, Spa
 use std::collections::BTreeSet;
 
 use parallax_engine::ir::{Expr, Field, Specification, Type};
-use proc_macro2::{LineColumn, TokenStream, TokenTree};
+use proc_macro2::{LineColumn, Spacing, TokenStream, TokenTree};
 use serde::Serialize;
 
 use crate::{digest, parse};
@@ -142,11 +142,21 @@ impl Facts {
     }
 
     fn positions(&mut self, tokens: TokenStream) {
-        for token in tokens {
+        let mut tokens = tokens.into_iter().peekable();
+        while let Some(token) = tokens.next() {
             match token {
                 TokenTree::Group(group) => self.positions(group.stream()),
-                TokenTree::Punct(p) if p.as_char() == '>' => {
-                    self.comparisons.push(p.span().start())
+                TokenTree::Punct(p) if matches!(p.as_char(), '<' | '>' | '!' | '=') => {
+                    // A joint second '=' distinguishes != and == from a negated
+                    // flag and a local initializer, even without whitespace.
+                    let paired = p.spacing() == Spacing::Joint
+                        && matches!(tokens.peek(), Some(TokenTree::Punct(next)) if next.as_char() == '=');
+                    if paired {
+                        tokens.next();
+                    }
+                    if paired || matches!(p.as_char(), '<' | '>') {
+                        self.comparisons.push(p.span().start());
+                    }
                 }
                 TokenTree::Punct(p) if p.as_char() == '*' => self.products.push(p.span().start()),
                 _ => {}
@@ -154,8 +164,7 @@ impl Facts {
         }
     }
 
-    // The translator preserves source order for conditional operands. The
-    // numeric comparison reverses operands to use the model's < and <=.
+    // The translator preserves source order for conditional operands.
     fn visit(&mut self, expr: &Expr) -> Result<(), String> {
         match expr {
             Expr::If(condition, yes, no) => {
@@ -167,24 +176,20 @@ impl Facts {
                 self.dependencies.insert(name.clone());
             }
             Expr::Bool(_) | Expr::U64(_) => {}
-            Expr::Lt(left, right) | Expr::Le(left, right) => {
-                let (Expr::U64(value), Expr::Ref(input)) = (&**left, &**right) else {
-                    return Err("unsupported comparison shape".into());
-                };
+            Expr::Not(flag) if matches!(flag.as_ref(), Expr::Ref(_)) => self.visit(flag)?,
+            Expr::Lt(..) | Expr::Le(..) | Expr::Eq(..) | Expr::Not(_) => {
+                let (input, operator, value) =
+                    comparison(expr).ok_or("unsupported comparison shape")?;
                 let site = self
                     .comparisons
                     .get(self.thresholds.len())
                     .ok_or("missing comparison location")?;
-                self.dependencies.insert(input.clone());
+                self.dependencies.insert(input.to_owned());
                 self.thresholds.push(Threshold {
-                    input: input.clone(),
-                    operator: if matches!(expr, Expr::Le(..)) {
-                        ">="
-                    } else {
-                        ">"
-                    },
-                    value: *value,
-                    boundaries: [value.checked_sub(1), Some(*value), value.checked_add(1)]
+                    input: input.to_owned(),
+                    operator,
+                    value,
+                    boundaries: [value.checked_sub(1), Some(value), value.checked_add(1)]
                         .into_iter()
                         .flatten()
                         .collect(),
@@ -204,6 +209,26 @@ impl Facts {
             _ => return Err("unsupported translated expression for inspection".into()),
         }
         Ok(())
+    }
+}
+
+// The IR has no >, >= or !=. Recover their source spellings from the
+// operand order and the negated equality introduced by the translator.
+fn comparison(expr: &Expr) -> Option<(&str, &'static str, u64)> {
+    let (left, right, direct, reversed) = match expr {
+        Expr::Lt(left, right) => (left, right, "<", Some(">")),
+        Expr::Le(left, right) => (left, right, "<=", Some(">=")),
+        Expr::Eq(left, right) => (left, right, "==", None),
+        Expr::Not(inner) => match inner.as_ref() {
+            Expr::Eq(left, right) => (left, right, "!=", None),
+            _ => return None,
+        },
+        _ => return None,
+    };
+    match (left.as_ref(), right.as_ref()) {
+        (Expr::Ref(name), Expr::U64(value)) => Some((name, direct, *value)),
+        (Expr::U64(value), Expr::Ref(name)) => Some((name, reversed?, *value)),
+        _ => None,
     }
 }
 

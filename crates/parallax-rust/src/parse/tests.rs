@@ -126,3 +126,28 @@ fn bound_if_depth_per_path_including_unbraced_else_if_chains() {
     assert!(expression(&siblings(7)).is_ok());
     assert!(expression(&siblings(8)).is_err());
 }
+
+#[test]
+fn compatibility_grammar_excludes_each_new_operation_independently() {
+    let spec: parallax_engine::ir::Specification =
+        serde_json::from_slice(include_bytes!("../../../../examples/fees/spec.json")).unwrap();
+    for condition in [
+        "!enterprise",
+        "enterprise || amount > 0",
+        "amount < 1",
+        "amount <= 1",
+        "amount == 1",
+        "amount != 1",
+    ] {
+        let source = format!(
+            "pub fn price(amount: u64, _monthly_volume: u64, enterprise: bool) -> u64 {{
+                 if {condition} {{ amount }} else {{ 0 }}
+             }}"
+        );
+        assert!(parse(source.as_bytes()).is_ok(), "{condition}");
+        assert!(
+            translate_with(source.as_bytes(), &spec.inputs, Grammar::Branches).is_err(),
+            "{condition}"
+        );
+    }
+}

@@ -154,10 +154,15 @@ impl Walker<'_> {
                 self.guards.pop();
             }
             Expr::Block(block) => self.block(&block.block)?,
+            Expr::Unary(unary) if matches!(unary.op, syn::UnOp::Not(_)) => {
+                self.record("not", expr.span());
+                self.expression(&unary.expr)?;
+            }
             Expr::Binary(binary) => {
-                let kind = match binary.op {
+                let kind = match &binary.op {
                     BinOp::And(_) => "and",
-                    BinOp::Gt(_) | BinOp::Ge(_) => "comparison",
+                    BinOp::Or(_) => "or",
+                    op if comparison_operator(op).is_some() => "comparison",
                     BinOp::Mul(_) => "multiply",
                     BinOp::Div(_) => "divide",
                     _ => return Err("unexpected operator in validated source".into()),
@@ -165,10 +170,10 @@ impl Walker<'_> {
                 self.record(kind, expr.span());
                 self.link(id, &binary.op)?;
                 let left = self.expression(&binary.left)?;
-                if matches!(binary.op, BinOp::And(_)) {
+                if matches!(binary.op, BinOp::And(_) | BinOp::Or(_)) {
                     self.guards.push(Guard {
                         condition: left,
-                        required: true,
+                        required: matches!(binary.op, BinOp::And(_)),
                     });
                     self.expression(&binary.right)?;
                     self.guards.pop();
@@ -212,20 +217,20 @@ impl Walker<'_> {
     fn link(&mut self, id: usize, op: &BinOp) -> Result<(), String> {
         let site = op.span().start();
         let matches = |line, column| (line, column) == (site.line, site.column + 1);
-        match op {
-            BinOp::Gt(_) | BinOp::Ge(_) => {
+        match (op, comparison_operator(op)) {
+            (_, Some(operator)) => {
                 let fact = self
                     .inspection
                     .thresholds
                     .get(self.thresholds)
                     .ok_or("missing threshold")?;
-                if !matches(fact.line, fact.column) {
-                    return Err("threshold position mismatch".into());
+                if !matches(fact.line, fact.column) || fact.operator != operator {
+                    return Err("threshold operator or position mismatch".into());
                 }
                 self.expressions[id].threshold_index = Some(self.thresholds);
                 self.thresholds += 1;
             }
-            BinOp::Mul(_) => {
+            (BinOp::Mul(_), _) => {
                 let indices = &mut self.expressions[id].scale_indices;
                 for fact in &self.inspection.scales[self.scales..] {
                     if !matches(fact.line, fact.column) {
@@ -242,4 +247,16 @@ impl Walker<'_> {
         }
         Ok(())
     }
+}
+
+fn comparison_operator(op: &BinOp) -> Option<&'static str> {
+    Some(match op {
+        BinOp::Gt(_) => ">",
+        BinOp::Ge(_) => ">=",
+        BinOp::Lt(_) => "<",
+        BinOp::Le(_) => "<=",
+        BinOp::Eq(_) => "==",
+        BinOp::Ne(_) => "!=",
+        _ => return None,
+    })
 }

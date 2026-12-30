@@ -24,6 +24,8 @@ parallax verify --spec examples/fees/spec.json --model examples/fees/correct.jso
 parallax verify --spec examples/fees/spec.json --model examples/fees/threshold.json
 ```
 
+The same five requirements also hold for the [Rust exclusion guard](docs/fees.md#an-exclusion-guard), which uses negation and short-circuit OR.
+
 The solver can pick any payment that exposes the bug. Reproduce the 40-cent difference directly with the following command.
 
 ```sh

@@ -73,7 +73,9 @@ Inspection v2 keeps the v1 diagnostic and adds source-order expression IDs, half
 
 [Git revisions](docs/decisions/0030-git-revisions.md) resolve exact refs or full commit IDs using trusted local Git metadata. Read only regular blobs from the resolved commits. Read policy exclusively from the base and run the same restricted source comparison without a checkout. Preserve decisions and nested evidence. Report unresolved inputs with exit 2 and tool failures with exit 3.
 
-[Conditional returns](docs/decisions/0024-branch-returns.md) may branch on the original conditions or direct unsigned comparisons with a literal using `>` or `>=`, with at most eight `if` expressions per path, including `else if`. Require total leaves (decimal literals, u64 parameters or lossless fixed scales) and complete branches. Preserve the existing top-level factor local. Reject unsupported arithmetic, trailing tokens and new locals in every branch, including dead code. Check lowered behavior against compiled boundary and seeded examples and replay a threshold regression.
+[Conditional returns](docs/decisions/0024-branch-returns.md) allow at most eight `if` expressions per path, including `else if`. Require total leaves (decimal literals, u64 parameters or lossless fixed scales) and complete branches. Preserve the existing top-level factor local. Reject unsupported arithmetic, trailing tokens and new locals in every branch, including dead code. Check lowered behavior against compiled boundary and seeded examples and replay a threshold regression.
+
+[Guard expressions](docs/decisions/0057-rust-guards.md) compare a u64 parameter with an unsuffixed decimal u64 literal using `<`, `<=`, `>`, `>=`, `==` or `!=`. A Boolean parameter may be negated once. Allow a Boolean parameter or its negation alone or followed by one lazy `&&` or `||` and one numeric comparison. Apply the same rules to a local factor. Preserve source operators and short-circuit guards in inspection. New reports identify the frontend as `0.1.0+guards.1`. Replay `0.1.0+branches.1` only with its original predicate grammar. Keep the history settings boundary between versions.
 
 Optional [CI output](docs/decisions/0033-ci.md) wraps the Git report in `git_revisions_ci` v1. Keep decision and exit codes unchanged. Include a readable summary, replay arguments and deduplicated annotations bound to candidate locations when available. Never publish directly from the verifier.
 
@@ -332,3 +334,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0054](docs/decisions/0054-input-modes.md) | Reject incompatible draft and archive flags and positional agent records. |
 | [0055](docs/decisions/0055-publication-pressure.md) | Measure eviction and identify each reused proof under competing writers. |
 | [0056](docs/decisions/0056-state-replay.md) | Rebuild induction obligations and replay all original and generated claims. |
+| [0057](docs/decisions/0057-rust-guards.md) | Verify additional unsigned comparisons and lazy Rust guards with historical replay. |
