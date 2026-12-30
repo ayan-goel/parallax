@@ -62,7 +62,7 @@ Already working in Codex? Use the [session workflow](docs/agents.md#work-in-an-e
 
 Use [draft revision](docs/agents.md#revise-a-draft-with-the-same-interface) when a new proposal must keep the same scope, inputs and outputs. Keeping an ID can still hide a change in meaning. [Compare two drafts](docs/agents.md#compare-two-drafts) locally to see changed assumptions and examples and find previously covered inputs that the new rule excludes.
 
-The [Rust advisor](docs/rust-advice.md) can check a proposed comparison edit against the full specification and replay the original failures on compiled code. [Focus the request](docs/rust-advice.md#focus-the-advisor-on-a-compiled-example) on edits that can resolve the selected input, skipping the request if there are none. [Audit a saved suggestion](docs/rust-advice.md#audit-a-saved-suggestion) against the original source files and a separately retained reply. For a direct subscription request to review a rule, run the following commands.
+The [Rust advisor](docs/rust-advice.md) can check a proposed comparison edit against the full specification and replay the original failures on compiled code. [Both translations are checked](docs/decisions/0101-rust-repair-samples.md) on every observed input. [Focus the request](docs/rust-advice.md#focus-the-advisor-on-a-compiled-example) on edits that can resolve the selected input, skipping the request if there are none. [Audit a saved suggestion](docs/rust-advice.md#audit-a-saved-suggestion) against the original source files and a separately retained reply. For a direct subscription request to review a rule, run the following commands.
 
 ```sh
 codex login status

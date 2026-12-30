@@ -17,3 +17,5 @@ Keep the existing advice output and live workflow. New `rust_advice_replay` v1 i
 ## Validation
 
 Run [the example](../rust-advice.md#audit-a-saved-suggestion) and `cargo test --locked -p parallax-cli --test rust_advice_audit --test rust_advice --test rust_advice_transport --test source_evidence`. Require multiple old violations, an edit still failing other inputs, a pending approval, tampered locations and outputs, missing or falsely resolved witnesses, changed suggestions, duplicate keys, invalid document shapes, unavailable tools, timeout mismatch and rejection of live modes.
+
+[Decision 0101](0101-rust-repair-samples.md) adds bidirectional interpretation of saved and fresh samples without changing the compiled batch.

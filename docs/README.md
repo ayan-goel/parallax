@@ -142,5 +142,6 @@
 | [0098 · Git impact](decisions/0098-git-impact.md) | Bind model and state impact to two immutable implementation revisions |
 | [0099 · Split consistency](decisions/0099-split-consistency.md) | Check original and generated proofs against each other’s concrete samples |
 | [0100 · Repair samples](decisions/0100-repair-samples.md) | Challenge proofs in both models with original and replacement inputs |
+| [0101 · Rust repair samples](decisions/0101-rust-repair-samples.md) | Recheck translated proofs across both sides of a suggested Rust edit |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

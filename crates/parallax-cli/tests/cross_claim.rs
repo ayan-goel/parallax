@@ -3,6 +3,8 @@
 #![cfg(unix)]
 #[path = "cross_claim/repair_samples.rs"]
 mod repair_samples;
+#[path = "cross_claim/rust_samples.rs"]
+mod rust_samples;
 use serde_json::{json, Value};
 use std::{fs, os::unix::fs::PermissionsExt, path::Path, process::Command};
 

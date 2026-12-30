@@ -89,7 +89,7 @@ impl Audit {
             return Err("strategy checks require fresh model v1 evidence".into());
         }
         let bytes = serde_json::to_vec(doc).map_err(|e| e.to_string())?;
-        let check = evidence::audit_scoped(&bytes, spec, model, timeout, None, observe).await;
+        let check = evidence::audit_observing(&bytes, spec, model, timeout, observe).await;
         let code = check.exit_code;
         if self.original.is_none() {
             self.original = Some(check);

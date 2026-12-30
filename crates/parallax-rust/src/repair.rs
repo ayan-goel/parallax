@@ -3,7 +3,7 @@
 
 pub mod audit;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use parallax_engine::{
     eval::{evaluate, Evaluation},
@@ -70,13 +70,13 @@ fn observed(spec: &Specification, point: &Evaluation) -> Result<[u64; 2], String
 }
 
 fn check_proofs(run: &Comparison, point: &Evaluation) -> Result<(), String> {
-    // Every old assignment can challenge *any* claim about the new candidate.
+    // A single admitted counterexample overrides a proof for any claim.
     for row in &run.results {
         let check = &point.checks[&row.id];
         if row.outcome == Outcome::Proven
             && (check.when.is_none() || check.when == Some(true) && check.assertion != Some(true))
         {
-            return Err(format!("compiled witness contradicts proof of {}", row.id));
+            return Err(format!("concrete input contradicts proof of {}", row.id));
         }
     }
     Ok(())
@@ -139,17 +139,25 @@ pub async fn replay_violations(
     if points.next().is_some() {
         return Err("unexpected number of original violation samples".into());
     }
-    replay_points(&spec, &base, &candidate, original, replacement).await
+    let samples = original_report
+        .results
+        .iter()
+        .chain(&replacement_report.results)
+        .flat_map(|row| &row.queries)
+        .filter_map(|q| q.assignment.clone())
+        .collect();
+    replay_points(&spec, &base, &candidate, original, replacement, samples).await
 }
 
 // Both entry paths validate the complete source reports before using this
-// shared batch. Replay only normalized inputs from the original violations.
+// shared batch. Only normalized original violations enter the compiler.
 async fn replay_points(
     spec: &Specification,
     base: &compiler::Unit,
     candidate: &compiler::Unit,
     original: &Comparison,
     replacement: &Comparison,
+    observations: BTreeSet<Vec<String>>,
 ) -> Result<Vec<Witness>, String> {
     let old = original.model.as_ref().ok_or("missing original model")?;
     let new = replacement
@@ -195,6 +203,21 @@ async fn replay_points(
             replacement: pair,
             resolved: check.when == Some(true) && check.assertion == Some(true),
         });
+    }
+    // A successful replay of the old failures cannot excuse a proof that
+    // contradicts another sample. Recompute both sides under their own models.
+    for assignment in observations {
+        if assignment.len() != spec.inputs.len() {
+            return Err("unexpected repair input count".into());
+        }
+        let inputs = spec
+            .inputs
+            .iter()
+            .map(|f| f.name.clone())
+            .zip(assignment)
+            .collect();
+        check_proofs(original, &evaluate(spec, old, &inputs)?)?;
+        check_proofs(replacement, &evaluate(spec, new, &inputs)?)?;
     }
     Ok(witnesses)
 }

@@ -34,7 +34,7 @@ pub async fn audit_source(
     candidate: &[u8],
     timeout_ms: u64,
 ) -> SourceAudit {
-    reconstruct(report, spec, base, candidate, timeout_ms)
+    reconstruct(report, spec, base, candidate, timeout_ms, &mut |_| {})
         .await
         .0
 }
@@ -47,6 +47,7 @@ pub(crate) async fn reconstruct(
     base: &[u8],
     candidate: &[u8],
     timeout_ms: u64,
+    observe: &mut evidence::Observer<'_>,
 ) -> (SourceAudit, Option<Comparison>) {
     let mut audit = SourceAudit {
         version: 1,
@@ -62,7 +63,10 @@ pub(crate) async fn reconstruct(
         compiled_replays: 0,
         diagnostic: None,
     };
-    match audit.run(report, spec, base, candidate, timeout_ms).await {
+    match audit
+        .run(report, spec, base, candidate, timeout_ms, observe)
+        .await
+    {
         Ok(pair) => {
             audit.exit_code = 0;
             (audit, Some(pair))
@@ -82,6 +86,7 @@ impl SourceAudit {
         base: &[u8],
         candidate: &[u8],
         timeout_ms: u64,
+        observe: &mut evidence::Observer<'_>,
     ) -> Result<Comparison, String> {
         if spec_bytes.len() > 1024 * 1024 || base.len() > 16384 || candidate.len() > 16384 {
             return Err("source or specification exceeds byte limit".into());
@@ -128,7 +133,9 @@ impl SourceAudit {
         let nested = saved["report"].take();
         let model_bytes = serde_json::to_vec(&model).map_err(|e| e.to_string())?;
         let nested_bytes = serde_json::to_vec(&nested).map_err(|e| e.to_string())?;
-        let checked = evidence::audit(&nested_bytes, spec_bytes, &model_bytes, timeout_ms).await;
+        let checked =
+            evidence::audit_observing(&nested_bytes, spec_bytes, &model_bytes, timeout_ms, observe)
+                .await;
         let code = checked.exit_code;
         self.model_audit = Some(checked);
         if code != 0 {

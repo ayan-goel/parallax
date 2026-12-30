@@ -1,5 +1,6 @@
 //! Reconstruct both source checks before compiling any cross-revision samples.
 use crate::{replay_evidence::reconstruct, Comparison, Decision, SourceAudit, Specification};
+use std::collections::BTreeSet;
 
 use super::{replay_points, Witness};
 
@@ -28,8 +29,21 @@ pub async fn audit(
     after: Attempt<'_>,
     timeout_ms: u64,
 ) -> RepairAudit {
-    let (original, old) =
-        reconstruct(before.report, spec, base, before.candidate, timeout_ms).await;
+    // The two reports can have identical saved samples while a fresh query
+    // exposes a new point. Keep unique inputs only until both audits pass.
+    let mut observations = BTreeSet::new();
+    let mut collect = |values: &[String]| {
+        observations.insert(values.to_vec());
+    };
+    let (original, old) = reconstruct(
+        before.report,
+        spec,
+        base,
+        before.candidate,
+        timeout_ms,
+        &mut collect,
+    )
+    .await;
     let mut result = RepairAudit {
         exit_code: original.exit_code,
         original,
@@ -46,8 +60,15 @@ pub async fn audit(
         result.diagnostic = Some("expected an original violation".into());
         return result;
     }
-    let (replacement, new) =
-        reconstruct(after.report, spec, base, after.candidate, timeout_ms).await;
+    let (replacement, new) = reconstruct(
+        after.report,
+        spec,
+        base,
+        after.candidate,
+        timeout_ms,
+        &mut collect,
+    )
+    .await;
     result.exit_code = replacement.exit_code;
     result.replacement = Some(replacement);
     let Some(new) = new else {
@@ -62,7 +83,7 @@ pub async fn audit(
 
     // Both claims and the edited bytes have already passed independent replay.
     // A new contradiction or inability to execute the batch is a tool failure.
-    match batch(spec, base, after.candidate, &old, &new).await {
+    match batch(spec, base, after.candidate, &old, &new, observations).await {
         Ok(witnesses) => result.witnesses = witnesses,
         Err(reason) => {
             result.exit_code = 3;
@@ -78,10 +99,11 @@ async fn batch(
     edited: &[u8],
     old: &Comparison,
     new: &Comparison,
+    observations: BTreeSet<Vec<String>>,
 ) -> Result<Vec<Witness>, String> {
     let spec: Specification = serde_json::from_slice(spec_bytes).map_err(|e| e.to_string())?;
     let mut pair = Comparison::new(&spec, spec_bytes, base, edited);
     pair.frontend_version = new.frontend_version;
     let (base, candidate, _) = pair.lower(&spec, base, edited)?;
-    replay_points(&spec, &base, &candidate, old, new).await
+    replay_points(&spec, &base, &candidate, old, new, observations).await
 }

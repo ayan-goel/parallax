@@ -58,7 +58,20 @@ pub async fn audit(report: &[u8], spec: &[u8], model: &[u8], timeout_ms: u64) ->
 
 // A compound audit can check both historical and newly chosen samples
 // against a second manifest without retaining another copy of every input.
-pub(crate) type Observer<'a> = dyn FnMut(&[String]) + Send + 'a;
+pub type Observer<'a> = dyn FnMut(&[String]) + Send + 'a;
+
+/// Stream historical and new assignments to a caller checking related models.
+/// Treat observations as provisional until the returned audit succeeds. This
+/// entry point never selects a state namespace or accepts executable settings.
+pub async fn audit_observing(
+    report: &[u8],
+    spec: &[u8],
+    model: &[u8],
+    timeout_ms: u64,
+    observe: &mut Observer<'_>,
+) -> Audit {
+    audit_scoped(report, spec, model, timeout_ms, None, observe).await
+}
 
 // Only the induction adapter supplies the digest of the independently
 // selected system. Never recover this namespace from a saved cache key.

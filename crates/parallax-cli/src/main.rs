@@ -70,7 +70,7 @@ enum Command {
     /// Invalid targets or oversized requests exit 2 before login.
     /// File and provider failures retain any original verification in JSON and exit 3.
     Advise(agents::Advise),
-    /// Check a suggested Rust comparison edit against a compiled violation. No files are changed.
+    /// Check a Rust edit against compiled violations and every observed input. No files are changed.
     /// Pending approvals keep exit 2 even when all compiled replays agree.
     AdviseRust(agents::rust::AdviseRust),
     /// Emit the exact approval message for an external reviewer to sign.
