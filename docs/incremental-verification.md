@@ -72,4 +72,6 @@ Only identical, supported, fully proven obligations qualify. Revalidate feasibil
 
 Use a dedicated private directory on a local Unix filesystem. [Store coordination](decisions/0026-store-coordination.md) reserves proof and staging filenames, evicts oldest entries above 64 MiB or 4,096 entries and retains quarantine records indefinitely. A contradictory fresh check exits 3. Subsequent requests for that key in the same store also exit 3, including `--fresh`. Preserve the conflicting reports and directory for investigation. A separate fresh run cannot resolve that conflict by itself.
 
+Even after a hit, another claim’s sample can expose a contradiction. The hit and query counts still describe work performed. Check the final decision and preserve the conflicting report and [quarantine marker](decisions/0069-cross-claim.md).
+
 [Concurrent cold checks](decisions/0046-cold-conflicts.md) also retain a small record of an infeasible guard or a satisfiable violation query under the same key. These entries count toward eviction. They always require fresh verification. Upgrade all writers together and keep the original reports. A conflict can be detected only while the other result remains available.

@@ -156,6 +156,8 @@ Exhausting the full declared machine integer domain can prove a claim about that
 
 Preserve every outcome for mixed runs. A valid alternative proof of the identical claim can resolve an inconclusive attempt. Keep advisory results visible and separate from required coverage. Treat contradictory definitive evidence as an investigation. Never convert unsupported analysis into test-only success. Use one deterministic evaluator across text, JSON, CI and agent integrations. Keep non-verifying commands such as listing applicable checks separate.
 
+[Cross-claim consistency](docs/decisions/0069-cross-claim.md) checks all observed feasibility and violation assignments in a single model report against every proof, including restored proof samples. An undefined guard or active false or undefined assertion contradicts a proof. Preserve its queries and the conflicting assignment, identify the supplying claim and purpose, quarantine the approved cache key if caching is active and exit 3. Keep all other outcomes. A sample never grants positive proof credit.
+
 ### Evidence contract
 
 Bind every result to source and spec identities, relevant spans, build flags, compiler and frontend versions, environment, dependencies, assumptions, bounds, solver version and settings, exact query or proof reference, elapsed time and resource usage. Retain witnesses and reproduction commands. Show the overall decision first, then failing or open IDs, inputs and observations, scope and replay instructions. Version the machine-readable artifact.
@@ -165,6 +167,8 @@ Record **integrity checking** of referenced content, **solver replay** of saved 
 ### Model evidence replay
 
 Accept at most 16 MiB of report JSON and 1 MiB per original input. Identify both input byte streams, engine and solver versions, verifier settings, manifest order, policy outcome, query text, statuses, assignments and concrete witnesses. Require complete conclusive results for every attempted model stage. Regenerate the exact SMT from the inputs before any solver replay. Reject unsupported versions, incomplete claims, malformed or inconsistent evidence and duplicate object keys. Never execute supplied solver commands.
+
+Reject saved assignments that contradict any proof in their model report before fresh queries, with exit 2. Treat a new conflicting assignment during replay as a solver disagreement with exit 3.
 
 Report integrity, assignment and witness reproduction, fresh query agreement and certificate availability separately. Accept alternate satisfying assignments when replay confirms the same obligation. Retain both the saved verification decision and the diagnostic result. Exit 0 for a consistent replay including a confirmed refutation, 2 for invalid or inconclusive evidence, 3 for execution failures or contradictory definitive solver answers. No release authority, origin authentication or independent certificate checking. Timings and historical cache metadata are descriptive and cannot independently establish integrity.
 
@@ -368,3 +372,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0066](docs/decisions/0066-state-history.md) | Distinguish induction fixes from changes to the supplied system. |
 | [0067](docs/decisions/0067-chained-guards.md) | Verify bounded homogeneous chains of lazy Rust guard terms. |
 | [0068](docs/decisions/0068-rust-advice-replay.md) | Audit a recorded Rust operator edit and all original counterexamples. |
+| [0069](docs/decisions/0069-cross-claim.md) | Check each proof against all assignments in the same model report. |

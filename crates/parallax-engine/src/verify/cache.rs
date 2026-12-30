@@ -6,7 +6,7 @@ use std::{path::Path, time::Instant};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use super::{obligations, Evidence, Failure, Finding, Query, Session};
+use super::{obligations, Evaluation, Evidence, Failure, Finding, Query, Session};
 use crate::{
     eval::replay,
     impact::Graph,
@@ -78,7 +78,7 @@ struct Proof {
 }
 
 impl Proof {
-    fn validate(&self, session: &Session<'_>, id: &str, goal: Goal) -> Result<(), String> {
+    fn validate(&self, session: &Session<'_>, id: &str, goal: Goal) -> Result<Evaluation, String> {
         let digest = |s: &str| s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit());
         if !digest(&self.spec_sha256)
             || !digest(&self.model_sha256)
@@ -93,7 +93,7 @@ impl Proof {
         if sample.checks[id].when != Some(true) || sample.checks[id].assertion != Some(true) {
             return Err("feasibility replay failed".into());
         }
-        Ok(())
+        Ok(sample)
     }
 
     fn restore(self, record: &mut CacheRecord, evidence: &mut Evidence) {
@@ -181,6 +181,7 @@ impl<'a> Context<'a> {
         req: &Requirement,
         goal: Goal,
         key: &str,
+        evidence: &mut Evidence,
     ) -> Result<Option<Entry>, String> {
         if session.timeout.is_zero() {
             return Err("zero query budget".into());
@@ -191,7 +192,16 @@ impl<'a> Context<'a> {
         let Some(bytes) = store::read(self.options.dir, key).await? else {
             return Ok(None);
         };
-        Entry::validated(&bytes, session, &req.id, goal).map(Some)
+        // Only a restored query appears in this attempt. A forced lookup
+        // checks the old proof solely for reconciliation, then runs fresh.
+        Entry::validated(
+            &bytes,
+            session,
+            &req.id,
+            goal,
+            (!self.options.fresh).then_some(evidence),
+        )
+        .map(Some)
     }
 
     pub(super) async fn check(
@@ -216,7 +226,9 @@ impl<'a> Context<'a> {
             origin_model_sha256: self.model_hash.into(),
             smt_prefix: String::new(),
         };
-        let prior = self.lookup(&session, req, goal, &record.key).await;
+        let prior = self
+            .lookup(&session, req, goal, &record.key, evidence)
+            .await;
         let previous = match &prior {
             Ok(Some(entry)) => Some(entry.origin()),
             _ => None,

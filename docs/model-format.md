@@ -33,6 +33,8 @@ Overflow, underflow, division by zero and narrowing out of range are undefined. 
 
 The engine keeps one result per manifest entry in order. It first asks for a defined true guard and checks that sample concretely. An infeasible guard leaves the claim unknown. It then asks whether the guard is undefined anywhere or a true guard admits a false or undefined assertion. Only an unsatisfiable second query establishes a proof. Undefined guards or mismatched replays leave that claim unknown. A replayed true guard with a false or undefined assertion confirms a violation.
 
+Every interpreted assignment is checked against all proven claims in the same report. On a contradiction, inspect the affected result’s reason for the supplying requirement and query purpose. Its witness contains the conflicting input and observations. A false guard does not challenge the assertion. An undefined guard does. [Decision 0069](decisions/0069-cross-claim.md) covers quarantine and replay.
+
 Report v1 includes the model-only target, SHA-256 of both original byte streams, engine and solver versions, types, scope, per-query timeout, decision and exit code. Each result includes the requirement, outcome, optional reason, queries and any confirmed witness. Shared preparation failures appear in `diagnostic`. Invalid manifest syntax is rejected before a report can be formed. The complete typed program must compile before any query runs.
 
 Concatenate `smt_prefix` with a query's `suffix` and a newline for the input to `z3 -in -smt2`. For `sat` the solver then receives `(get-value (i0 i1 ...))` in input order. The recorded assignment is in this same order. Query times include startup and model retrieval. Times and satisfying assignments can vary by run.

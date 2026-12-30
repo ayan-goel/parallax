@@ -1,6 +1,7 @@
 //! Verify each manifest entry independently, retaining the exact solver obligations.
 
 mod cache;
+mod consistency;
 pub mod evidence;
 pub use cache::{CacheOptions, CacheRecord, CacheSummary};
 
@@ -70,6 +71,7 @@ struct Session<'a> {
 
 #[derive(Default)]
 struct Evidence {
+    challenges: Vec<(usize, usize)>,
     queries: Vec<Query>,
     cache: Option<CacheRecord>,
     witness: Option<Evaluation>,
@@ -113,6 +115,9 @@ impl Session<'_> {
                     .map_err(|e| (Outcome::Unknown, format!("invalid assignment: {e}")))
             }
         };
+        if let Ok(Some(point)) = &result {
+            evidence.observe(self, point, evidence.queries.len());
+        }
         evidence.queries.push(record);
         result
     }
@@ -271,6 +276,15 @@ async fn run(
                 };
                 attempts.push((outcome, evidence));
             }
+            consistency::reconcile(
+                &session,
+                &mut attempts,
+                options,
+                &version,
+                &spec_sha256,
+                &model_sha256,
+            )
+            .await;
         }
     }
 

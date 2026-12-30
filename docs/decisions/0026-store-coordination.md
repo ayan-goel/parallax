@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-29** · [Specification](../../SPEC.md#local-proof-store-coordination)
 
+[Decision 0069](0069-cross-claim.md) checks assignments against all proofs within one model report.
+
 Removing a conflicting entry leaves a gap. A worker that started earlier can publish the same key again after removal. Extend [local reuse](0014-local-reuse.md) with durable quarantine. Preserve the v1 envelope and key algorithm. Upgrade all cooperating processes together. Older clients do not honor the markers.
 
 ## Coordination

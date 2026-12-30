@@ -9,7 +9,7 @@ use serde::Serialize;
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
-use super::{cache, obligations, Evidence, Session};
+use super::{cache, consistency::violates, obligations, Evidence, Session};
 use crate::{
     compile::compile,
     eval::replay,
@@ -154,6 +154,17 @@ impl Audit {
                 .check(&item.requirement.id, goal, &mut evidence)
                 .await;
             self.queries_replayed += evidence.queries.len();
+            for (index, _) in &evidence.challenges {
+                let challenged = &saved.results[*index];
+                if challenged.outcome == "proven" {
+                    self.exit_code = 3;
+                    self.solver_agreement = "failed";
+                    return Err(format!(
+                        "fresh assignment contradicts proof of {}",
+                        challenged.requirement.id
+                    ));
+                }
+            }
             for (old, new) in item.queries.iter().zip(&evidence.queries) {
                 if matches!(new.status, "sat" | "unsat") && old.status != new.status {
                     self.exit_code = 3;
@@ -287,6 +298,17 @@ fn validate(saved: &Saved, full: &Session<'_>, model: &Model, version: &str) -> 
 }
 
 fn reproduce(saved: &Saved, spec: &Specification, program: &Program) -> Result<(), String> {
+    // An internally inconsistent document is invalid before any local solver
+    // invocation. A new conflicting answer during replay is a separate error.
+    let check_all = |point: &crate::eval::Evaluation| {
+        for finding in &saved.results {
+            let id = &finding.requirement.id;
+            if finding.outcome == "proven" && violates(&point.checks[id]) {
+                return Err(format!("saved assignment contradicts proof of {id}"));
+            }
+        }
+        Ok(())
+    };
     for item in &saved.results {
         let id = &item.requirement.id;
         let evaluate = |i: usize| {
@@ -297,6 +319,7 @@ fn reproduce(saved: &Saved, spec: &Specification, program: &Program) -> Result<(
             replay(spec, program, values)
         };
         let sample = evaluate(0)?;
+        check_all(&sample)?;
         ensure(
             sample.checks[id].when == Some(true),
             "guard witness did not replay",
@@ -310,6 +333,7 @@ fn reproduce(saved: &Saved, spec: &Specification, program: &Program) -> Result<(
             )?;
         } else {
             let point = evaluate(1)?;
+            check_all(&point)?;
             ensure(
                 point.checks[id].when == Some(true)
                     && point.checks[id].assertion != Some(true)

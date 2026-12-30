@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-29** · [Specification](../../SPEC.md#model-version-1)
 
+[Decision 0069](0069-cross-claim.md) checks assignments against all proofs within one model report.
+
 ## Decision
 
 Use separate JSON v1 files for a reviewed manifest and a candidate calculation. Keep domain, reference formulas, applicability and approval in the manifest. Expose only typed output bindings to its assertions. A candidate may change the result but cannot redefine who qualifies for a discount.

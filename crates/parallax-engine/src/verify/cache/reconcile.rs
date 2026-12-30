@@ -38,10 +38,16 @@ impl Entry {
         session: &Session<'_>,
         id: &str,
         goal: Goal,
+        restored: Option<&mut Evidence>,
     ) -> Result<Self, String> {
         let entry = Self::parse(bytes)?;
         if let Self::Proof(proof) = &entry {
-            proof.validate(session, id, goal)?;
+            let sample = proof.validate(session, id, goal)?;
+            if let Some(evidence) = restored {
+                // Validation already evaluated this assignment against all
+                // current claims. Reuse that observation for the restored query.
+                evidence.observe(session, &sample, 0);
+            }
         }
         Ok(entry)
     }
@@ -158,7 +164,7 @@ impl Observation {
             match result {
                 Ok(store::Publication::Written) => return Ok(()),
                 Ok(store::Publication::Recheck(bytes)) => {
-                    if let Ok(entry) = Entry::validated(&bytes, problem.0, id, problem.1) {
+                    if let Ok(entry) = Entry::validated(&bytes, problem.0, id, problem.1, None) {
                         previous = Some(entry.origin());
                     }
                     inspected = Some(bytes);
