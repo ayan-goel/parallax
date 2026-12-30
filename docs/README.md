@@ -123,5 +123,6 @@
 | [0080 · Financial reachability](decisions/0080-finance-reachability.md) | Check first failing histories separately from the proof corpus |
 | [0081 · Policy replay](decisions/0081-policy-replay.md) | Reproduce changed policy witnesses and verify Git identities |
 | [0082 · Rust caller wiring](decisions/0082-rust-call-wiring.md) | Compare typed calls to the source argument order without executing the caller |
+| [0083 · Committed Rust callers](decisions/0083-committed-callers.md) | Check both caller sources and retain the two graph decisions |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

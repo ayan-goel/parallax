@@ -30,7 +30,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `search --spec FILE --model FILE --system FILE --alphabet FILE --depth N` | [Bounded diagnostic](docs/decisions/0022-bounded-search.md) over 1–16 event assignments and depth 0–16, up to 4,096 histories. Exit 0 on discovery or exhaustion, 2 for incomplete or invalid searches. |
 | `trace --reduce --spec FILE --model FILE --system FILE --history FILE` | [Remove loops](docs/trace-reduction.md) from an observed failure. Exit 0 for reproduction or no failure, 2 for invalid or incomplete traces and 3 for file errors or replay disagreement. |
 | `trace --spec FILE --model FILE --system FILE --history FILE` | Evaluate a finite history from reset, limited to 256 events and 32,768 observations. Exit 0 for a completed diagnostic, including any demonstrated violations, 2 for invalid or stopped traces. No universal proof or release authority. |
-| `discover-revisions --base REV --candidate REV --wiring PATH --module PATH` | [Compare committed modules](docs/assembly.md#compare-committed-modules) using base wiring. Repeat `--module`. Optional `--repo`, `--candidate-module` list and `--timeout-ms`. |
+| `discover-revisions --base REV --candidate REV --wiring PATH --module PATH` | [Compare committed modules](docs/assembly.md#compare-committed-modules) using base wiring. Repeat `--module`. Add `--caller PATH` and optional `--candidate-caller PATH` for v2. Optional `--repo`, `--candidate-module` list and `--timeout-ms`. |
 | `discover --before FILE --after FILE` | Compare typed call dependencies with two fresh runs. Optional `--expected FILE` and `--timeout-ms`. |
 | `history archive --dir DIR --revision ID --spec FILE --model FILE --report FILE` | Audit and publish a no-clobber model snapshot. Reject any Rust source flag in model mode before file access. |
 | `history archive --dir DIR --revision ID --spec FILE --model FILE --system FILE --report FILE` | Audit and publish a no-clobber [induction snapshot](docs/history.md#replay-an-induction-history). Replay with `--include-state`. |
@@ -310,6 +310,8 @@ Bind explicit v1 wiring to typed module contracts by ID, revision and contract d
 
 [Rust call inspection](docs/decisions/0082-rust-call-wiring.md) checks one complete caller with 1–16 Boolean or u64 parameters, 1–16 direct calls to named graph helpers and one directly returned call result. Check positional arguments against graph signatures and compare actual order, bound site names, helper identities and returned result. A direct tail call uses the graph's unique return site name and marks it as inferred. Never execute the caller, infer external definitions, certify correspondence or skip graph checks based on inspection.
 
+[Committed caller inspection](docs/decisions/0083-committed-callers.md) binds both Rust callers to the already resolved Git objects and corresponding assembled graphs. Preserve both fresh model checks when source inspection fails. Require explicit rename selection. In `git_dependency_discovery` v2 an unavailable, unsupported or differing caller yields exit 2, and a tool error yields 3. Keep the full-check flag true and grant no release authority. V1 remains the default.
+
 ### Financial evaluation
 
 The [frozen financial corpus](docs/financial-evaluation.md) v1 includes six default cases and four separately selected shared-reservation cases. Preserve case denominators and explicit unresolved results. Reject any accepted known fault, missing result or discrepancy with forced fresh verification. The public holdout measures a separate workload.
@@ -416,3 +418,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0080](docs/decisions/0080-finance-reachability.md) | Pair financial induction cases with reachable failures and trace checks. |
 | [0081](docs/decisions/0081-policy-replay.md) | Reproduce saved local and committed policy reviews. |
 | [0082](docs/decisions/0082-rust-call-wiring.md) | Compare straight-line Rust call sites with an independently supplied graph. |
+| [0083](docs/decisions/0083-committed-callers.md) | Bind Rust caller wiring inspections to exact Git module comparisons. |

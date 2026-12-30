@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#multiple-call-dependency-discovery)
 
+[Decision 0083](0083-committed-callers.md) checks both committed Rust callers during module discovery.
+
 ## Context and decision
 
 [Graph discovery](0032-discovery.md) requires explicit typed edges. A reviewer can accidentally describe a different caller. Checking unordered edges cannot detect an argument swap. A single call name cannot distinguish repeated uses of one helper. Full crate resolution would require a compiler frontend and trusted build configuration.

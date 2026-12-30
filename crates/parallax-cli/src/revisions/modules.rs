@@ -9,7 +9,7 @@ use parallax_engine::composition::graph::{
 };
 use serde_json::{json, Value};
 
-use super::{identity, Failure, Git};
+use super::{ci, identity, Failure, Git};
 
 #[derive(Args)]
 pub(crate) struct DiscoverRevisions {
@@ -19,7 +19,7 @@ pub(crate) struct DiscoverRevisions {
     /// Trusted commit supplying wiring, requirements and original modules.
     #[arg(long)]
     base: String,
-    /// Commit supplying only the new module files.
+    /// Commit supplying the new module files and optional caller source.
     #[arg(long)]
     candidate: String,
     /// Repository-relative path to the protected base wiring.
@@ -31,6 +31,12 @@ pub(crate) struct DiscoverRevisions {
     /// Complete replacement path list after renames. Defaults to the original paths.
     #[arg(long = "candidate-module")]
     candidate_modules: Vec<String>,
+    /// Compare a straight-line Rust caller at both commits against the base wiring. JSON v2.
+    #[arg(long)]
+    caller: Option<String>,
+    /// New caller path after a rename. Defaults to --caller.
+    #[arg(long, requires = "caller")]
+    candidate_caller: Option<String>,
     /// Wall clock limit per solver query in milliseconds.
     #[arg(long, default_value_t = 5000)]
     timeout_ms: u64,
@@ -63,6 +69,32 @@ async fn load(
     Ok(Assembly { modules, graph })
 }
 
+// Preserve both inspections when one file is missing. A successful model
+// check cannot stand in for an unavailable or mismatched source selection.
+async fn inspect(git: &Git<'_>, commit: &str, path: &str, graph: &[u8]) -> (u8, Value) {
+    match git.blob(commit, path).await {
+        Ok(blob) => {
+            let inspection = parallax_rust::calls::inspect_calls(graph, &blob.bytes);
+            let code = if inspection["matches"] == true { 0 } else { 2 };
+            (
+                code,
+                json!({"exit_code":code,"source":identity(commit,path,&blob),"inspection":inspection,"diagnostic":null}),
+            )
+        }
+        Err(error) => {
+            let (code, reason) = match error {
+                Failure::Input(reason) => (2, reason),
+                Failure::Tool(reason) => (3, reason),
+            };
+            (
+                code,
+                json!({"exit_code":code,"source":null,"inspection":null,"diagnostic":reason,
+                "requested":{"commit":commit,"path":path}}),
+            )
+        }
+    }
+}
+
 impl DiscoverRevisions {
     fn paths(&self) -> &[String] {
         if self.candidate_modules.is_empty() {
@@ -89,8 +121,8 @@ impl DiscoverRevisions {
                 .await
                 .map_err(|e| e.at("candidate"))?
         };
-        // INVARIANT: the proposed commit cannot supply the caller, its policy,
-        // or the expected contract digests for either side of the comparison.
+        // INVARIANT: the proposed commit cannot supply the modeled caller,
+        // requirements or contract pins. Its Rust source is inspection data only.
         let wiring = git
             .blob(&base, &self.wiring)
             .await
@@ -104,16 +136,23 @@ impl DiscoverRevisions {
         let discovery = discover(&before.graph, &after.graph, None, self.timeout_ms)
             .await
             .map_err(Failure::Input)?;
-        Ok((
-            discovery.exit_code,
-            json!({
-                "wiring": identity(&base, &self.wiring, &wiring),
-                "base_modules": before.modules,
-                "candidate_modules": after.modules,
-                "discovery": discovery,
-                "diagnostic": null,
-            }),
-        ))
+        let mut exit = discovery.exit_code;
+        let mut result = json!({
+            "wiring":identity(&base,&self.wiring,&wiring),
+            "base_modules":before.modules,"candidate_modules":after.modules,
+            "discovery":discovery,"diagnostic":null,
+        });
+        if let Some(path) = &self.caller {
+            let new_path = self.candidate_caller.as_deref().unwrap_or(path);
+            let (old_code, old) = inspect(&git, &base, path, &before.graph).await;
+            let (new_code, new) = inspect(&git, &candidate, new_path, &after.graph).await;
+            // These diagnostics have only 0, 2 and 3. Tool failures take priority
+            // over missing or divergent source, even when one graph fails.
+            exit = exit.max(old_code).max(new_code);
+            result["base_caller"] = old;
+            result["candidate_caller"] = new;
+        }
+        Ok((exit, result))
     }
 
     pub(crate) async fn run(self) -> anyhow::Result<u8> {
@@ -135,13 +174,28 @@ impl DiscoverRevisions {
                 )
             }
         };
-        report["version"] = 1.into();
+        if let Some(path) = &self.caller {
+            report["version"] = 2.into();
+            if report["discovery"].is_null() {
+                report["requested"]["caller"] = json!(path);
+                report["requested"]["candidate_caller"] =
+                    json!(self.candidate_caller.as_ref().unwrap_or(path));
+                report["base_caller"] = Value::Null;
+                report["candidate_caller"] = Value::Null;
+            }
+        } else {
+            report["version"] = 1.into();
+        }
         report["target"] = "git_dependency_discovery".into();
         report["release_authority"] = false.into();
         report["timeout_ms"] = self.timeout_ms.into();
         report["exit_code"] = exit.into();
-        report["full_check_required"] = (exit != 0).into();
-        println!("{}", serde_json::to_string_pretty(&report)?);
+        report["full_check_required"] = (exit != 0 || self.caller.is_some()).into();
+        if self.caller.is_some() {
+            println!("{}", ci::encode(&report)?);
+        } else {
+            println!("{}", serde_json::to_string_pretty(&report)?);
+        }
         Ok(exit)
     }
 }

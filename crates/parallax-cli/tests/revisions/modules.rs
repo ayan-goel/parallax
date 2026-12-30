@@ -181,3 +181,87 @@ fn missing_modules_bad_paths_limits_and_execution_failures_stay_distinct() {
     assert_eq!(stopped["discovery"]["after"]["decision"], "incomplete");
     assert_eq!(stopped["full_check_required"], true);
 }
+
+fn caller() -> String {
+    include_str!("../../../../examples/graph/caller.rs")
+        .replace("let capped", "let other_cap = CAP(gross);\n    let capped")
+}
+
+#[test]
+fn inspect_renamed_callers_at_immutable_commits_and_preserve_verified_graph_results() {
+    let (dir, _) = setup();
+    let d = dir.path();
+    fs::write(d.join("caller.rs"), caller()).unwrap();
+    let base = commit(d);
+    git(d, &["mv", "caller.rs", "renamed caller.rs"]);
+    let renamed = commit(d);
+    let check = || {
+        let mut cmd = command(d, &base);
+        cmd.args([
+            "--caller",
+            "caller.rs",
+            "--candidate-caller",
+            "renamed caller.rs",
+        ]);
+        cmd
+    };
+    let good = run(&mut check(), 0);
+    assert_eq!(good["version"], 2);
+    assert_eq!(good["release_authority"], false);
+    assert_eq!(good["full_check_required"], true);
+    assert_eq!(good["base_caller"]["source"]["commit"], base);
+    assert_eq!(good["candidate_caller"]["source"]["commit"], renamed);
+    for (side, graph) in [("base_caller", "before"), ("candidate_caller", "after")] {
+        assert_eq!(good[side]["inspection"]["matches"], true);
+        assert_eq!(
+            good[side]["source"]["sha256"],
+            good[side]["inspection"]["source_sha256"]
+        );
+        assert_eq!(
+            good[side]["inspection"]["graph_sha256"],
+            good["discovery"][graph]["graph_sha256"]
+        );
+    }
+    let edited = caller().replace("SUM(merchant, reserve)", "SUM(reserve, merchant)");
+    fs::write(d.join("renamed caller.rs"), edited).unwrap();
+    fs::write(d.join("wiring.json"), "ignored candidate wiring").unwrap();
+    let change = commit(d);
+    fs::write(d.join("renamed caller.rs"), caller()).unwrap();
+    fs::write(d.join("caller.rs"), caller()).unwrap();
+    let status = git(d, &["status", "--porcelain"]);
+    let changed = run(&mut check(), 2);
+    assert_eq!(changed["candidate_caller"]["source"]["commit"], change);
+    assert_eq!(
+        changed["candidate_caller"]["inspection"]["differences"][0]["kind"],
+        "arguments"
+    );
+    assert_eq!(changed["discovery"]["after"]["decision"], "pass");
+    assert_eq!(changed["discovery"]["affected"], json!([]));
+    let missing = run(command(d, &base).args(["--caller", "caller.rs"]), 2);
+    assert_eq!(missing["base_caller"]["inspection"]["matches"], true);
+    assert!(missing["candidate_caller"]["inspection"].is_null());
+    assert_eq!(missing["candidate_caller"]["exit_code"], 2);
+    assert_eq!(git(d, &["status", "--porcelain"]), status);
+}
+
+#[test]
+fn malformed_base_caller_or_bad_options_cannot_silently_disable_inspection() {
+    let (dir, base) = setup();
+    let d = dir.path();
+    let conflict = command(d, &base)
+        .args(["--candidate-caller", "x"])
+        .env("PATH", "")
+        .output()
+        .unwrap();
+    assert_eq!(conflict.status.code(), Some(2));
+    assert!(conflict.stdout.is_empty());
+    fs::write(d.join("caller.rs"), caller()).unwrap();
+    commit(d);
+    let result = run(command(d, &base).args(["--caller", "caller.rs"]), 2);
+    assert_eq!(result["candidate_caller"]["inspection"]["matches"], true);
+    assert_eq!(result["base_caller"]["exit_code"], 2);
+    assert_eq!(result["discovery"]["before"]["decision"], "pass");
+    let plain = run(&mut command(d, &base), 0);
+    assert_eq!(plain["version"], 1);
+    assert!(plain.get("base_caller").is_none());
+}

@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#multiple-call-dependency-discovery)
 
+[Decision 0083](0083-committed-callers.md) checks both committed Rust callers during module discovery.
+
 ## Context and decision
 
 [Assembly](0045-graph-assembly.md) expands named modules without keeping file identities. Comparing working copies loses the connection between evidence and commits. Reading the proposed caller could allow the change under review to weaken its own requirements or replace a contract.

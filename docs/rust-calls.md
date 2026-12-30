@@ -34,3 +34,28 @@ The v1 `rust_call_inspection` diagnostic binds both exact byte streams. `calls` 
 - Exit 3 covers file errors, including a file beyond the CLI's 1 MiB read limit.
 
 The comparison treats helper names as explicit references to model contracts. The graph supplies their signatures. A function with the same spelling could have different behavior in a real crate. No conclusion about implementation correctness, side effects, source coverage, alias resolution or release approval follows. Run `graph` separately on the complete reviewed model. [Decision 0082](decisions/0082-rust-call-wiring.md) describes the boundary.
+
+## Check both callers from Git
+
+Add `--caller PATH` to [module discovery](assembly.md#compare-committed-modules) to check both committed caller sources against their respective assembled graphs. Use `--candidate-caller PATH` for an explicit rename. Continue to supply the authoritative base wiring and module paths separately. The candidate source cannot supply model policy.
+
+Run from the repository root in Bash with the release binary, Git, Z3 and jq on PATH. Use the same commit twice for this unchanged example. Use two fixed commit IDs to check a change.
+
+```bash
+set -eu
+work=$(mktemp -d)
+commit=$(git rev-parse HEAD)
+d=examples/assembly
+parallax discover-revisions --base "$commit" --candidate "$commit" \
+  --wiring "$d/wiring.json" --module "$d/cap.json" --module "$d/merchant.json" \
+  --module "$d/reserve.json" --module "$d/sum.json" \
+  --caller examples/graph/caller.rs > "$work/committed.json"
+jq -e '.version == 2 and .base_caller.inspection.matches and
+  .candidate_caller.inspection.matches and
+  .candidate_caller.inspection.graph_sha256 == .discovery.after.graph_sha256 and
+  .discovery.after.decision == "pass" and .release_authority == false' "$work/committed.json"
+```
+
+In `git_dependency_discovery` v2, inspect `base_caller` and `candidate_caller`. Each source entry includes the selected commit, path, blob and digest plus a local wiring inspection. Missing or unsupported source and changed arguments produce exit 2. A tool error takes priority with exit 3. A missing module prevents assembly and leaves the two inspections null. Once both graphs have been checked, a missing caller cannot erase those reports. The other side remains visible.
+
+A graph can pass under protected wiring even when the candidate Rust code uses different arguments. Check the outer exit, both inspections and both model decisions. As with v1, a complete diagnostic may show a failing model. The v2 outer `full_check_required` flag always stays true. No helper bodies or Rust name resolution have been verified. Omitting the caller options preserves v1. See [decision 0083](decisions/0083-committed-callers.md).
