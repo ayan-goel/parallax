@@ -18,7 +18,7 @@ use crate::{
     solver::{self, Answer},
 };
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct Report {
     pub decision: Decision,
     pub exit_code: u8,
@@ -39,7 +39,7 @@ pub struct Report {
     pub cache: Option<CacheSummary>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct Finding {
     #[serde(flatten)]
     pub requirement: Requirement,
@@ -51,7 +51,7 @@ pub struct Finding {
     pub cache: Option<CacheRecord>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct Query {
     pub purpose: &'static str,
     pub elapsed_ms: u128,

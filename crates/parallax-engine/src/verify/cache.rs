@@ -23,7 +23,7 @@ pub struct CacheOptions<'a> {
     pub fresh: bool,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct CacheSummary {
     pub forced_fresh: bool,
     pub fresh: usize,
@@ -53,7 +53,7 @@ impl CacheSummary {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct CacheRecord {
     pub key: String,
     pub reused: bool,

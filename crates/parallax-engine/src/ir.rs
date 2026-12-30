@@ -20,7 +20,7 @@ impl Type {
     }
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Field {
     pub name: String,
@@ -54,7 +54,7 @@ pub struct Specification {
     pub requirements: Vec<Requirement>,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Requirement {
     pub id: String,
@@ -73,7 +73,7 @@ fn always() -> Expr {
 
 /// Literal factors and divisors keep arithmetic quantifier-free and linear.
 /// A widening cast is explicit so overflow before a cast remains observable.
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Expr {
     Ref(String),

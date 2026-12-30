@@ -42,6 +42,9 @@ pub(super) struct ReplayEvidence {
     /// Typed call graph used with graph.
     #[arg(long)]
     graph: Option<PathBuf>,
+    /// Expect graph report v2, validate sharing and rerun each site independently.
+    #[arg(long, requires = "graph", conflicts_with_all = ["model", "base", "contract"])]
+    share_callees: bool,
     /// Expect refinement of an abstract violation.
     #[arg(long, requires = "composition", conflicts_with_all = ["model", "base"])]
     refine: bool,
@@ -88,13 +91,12 @@ impl ReplayEvidence {
         }
         if let Some(path) = &self.graph {
             let graph = read(path, MAX_BYTES).await?;
-            let result = parallax_engine::composition::graph::evidence::audit(
-                &report,
-                &graph,
-                self.timeout_ms,
-                self.refine,
-            )
-            .await;
+            use parallax_engine::composition::graph::evidence;
+            let result = if self.share_callees {
+                evidence::audit_shared(&report, &graph, self.timeout_ms, self.refine).await
+            } else {
+                evidence::audit(&report, &graph, self.timeout_ms, self.refine).await
+            };
             self.print_composition(
                 &result,
                 result.exit_code,

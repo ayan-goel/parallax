@@ -58,7 +58,27 @@ def workload(original, size, case):
     return json.dumps(graph, sort_keys=True, separators=(",", ":")).encode(), expected
 
 
-def inspect(report, row, timeout, fresh):
+def expected_origins(size):
+    """In the expanded chain stage0 is the first CAP in dependency order."""
+    if size == 4:
+        return {}
+    return {"capped": "stage0", **{f"stage{i}": "stage0" for i in range(1, size - 4)}}
+
+
+def check_origins(report, size):
+    expected = expected_origins(size)
+    if report["version"] != 2 or report.get("callee_origins") != expected:
+        return ["unexpected implementation origins"]
+    proofs = {call["name"]: call["callee"] for call in report["calls"]}
+    issues = []
+    for site, origin in expected.items():
+        if (origin not in proofs or proofs[origin]["decision"] != "pass"
+                or proofs.get(site) != proofs[origin]):
+            issues.append(f"missing or different shared proof at {site}")
+    return issues
+
+
+def inspect(report, row, timeout, fresh, shared=False):
     def record(prefix, stage, finding):
         key = f"{prefix}/{finding['id']}"
         if key in row["seen"] or key not in row["outcomes"]:
@@ -83,6 +103,10 @@ def inspect(report, row, timeout, fresh):
                 issues.append(f"caller query accounting at {key}")
         elif "cache" in finding:
             issues.append(f"cached prerequisite at {key}")
+        # A copied result retains the source queries and elapsed times. Count
+        # the proof once but keep every site in the per-claim coverage checks.
+        if stage == "callee" and shared and prefix.partition("/")[0] in row["origins"]:
+            return
         row["queries"][stage] += len(queries)
         row["query_ms"][stage] += sum(q["elapsed_ms"] for q in queries)
 
@@ -97,7 +121,7 @@ def inspect(report, row, timeout, fresh):
 
     issues = row["issues"]
     row["decision"] = report["decision"]
-    if (report["version"] != 1 or report["target"] != "call_graph"
+    if (report["version"] != (2 if shared else 1) or report["target"] != "call_graph"
             or report["graph_sha256"] != row["graph_sha256"]
             or report["exit_code"] != row["exit"] or report["concrete_caller"] is not None):
         issues.append("report identity or exit")
@@ -117,18 +141,23 @@ def inspect(report, row, timeout, fresh):
         record("caller", "blocked", finding)
 
 
-def run(path, sha, size, case, expected, timeout, fresh):
+def run(path, sha, size, case, expected, timeout, fresh, shared=False):
     args = [str(CLI), "graph", "--graph", str(path), "--format", "json",
             "--cache-dir", str(path.parent / "store"), "--timeout-ms", str(timeout)]
     if fresh:
         args.append("--fresh")
+    if shared:
+        args.append("--share-callees")
     report, row = launch(args)
     row.update(issues=[], seen=set(), outcomes=dict.fromkeys(expected, "not_run"),
                reasons={}, queries=dict.fromkeys(STAGES, 0), query_ms=dict.fromkeys(STAGES, 0),
                hits=[], proof_keys={}, decision=None, ancestor_visits=0, versions=set(),
                graph_sha256=sha, contracts_sha256=None)
     try:
-        inspect(report, row, timeout, fresh)
+        if shared:
+            row["origins"] = report["callee_origins"]
+            row["issues"].extend(check_origins(report, size))
+        inspect(report, row, timeout, fresh, shared)
     except (TypeError, KeyError, ValueError, AttributeError):
         row["issues"].append("unreadable or malformed report")
     row["missing"] = sorted(set(expected) - row.pop("seen"))
@@ -143,7 +172,7 @@ def run(path, sha, size, case, expected, timeout, fresh):
         "dependencies": row["ancestor_visits"] == 5 + 4 * k + k * (k - 1) // 2,
         "versions": len(row["versions"]) == 1 and all(row["versions"][0]),
         "reuse": row["hits"] == row["eligible"] and len(row["proof_keys"]) == (0 if broken else 2),
-        "queries": row["queries"] == {"callee": 2 * size, "precondition": 2 * size,
+        "queries": row["queries"] == {"callee": 8 if shared else 2 * size, "precondition": 2 * size,
                                      "caller": 0 if broken or eligible else 4},
     }
     row["issues"].extend(name for name, passed in checks.items() if not passed)

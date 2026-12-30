@@ -1,4 +1,6 @@
 //! Reconstruct every site before trusting any caller conclusion in a saved DAG.
+use std::collections::BTreeMap;
+
 use serde::Serialize;
 use serde_json::{json, Value};
 
@@ -28,6 +30,21 @@ pub struct Audit {
 /// Audit a call_graph v1 report using a caller-supplied graph and settings.
 /// Neither proof stores nor saved queries are used as sources of solver input.
 pub async fn audit(report: &[u8], graph: &[u8], timeout_ms: u64, refine: bool) -> Audit {
+    run_audit(report, graph, timeout_ms, refine, false).await
+}
+
+/// Replay every v2 implementation independently, including copies of earlier proofs.
+pub async fn audit_shared(report: &[u8], graph: &[u8], timeout_ms: u64, refine: bool) -> Audit {
+    run_audit(report, graph, timeout_ms, refine, true).await
+}
+
+async fn run_audit(
+    report: &[u8],
+    graph: &[u8],
+    timeout_ms: u64,
+    refine: bool,
+    share: bool,
+) -> Audit {
     let mut result = Audit {
         version: 1,
         target: "graph_evidence_replay",
@@ -41,7 +58,7 @@ pub async fn audit(report: &[u8], graph: &[u8], timeout_ms: u64, refine: bool) -
         stages: Vec::new(),
         diagnostic: None,
     };
-    match result.run(report, graph).await {
+    match result.run(report, graph, share).await {
         Ok(()) => result.exit_code = 0,
         Err(reason) => result.diagnostic = Some(reason),
     }
@@ -66,10 +83,11 @@ impl Audit {
         result
     }
 
-    async fn run(&mut self, report: &[u8], bytes: &[u8]) -> Result<(), String> {
+    async fn run(&mut self, report: &[u8], bytes: &[u8], share: bool) -> Result<(), String> {
         let mut saved = parse_document(report)?;
+        let version = if share { 2 } else { 1 };
         if saved["target"] != "call_graph"
-            || saved["version"] != 1
+            || saved["version"] != version
             || saved["graph_sha256"] != self.graph_sha256
         {
             return Err("graph identity, target or version mismatch".into());
@@ -81,6 +99,15 @@ impl Audit {
             Value::Array(calls) if calls.len() == graph.calls.len() => calls,
             _ => return Err("call count mismatch".into()),
         };
+        if share {
+            check_origins(
+                &graph,
+                &calls,
+                saved
+                    .as_object_mut()
+                    .and_then(|s| s.remove("callee_origins")),
+            )?;
+        }
         let mut decision = Decision::Pass;
         let mut assumptions = Vec::new();
         for (record, call) in calls.iter_mut().zip(&graph.calls) {
@@ -134,7 +161,7 @@ impl Audit {
         // Every checked nested object was removed. Unchecked stages must be
         // explicitly null and the complete blocked list must survive unchanged.
         let expected = json!({
-            "version":1,"target":"call_graph","graph_sha256":self.graph_sha256,
+            "version":version,"target":"call_graph","graph_sha256":self.graph_sha256,
             "contracts_sha256":contracts,"decision":decision,"exit_code":decision.exit_code(),
             "calls":null,"abstract_caller":null,"concrete_caller":null,"blocked":blocked,
         });
@@ -143,4 +170,27 @@ impl Audit {
         }
         Ok(())
     }
+}
+
+// Check consistency only. The regular stage audits below must still establish
+// each saved decision and re-solve every obligation from the original graph.
+fn check_origins(graph: &Graph, records: &[Value], saved: Option<Value>) -> Result<(), String> {
+    let mut expected = BTreeMap::new();
+    let mut first = BTreeMap::new();
+    for (call, record) in graph.calls.iter().zip(records) {
+        let key = (call.contract.spec()?, encode(&call.implementation)?);
+        let evidence = &record["callee"];
+        if let Some(&(origin, proof)) = first.get(&key) {
+            if evidence != proof {
+                return Err(format!("shared proof differs at {}", call.name));
+            }
+            expected.insert(&call.name, origin);
+        } else if evidence["decision"] == "pass" {
+            first.insert(key, (&call.name, evidence));
+        }
+    }
+    if saved != Some(json!(expected)) {
+        return Err("incorrect callee origins".into());
+    }
+    Ok(())
 }

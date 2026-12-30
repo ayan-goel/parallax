@@ -5,6 +5,8 @@ pub mod evidence;
 mod input;
 mod lower;
 
+use std::collections::BTreeMap;
+
 use serde::Serialize;
 
 use self::input::Graph;
@@ -34,6 +36,9 @@ pub struct GraphReport {
     pub decision: Decision,
     pub exit_code: u8,
     pub calls: Vec<CallReport>,
+    /// V2 only. Map a site with copied implementation evidence to the site that ran it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub callee_origins: Option<BTreeMap<String, String>>,
     pub abstract_caller: Option<Report>,
     pub concrete_caller: Option<Report>,
     pub blocked: Vec<BlockedClaim>,
@@ -63,13 +68,58 @@ pub async fn check(
     options: Option<CacheOptions<'_>>,
     refine: bool,
 ) -> Result<GraphReport, String> {
+    run(bytes, timeout_ms, options, refine, false).await
+}
+
+/// Check each site independently, sharing only successful, byte-identical
+/// implementation proofs within this invocation. Emits graph report v2.
+pub async fn check_shared(
+    bytes: &[u8],
+    timeout_ms: u64,
+    options: Option<CacheOptions<'_>>,
+    refine: bool,
+) -> Result<GraphReport, String> {
+    if options.is_some_and(|opts| opts.fresh) {
+        return Err("forced fresh verification cannot share implementation proofs".into());
+    }
+    run(bytes, timeout_ms, options, refine, true).await
+}
+
+async fn run(
+    bytes: &[u8],
+    timeout_ms: u64,
+    options: Option<CacheOptions<'_>>,
+    refine: bool,
+    share: bool,
+) -> Result<GraphReport, String> {
     let graph = Graph::parse(bytes)?;
-    let mut calls = Vec::new();
+    let mut callee_origins = share.then(BTreeMap::new);
+    let mut proven = BTreeMap::new();
+    let mut calls: Vec<CallReport> = Vec::new();
     let mut decision = Decision::Pass;
     for call in &graph.calls {
         let dependencies = graph.dependencies(call);
         let implementation = encode(&call.implementation)?;
-        let callee = verify(&call.contract.spec()?, &implementation, timeout_ms).await?;
+        let implementation_sha256 = digest(&implementation);
+        let contract = call.contract.spec()?;
+        // The universal implementation obligation has no actual arguments.
+        // Never reuse the concrete site proof, which depends on its ancestors.
+        let callee = if let Some(origins) = &mut callee_origins {
+            let key = (contract, implementation);
+            if let Some(&index) = proven.get(&key) {
+                let source: &CallReport = &calls[index];
+                origins.insert(call.name.clone(), source.name.clone());
+                source.callee.clone()
+            } else {
+                let result = verify(&key.0, &key.1, timeout_ms).await?;
+                if result.decision == Decision::Pass {
+                    proven.insert(key, calls.len());
+                }
+                result
+            }
+        } else {
+            verify(&contract, &implementation, timeout_ms).await?
+        };
         let (spec, model) = lower::site(&graph, call, &dependencies)?;
         let precondition = verify(&spec, &model, timeout_ms).await?;
         decision = merge(decision, merge(callee.decision, precondition.decision));
@@ -78,7 +128,7 @@ pub async fn check(
             arguments: call.arguments.clone(),
             dependencies,
             contract_sha256: digest(&encode(&call.contract)?),
-            implementation_sha256: digest(&implementation),
+            implementation_sha256,
             callee,
             precondition,
         });
@@ -115,7 +165,8 @@ pub async fn check(
         blocked = blocked_claims(graph);
     }
     Ok(GraphReport {
-        version: 1,
+        version: if share { 2 } else { 1 },
+        callee_origins,
         target: "call_graph",
         graph_sha256: digest(bytes),
         contracts_sha256,

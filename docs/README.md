@@ -98,5 +98,6 @@
 | [0062 · Draft revision](decisions/0062-draft-revision.md) | Preserve prior IDs, scope and typed observations before critique |
 | [0063 · Committed modules](decisions/0063-git-modules.md) | Verify implementation changes under a fixed caller across local Git revisions |
 | [0064 · Two in-flight keys](decisions/0064-inflight.md) | Distinguish equal refunds by key through delivery, crash and completion |
+| [0065 · Implementation sharing](decisions/0065-shared-callees.md) | Share passing proofs within one graph and replay each independently |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

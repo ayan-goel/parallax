@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-29** · [Specification](../../SPEC.md#4b--multiple-unconditional-calls)
 
+[Decision 0065](0065-shared-callees.md) adds a separate opt-in mode for identical implementation proofs within one graph.
+
 [One modeled call](0016-composition.md) cannot express two helpers sharing an upstream result. Add a separate `graph` command to preserve existing files and CLI behavior. Use a single v1 document containing a caller and 1–16 unconditional call sites. The [payment example](../../examples/graph/README.md) gives the complete syntax. The existing 1 MiB file limit and individual model limits apply. No extra service or dependency is needed.
 
 ## Boundaries

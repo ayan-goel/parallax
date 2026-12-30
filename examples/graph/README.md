@@ -39,7 +39,7 @@ The tests keep synthetic changes in memory. For each comparison, verify the grap
 
 The [chain test](../../crates/parallax-engine/tests/graph_chain.rs) feeds four repeated cap calls into the split. A different caller applies the cap once and splits locally. The [rewrite test](../../crates/parallax-engine/tests/graph_cache.rs) checks implementation and wiring changes. The [refinement test](../../crates/parallax-engine/tests/graph_refinement.rs) verifies that a contract admitting underpayment permits reuse of PAY-02 while PAY-01 needs fresh refinement. A zero-returning implementation fails the exact allocation check.
 
-The caller uses one joint assumption, so changing any included contract invalidates all proofs under that assumption. There is no claim of minimal invalidation or of lower end-to-end cost. Implementation and site checks always run afresh.
+The caller uses one joint assumption, so changing any included contract invalidates all proofs under that assumption. There is no claim of minimal invalidation or of lower end-to-end cost. By default each implementation and site check runs afresh. For repeated calls to one implementation, [`--share-callees`](../../docs/graph-replay.md#replay-a-graph-with-repeated-implementations) permits a passing implementation proof to cover the same contract and body elsewhere in this run. Every site still needs a fresh precondition check. The original four-site diamond has four different helpers, so there is no implementation proof to share.
 
 ## Discover affected calls
 

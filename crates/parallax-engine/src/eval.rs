@@ -50,7 +50,7 @@ impl Value {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct Evaluation {
     pub inputs: BTreeMap<String, String>,
     /// Decimal strings round-trip u128 values through JSON clients. Null means arithmetic failed.
@@ -58,7 +58,7 @@ pub struct Evaluation {
     pub checks: BTreeMap<String, Observation>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct Observation {
     pub when: Option<bool>,
     pub assertion: Option<bool>,

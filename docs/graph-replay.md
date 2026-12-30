@@ -22,3 +22,22 @@ Run from the repository root with a release build and Z3 on PATH. Expect nine st
 ## Diagnostic output
 
 Use `--format json` for `graph_evidence_replay` v1. The result identifies both input files by digest, the expected settings, original decision and each attempted [model audit](model-format.md#replay-a-saved-verification). Nested model digests identify the reserialized reports. Stage names are derived from the validated graph, such as `capped.precondition`. A missing or malformed stage stops replay. Earlier stage results remain visible and the audit cannot succeed. Exit 2 covers invalid and inconclusive evidence. Exit 3 covers execution failures or contradictions. Replay grants no release authority and cannot authenticate who supplied an input.
+
+## Replay a graph with repeated implementations
+
+Use Bash, jq and the same local build. Add a second call to the cap after summing the allocations. Its concrete arguments come from the whole diamond. Its implementation is unchanged.
+
+```bash
+set -eu
+work=$(mktemp -d)
+jq '.calls += [(.calls[] | select(.name == "capped") |
+     .name = "rechecked" | .arguments = ["combined"])]' \
+  examples/graph/payment.json > "$work/repeat.json"
+parallax graph --graph "$work/repeat.json" --share-callees --format json > "$work/graph.json"
+jq -e '.version == 2 and .callee_origins == {"rechecked":"capped"}' "$work/graph.json"
+parallax replay-evidence --graph "$work/repeat.json" --share-callees \
+  --report "$work/graph.json" --format json > "$work/replay.json"
+jq -e '.exit_code == 0 and (.stages | length) == 11' "$work/replay.json"
+```
+
+The verifier shares only the passing CAP implementation proof. It still checks all five preconditions. The original check uses 22 queries. The audit reruns all 24 queries and checks that the evidence at `rechecked` matches `capped`. Both commands require the flag for v2. Omit it for v1. See [decision 0065](decisions/0065-shared-callees.md).

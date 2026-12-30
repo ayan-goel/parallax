@@ -41,3 +41,33 @@ A valid default sweep has 15 pairs, 30 invocations, 620 claim observations, 12 e
 - `summary` counts disagreeing pairs, unexpected invocations, missing IDs, outcomes, hits and queries. Exit 0 requires complete agreement and all expected behavior, including blocked calls. Exit 2 indicates unmet expectations such as matching unknowns. Exit 3 covers pair disagreements, unexpected process exits or a changed executable. An interrupted or malformed run without a successful summary is unusable.
 
 Both modes share the same implementation and solver. This diagnostic does not authorize skipping any prerequisite, changing release policy or accepting a deployment. See [decision 0040](decisions/0040-graph-benchmark.md).
+
+## Within-run implementation sharing
+
+This separate experiment uses the same sizes and five edits. Each comparison runs ordinary v1 with the caller cache, v2 with [implementation sharing](decisions/0065-shared-callees.md) and the caller cache, and forced fresh v1. Use Linux with the same development prerequisites. Keep the machine free of unrelated builds during timing.
+
+```bash
+cargo build --locked --release --workspace
+python3 -B -m unittest discover -s tools -p test_graph_sharing.py
+python3 -B tools/graph_sharing.py --repetitions 4 > target/graph-sharing.jsonl
+```
+
+Each mode uses a separate new store per size and repetition. Ordinary and shared trade the first position on alternating repetitions. The forced run always follows them. Compare the ordinary and shared wall times to isolate the effect of sharing. The forced run establishes the reference results. Vary one size with `--sites 8`. A stress run with `--timeout-ms 1` must fail validation even if all modes agree on unknown outcomes.
+
+The program checks the v2 origin map against the generated CAP chain, down to the name of its first site. Every copied implementation must equal that site's passing evidence. Count its original solver calls only once. Preserve all individual outcomes in each of the three reports, including failures and blocked caller claims. Compare all outcomes, decision, proof keys, graph and contract digests, versions and query counts against the reference or expected workload. The benchmark trusts the local executable. A separate Unix integration test counts actual Z3 subprocess launches on a five-site graph.
+
+The default sweep has 60 comparisons and 180 invocations. Expect 560 concrete sites per mode, each requiring two precondition queries. With four distinct helper implementations per graph, the shared run should use 480 implementation queries against 1,120 without sharing. Caller cache hits are independent of this change. Each timing row groups all five edits within one size and mode. It reports median, nearest-rank p95 and the largest Linux wait4 RSS observation. At four repetitions each row contains 20 samples. The mixed workload, synthetic repeated cap and shared host limit generalization. Keep the original v1 benchmark and its denominators separate.
+
+### Cloud comparison on 2026-12-30
+
+The default four repetitions ran on shared Linux x86-64 with a Xeon Platinum 8559C, four CPUs in the affinity mask, Rust 1.88.0, Python 3.12.3, Z3 4.15.4 and 5,000 ms per query. Release binary SHA-256 was `9f04dcd5937afc5d15e2178663f7ca1b63937059c35c10518c2d86290b6c0e6a`. The workload was deterministic and the host load uncontrolled. Each cell gives median / p95 wall time in milliseconds, across 20 runs.
+
+| Sites | Ordinary | Shared | Forced fresh |
+| --- | ---: | ---: | ---: |
+| 4 | 335 / 414 | 331 / 445 | 384 / 705 |
+| 8 | 613 / 682 | 468 / 533 | 680 / 717 |
+| 16 | 1,307 / 2,586 | 849 / 1,305 | 1,405 / 2,992 |
+
+All 60 comparisons agreed with no missing claims or unexpected outcomes. Implementation queries dropped from 1,120 to 480. All modes ran 1,120 precondition queries. Ordinary and shared each ran 96 caller queries, while forced fresh ran 192. The maximum reported RSS was 39,168 KiB in every row, which cannot resolve small memory differences.
+
+Sharing reduced median wall time by 24% on the eight-site workload and 35% on the sixteen-site workload. The four-site control had no repeated implementations and showed a higher p95 with sharing. There is no reason to enable this option for graphs without repeated helpers. A separate eight-site, one-repetition run at 1 ms returned incomplete as intended in all 15 invocations. Those cases are outside the table.

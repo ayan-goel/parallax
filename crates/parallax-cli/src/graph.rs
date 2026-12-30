@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use anyhow::Result;
 use clap::Args;
 use parallax_engine::{
-    composition::graph::{check, GraphReport},
+    composition::graph::{check, check_shared, GraphReport},
     policy::Decision,
     verify::CacheOptions,
 };
@@ -21,6 +21,9 @@ pub(super) struct Graph {
     /// Force fresh verification even if the cache has a matching proof.
     #[arg(long, requires = "cache_dir")]
     fresh: bool,
+    /// Share identical passing implementation proofs within this run. Keep site checks fresh. Report v2.
+    #[arg(long, conflicts_with = "fresh")]
+    share_callees: bool,
     /// Check an abstract violation against the inlined implementations.
     #[arg(long)]
     refine: bool,
@@ -38,7 +41,12 @@ impl Graph {
             dir,
             fresh: self.fresh,
         });
-        let report = match check(&bytes, self.timeout_ms, options, self.refine).await {
+        let result = if self.share_callees {
+            check_shared(&bytes, self.timeout_ms, options, self.refine).await
+        } else {
+            check(&bytes, self.timeout_ms, options, self.refine).await
+        };
+        let report = match result {
             Ok(report) => report,
             Err(error) => {
                 eprintln!("parallax: {error}");
@@ -64,6 +72,13 @@ fn summary(report: &GraphReport) -> Result<()> {
         println!("Call {}", call.name);
         if !call.dependencies.is_empty() {
             println!("  Depends on {}", call.dependencies.join(", "));
+        }
+        if let Some(origin) = report
+            .callee_origins
+            .as_ref()
+            .and_then(|m| m.get(&call.name))
+        {
+            println!("  Implementation proof from {origin}");
         }
         stage("Callee", &call.callee)?;
         stage("Call site", &call.precondition)?;
