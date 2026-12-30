@@ -70,15 +70,7 @@ impl Failure {
 impl Revisions {
     async fn resolve(&self) -> Result<Inputs, Failure> {
         let git = Git(&self.repo);
-        git.root().await?;
-        let base = git.commit(&self.base).await.map_err(|e| e.at("base"))?;
-        let candidate = if self.candidate == self.base {
-            base.clone()
-        } else {
-            git.commit(&self.candidate)
-                .await
-                .map_err(|e| e.at("candidate"))?
-        };
+        let (base, candidate) = git.pair(&self.base, &self.candidate).await?;
         let path = self.candidate_path.as_ref().unwrap_or(&self.path);
         // From here on, use only resolved commit IDs. Never consult a policy
         // supplied by the candidate or the current working tree.

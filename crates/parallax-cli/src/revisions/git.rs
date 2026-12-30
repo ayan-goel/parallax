@@ -111,6 +111,21 @@ impl Git<'_> {
         Ok(())
     }
 
+    /// Resolve both selectors before reading bodies. Identical refs must
+    /// describe one snapshot even if another process advances the branch.
+    pub async fn pair(&self, base: &str, candidate: &str) -> Result<(String, String)> {
+        self.root().await?;
+        let first = self.commit(base).await.map_err(|e| e.at("base"))?;
+        let second = if base == candidate {
+            first.clone()
+        } else {
+            self.commit(candidate)
+                .await
+                .map_err(|e| e.at("candidate"))?
+        };
+        Ok((first, second))
+    }
+
     pub async fn commit(&self, selector: &str) -> Result<String> {
         // Even rev-parse --verify may resolve a missing refs/heads/name to
         // refs/heads/refs/heads/name. Resolve named refs exactly before peeling.

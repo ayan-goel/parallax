@@ -112,15 +112,7 @@ impl DiscoverRevisions {
             ));
         }
         let git = Git(&self.repo);
-        git.root().await?;
-        let base = git.commit(&self.base).await.map_err(|e| e.at("base"))?;
-        let candidate = if self.base == self.candidate {
-            base.clone()
-        } else {
-            git.commit(&self.candidate)
-                .await
-                .map_err(|e| e.at("candidate"))?
-        };
+        let (base, candidate) = git.pair(&self.base, &self.candidate).await?;
         // INVARIANT: the proposed commit cannot supply the modeled caller,
         // requirements or contract pins. Its Rust source is inspection data only.
         let wiring = git

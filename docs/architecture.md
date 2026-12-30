@@ -59,3 +59,5 @@ The restricted compiler module keeps harness construction and execution private.
 One restricted helper sample is reconstructed from its typed argument list. The same sample builder and two-claim diagnostic classification are used for live checks and evidence replay, keeping the generated equality separate from approval.
 
 The [model advisor](../crates/parallax-cli/src/agents/model.rs) owns provider selection and the lifetime of the original check. Drafting, advisory replay and standalone local strategy checks remain separate. The advisor cannot replace its baseline with a provider-selected attempt.
+
+The [Git reader](../crates/parallax-cli/src/revisions/git.rs) resolves a revision pair before reading either implementation. A shared ref is resolved once. Specification comparison resolves the baseline separately to preserve its identity even when the proposed revision is unavailable.

@@ -43,13 +43,7 @@ impl Selection {
             return Err(Failure::Input("supply both Git revisions".into()));
         };
         let git = Git(self.repo.as_deref().unwrap_or_else(|| Path::new(".")));
-        git.root().await?;
-        let policy = git.commit(base).await.map_err(|e| e.at("base"))?;
-        let revision = if base == candidate {
-            policy.clone()
-        } else {
-            git.commit(candidate).await.map_err(|e| e.at("candidate"))?
-        };
+        let (policy, revision) = git.pair(base, candidate).await?;
         // INVARIANT: every executable input comes from one pinned proposal.
         // Only the protected base may select the graph's claims and models.
         let path = relative(&args.graph)?;
