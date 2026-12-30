@@ -15,7 +15,7 @@ pub use replay_evidence::{audit_source, SourceAudit};
 use std::collections::BTreeMap;
 
 use parallax_engine::{
-    eval::evaluate,
+    eval::Evaluator,
     ir::{Binding, Model, Specification, Type},
     policy::{decide, Claim, Decision, Outcome},
     verify::{verify, Report},
@@ -227,22 +227,13 @@ struct Sample {
 
 impl Sample {
     fn new(
-        spec: &Specification,
-        model: &Model,
+        evaluator: &Evaluator<'_>,
         id: &str,
         purpose: &'static str,
         assignment: &[String],
     ) -> Result<Self, String> {
-        if assignment.len() != spec.inputs.len() {
-            return Err("source assignment has wrong arity".into());
-        }
-        let point = spec
-            .inputs
-            .iter()
-            .map(|f| f.name.clone())
-            .zip(assignment.iter().cloned())
-            .collect();
-        let evaluated = evaluate(spec, model, &point)?;
+        let spec = evaluator.specification();
+        let evaluated = evaluator.ordered(assignment)?;
         let args = spec
             .inputs
             .iter()
@@ -268,6 +259,12 @@ impl Sample {
 
 fn samples(spec: &Specification, model: &Model, report: &Report) -> Result<Vec<Sample>, String> {
     let mut samples = vec![];
+    // A failed preflight has no solver samples. Preserve its original
+    // classification instead of attempting to compile an unsupported model.
+    if report.solver_version.is_none() {
+        return Ok(samples);
+    }
+    let evaluator = Evaluator::new(spec, model)?;
     for finding in &report.results {
         for query in &finding.queries {
             let Some(assignment) = &query.assignment else {
@@ -279,8 +276,7 @@ fn samples(spec: &Specification, model: &Model, report: &Report) -> Result<Vec<S
                 continue;
             }
             samples.push(Sample::new(
-                spec,
-                model,
+                &evaluator,
                 &finding.requirement.id,
                 query.purpose,
                 assignment,

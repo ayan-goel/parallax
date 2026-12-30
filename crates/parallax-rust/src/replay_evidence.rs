@@ -1,7 +1,10 @@
 //! Regenerate a restricted source comparison from its original inputs. A
 //! successful audit is a consistency check and never a new release decision.
 
-use parallax_engine::verify::evidence::{self, Audit};
+use parallax_engine::{
+    eval::Evaluator,
+    verify::evidence::{self, Audit},
+};
 use serde::Serialize;
 use serde_json::json;
 
@@ -145,6 +148,7 @@ impl SourceAudit {
 
         // Use the saved, concretely checked assignments in the original order.
         // Fresh Z3 runs can choose different points and therefore another harness.
+        let evaluator = Evaluator::new(&spec, &model)?;
         let mut args = vec![];
         for (i, result) in comparison.results.iter_mut().enumerate() {
             let claim = &nested["results"][i];
@@ -160,7 +164,7 @@ impl SourceAudit {
                 let assignment: Vec<String> =
                     serde_json::from_value(claim["queries"][index]["assignment"].clone())
                         .map_err(|e| e.to_string())?;
-                let sample = Sample::new(&spec, &model, &result.id, purpose, &assignment)?;
+                let sample = Sample::new(&evaluator, &result.id, purpose, &assignment)?;
                 args.push(sample.args);
                 comparison.replays.push(Replay {
                     id: sample.id,

@@ -70,11 +70,51 @@ pub fn evaluate(
     model: &Model,
     inputs: &BTreeMap<String, String>,
 ) -> Result<Evaluation, String> {
+    // Preserve input diagnostics before compilation on the one-shot path.
+    let values = assignment(spec, inputs)?;
+    replay(spec, &compile(spec, model)?, &values)
+}
+
+/// One validated model and its fixed specification. The program is reused,
+/// but inputs and intermediate values are independent on every call.
+pub struct Evaluator<'a> {
+    spec: &'a Specification,
+    program: Program,
+}
+
+impl<'a> Evaluator<'a> {
+    /// Validate and compile once for a batch of concrete assignments.
+    pub fn new(spec: &'a Specification, model: &Model) -> Result<Self, String> {
+        Ok(Self {
+            spec,
+            program: compile(spec, model)?,
+        })
+    }
+
+    /// Evaluate exactly the declared set of named inputs.
+    pub fn evaluate(&self, inputs: &BTreeMap<String, String>) -> Result<Evaluation, String> {
+        self.ordered(&assignment(self.spec, inputs)?)
+    }
+
+    /// Require one value per input in the original declaration order.
+    pub fn ordered(&self, values: &[String]) -> Result<Evaluation, String> {
+        replay(self.spec, &self.program, values)
+    }
+
+    /// The input and output declarations used to compile this program.
+    pub fn specification(&self) -> &Specification {
+        self.spec
+    }
+}
+
+fn assignment(
+    spec: &Specification,
+    inputs: &BTreeMap<String, String>,
+) -> Result<Vec<String>, String> {
     if inputs.len() != spec.inputs.len() {
         return Err("supply exactly the declared inputs".into());
     }
-    let assignment = spec
-        .inputs
+    spec.inputs
         .iter()
         .map(|f| {
             inputs
@@ -82,8 +122,7 @@ pub fn evaluate(
                 .cloned()
                 .ok_or_else(|| format!("missing input '{}'", f.name))
         })
-        .collect::<Result<Vec<_>, _>>()?;
-    replay(spec, &compile(spec, model)?, &assignment)
+        .collect()
 }
 
 pub(crate) fn replay(

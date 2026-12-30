@@ -245,6 +245,8 @@ Rust advice requires a fresh conclusive comparison and an approved required targ
 
 With [witness filtering](docs/decisions/0074-focused-advice.md), include per-site comparison outcomes and permitted operators derived only from the selected compiled violation. Preserve the original indices. Exclude skipped comparisons, unchanged truth values, oversized edits and changes that leave the target unsatisfied at this assignment. If no options remain, return 2 before session lookup or login. Reject out-of-list suggestions before verification. Every eligible proposal still requires complete source and witness checks. Keep the serialized prompt data within 16 KiB.
 
+[Prepared interpretation](docs/decisions/0102-prepared-evaluation.md) may retain a compiled typed program within a batch of source observations. Validate every assignment separately in the original input order. Keep independent programs for each translation and preserve complete agreement with the one-shot evaluator. No solver or output reuse follows.
+
 [Rust repair consistency](docs/decisions/0101-rust-repair-samples.md) interprets the union of observed inputs against both translated models and rejects any contradiction of a proof with exit 3. Include fresh and saved assignments during audit. Keep this distinct from the compiled replay of original violations.
 
 [Rust advice replay](docs/decisions/0068-rust-advice-replay.md) requires the original inputs, ID, timeout and an independently supplied suggestion. Check the operator and byte location, both conclusive source reports and all compiled violation replays against the replacement. Accept reports up to 16 MiB. Preserve the saved result separately in `rust_advice_replay` v1. Exit 0 on consistent replay even for a failed edit or a conclusive replacement pending approval, 2 for invalid or incomplete evidence and 3 for file, tool or contradiction errors. No provider call or release authority.
@@ -476,3 +478,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0099](docs/decisions/0099-split-consistency.md) | Reject split proofs contradicted by assignments from the other verification stage. |
 | [0100](docs/decisions/0100-repair-samples.md) | Check repair evidence in both directions on every observed assignment. |
 | [0101](docs/decisions/0101-rust-repair-samples.md) | Challenge edited Rust proofs at every saved and newly observed input. |
+| [0102](docs/decisions/0102-prepared-evaluation.md) | Prepare each translated model once per concrete evaluation batch. |

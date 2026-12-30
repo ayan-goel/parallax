@@ -6,8 +6,8 @@ pub mod audit;
 use std::collections::{BTreeMap, BTreeSet};
 
 use parallax_engine::{
-    eval::{evaluate, Evaluation},
-    ir::{Model, Specification},
+    eval::{Evaluation, Evaluator},
+    ir::Specification,
     policy::{Decision, Outcome},
     verify::Report,
 };
@@ -164,11 +164,15 @@ async fn replay_points(
         .model
         .as_ref()
         .ok_or("missing replacement model")?;
+    // Compile each translation once. All samples still evaluate from scratch
+    // and cannot transfer an output between the original and edited model.
+    let old = Evaluator::new(spec, old)?;
+    let new = Evaluator::new(spec, new)?;
     let mut batch = Vec::new();
     let mut args = Vec::new();
     for point in original.replays.iter().filter(|r| r.purpose == "violation") {
-        let after = evaluate(spec, new, &point.inputs)?;
-        validate_original(spec, old, original, point)?;
+        let after = new.evaluate(&point.inputs)?;
+        validate_original(spec, &old, original, point)?;
         // Use the interpreter's normalized argument values in declaration order.
         args.push(
             spec.inputs
@@ -207,28 +211,19 @@ async fn replay_points(
     // A successful replay of the old failures cannot excuse a proof that
     // contradicts another sample. Recompute both sides under their own models.
     for assignment in observations {
-        if assignment.len() != spec.inputs.len() {
-            return Err("unexpected repair input count".into());
-        }
-        let inputs = spec
-            .inputs
-            .iter()
-            .map(|f| f.name.clone())
-            .zip(assignment)
-            .collect();
-        check_proofs(original, &evaluate(spec, old, &inputs)?)?;
-        check_proofs(replacement, &evaluate(spec, new, &inputs)?)?;
+        check_proofs(original, &old.ordered(&assignment)?)?;
+        check_proofs(replacement, &new.ordered(&assignment)?)?;
     }
     Ok(witnesses)
 }
 
 fn validate_original(
     spec: &Specification,
-    old: &Model,
+    old: &Evaluator<'_>,
     original: &Comparison,
     point: &Replay,
 ) -> Result<(), String> {
-    let before = evaluate(spec, old, &point.inputs)?;
+    let before = old.evaluate(&point.inputs)?;
     let check = &before.checks[&point.id];
     if check.when != Some(true)
         || check.assertion == Some(true)

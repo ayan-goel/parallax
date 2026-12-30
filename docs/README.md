@@ -143,5 +143,6 @@
 | [0099 · Split consistency](decisions/0099-split-consistency.md) | Check original and generated proofs against each other’s concrete samples |
 | [0100 · Repair samples](decisions/0100-repair-samples.md) | Challenge proofs in both models with original and replacement inputs |
 | [0101 · Rust repair samples](decisions/0101-rust-repair-samples.md) | Recheck translated proofs across both sides of a suggested Rust edit |
+| [0102 · Prepared evaluation](decisions/0102-prepared-evaluation.md) | Retain type-checked programs within a batch of independent assignments |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

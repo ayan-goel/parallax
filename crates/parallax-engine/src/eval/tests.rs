@@ -115,3 +115,46 @@ fn invalid_witnesses_cannot_confirm_violations() {
     assert!(replay(&s, &p, &[]).is_err());
     assert!(replay(&s, &p, &["1".into(), "0".into(), "1".into()]).is_err());
 }
+
+#[test]
+fn prepared_batches_match_fresh_calls_across_boundaries_and_bad_inputs() {
+    let (spec, model) = fees();
+    let batch = Evaluator::new(&spec, &model).unwrap();
+    let mut seed = 20261230u64;
+    for index in 0..512 {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
+        let mut ordered = [
+            seed.to_string(),
+            (99_999_999 + index % 3).to_string(),
+            (index % 2 == 0).to_string(),
+        ];
+        match index % 9 {
+            0 => ordered[0] = "00035".into(),
+            1 => ordered[0] = u64::MAX.to_string(),
+            2 => ordered[0] = "18446744073709551616".into(),
+            3 => ordered[2] = "1".into(),
+            4 => ordered[1] = "-1".into(),
+            _ => (),
+        }
+        let mut inputs: BTreeMap<_, _> = spec
+            .inputs
+            .iter()
+            .map(|f| f.name.clone())
+            .zip(ordered.iter().cloned())
+            .collect();
+        let expected = evaluate(&spec, &model, &inputs);
+        assert_eq!(batch.ordered(&ordered), expected);
+        assert_eq!(batch.evaluate(&inputs), expected);
+        if index % 2 == 0 {
+            inputs.remove("amount");
+        }
+        inputs.insert("extra".into(), "0".into());
+        assert_eq!(batch.evaluate(&inputs), evaluate(&spec, &model, &inputs));
+    }
+    assert!(batch.ordered(&[]).is_err());
+    let invalid = Model {
+        version: 1,
+        bindings: vec![],
+    };
+    assert!(Evaluator::new(&spec, &invalid).is_err());
+}
