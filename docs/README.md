@@ -149,5 +149,6 @@
 | [0105 · Subscription client](decisions/0105-subscription-events.md) | Reject conflicting logins and tool activity in direct Codex requests |
 | [0106 · Rust input diagnostics](decisions/0106-rust-input-diagnostics.md) | Explain why a source item falls outside the restricted grammar |
 | [0107 · Module identity](decisions/0107-module-identity.md) | Translate a closed trait implementation and compare independent native observations |
+| [0108 · Finite conversions](decisions/0108-amount-specialization.md) | Validate exact outputs and reverse conversions for seven reviewed calls |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

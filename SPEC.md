@@ -56,7 +56,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
 | `approval-message --spec FILE --model FILE --approval-record FILE --approval-policy FILE` | Validate inputs and emit exact signing bytes. No keys or solver required beyond the public policy. |
 | `approval-identity --spec FILE --model FILE` | Compute exact digests for an independent review. No approval or solver call. Reject invalid pairs with exit 2. |
-| `check-module --root DIR --contract identity --observations FILE` | [Reviewed module compatibility](docs/module-profiles.md). Fixed source inventory and independent native observations. Optional `--timeout-ms`. No release authority. |
+| `check-module --root DIR --contract NAME --observations FILE` | [Reviewed module compatibility](docs/module-profiles.md). Select `identity` or `amounts`. Fixed source inventory and independent native observations. Optional `--timeout-ms`. No release authority. |
 | `check-graph-sources --graph FILE --caller FILE --helper ID=PATH ...` | [Check the graph, caller and all selected functions](docs/graph-sources.md). Optional `--timeout-ms` and `--audit FILE`. Local v1 or Git v2 with `--base REF --candidate REF [--repo DIR]`. |
 | `check-helper --graph FILE --site NAME --source FILE` | [Compare a restricted helper](docs/rust-helper.md) to its modeled graph body. Optional `--timeout-ms` and `--audit FILE`. JSON v1 diagnostic. |
 | `inspect-calls --source FILE --graph FILE` | [Compare a straight-line Rust caller](docs/rust-calls.md) to explicit graph wiring. Exit 0 on a match, 2 for differences or unsupported inputs, 3 for file errors. |
@@ -78,6 +78,8 @@ For model verification, both observations come from a single typed calculation. 
 ### Restricted Rust
 
 [Reviewed module translation](docs/decisions/0107-module-identity.md) is separate from executable Rust. Check the fixed source inventory, typed wrapper, selected inherent and trait methods, associated result and return arms before translating. Require three independent identity claims over all signed 64-bit patterns and agreement with the selected native sample. The 1 MiB per-file limit applies only to this pinned input path. Do not execute modules or generalize these claims to unreviewed code. Version 1 reports have no release authority.
+
+[Amount specialization](docs/decisions/0108-amount-specialization.md) checks the seven published amount conversions at their fixed inputs. Derive currency branches and scale operations from the reviewed source. Preserve exact ASCII or binary64 outputs and check the reverse result. Use the locked decimal primitives and a separate expected table. Verify every listed row and leave unlisted indices undefined. These obligations do not quantify over arbitrary amounts.
 
 [Unsupported source diagnostics](docs/decisions/0106-rust-input-diagnostics.md) identify the rejected item or signature at its original location. Never extract a nested method or substitute a different type automatically.
 
@@ -495,3 +497,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0105](docs/decisions/0105-subscription-events.md) | Require unambiguous subscription status and one text-only direct Codex turn. |
 | [0106](docs/decisions/0106-rust-input-diagnostics.md) | Explain unsupported Rust items and signatures without changing the grammar. |
 | [0107](docs/decisions/0107-module-identity.md) | Translate a reviewed Rust module with an opaque signed wrapper and explicit success tags. |
+| [0108](docs/decisions/0108-amount-specialization.md) | Specialize seven published conversions with exact payloads and round trips. |

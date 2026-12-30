@@ -57,3 +57,20 @@ jq .verification "$work/identity.json" > "$work/proof"
 ```
 
 Each of the ten fixed input files is limited to 1 MiB. Native JSON is limited to 64 KiB. Changed or missing profile data cannot silently select another translator. Exit 0 requires matching observations and proven required claims. Exit 1 is a confirmed modeled refutation. Invalid or unsupported source, malformed evidence and incomplete verification return 2. File errors, execution errors or disagreement with a supplied observation return 3. The default timeout is 5,000 ms per query. See [decision 0107](decisions/0107-module-identity.md).
+
+## Published amount conversions
+
+After producing the native observations above, run the finite conversion profile.
+
+```bash
+"$p" check-module --root "$HS" --contract amounts --observations "$work/native.json" > "$work/amounts.json"
+jq -e '.observations_match and .exit_code == 0 and
+       (.verification.results | length == 7 and all(.[]; .outcome == "proven"))' "$work/amounts.json"
+jq '.observations' "$work/amounts.json"
+```
+
+The [seven cases](../examples/module-contracts/amounts.json) use exactly 999,999,999 minor units. The three major-unit strings are `9999999.99` for USD, `999999.999` for BHD and `999999999` for JPY. The other cases cover three binary64 conversions and one minor-unit string. Each successful return must convert back to the original integer. The binary64 fields in the report are unsigned decimal strings encoding the exact bits.
+
+The translator reads the currency match arms from the original enum module. It resolves trait delegates, wrapper constructors, projections, arithmetic directions, literal factors, success returns and supported formatting operations. It specializes the selected path for each input using the pinned decimal library and Rust floating-point and formatting primitives. The expected rows are separate from those calculations.
+
+The solver sees an indexed table of computed values, with one feasibility and one violation query per reviewed case. The table has no defined output for any other index. The result establishes agreement **only on this finite domain**. It cannot prove that arbitrary amounts round-trip or that other currencies use the right scale. No external library implementation or floating-point theorem is verified. The profile assumes the selected library primitives behave as in the reviewed build. See [decision 0108](decisions/0108-amount-specialization.md).

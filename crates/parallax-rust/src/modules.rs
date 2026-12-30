@@ -1,7 +1,10 @@
 //! Closed compatibility profiles for larger modules. No supplied source is
 //! compiled here and this mode cannot grant a release decision.
+mod amounts;
+mod currency;
 mod identity;
 mod source;
+mod table;
 
 use parallax_engine::{
     ir::Model,
@@ -105,8 +108,16 @@ fn translate(
     let mut source = Module::parse(&files[TYPES])?;
     let result = match contract {
         "identity" => identity::lower(&mut source)?,
+        "amounts" => {
+            let mut enums = Module::parse(&files["crates/common_enums/src/enums.rs"])?;
+            let lowered = amounts::lower(&mut source, &mut enums)?;
+            source.sites.extend(enums.sites);
+            lowered
+        }
         _ => return Err("unknown module contract".into()),
     };
+    let mut seen = std::collections::BTreeSet::new();
+    source.sites.retain(|s| seen.insert(s.name.clone()));
     Ok((result, source.sites))
 }
 

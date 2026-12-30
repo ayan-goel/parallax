@@ -5,6 +5,8 @@ use syn::{spanned::Spanned, File, ImplItem, ImplItemFn, Item, ItemImpl};
 
 #[derive(Serialize)]
 pub struct Site {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub file: Option<&'static str>,
     pub name: String,
     pub line: usize,
     pub end_line: usize,
@@ -36,7 +38,7 @@ pub(super) struct Module {
 }
 
 impl Module {
-    // Only authenticated profile bytes reach syn. Unrelated items are parsed,
+    // Only digest-matched profile bytes reach syn. Unrelated items are parsed,
     // never executed, expanded as macros, or assumed to have a translation.
     pub fn parse(bytes: &[u8]) -> Result<Self, String> {
         let text = std::str::from_utf8(bytes).map_err(|_| "expected UTF-8 module")?;
@@ -116,6 +118,7 @@ impl Module {
             name,
         )?;
         let site = Site {
+            file: (ty == "Currency").then_some("crates/common_enums/src/enums.rs"),
             name: format!("{ty}::{name}"),
             line: method.sig.span().start().line,
             end_line: method.block.brace_token.span.close().end().line,
