@@ -84,3 +84,23 @@ parallax replay-evidence "${pair[@]}" --report "$work/exclusions.json"
 ```
 
 The comparison passes all five requirements. Inspection shows that the volume check runs when `!enterprise` is false. Changing only `<=` to `<` would discount an enterprise payment at exactly the threshold. [The regression test](../crates/parallax-rust/tests/guard_replay.rs) requires FEE-01 to fail on that edit and the compiled functions to reproduce the counterexample.
+
+## Three conditions in one guard
+
+The [chained fee example](../examples/fees/chained.rs) returns zero when the customer qualifies and the payment is below 40 cents. At exactly 40 cents, a 250 basis point fee is one cent. Changing only `amount < 40` to `amount <= 40` breaks FEE-02 on that payment.
+
+Run in Bash from the repository root with the release binary, Z3, Rust, a native linker and jq on PATH.
+
+```bash
+set -eu
+d=examples/fees
+work=$(mktemp -d)
+pair=(--spec "$d/spec.json" --base "$d/before.rs")
+parallax compare "${pair[@]}" --candidate "$d/chained.rs"
+sed 's/amount < 40/amount <= 40/' "$d/chained.rs" > "$work/boundary.rs"
+parallax compare "${pair[@]}" --candidate "$work/boundary.rs" --format json > "$work/proof.json" || test "$?" = 1
+jq '.replays[] | select(.purpose == "violation") | {id, inputs, observed}' "$work/proof.json"
+parallax replay-evidence "${pair[@]}" --candidate "$work/boundary.rs" --report "$work/proof.json"
+```
+
+Expect five proofs on the original, one compiled violation with outputs 1 and 0 on the edit, and a successful audit of the saved failure. [Decision 0067](decisions/0067-chained-guards.md) defines the four-term limit. Combining `&&` and `||` in the same guard remains unsupported.

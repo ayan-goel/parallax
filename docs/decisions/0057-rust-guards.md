@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#restricted-rust)
 
+[Decision 0067](0067-chained-guards.md) extends the grammar for fresh checks and retains this version for replay.
+
 ## Context
 
 The [conditional grammar](0024-branch-returns.md) could express the test for a merchant discount but rejected an equivalent [exclusion test](../../examples/fees/exclusions.rs). Requiring an engineer to rewrite it for verification would change the source under review.

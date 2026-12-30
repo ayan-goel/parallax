@@ -1,6 +1,6 @@
 # Audit a restricted Rust comparison
 
-The current frontend is `0.1.0+guards.1`. Older `0.1.0+branches.1` reports use their original [predicate grammar](decisions/0057-rust-guards.md) on replay. Recheck both revisions under the same frontend for comparable history entries.
+The current frontend is [`0.1.0+chains.1`](decisions/0067-chained-guards.md). Older `0.1.0+guards.1` and `0.1.0+branches.1` reports use their original [predicate grammars](decisions/0057-rust-guards.md) on replay. Recheck both revisions under the same frontend for comparable history entries.
 
 Use the exact original specification, baseline and candidate files. Supply a plain JSON report from [`compare`](fees.md#milestone-3--restricted-rust-comparison), the same Rust toolchain and Z3 version, and the original `--timeout-ms` (5,000 by default). Run the example from the repository root with the release binary on PATH.
 

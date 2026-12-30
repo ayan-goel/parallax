@@ -88,10 +88,13 @@ impl SourceAudit {
             return Err("specification or source digest mismatch".into());
         }
         // A historical report must pass the narrower source grammar on both
-        // sides. Only this known tag can select the compatibility path.
-        if saved["frontend_version"] == crate::PRIOR_FRONTEND {
-            comparison.frontend_version = crate::PRIOR_FRONTEND;
-        }
+        // sides. Unknown versions cannot silently select the latest translator.
+        comparison.frontend_version = match saved["frontend_version"].as_str() {
+            Some(crate::FRONTEND) => crate::FRONTEND,
+            Some(crate::GUARD_FRONTEND) => crate::GUARD_FRONTEND,
+            Some(crate::PRIOR_FRONTEND) => crate::PRIOR_FRONTEND,
+            _ => return Err("unsupported Rust frontend".into()),
+        };
         let (base, candidate, model) = comparison.lower(&spec, base, candidate)?;
         if saved["frontend_version"] != comparison.frontend_version
             || saved["base"] != json!(comparison.base)

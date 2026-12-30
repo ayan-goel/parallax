@@ -10,7 +10,7 @@ impl Inputs<'_> {
         let op: BinOp = stream.parse()?;
         let threshold = Box::new(Expr::U64(number(stream)?));
         // Never add or subtract one to express an inclusive endpoint.
-        let extended = self.grammar == Grammar::Guards;
+        let extended = self.grammar != Grammar::Branches;
         match op {
             BinOp::Gt(_) => Ok(Expr::Lt(threshold, input)),
             BinOp::Ge(_) => Ok(Expr::Le(threshold, input)),
@@ -23,29 +23,59 @@ impl Inputs<'_> {
     }
 
     pub(super) fn test(&self, stream: ParseStream) -> Result<Expr> {
-        let extended = self.grammar == Grammar::Guards;
-        let flag = if extended && stream.peek(Token![!]) {
+        let extended = self.grammar != Grammar::Branches;
+        let mut left = if extended && stream.peek(Token![!]) {
             stream.parse::<Token![!]>()?;
             // On integers Rust's ! is a bitwise complement, outside this grammar.
             Expr::Not(Box::new(self.arg(stream, Type::Bool)?))
         } else {
             let id = name(&stream.fork())?;
             if self.find(&id).is_some_and(|field| field.ty == Type::U64) {
-                return self.comparison(stream);
+                let comparison = self.comparison(stream)?;
+                if self.grammar != Grammar::Chains {
+                    return Ok(comparison);
+                }
+                comparison
+            } else {
+                self.arg(stream, Type::Bool)?
             }
-            self.arg(stream, Type::Bool)?
         };
-        // Model Boolean operators are strict. Only the selected branch of If
-        // may evaluate the right operand of a Rust short-circuit operator.
-        let (yes, no) = if stream.peek(Token![&&]) {
-            stream.parse::<Token![&&]>()?;
-            (self.comparison(stream)?, Expr::Bool(false))
-        } else if extended && stream.peek(Token![||]) {
-            stream.parse::<Token![||]>()?;
-            (Expr::Bool(true), self.comparison(stream)?)
+        // Keep one operator throughout the chain. A mixed chain would need
+        // precedence handling and must not silently inherit a left fold.
+        let conjunction = stream.peek(Token![&&]);
+        if !(conjunction || extended && stream.peek(Token![||])) {
+            return Ok(left);
+        }
+        // Bound generated conditional depth independently of nested return
+        // branches. Earlier frontend versions admit just one lazy operand.
+        let limit = if self.grammar == Grammar::Chains {
+            4
         } else {
-            return Ok(flag);
+            2
         };
-        Ok(Expr::If(Box::new(flag), Box::new(yes), Box::new(no)))
+        for _ in 1..limit {
+            let (yes, no) = if conjunction && stream.peek(Token![&&]) {
+                stream.parse::<Token![&&]>()?;
+                (self.comparison(stream)?, Expr::Bool(false))
+            } else if !conjunction && stream.peek(Token![||]) {
+                stream.parse::<Token![||]>()?;
+                (Expr::Bool(true), self.comparison(stream)?)
+            } else {
+                break;
+            };
+            // Model Boolean operators are strict. An If evaluates the next
+            // comparison only when the entire prefix requires it.
+            left = Expr::If(Box::new(left), Box::new(yes), Box::new(no));
+        }
+        if self.grammar == Grammar::Chains {
+            if (conjunction && stream.peek(Token![||])) || (!conjunction && stream.peek(Token![&&]))
+            {
+                return Err(stream.error("mixed && and || in a single guard are unsupported"));
+            }
+            if stream.peek(Token![&&]) || stream.peek(Token![||]) {
+                return Err(stream.error("more than four terms in a guard"));
+            }
+        }
+        Ok(left)
     }
 }

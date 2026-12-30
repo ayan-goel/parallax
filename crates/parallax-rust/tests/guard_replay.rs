@@ -14,7 +14,7 @@ async fn exclusion_guard_preserves_the_discount_until_the_boundary_is_moved() {
     for (source, decision) in [(EXCLUSIONS, Decision::Pass), (&faulty, Decision::Fail)] {
         let candidate = source.as_bytes();
         let checked = compare(SPEC, BASE, candidate, 5000).await.unwrap();
-        assert_eq!(checked.frontend_version, "0.1.0+guards.1");
+        assert_eq!(checked.frontend_version, "0.1.0+chains.1");
         assert_eq!(checked.decision, decision, "{:?}", checked.diagnostic);
         assert_eq!(checked.results.len(), 5);
         for claim in &checked.results {

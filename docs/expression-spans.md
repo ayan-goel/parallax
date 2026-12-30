@@ -21,6 +21,8 @@ The short-circuit rule matters. Rust evaluates the volume comparison only when t
 
 For `||`, the right operand requires the left operand to be false. The [exclusion example](fees.md#an-exclusion-guard) therefore links the comparison to the full `!enterprise` expression. A single `!=` is one comparison with its original spelling. Its model representation uses negated equality.
 
+For [chained comparisons](decisions/0067-chained-guards.md) each right operand depends on the entire prefix. In `enterprise && monthly_volume > 100_000_000 && amount < 40`, the last comparison has a guard referencing the complete first conjunction. In a chain of disjunctions the prefix must be false.
+
 ## Read the JSON
 
 The target stays `restricted_rust_inspection`. Without `--spans` the command returns v1. The opt-in v2 retains all v1 facts and adds `expressions`, a preorder list of source expressions from the local initializer, if present, and the return expression. It includes branch blocks and parentheses. The function declaration, binding declaration and type names have no separate expression entry. Do not count synthetic nodes from the translated `return_expression`.

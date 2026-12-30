@@ -2,7 +2,7 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#evidence-contract)
 
-[Decision 0057](0057-rust-guards.md) defines the two supported Rust frontend versions.
+[Decision 0057](0057-rust-guards.md) covers the first two Rust frontends. [Decision 0067](0067-chained-guards.md) adds the third.
 
 [Decision 0053](0053-reviewed-replay.md) extends replay to reviewed reports.
 

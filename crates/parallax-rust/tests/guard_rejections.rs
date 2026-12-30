@@ -77,7 +77,7 @@ async fn require_boolean_negation_and_unsigned_literal_comparisons() {
 }
 
 #[tokio::test]
-async fn consume_one_complete_operator_and_one_lazy_rhs() {
+async fn consume_complete_operators_and_reject_mixed_or_excessive_chains() {
     // syn recognizes compound assignments and shifts as single binary
     // operators. Neither a comparison prefix nor a literal RHS admits them.
     for op in [
@@ -101,6 +101,13 @@ async fn consume_one_complete_operator_and_one_lazy_rhs() {
         "enterprise & amount != 0",
         "enterprise || !enterprise",
         "enterprise || amount != 0 && monthly_volume >= 5",
+        "amount > 0 && amount < 4 || monthly_volume > 1",
+        "amount > 0 && amount < 4 && amount != 1 && amount != 2 && amount != 3",
+        "enterprise || amount == 0 || amount == 1 || amount == 2 || amount == 3",
+        "amount > 0 && monthly_volume < 4 && enterprise",
+        "amount > 0 && monthly_volume < 4 && amount / monthly_volume == 1",
+        "enterprise && amount == 0 && monthly_volume as u8 == 0",
+        "enterprise || amount < 2 || panic!()",
         "!enterprise && amount < 1 || enterprise",
         "enterprise || amount <= 1u128",
         "enterprise || amount == 1 + 1",

@@ -22,10 +22,11 @@ pub(crate) struct Function {
 pub(crate) enum Grammar {
     Branches,
     Guards,
+    Chains,
 }
 
 pub(crate) fn translate(bytes: &[u8], fields: &[Field]) -> std::result::Result<Function, String> {
-    translate_with(bytes, fields, Grammar::Guards)
+    translate_with(bytes, fields, Grammar::Chains)
 }
 
 pub(crate) fn translate_with(

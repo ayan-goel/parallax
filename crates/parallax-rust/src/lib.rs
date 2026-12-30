@@ -21,7 +21,8 @@ use parallax_engine::{
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
-const FRONTEND: &str = concat!(env!("CARGO_PKG_VERSION"), "+guards.1");
+const FRONTEND: &str = concat!(env!("CARGO_PKG_VERSION"), "+chains.1");
+const GUARD_FRONTEND: &str = "0.1.0+guards.1";
 const PRIOR_FRONTEND: &str = "0.1.0+branches.1";
 
 pub use compiler::Build;
@@ -187,7 +188,8 @@ impl Comparison {
             );
         }
         let grammar = match self.frontend_version {
-            FRONTEND => parse::Grammar::Guards,
+            FRONTEND => parse::Grammar::Chains,
+            GUARD_FRONTEND => parse::Grammar::Guards,
             PRIOR_FRONTEND => parse::Grammar::Branches,
             _ => return Err("unsupported Rust frontend".into()),
         };
