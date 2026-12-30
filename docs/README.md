@@ -91,5 +91,6 @@
 | [0056 · State replay](decisions/0056-state-replay.md) | Bind induction evidence to the original system and claims |
 | [0057 · Rust guards](decisions/0057-rust-guards.md) | Check unsigned comparisons, negated flags and short-circuit alternatives |
 | [0058 · Rust advice](decisions/0058-rust-advice.md) | Recheck a proposed operator edit and every old counterexample |
+| [0059 · Advisor evidence](decisions/0059-advisor-evidence.md) | Retain verification on provider file errors and replay compiled violations while approval is pending |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

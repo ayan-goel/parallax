@@ -212,7 +212,9 @@ impl AdviseRust {
             Err(e) => return report.finish(3, Some(e)),
         };
         let code = new.exit_code;
-        let replay = if code <= 1 && complete(&new) {
+        // A required draft can keep release policy incomplete even after
+        // every claim has a conclusive compiled result.
+        let replay = if code != 3 && complete(&new) {
             Some(repair::replay_violations(&spec, &base, &changed, &report.original, &new).await)
         } else {
             None
@@ -228,6 +230,7 @@ impl AdviseRust {
                 )
             }
         }
-        report.finish(code, None)
+        let diagnostic = (code == 2).then(|| "required claims still need approval".into());
+        report.finish(code, diagnostic)
     }
 }

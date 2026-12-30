@@ -79,7 +79,7 @@ Use [`parallax revisions`](docs/revisions.md) to compare committed Rust function
 
 Add [`--ci`](docs/ci.md) for a readable pull request summary and revision-bound annotations. [Replay a saved check](docs/git-audit.md) against the exact Git objects with `--audit FILE`. [Archive and replay model and Rust evidence](docs/history.md) to identify the first observed failure and distinguish a fix from a change to the requirements.
 
-**Try the agent workflow offline.** [Inspect a Rust function, review a draft or check a repair](docs/agents.md) using the recorded examples. Run this from the repository root to reproduce the threshold violation and check its proposed fix. The JSON includes both attempts and the concrete witness.
+**Try the agent workflow offline.** [Inspect a Rust function, review a draft or check a repair](docs/agents.md) using the recorded examples. Run this from the repository root to reproduce the threshold violation and check its proposed fix. The JSON includes both attempts and the concrete witness. If Parallax cannot read the advisor reply, it keeps the original verification in the JSON and exits 3.
 
 ```sh
 parallax advise --spec examples/fees/spec.json --model examples/fees/threshold.json --id FEE-01 --recorded examples/agents/repair-advice.json

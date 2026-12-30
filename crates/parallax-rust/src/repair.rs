@@ -104,9 +104,9 @@ pub async fn replay_violations(
     {
         return Err("repair input digest mismatch".into());
     }
-    if original.decision != Decision::Fail
-        || !matches!(replacement.decision, Decision::Pass | Decision::Fail)
-    {
+    // checked_run requires every outcome to be proven or refuted, even
+    // when a missing approval prevents the replacement from passing policy.
+    if original.decision != Decision::Fail || replacement.decision == Decision::Error {
         return Err("expected an original failure and conclusive replacement".into());
     }
     let (old, original_report) = checked_run(original, &spec)?;
@@ -242,6 +242,21 @@ mod tests {
             .await
             .unwrap_err();
         assert!(error.contains("solver settings changed"));
+    }
+
+    #[tokio::test]
+    async fn an_unknown_claim_still_prevents_compiled_replay() {
+        let original = run(BAD.as_bytes()).await;
+        let mut replacement = run(GOOD).await;
+        replacement.results[1].outcome = Outcome::Unknown;
+        let report = replacement.report.as_mut().unwrap();
+        report.results[1].outcome = Outcome::Unknown;
+        report.decision = Decision::Incomplete;
+        report.exit_code = 2;
+        let error = replay_violations(SPEC, BASE, GOOD, &original, &replacement.finish())
+            .await
+            .unwrap_err();
+        assert!(error.contains("incomplete or inconsistent comparison results"));
     }
 
     #[tokio::test]

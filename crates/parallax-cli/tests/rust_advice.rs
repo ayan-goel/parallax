@@ -99,6 +99,51 @@ fn recorded_repair_rechecks_the_complete_pair_without_touching_the_candidate() {
 }
 
 #[test]
+fn missing_approval_keeps_replacement_incomplete_but_replays_the_original_violation() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut spec: Value =
+        serde_json::from_str(include_str!("../../../examples/fees/spec.json")).unwrap();
+    spec["requirements"][1]["approved"] = json!(false);
+    fs::write(dir.path().join("spec.json"), spec.to_string()).unwrap();
+    fs::write(
+        dir.path().join("before.rs"),
+        include_bytes!("../../../examples/fees/before.rs"),
+    )
+    .unwrap();
+    fs::write(dir.path().join("threshold.rs"), BAD).unwrap();
+    fs::write(dir.path().join("reply.json"), answer(">").to_string()).unwrap();
+    let data = report(
+        command("threshold.rs", "FEE-01")
+            .current_dir(dir.path())
+            .args(["--recorded", "reply.json"]),
+        2,
+    );
+    check_original(&data);
+    let checked = &data["replacement"];
+    assert_eq!(checked["decision"], "incomplete");
+    assert_eq!(checked["results"][1]["id"], "FEE-02");
+    assert_eq!(checked["results"][1]["approved"], false);
+    assert!(checked["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|r| r["outcome"] == "proven"));
+    let original = data["original"]["replays"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["purpose"] == "violation")
+        .unwrap();
+    let replay = &data["witnesses"][0];
+    assert_eq!(replay["id"], "FEE-01");
+    assert_eq!(replay["inputs"], original["inputs"]);
+    assert_eq!(replay["original"], original["observed"]);
+    assert_eq!(replay["resolved"], true);
+    assert_eq!(replay["replacement"][0], replay["original"][0]);
+    assert_eq!(replay["replacement"][1], replay["original"][0]);
+}
+
+#[test]
 fn resolving_the_old_witness_cannot_hide_new_required_violations() {
     // '<' fixes equality but exchanges the rates above and below the threshold.
     let dir = tempfile::tempdir().unwrap();

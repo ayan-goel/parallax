@@ -43,6 +43,8 @@ A v1 reply has four named fields. `version` is 1, `explanation` is nonblank, `th
 
 In `rust_advice` v1, inspect `original`, `advice`, `edit`, `replacement`, `witnesses` and `diagnostic`. Unattempted stages can be null. The byte range starts at `edit.byte_start` and excludes `edit.byte_end`. It applies only to the exact original candidate digest. The two comparisons retain independent solver and compiler evidence. The witness batch checks compiled outputs again, including the unchanged baseline. A resolved witness requires the original claim's guard and assertion to be true.
 
+If FEE-02 still needs approval, the FEE-01 repair can prove all five claims and resolve the original compiled witness while leaving the release incomplete. Expect exit 2 and inspect the approval flags. [Replay requires conclusive compiled outcomes](decisions/0059-advisor-evidence.md) for every claim. Unknown or unsupported results prevent that replay.
+
 | Exit | Meaning |
 | --- | --- |
 | 0 | The edited comparison passed and compiled replay agreed |

@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#agent-workflow)
 
+[Decision 0059](0059-advisor-evidence.md) clarifies evidence retention on provider file errors and pending approvals.
+
 The [model advisor](0027-agent-workflow.md) can reprove a changed binding without identifying an equivalent source change. The [restricted Rust guards](0057-rust-guards.md) now have explicit physical comparison sites. Use one such site as the only edit surface. Arbitrary patches would enlarge the executable input boundary. Checking only the failing input would miss regressions elsewhere.
 
 ## Decision

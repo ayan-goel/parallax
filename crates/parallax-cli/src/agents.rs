@@ -232,13 +232,6 @@ pub(super) struct Advise {
 impl Advise {
     pub async fn run(self) -> Result<u8> {
         let (spec, model) = self.files.read().await?;
-        let mut recording = if let Some(path) = self.recorded {
-            Some(read(&path, 65536).await?)
-        } else if self.codex || self.session.is_some() {
-            None
-        } else {
-            return invalid("select a recording or Codex");
-        };
         let baseline = match strategy::Baseline::check(&spec, &model, self.timeout_ms).await {
             Ok(r) => r,
             Err(e) => return invalid(e),
@@ -249,76 +242,82 @@ impl Advise {
             "provider":if self.codex{"codex"}else if self.session.is_some(){"session"}else{"recorded"},
             "id":self.id,"original":original,"advice":null,"check":null,
         });
-        if let Some(dir) = self.session.filter(|_| original.exit_code != 3) {
+        // Capture the verification evidence before any provider I/O. Only an
+        // explicit --codex may pass None to propose and start a live request.
+        let recording = if original.exit_code == 3 {
+            return advice_error(report, 3, "original verification failed to execute");
+        } else if let Some(path) = self.recorded {
+            match read(&path, 65536).await {
+                Ok(bytes) => Some(bytes),
+                Err(e) => return advice_error(report, 3, format!("{e:#}")),
+            }
+        } else if let Some(dir) = self.session {
             let prompt =
                 match parallax_agents::advice::session_prompt(&spec, &model, original, &self.id) {
                     Ok(p) => p,
-                    Err(e) => {
-                        report["diagnostic"] = e.to_string().into();
-                        report["exit_code"] = 2.into();
-                        println!("{}", serde_json::to_string_pretty(&report)?);
-                        return Ok(2);
-                    }
+                    Err(e) => return advice_error(report, 2, e),
                 };
-            recording = session::response(
+            match session::response(
                 &dir,
                 "advisor",
                 prompt,
                 &[&spec, &model, &self.timeout_ms.to_be_bytes()],
             )
-            .await?;
-            if recording.is_none() {
-                return Ok(2);
-            }
-        }
-        let code = if original.exit_code == 3 {
-            3
-        } else {
-            match parallax_agents::advice::propose(
-                &spec,
-                &model,
-                original,
-                &self.id,
-                recording.as_deref(),
-            )
             .await
             {
-                Err(e) => {
-                    report["diagnostic"] = e.to_string().into();
-                    if self.codex {
-                        3
-                    } else {
-                        2
-                    }
-                }
-                Ok(advice) => {
-                    report["advice"] = serde_json::to_value(&advice)?;
-                    let check = if let Some(plan) = advice.plan {
-                        baseline
-                            .split(&serde_json::to_vec(&plan)?)
-                            .await
-                            .map(|r| (r.exit_code, serde_json::to_value(r)))
-                    } else {
-                        baseline
-                            .repair(&serde_json::to_vec(&advice.replacement)?)
-                            .await
-                            .map(|r| (r.exit_code, serde_json::to_value(r)))
-                    };
-                    match check {
-                        Ok((code, value)) => {
-                            report["check"] = value?;
-                            code
-                        }
-                        Err(e) => {
-                            report["diagnostic"] = e.into();
-                            2
-                        }
-                    }
-                }
+                Ok(Some(bytes)) => Some(bytes),
+                Ok(None) => return Ok(2),
+                Err(e) => return advice_error(report, 3, format!("{e:#}")),
             }
+        } else if self.codex {
+            None
+        } else {
+            return invalid("select a recording, session or Codex");
         };
-        report["exit_code"] = code.into();
-        println!("{}", serde_json::to_string_pretty(&report)?);
-        Ok(code)
+        let advice = match parallax_agents::advice::propose(
+            &spec,
+            &model,
+            original,
+            &self.id,
+            recording.as_deref(),
+        )
+        .await
+        {
+            Err(e) => return advice_error(report, if self.codex { 3 } else { 2 }, e),
+            Ok(advice) => advice,
+        };
+        report["advice"] = serde_json::to_value(&advice)?;
+        let check = if let Some(plan) = advice.plan {
+            baseline
+                .split(&serde_json::to_vec(&plan)?)
+                .await
+                .map(|r| (r.exit_code, serde_json::to_value(r)))
+        } else {
+            baseline
+                .repair(&serde_json::to_vec(&advice.replacement)?)
+                .await
+                .map(|r| (r.exit_code, serde_json::to_value(r)))
+        };
+        let (code, value) = match check {
+            Ok(result) => result,
+            Err(e) => return advice_error(report, 2, e),
+        };
+        report["check"] = value?;
+        finish_advice(report, code)
     }
+}
+
+fn advice_error(
+    mut report: serde_json::Value,
+    code: u8,
+    diagnostic: impl std::fmt::Display,
+) -> Result<u8> {
+    report["diagnostic"] = diagnostic.to_string().into();
+    finish_advice(report, code)
+}
+
+fn finish_advice(mut report: serde_json::Value, code: u8) -> Result<u8> {
+    report["exit_code"] = code.into();
+    println!("{}", serde_json::to_string_pretty(&report)?);
+    Ok(code)
 }

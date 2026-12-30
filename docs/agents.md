@@ -40,7 +40,9 @@ parallax advise --spec examples/fees/spec.json --model examples/fees/threshold.j
 
 A fresh verification fixes the original inputs, outcomes and witness. For a proven or unknown required and approved target, the provider can suggest lemmas, assertions and invariants in prose and propose a case split. Only the case predicates enter the checker. For a confirmed refutation, the provider can explain the failure and propose a replacement model. The verifier replays the original witnesses and checks every claim against the same specification. A plan cannot replace an unresolved original claim.
 
-Read the full `original`, proposed `advice` and deterministic `check` in the v1 output. On provider failure the original results remain available. See [strategy checks](strategy.md) for both stand-alone commands, eligibility rules and exit codes. No command writes a patch. Use [approval records](decisions/0028-approval-records.md) to bind an independent review to a particular model.
+Read the full `original`, proposed `advice` and deterministic `check` in the v1 output. See [strategy checks](strategy.md) for both stand-alone commands, eligibility rules and exit codes. No command writes a patch. Use [approval records](decisions/0028-approval-records.md) to bind an independent review to a particular model.
+
+If the recording is missing, the session directory is invalid or a reply exceeds 64 KiB, Parallax [preserves the original verification](decisions/0059-advisor-evidence.md). Expect exit 3, a diagnostic, the complete `original` report and null `advice` and `check`. A missing reply in a valid session directory still produces the pending request with exit 2.
 
 ## Work in an existing Codex session
 

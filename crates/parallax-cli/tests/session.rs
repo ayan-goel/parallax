@@ -175,6 +175,57 @@ fn advice_is_bound_to_the_model_and_target_and_rechecked_locally() {
     assert_eq!(repaired["check"]["replacement"]["decision"], "pass");
 }
 
+fn assert_advisor_file_error(cmd: &mut Command, provider: &str) {
+    let result = report(cmd, 3);
+    assert_eq!(result["provider"], provider);
+    assert_eq!(result["exit_code"], 3);
+    assert!(result["diagnostic"]
+        .as_str()
+        .is_some_and(|s| !s.trim().is_empty()));
+    assert_eq!(result.get("advice"), Some(&Value::Null));
+    assert_eq!(result.get("check"), Some(&Value::Null));
+    let original = &result["original"];
+    assert_eq!(original["decision"], "fail");
+    assert_eq!(original["exit_code"], 1);
+    let claims = original["results"].as_array().unwrap();
+    assert_eq!(claims.len(), 5);
+    let target = claims.iter().find(|c| c["id"] == "FEE-01").unwrap();
+    assert_eq!(target["outcome"], "refuted");
+    assert!(target["witness"].is_object());
+}
+
+#[test]
+fn advisor_preserves_original_on_missing_recording() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_parallax"));
+    cmd.current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples"))
+        .args([
+            "advise",
+            "--spec",
+            "fees/spec.json",
+            "--model",
+            "fees/threshold.json",
+        ])
+        .args(["--id", "FEE-01", "--recorded"])
+        .arg(temp.path().join("missing.json"));
+    assert_advisor_file_error(&mut cmd, "recorded");
+}
+
+#[test]
+fn advisor_preserves_original_on_invalid_session_directory() {
+    let mut cmd = advise(Path::new("fees/spec.json"), "fees/threshold.json", "FEE-01");
+    assert_advisor_file_error(&mut cmd, "session");
+}
+
+#[test]
+fn advisor_preserves_original_on_oversized_reply() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut cmd = advise(temp.path(), "fees/threshold.json", "FEE-01");
+    let path = request(&mut cmd, temp.path(), "advisor");
+    fs::write(path, vec![b' '; 65537]).unwrap();
+    assert_advisor_file_error(&mut cmd, "session");
+}
+
 #[test]
 fn invalid_responses_and_ambiguous_providers_fail_closed() {
     let temp = tempfile::tempdir().unwrap();
