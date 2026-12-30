@@ -24,10 +24,7 @@ pub struct Witness {
     pub resolved: bool,
 }
 
-fn checked_run<'a>(
-    run: &'a Comparison,
-    spec: &Specification,
-) -> Result<(&'a Model, &'a Report), String> {
+fn checked_run<'a>(run: &'a Comparison, spec: &Specification) -> Result<&'a Report, String> {
     let model = run.model.as_ref().ok_or("missing source model")?;
     let report = run.report.as_ref().ok_or("missing solver report")?;
     if run.frontend_version != FRONTEND
@@ -55,7 +52,7 @@ fn checked_run<'a>(
             return Err("incomplete or inconsistent comparison results".into());
         }
     }
-    Ok((model, report))
+    Ok(report)
 }
 
 fn observed(spec: &Specification, point: &Evaluation) -> Result<[u64; 2], String> {
@@ -109,8 +106,8 @@ pub async fn replay_violations(
     if original.decision != Decision::Fail || replacement.decision == Decision::Error {
         return Err("expected an original failure and conclusive replacement".into());
     }
-    let (old, original_report) = checked_run(original, &spec)?;
-    let (new, replacement_report) = checked_run(replacement, &spec)?;
+    let original_report = checked_run(original, &spec)?;
+    let replacement_report = checked_run(replacement, &spec)?;
     let (base, candidate, lowered) = fresh.lower(&spec, base, candidate)?;
     if digest(&serde_json::to_vec(&lowered).map_err(|e| e.to_string())?)
         != replacement_report.model_sha256
@@ -128,8 +125,7 @@ pub async fn replay_violations(
         .iter()
         .filter(|row| row.outcome == Outcome::Refuted);
     let mut points = original.replays.iter().filter(|r| r.purpose == "violation");
-    let mut batch = Vec::new();
-    let mut args = Vec::new();
+
     for failure in failures {
         let point = points.next().ok_or("missing original compiled witness")?;
         if point.id != failure.requirement.id
@@ -137,8 +133,32 @@ pub async fn replay_violations(
         {
             return Err("original witness ID or inputs differ from model report".into());
         }
-        let after = evaluate(&spec, new, &point.inputs)?;
-        validate_original(&spec, old, original, point)?;
+    }
+    if points.next().is_some() {
+        return Err("unexpected number of original violation samples".into());
+    }
+    replay_points(&spec, &base, &candidate, original, replacement).await
+}
+
+// Both entry paths validate the complete source reports before using this
+// shared batch. Replay only normalized inputs from the original violations.
+async fn replay_points(
+    spec: &Specification,
+    base: &compiler::Unit,
+    candidate: &compiler::Unit,
+    original: &Comparison,
+    replacement: &Comparison,
+) -> Result<Vec<Witness>, String> {
+    let old = original.model.as_ref().ok_or("missing original model")?;
+    let new = replacement
+        .model
+        .as_ref()
+        .ok_or("missing replacement model")?;
+    let mut batch = Vec::new();
+    let mut args = Vec::new();
+    for point in original.replays.iter().filter(|r| r.purpose == "violation") {
+        let after = evaluate(spec, new, &point.inputs)?;
+        validate_original(spec, old, original, point)?;
         // Use the interpreter's normalized argument values in declaration order.
         args.push(
             spec.inputs
@@ -148,11 +168,11 @@ pub async fn replay_violations(
         );
         batch.push((point, after));
     }
-    if batch.is_empty() || points.next().is_some() {
+    if batch.is_empty() {
         return Err("unexpected number of original violation samples".into());
     }
 
-    let (build, outputs) = compiler::observe(&base, &candidate, &args).await?;
+    let (build, outputs) = compiler::observe(base, candidate, &args).await?;
     for run in [original, replacement] {
         let expected = run.compiler.as_ref().ok_or("missing compiler identity")?;
         if build.version != expected.version || build.flags != expected.flags {
@@ -161,7 +181,7 @@ pub async fn replay_violations(
     }
     let mut witnesses = Vec::new();
     for ((before, after), pair) in batch.into_iter().zip(outputs) {
-        if pair != observed(&spec, &after)? || pair[0] != before.observed[0] {
+        if pair != observed(spec, &after)? || pair[0] != before.observed[0] {
             return Err("compiled repair differs from model or original baseline".into());
         }
         check_proofs(replacement, &after)?;

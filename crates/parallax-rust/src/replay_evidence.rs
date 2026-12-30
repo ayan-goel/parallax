@@ -34,6 +34,20 @@ pub async fn audit_source(
     candidate: &[u8],
     timeout_ms: u64,
 ) -> SourceAudit {
+    reconstruct(report, spec, base, candidate, timeout_ms)
+        .await
+        .0
+}
+
+// Retain validated observations for a subsequent compiled repair check. Never
+// deserialize a saved document into a live Comparison or expose partial results.
+pub(crate) async fn reconstruct(
+    report: &[u8],
+    spec: &[u8],
+    base: &[u8],
+    candidate: &[u8],
+    timeout_ms: u64,
+) -> (SourceAudit, Option<Comparison>) {
     let mut audit = SourceAudit {
         version: 1,
         target: "source_evidence_replay",
@@ -49,10 +63,15 @@ pub async fn audit_source(
         diagnostic: None,
     };
     match audit.run(report, spec, base, candidate, timeout_ms).await {
-        Ok(()) => audit.exit_code = 0,
-        Err(reason) => audit.diagnostic = Some(reason),
+        Ok(pair) => {
+            audit.exit_code = 0;
+            (audit, Some(pair))
+        }
+        Err(reason) => {
+            audit.diagnostic = Some(reason);
+            (audit, None)
+        }
     }
-    audit
 }
 
 impl SourceAudit {
@@ -63,7 +82,7 @@ impl SourceAudit {
         base: &[u8],
         candidate: &[u8],
         timeout_ms: u64,
-    ) -> Result<(), String> {
+    ) -> Result<Comparison, String> {
         if spec_bytes.len() > 1024 * 1024 || base.len() > 16384 || candidate.len() > 16384 {
             return Err("source or specification exceeds byte limit".into());
         }
@@ -146,7 +165,7 @@ impl SourceAudit {
             }
         }
         comparison.model = Some(model);
-        let comparison = comparison.finish();
+        let mut comparison = comparison.finish();
         let build = saved.get_mut("compiler").ok_or("missing compiler")?.take();
         // All fields other than the checked model report and the build record
         // must now match exactly, including the source-level decision.
@@ -173,6 +192,7 @@ impl SourceAudit {
             return Err("fresh compiled outputs contradict the model".into());
         }
         self.compiler_agreement = "passed";
-        Ok(())
+        comparison.compiler = Some(fresh);
+        Ok(comparison)
     }
 }
