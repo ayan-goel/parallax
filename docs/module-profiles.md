@@ -144,3 +144,16 @@ jq -e '.observations_match and .exit_code == 0 and .observations.count == 10006 
 ```
 
 The native control repeats the 10,001 loop iterations, two additional successes and three expected errors in the original test order. The loop formats fractional components without padding, so some values repeat. The result covers **10,006 calls**, including 10,003 successes, two invalid values and one missing key. The two paths compare a digest of the ordered result tags and binary64 payloads. This compact comparison is separate from the four symbolic claims. See [decision 0112](decisions/0112-percentage-json.md).
+
+## Recheck all five profiles together
+
+After building both native records above, use the focused integration test from the Parallax root.
+
+```bash
+HS="$HS" PARALLAX_NATIVE_DIR="$work" cargo test --offline --locked -p parallax-cli \
+  --test module -- --include-ignored
+```
+
+The test requires `native.json` and `native-json.json` in that directory. It reads the checkout as data and never builds upstream code. It checks each of the 27 claim IDs, its approval, a feasible guard and the absence of a violation. It then requires all 54 queries to replay. For each profile, it also checks that an altered observation digest fails before solver access and a zero query budget leaves verification incomplete.
+
+The external test is opt-in because the checkout and native records are separate inputs. The default test still rejects unreviewed source without a solver. Neither test confers release authority.
