@@ -127,45 +127,68 @@ impl Check {
 }
 
 impl Problem {
+    fn sample(
+        &self,
+        id: &str,
+        purpose: &'static str,
+        assignment: &[String],
+    ) -> Result<(Vec<String>, Observation), String> {
+        if assignment.len() != self.spec.inputs.len() {
+            return Err("wrong helper assignment length".into());
+        }
+        let args = self
+            .spec
+            .inputs
+            .iter()
+            .map(|f| f.name.clone())
+            .zip(assignment.iter().cloned())
+            .collect();
+        let evaluated = evaluate(&self.spec, &self.model, &args)?;
+        // Only canonical decimal and Boolean strings enter the harness,
+        // even if the solver used a different textual representation.
+        let inputs = self
+            .spec
+            .inputs
+            .iter()
+            .map(|field| evaluated.inputs[&field.name].clone())
+            .collect();
+        let point = Observation {
+            id: id.to_owned(),
+            purpose,
+            inputs: evaluated.inputs,
+            modeled: evaluated.outputs[&self.spec.outputs[0].name].clone(),
+            interpreted: evaluated.outputs[RETURN]
+                .clone()
+                .ok_or("undefined restricted result")?,
+            compiled: String::new(),
+        };
+        Ok((inputs, point))
+    }
+
     fn collect(&self, report: &Report) -> Result<(Vec<Vec<String>>, Vec<Observation>), String> {
         let mut inputs = Vec::new();
         let mut points = Vec::new();
         for finding in &report.results {
             for query in &finding.queries {
-                let Some(assignment) = &query.assignment else {
-                    continue;
-                };
-                let args = self
-                    .spec
-                    .inputs
-                    .iter()
-                    .map(|f| f.name.clone())
-                    .zip(assignment.iter().cloned())
-                    .collect();
-                let evaluated = evaluate(&self.spec, &self.model, &args)?;
-                // Only canonical decimal and Boolean strings enter the harness,
-                // even if the solver used a different textual representation.
-                inputs.push(
-                    self.spec
-                        .inputs
-                        .iter()
-                        .map(|field| evaluated.inputs[&field.name].clone())
-                        .collect(),
-                );
-                points.push(Observation {
-                    id: finding.requirement.id.clone(),
-                    purpose: query.purpose,
-                    inputs: evaluated.inputs,
-                    modeled: evaluated.outputs[&self.spec.outputs[0].name].clone(),
-                    interpreted: evaluated.outputs[RETURN]
-                        .clone()
-                        .ok_or("undefined restricted result")?,
-                    compiled: String::new(),
-                });
+                if let Some(assignment) = &query.assignment {
+                    let (args, point) =
+                        self.sample(&finding.requirement.id, query.purpose, assignment)?;
+                    inputs.push(args);
+                    points.push(point);
+                }
             }
         }
         Ok((inputs, points))
     }
+}
+
+fn classify(approved: bool, refuted: bool) -> (u8, Option<String>) {
+    if !approved {
+        return (2, Some("contract is unapproved".into()));
+    }
+    // Matching an incorrect modeled body still fails the contract. Neither
+    // result grants release credit to the unapproved generated equality.
+    (u8::from(refuted), None)
 }
 
 /// Check a single function under its graph precondition. A passing diagnostic
@@ -230,11 +253,9 @@ pub async fn check(graph: &[u8], site: &str, source: &[u8], timeout_ms: u64) -> 
     {
         return result.reject(3, "compiled helper disagrees with translation");
     }
-    if !report.results[0].requirement.approved {
-        return result.reject(2, "contract is unapproved");
-    }
-    // A matching translation of an incorrect modeled body is still a fault.
-    // Keep the unapproved equality diagnostic separate from the policy decision.
-    result.exit_code = u8::from(report.results.iter().any(|f| f.outcome == Outcome::Refuted));
+    (result.exit_code, result.diagnostic) = classify(
+        report.results[0].requirement.approved,
+        report.results.iter().any(|f| f.outcome == Outcome::Refuted),
+    );
     result
 }

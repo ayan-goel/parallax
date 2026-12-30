@@ -55,3 +55,5 @@ Specification review resolves both manifests before preparing the ordered change
 Rust inspections share the existing bounded lexical gate. Each allowed grammar must still consume its entire token stream. Tokenization alone cannot grant access to compiler replay.
 
 The restricted compiler module keeps harness construction and execution private. Each harness decodes its own output shape and uses the same toolchain selection, environment allowlist, timeouts and build identity. Its public caller cannot submit a compiler command.
+
+One restricted helper sample is reconstructed from its typed argument list. The same sample builder and two-claim diagnostic classification are used for live checks and evidence replay, keeping the generated equality separate from approval.
