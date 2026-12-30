@@ -1,6 +1,8 @@
 //! A solver double deliberately hides an error at one input while exposing it
 //! in a different claim's sample. No real solver inconsistency is required.
 #![cfg(unix)]
+#[path = "cross_claim/repair_samples.rs"]
+mod repair_samples;
 use serde_json::{json, Value};
 use std::{fs, os::unix::fs::PermissionsExt, path::Path, process::Command};
 

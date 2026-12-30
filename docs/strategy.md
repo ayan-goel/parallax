@@ -48,6 +48,8 @@ The example exits 0. It changes `eligible` at `/bindings/0/value` to exclude equ
 
 [Every replacement proof](decisions/0071-repair-consistency.md) is checked against all original violation inputs. An individual `repaired: true` applies only to the original ID at that input. If another claim fails there despite its replacement proof, the repair diagnostic and its audit exit 3.
 
+[Repair consistency](decisions/0100-repair-samples.md) also uses every other recorded or newly observed solver assignment. It evaluates the original on replacement samples and the replacement on original samples. An intended output change is allowed. A contradiction of a proof in either model returns 3, even if all original counterexamples were repaired.
+
 ## Read the reports
 
 Both v1 reports include `release_authority: false`, `exit_code`, a nullable `diagnostic` and the full `original` [verification report](model-format.md#evidence).

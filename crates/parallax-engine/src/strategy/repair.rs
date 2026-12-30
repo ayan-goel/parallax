@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Serialize;
 use serde_json::json;
 
-use super::{assessment::Assessment, limits};
+use super::{assessment::Assessment, limits, probe::Probe};
 use crate::{
     eval::{evaluate, Evaluation},
     impact::Graph,
@@ -111,6 +111,8 @@ pub(super) fn classify(
     replacement: &Assessment,
     replay: &Replay,
     single_edit: bool,
+    original_probe: Option<&Probe>,
+    replacement_probe: Option<&Probe>,
 ) -> (u8, Option<String>) {
     if original.decision == Decision::Error || replacement.decision == Decision::Error {
         return (3, Some("verification infrastructure error".into()));
@@ -125,6 +127,24 @@ pub(super) fn classify(
         if (unchanged && contradicted) || failed_replay {
             return (3, Some(format!("contradictory evidence for {}", old.id)));
         }
+    }
+    // An original feasibility sample can expose an error missed by all
+    // original violations. A replacement sample can also refute a prior proof.
+    if let Some(claim) = original_probe.and_then(|p| p.conflict(original)) {
+        return (
+            3,
+            Some(format!(
+                "replacement sample contradicts proof of original {claim}"
+            )),
+        );
+    }
+    if let Some(claim) = replacement_probe.and_then(|p| p.conflict(replacement)) {
+        return (
+            3,
+            Some(format!(
+                "original sample contradicts proof of replacement {claim}"
+            )),
+        );
     }
     if !single_edit {
         return (
@@ -215,6 +235,8 @@ impl super::Baseline<'_> {
             &Assessment::from(&candidate),
             &replay,
             binding.is_some(),
+            Probe::live(spec, model, &original, &candidate)?.as_ref(),
+            Probe::live(spec, replacement, &candidate, &original)?.as_ref(),
         );
         Ok(RepairReport {
             version: 1,

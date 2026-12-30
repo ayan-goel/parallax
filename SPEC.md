@@ -235,7 +235,7 @@ Use fresh model checks and retain every original outcome for [strategy diagnosti
 
 [State strategy checks](docs/decisions/0091-state-strategy.md) on `check-split` and `check-repair` use the same expanded manifest as induction. Retain every original claim plus IND-BASE and IND-STEP with their original approval settings. Freeze those obligations across edits and allow splits of a generated claim. Bind the exact specification, system and expanded manifest digests on v2 reports and audits. Each input and the expanded manifest must fit 1 MiB. Existing strategy policy and nested model formats are unchanged.
 
-For [model repairs](docs/decisions/0071-repair-consistency.md), challenge every proven replacement claim at every original violation input. A contradiction exits 3 even when the original ID is repaired at that input. Keep both full reports and individual diagnoses. Apply the same rule on strategy replay.
+For [model repairs](docs/decisions/0071-repair-consistency.md), challenge every proven replacement claim at every original violation input. [Check both models](docs/decisions/0100-repair-samples.md) against all observed feasibility and violation assignments, including fresh replay assignments. Interpret the same inputs using each model’s own outputs. A contradiction exits 3 even when the original ID is repaired at that input. Keep both full reports and individual diagnoses. Apply the same rule on strategy replay.
 
 [State advice](docs/decisions/0092-state-advice.md) selects a target from the expanded specification and includes both generated obligations in the provider input and every original or replacement verification. Include the raw specification and system digests in session task identity. Emit v2 advice and replay reports bound to the same three state digests as local strategy checks. Preserve v1 pending requests and the 16 KiB data limit for prompts.
 
@@ -472,3 +472,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0097](docs/decisions/0097-reviewed-induction.md) | Block induction until the complete trusted policy retains approval. |
 | [0098](docs/decisions/0098-git-impact.md) | Compare committed models under the approved base specification and optional system. |
 | [0099](docs/decisions/0099-split-consistency.md) | Reject split proofs contradicted by assignments from the other verification stage. |
+| [0100](docs/decisions/0100-repair-samples.md) | Check repair evidence in both directions on every observed assignment. |

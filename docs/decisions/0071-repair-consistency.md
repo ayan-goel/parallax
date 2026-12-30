@@ -13,3 +13,5 @@ Use all observations already computed when replaying each original counterexampl
 Apply this rule to both live repair classification and [strategy replay](0070-strategy-replay.md). No additional solver or provider call, binding change, altered approval or report migration. The per-witness `repaired` field continues to describe its original ID alone. A previously accepted contradictory report now fails replay. This step cannot detect an issue at an input outside the evaluated set.
 
 Run `cargo test --locked -p parallax-cli --test cross_claim --test strategy_audit --test agents` and `cargo test --locked -p parallax-engine --lib strategy::`. A controlled solver double supplies false as every replacement feasibility sample. At true the original B failure resolves and A fails. The original behavior returned 0. Require exit 3 on the repair and its audit even when both nested audits independently pass. Retain ordinary Z3 regression cases where the replacement reports the second failure itself.
+
+[Decision 0100](0100-repair-samples.md) checks all observed assignments in both directions, including fresh replay samples.

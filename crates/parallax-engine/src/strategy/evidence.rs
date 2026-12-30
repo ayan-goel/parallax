@@ -182,11 +182,17 @@ impl Audit {
                 )
             }
             Proposal::Repair(replacement) => {
+                let mut original_probe = Probe::new(spec, model)?;
+                let mut replacement_probe = Probe::new(spec, replacement)?;
                 let before = self
-                    .stage(&original, spec, model, timeout, &mut |_| {})
+                    .stage(&original, spec, model, timeout, &mut |v| {
+                        replacement_probe.observe(v)
+                    })
                     .await?;
                 let after = self
-                    .stage(&follow, spec, replacement, timeout, &mut |_| {})
+                    .stage(&follow, spec, replacement, timeout, &mut |v| {
+                        original_probe.observe(v)
+                    })
                     .await?;
                 let old: Model = serde_json::from_slice(model).map_err(|e| e.to_string())?;
                 let new: Model = serde_json::from_slice(replacement).map_err(|e| e.to_string())?;
@@ -195,7 +201,14 @@ impl Audit {
                 expected["binding"] = json!(binding);
                 expected["location"] = json!(location);
                 expected["diagnoses"] = json!(replay.diagnoses);
-                repair::classify(&before, &after, &replay, binding.is_some())
+                repair::classify(
+                    &before,
+                    &after,
+                    &replay,
+                    binding.is_some(),
+                    Some(&original_probe),
+                    Some(&replacement_probe),
+                )
             }
         };
         if code == 3 {

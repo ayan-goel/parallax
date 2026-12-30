@@ -1,5 +1,5 @@
-//! Validate a concrete assignment against the other half of a case split.
-//! Both stages share their model, ordered input domain and output interface.
+//! Challenge proofs on the opposite stage's inputs. A split changes the
+//! claims and a repair changes the model. Always recompute outputs locally.
 use super::assessment::Assessment;
 use crate::{
     compile::compile,

@@ -91,7 +91,7 @@ enum Command {
     CompareDrafts(agents::comparison::CompareDrafts),
     /// Check case coverage and every original goal. Cross-check samples from both reports. JSON diagnostic only.
     CheckSplit(agents::Split),
-    /// Replay violations and verify a one-binding model repair. JSON diagnostic only.
+    /// Verify a one-binding model repair and check samples against both models. JSON diagnostic only.
     CheckRepair(agents::Repair),
     /// Prove a supplied invariant at reset and across every modeled event.
     Induct(state::Induct),
