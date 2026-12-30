@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "bindings": [
+    {"name": "initial_reserved_a", "value": {"u64": 0}},
+    {"name": "initial_queued_a", "value": {"bool": false}},
+    {"name": "initial_issued_a", "value": {"bool": false}},
+    {"name": "initial_ack_a", "value": {"bool": false}},
+    {"name": "initial_done_a", "value": {"bool": false}},
+    {"name": "initial_reserved_b", "value": {"u64": 0}},
+    {"name": "initial_queued_b", "value": {"bool": false}},
+    {"name": "initial_issued_b", "value": {"bool": false}},
+    {"name": "initial_ack_b", "value": {"bool": false}},
+    {"name": "initial_done_b", "value": {"bool": false}},
+    {"name": "reserve", "value": {"eq": [{"ref": "action"}, {"u64": 0}]}},
+    {"name": "delivery", "value": {"eq": [{"ref": "action"}, {"u64": 1}]}},
+    {"name": "response", "value": {"eq": [{"ref": "action"}, {"u64": 2}]}},
+    {"name": "complete", "value": {"eq": [{"ref": "action"}, {"u64": 3}]}},
+    {"name": "crash", "value": {"eq": [{"ref": "action"}, {"u64": 4}]}},
+    {"name": "reply_matches", "value": {"eq": [{"ref": "key_b"}, {"ref": "reply_b"}]}},
+    {"name": "fits_a", "value": {"le": [{"ref": "amount"}, {"sub": [{"ref": "paid"}, {"ref": "reserved_b"}]}]}},
+    {
+      "name": "queue_a",
+      "value": {"and": [
+        {"and": [{"not": {"ref": "key_b"}}, {"ref": "reserve"}]},
+        {"and": [
+          {"not": {"ref": "done_a"}},
+          {"and": [
+            {"lt": [{"u64": 0}, {"ref": "amount"}]},
+            {"if": [
+              {"lt": [{"u64": 0}, {"ref": "reserved_a"}]},
+              {"eq": [{"ref": "amount"}, {"ref": "reserved_a"}]},
+              {"ref": "fits_a"}
+            ]}
+          ]}
+        ]}
+      ]}
+    },
+    {"name": "next_reserved_a", "value": {"if": [{"ref": "queue_a"}, {"ref": "amount"}, {"ref": "reserved_a"}]}},
+    {"name": "consume_a", "value": {"and": [{"not": {"ref": "key_b"}}, {"ref": "delivery"}]}},
+    {
+      "name": "next_queued_a",
+      "value": {"if": [{"ref": "consume_a"}, {"bool": false}, {"or": [{"ref": "queued_a"}, {"ref": "queue_a"}]}]}
+    },
+    {"name": "arrived_a", "value": {"and": [{"ref": "queued_a"}, {"ref": "consume_a"}]}},
+    {"name": "pay_a", "value": {"and": [{"ref": "arrived_a"}, {"not": {"ref": "issued_a"}}]}},
+    {"name": "credit_a", "value": {"if": [{"ref": "pay_a"}, {"ref": "reserved_a"}, {"u64": 0}]}},
+    {"name": "next_issued_a", "value": {"if": [{"ref": "pay_a"}, {"bool": true}, {"ref": "issued_a"}]}},
+    {
+      "name": "accepted_a",
+      "value": {"and": [
+        {"and": [{"not": {"ref": "key_b"}}, {"and": [{"ref": "response"}, {"ref": "reply_matches"}]}]},
+        {"and": [
+          {"ref": "issued_a"},
+          {"and": [{"not": {"ref": "done_a"}}, {"eq": [{"ref": "amount"}, {"ref": "reserved_a"}]}]}
+        ]}
+      ]}
+    },
+    {
+      "name": "finish_a",
+      "value": {"and": [{"not": {"ref": "key_b"}}, {"and": [{"ref": "complete"}, {"ref": "ack_a"}]}]}
+    },
+    {"name": "next_done_a", "value": {"if": [{"ref": "finish_a"}, {"bool": true}, {"ref": "done_a"}]}},
+    {
+      "name": "next_ack_a",
+      "value": {"if": [
+        {"or": [{"ref": "crash"}, {"ref": "finish_a"}]},
+        {"bool": false},
+        {"or": [{"ref": "accepted_a"}, {"ref": "ack_a"}]}
+      ]}
+    },
+    {"name": "fits_b", "value": {"le": [{"ref": "amount"}, {"sub": [{"ref": "paid"}, {"ref": "reserved_a"}]}]}},
+    {
+      "name": "queue_b",
+      "value": {"and": [
+        {"and": [{"ref": "key_b"}, {"ref": "reserve"}]},
+        {"and": [
+          {"not": {"ref": "done_b"}},
+          {"and": [
+            {"lt": [{"u64": 0}, {"ref": "amount"}]},
+            {"if": [
+              {"lt": [{"u64": 0}, {"ref": "reserved_b"}]},
+              {"eq": [{"ref": "amount"}, {"ref": "reserved_b"}]},
+              {"ref": "fits_b"}
+            ]}
+          ]}
+        ]}
+      ]}
+    },
+    {"name": "next_reserved_b", "value": {"if": [{"ref": "queue_b"}, {"ref": "amount"}, {"ref": "reserved_b"}]}},
+    {"name": "consume_b", "value": {"and": [{"ref": "key_b"}, {"ref": "delivery"}]}},
+    {
+      "name": "next_queued_b",
+      "value": {"if": [{"ref": "consume_b"}, {"bool": false}, {"or": [{"ref": "queued_b"}, {"ref": "queue_b"}]}]}
+    },
+    {"name": "arrived_b", "value": {"and": [{"ref": "queued_b"}, {"ref": "consume_b"}]}},
+    {"name": "pay_b", "value": {"and": [{"ref": "arrived_b"}, {"not": {"ref": "issued_b"}}]}},
+    {"name": "credit_b", "value": {"if": [{"ref": "pay_b"}, {"ref": "reserved_b"}, {"u64": 0}]}},
+    {"name": "next_issued_b", "value": {"if": [{"ref": "pay_b"}, {"bool": true}, {"ref": "issued_b"}]}},
+    {
+      "name": "accepted_b",
+      "value": {"and": [
+        {"and": [{"ref": "key_b"}, {"and": [{"ref": "response"}, {"ref": "reply_matches"}]}]},
+        {"and": [
+          {"ref": "issued_b"},
+          {"and": [{"not": {"ref": "done_b"}}, {"eq": [{"ref": "amount"}, {"ref": "reserved_b"}]}]}
+        ]}
+      ]}
+    },
+    {"name": "finish_b", "value": {"and": [{"ref": "key_b"}, {"and": [{"ref": "complete"}, {"ref": "ack_b"}]}]}},
+    {"name": "next_done_b", "value": {"if": [{"ref": "finish_b"}, {"bool": true}, {"ref": "done_b"}]}},
+    {
+      "name": "next_ack_b",
+      "value": {"if": [
+        {"or": [{"ref": "crash"}, {"ref": "finish_b"}]},
+        {"bool": false},
+        {"or": [{"ref": "accepted_b"}, {"ref": "ack_b"}]}
+      ]}
+    }
+  ]
+}

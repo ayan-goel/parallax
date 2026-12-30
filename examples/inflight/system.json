@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "revision": 1,
+  "approved": true,
+  "state": [
+    "reserved_a",
+    "queued_a",
+    "issued_a",
+    "ack_a",
+    "done_a",
+    "reserved_b",
+    "queued_b",
+    "issued_b",
+    "ack_b",
+    "done_b"
+  ],
+  "events": ["action", "key_b", "reply_b", "amount"],
+  "invariant": {"and": [
+    {"le": [{"add": [{"wide": {"ref": "reserved_a"}}, {"wide": {"ref": "reserved_b"}}]}, {"wide": {"ref": "paid"}}]},
+    {"and": [
+      {"and": [
+        {"or": [{"not": {"or": [{"ref": "queued_a"}, {"ref": "issued_a"}]}}, {"lt": [{"u64": 0}, {"ref": "reserved_a"}]}]},
+        {"and": [
+          {"or": [{"not": {"ref": "done_a"}}, {"ref": "issued_a"}]},
+          {"or": [{"not": {"ref": "ack_a"}}, {"and": [{"ref": "issued_a"}, {"not": {"ref": "done_a"}}]}]}
+        ]}
+      ]},
+      {"and": [
+        {"or": [{"not": {"or": [{"ref": "queued_b"}, {"ref": "issued_b"}]}}, {"lt": [{"u64": 0}, {"ref": "reserved_b"}]}]},
+        {"and": [
+          {"or": [{"not": {"ref": "done_b"}}, {"ref": "issued_b"}]},
+          {"or": [{"not": {"ref": "ack_b"}}, {"and": [{"ref": "issued_b"}, {"not": {"ref": "done_b"}}]}]}
+        ]}
+      ]}
+    ]}
+  ]}
+}

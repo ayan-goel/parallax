@@ -36,6 +36,8 @@ Use [baseline review](incremental-verification.md#2-review-the-requirements-them
 
 The [delivery example](../examples/delivery/README.md) separates dispatch, provider delivery and local acknowledgement. Reproduce a delayed duplicate after completion and reject a conflicting amount. Preserve the provider deduplication assumption explicitly.
 
+The [two-slot example](../examples/inflight/README.md) checks delayed retries under a shared payment cap. Require a separate reply identity even for two equal refunds. Exercise both delivery orders and crash positions.
+
 ## 7. Check suggested Rust edits
 
 [Implemented for one operator](rust-advice.md). Exercise an agent-proposed comparison change on a compiled threshold regression. Preserve all requirements and the original violation. Check that a proposal resolving that one input can still fail other inputs. Reject fabricated source, stale sessions and a passing target before any edit. Require the corrected candidate to satisfy every required claim and reproduce all earlier counterexamples on compiled functions. Keep files unchanged. See [the source advisor](rust-advice.md).

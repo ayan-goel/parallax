@@ -1,0 +1,20 @@
+{
+  "constants": {"paid": "100"},
+  "events": [
+    {"action": "0", "key_b": "false", "reply_b": "false", "amount": "50"},
+    {"action": "0", "key_b": "true", "reply_b": "true", "amount": "50"},
+    {"action": "1", "key_b": "false", "reply_b": "false", "amount": "0"},
+    {"action": "1", "key_b": "true", "reply_b": "true", "amount": "0"},
+    {"action": "2", "key_b": "true", "reply_b": "false", "amount": "50"},
+    {"action": "3", "key_b": "true", "reply_b": "true", "amount": "0"},
+    {"action": "0", "key_b": "false", "reply_b": "false", "amount": "50"},
+    {"action": "2", "key_b": "false", "reply_b": "false", "amount": "50"},
+    {"action": "2", "key_b": "true", "reply_b": "true", "amount": "50"},
+    {"action": "4", "key_b": "true", "reply_b": "true", "amount": "0"},
+    {"action": "2", "key_b": "false", "reply_b": "false", "amount": "50"},
+    {"action": "3", "key_b": "false", "reply_b": "false", "amount": "0"},
+    {"action": "1", "key_b": "false", "reply_b": "false", "amount": "0"},
+    {"action": "2", "key_b": "true", "reply_b": "true", "amount": "50"},
+    {"action": "3", "key_b": "true", "reply_b": "true", "amount": "0"}
+  ]
+}

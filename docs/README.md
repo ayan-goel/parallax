@@ -4,6 +4,7 @@
 
 - [Architecture](architecture.md) explains component responsibilities and trust boundaries.
 - [Signed approval records](signed-approvals.md) verify a detached reviewer signature under a current policy.
+- [Two in-flight keys](../examples/inflight/README.md) checks wrong-key replies and delayed duplicates across local crashes.
 - [Delivery after a crash](../examples/delivery/README.md) models replies and duplicate dispatches separately.
 - [Agent workflow](agents.md) covers offline inspection, typed drafts, critique and optional Codex access.
 - [Rust advisor](rust-advice.md) tests one comparison edit without writing to the source file.
@@ -96,5 +97,6 @@
 | [0061 · Draft comparison](decisions/0061-draft-comparison.md) | Compare successive proposals, their assumptions, citations and examples under local review |
 | [0062 · Draft revision](decisions/0062-draft-revision.md) | Preserve prior IDs, scope and typed observations before critique |
 | [0063 · Committed modules](decisions/0063-git-modules.md) | Verify implementation changes under a fixed caller across local Git revisions |
+| [0064 · Two in-flight keys](decisions/0064-inflight.md) | Distinguish equal refunds by key through delivery, crash and completion |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

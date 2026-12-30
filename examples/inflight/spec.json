@@ -1,0 +1,399 @@
+{
+  "version": 1,
+  "scope": "One settled u64 payment in cents with two stable keys. Atomic reserve and enqueue, per-key provider issuance with a durable receipt, authenticated replies, completion and local crashes. One coalescing slot per key. Safety only.",
+  "inputs": [
+    {"name": "paid", "type": "u64"},
+    {"name": "reserved_a", "type": "u64"},
+    {"name": "queued_a", "type": "bool"},
+    {"name": "issued_a", "type": "bool"},
+    {"name": "ack_a", "type": "bool"},
+    {"name": "done_a", "type": "bool"},
+    {"name": "reserved_b", "type": "u64"},
+    {"name": "queued_b", "type": "bool"},
+    {"name": "issued_b", "type": "bool"},
+    {"name": "ack_b", "type": "bool"},
+    {"name": "done_b", "type": "bool"},
+    {"name": "action", "type": "u64"},
+    {"name": "key_b", "type": "bool"},
+    {"name": "reply_b", "type": "bool"},
+    {"name": "amount", "type": "u64"}
+  ],
+  "outputs": [
+    {"name": "initial_reserved_a", "type": "u64"},
+    {"name": "initial_queued_a", "type": "bool"},
+    {"name": "initial_issued_a", "type": "bool"},
+    {"name": "initial_ack_a", "type": "bool"},
+    {"name": "initial_done_a", "type": "bool"},
+    {"name": "initial_reserved_b", "type": "u64"},
+    {"name": "initial_queued_b", "type": "bool"},
+    {"name": "initial_issued_b", "type": "bool"},
+    {"name": "initial_ack_b", "type": "bool"},
+    {"name": "initial_done_b", "type": "bool"},
+    {"name": "next_reserved_a", "type": "u64"},
+    {"name": "next_queued_a", "type": "bool"},
+    {"name": "next_issued_a", "type": "bool"},
+    {"name": "next_ack_a", "type": "bool"},
+    {"name": "next_done_a", "type": "bool"},
+    {"name": "next_reserved_b", "type": "u64"},
+    {"name": "next_queued_b", "type": "bool"},
+    {"name": "next_issued_b", "type": "bool"},
+    {"name": "next_ack_b", "type": "bool"},
+    {"name": "next_done_b", "type": "bool"},
+    {"name": "credit_a", "type": "u64"},
+    {"name": "credit_b", "type": "u64"}
+  ],
+  "definitions": [
+    {
+      "name": "admitted",
+      "value": {"and": [
+        {"le": [{"add": [{"wide": {"ref": "reserved_a"}}, {"wide": {"ref": "reserved_b"}}]}, {"wide": {"ref": "paid"}}]},
+        {"and": [
+          {"and": [
+            {"or": [
+              {"not": {"or": [{"ref": "queued_a"}, {"ref": "issued_a"}]}},
+              {"lt": [{"u64": 0}, {"ref": "reserved_a"}]}
+            ]},
+            {"and": [
+              {"or": [{"not": {"ref": "done_a"}}, {"ref": "issued_a"}]},
+              {"or": [{"not": {"ref": "ack_a"}}, {"and": [{"ref": "issued_a"}, {"not": {"ref": "done_a"}}]}]}
+            ]}
+          ]},
+          {"and": [
+            {"or": [
+              {"not": {"or": [{"ref": "queued_b"}, {"ref": "issued_b"}]}},
+              {"lt": [{"u64": 0}, {"ref": "reserved_b"}]}
+            ]},
+            {"and": [
+              {"or": [{"not": {"ref": "done_b"}}, {"ref": "issued_b"}]},
+              {"or": [{"not": {"ref": "ack_b"}}, {"and": [{"ref": "issued_b"}, {"not": {"ref": "done_b"}}]}]}
+            ]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "name": "accept_a",
+      "value": {"and": [
+        {"and": [{"eq": [{"ref": "key_b"}, {"bool": false}]}, {"eq": [{"ref": "action"}, {"u64": 0}]}]},
+        {"and": [
+          {"eq": [{"ref": "reserved_a"}, {"u64": 0}]},
+          {"and": [
+            {"lt": [{"u64": 0}, {"ref": "amount"}]},
+            {"le": [{"add": [{"wide": {"ref": "amount"}}, {"wide": {"ref": "reserved_b"}}]}, {"wide": {"ref": "paid"}}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "name": "retry_a",
+      "value": {"and": [
+        {"and": [{"eq": [{"ref": "key_b"}, {"bool": false}]}, {"eq": [{"ref": "action"}, {"u64": 0}]}]},
+        {"and": [
+          {"lt": [{"u64": 0}, {"ref": "reserved_a"}]},
+          {"and": [{"eq": [{"ref": "amount"}, {"ref": "reserved_a"}]}, {"not": {"ref": "done_a"}}]}
+        ]}
+      ]}
+    },
+    {
+      "name": "arrive_a",
+      "value": {"and": [
+        {"eq": [{"ref": "key_b"}, {"bool": false}]},
+        {"and": [{"eq": [{"ref": "action"}, {"u64": 1}]}, {"ref": "queued_a"}]}
+      ]}
+    },
+    {
+      "name": "match_a",
+      "value": {"and": [
+        {"and": [
+          {"eq": [{"ref": "key_b"}, {"bool": false}]},
+          {"and": [{"eq": [{"ref": "action"}, {"u64": 2}]}, {"eq": [{"ref": "reply_b"}, {"bool": false}]}]}
+        ]},
+        {"and": [
+          {"eq": [{"ref": "amount"}, {"ref": "reserved_a"}]},
+          {"and": [{"ref": "issued_a"}, {"not": {"ref": "done_a"}}]}
+        ]}
+      ]}
+    },
+    {
+      "name": "finish_a",
+      "value": {"and": [
+        {"eq": [{"ref": "key_b"}, {"bool": false}]},
+        {"and": [{"eq": [{"ref": "action"}, {"u64": 3}]}, {"ref": "ack_a"}]}
+      ]}
+    },
+    {
+      "name": "accept_b",
+      "value": {"and": [
+        {"and": [{"eq": [{"ref": "key_b"}, {"bool": true}]}, {"eq": [{"ref": "action"}, {"u64": 0}]}]},
+        {"and": [
+          {"eq": [{"ref": "reserved_b"}, {"u64": 0}]},
+          {"and": [
+            {"lt": [{"u64": 0}, {"ref": "amount"}]},
+            {"le": [{"add": [{"wide": {"ref": "amount"}}, {"wide": {"ref": "reserved_a"}}]}, {"wide": {"ref": "paid"}}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "name": "retry_b",
+      "value": {"and": [
+        {"and": [{"eq": [{"ref": "key_b"}, {"bool": true}]}, {"eq": [{"ref": "action"}, {"u64": 0}]}]},
+        {"and": [
+          {"lt": [{"u64": 0}, {"ref": "reserved_b"}]},
+          {"and": [{"eq": [{"ref": "amount"}, {"ref": "reserved_b"}]}, {"not": {"ref": "done_b"}}]}
+        ]}
+      ]}
+    },
+    {
+      "name": "arrive_b",
+      "value": {"and": [
+        {"eq": [{"ref": "key_b"}, {"bool": true}]},
+        {"and": [{"eq": [{"ref": "action"}, {"u64": 1}]}, {"ref": "queued_b"}]}
+      ]}
+    },
+    {
+      "name": "match_b",
+      "value": {"and": [
+        {"and": [
+          {"eq": [{"ref": "key_b"}, {"bool": true}]},
+          {"and": [{"eq": [{"ref": "action"}, {"u64": 2}]}, {"eq": [{"ref": "reply_b"}, {"bool": true}]}]}
+        ]},
+        {"and": [
+          {"eq": [{"ref": "amount"}, {"ref": "reserved_b"}]},
+          {"and": [{"ref": "issued_b"}, {"not": {"ref": "done_b"}}]}
+        ]}
+      ]}
+    },
+    {
+      "name": "finish_b",
+      "value": {"and": [
+        {"eq": [{"ref": "key_b"}, {"bool": true}]},
+        {"and": [{"eq": [{"ref": "action"}, {"u64": 3}]}, {"ref": "ack_b"}]}
+      ]}
+    }
+  ],
+  "requirements": [
+    {
+      "id": "FLT-01",
+      "revision": 1,
+      "description": "Reset both reservations, slots, receipts, acknowledgements and completion flags.",
+      "required": true,
+      "approved": true,
+      "when": {"bool": true},
+      "assert": {"and": [
+        {"and": [
+          {"and": [
+            {"eq": [{"ref": "initial_reserved_a"}, {"u64": 0}]},
+            {"eq": [{"ref": "initial_queued_a"}, {"bool": false}]}
+          ]},
+          {"and": [
+            {"eq": [{"ref": "initial_issued_a"}, {"bool": false}]},
+            {"and": [
+              {"eq": [{"ref": "initial_ack_a"}, {"bool": false}]},
+              {"eq": [{"ref": "initial_done_a"}, {"bool": false}]}
+            ]}
+          ]}
+        ]},
+        {"and": [
+          {"and": [
+            {"eq": [{"ref": "initial_reserved_b"}, {"u64": 0}]},
+            {"eq": [{"ref": "initial_queued_b"}, {"bool": false}]}
+          ]},
+          {"and": [
+            {"eq": [{"ref": "initial_issued_b"}, {"bool": false}]},
+            {"and": [
+              {"eq": [{"ref": "initial_ack_b"}, {"bool": false}]},
+              {"eq": [{"ref": "initial_done_b"}, {"bool": false}]}
+            ]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "FLT-02",
+      "revision": 1,
+      "description": "Key A reserves only once and retains its commitment.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "admitted"},
+      "assert": {"eq": [{"ref": "next_reserved_a"}, {"if": [{"ref": "accept_a"}, {"ref": "amount"}, {"ref": "reserved_a"}]}]}
+    },
+    {
+      "id": "FLT-03",
+      "revision": 1,
+      "description": "Key A queues accepted messages and consumes only its own deliveries.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "admitted"},
+      "assert": {"eq": [
+        {"ref": "next_queued_a"},
+        {"or": [
+          {"ref": "accept_a"},
+          {"or": [{"ref": "retry_a"}, {"and": [{"ref": "queued_a"}, {"not": {"ref": "arrive_a"}}]}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "FLT-04",
+      "revision": 1,
+      "description": "Key A pays exactly its first queued delivery and keeps its receipt.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "admitted"},
+      "assert": {"and": [
+        {"eq": [
+          {"ref": "credit_a"},
+          {"if": [{"and": [{"ref": "arrive_a"}, {"not": {"ref": "issued_a"}}]}, {"ref": "reserved_a"}, {"u64": 0}]}
+        ]},
+        {"eq": [{"ref": "next_issued_a"}, {"or": [{"ref": "issued_a"}, {"ref": "arrive_a"}]}]}
+      ]}
+    },
+    {
+      "id": "FLT-05",
+      "revision": 1,
+      "description": "Key A requires a matching reply and loses acknowledgement only on crash or completion.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "admitted"},
+      "assert": {"eq": [
+        {"ref": "next_ack_a"},
+        {"and": [
+          {"not": {"eq": [{"ref": "action"}, {"u64": 4}]}},
+          {"and": [{"not": {"ref": "finish_a"}}, {"or": [{"ref": "ack_a"}, {"ref": "match_a"}]}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "FLT-06",
+      "revision": 1,
+      "description": "Key A completes only with acknowledgement and never reopens.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "admitted"},
+      "assert": {"eq": [{"ref": "next_done_a"}, {"or": [{"ref": "done_a"}, {"ref": "finish_a"}]}]}
+    },
+    {
+      "id": "FLT-07",
+      "revision": 1,
+      "description": "Key B reserves only once and retains its commitment.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "admitted"},
+      "assert": {"eq": [{"ref": "next_reserved_b"}, {"if": [{"ref": "accept_b"}, {"ref": "amount"}, {"ref": "reserved_b"}]}]}
+    },
+    {
+      "id": "FLT-08",
+      "revision": 1,
+      "description": "Key B queues accepted messages and consumes only its own deliveries.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "admitted"},
+      "assert": {"eq": [
+        {"ref": "next_queued_b"},
+        {"or": [
+          {"ref": "accept_b"},
+          {"or": [{"ref": "retry_b"}, {"and": [{"ref": "queued_b"}, {"not": {"ref": "arrive_b"}}]}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "FLT-09",
+      "revision": 1,
+      "description": "Key B pays exactly its first queued delivery and keeps its receipt.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "admitted"},
+      "assert": {"and": [
+        {"eq": [
+          {"ref": "credit_b"},
+          {"if": [{"and": [{"ref": "arrive_b"}, {"not": {"ref": "issued_b"}}]}, {"ref": "reserved_b"}, {"u64": 0}]}
+        ]},
+        {"eq": [{"ref": "next_issued_b"}, {"or": [{"ref": "issued_b"}, {"ref": "arrive_b"}]}]}
+      ]}
+    },
+    {
+      "id": "FLT-10",
+      "revision": 1,
+      "description": "Key B requires a matching reply and loses acknowledgement only on crash or completion.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "admitted"},
+      "assert": {"eq": [
+        {"ref": "next_ack_b"},
+        {"and": [
+          {"not": {"eq": [{"ref": "action"}, {"u64": 4}]}},
+          {"and": [{"not": {"ref": "finish_b"}}, {"or": [{"ref": "ack_b"}, {"ref": "match_b"}]}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "FLT-11",
+      "revision": 1,
+      "description": "Key B completes only with acknowledgement and never reopens.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "admitted"},
+      "assert": {"eq": [{"ref": "next_done_b"}, {"or": [{"ref": "done_b"}, {"ref": "finish_b"}]}]}
+    },
+    {
+      "id": "FLT-12",
+      "revision": 1,
+      "description": "Both commitments together remain within the original payment.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "admitted"},
+      "assert": {"le": [
+        {"add": [{"wide": {"ref": "next_reserved_a"}}, {"wide": {"ref": "next_reserved_b"}}]},
+        {"wide": {"ref": "paid"}}
+      ]}
+    },
+    {
+      "id": "FLT-13",
+      "revision": 1,
+      "description": "All state observations and both credits are defined.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "admitted"},
+      "assert": {"and": [
+        {"and": [
+          {"and": [
+            {"and": [{"defined": {"ref": "initial_reserved_a"}}, {"defined": {"ref": "initial_queued_a"}}]},
+            {"and": [
+              {"defined": {"ref": "initial_issued_a"}},
+              {"and": [{"defined": {"ref": "initial_ack_a"}}, {"defined": {"ref": "initial_done_a"}}]}
+            ]}
+          ]},
+          {"and": [
+            {"and": [
+              {"defined": {"ref": "initial_reserved_b"}},
+              {"and": [{"defined": {"ref": "initial_queued_b"}}, {"defined": {"ref": "initial_issued_b"}}]}
+            ]},
+            {"and": [
+              {"defined": {"ref": "initial_ack_b"}},
+              {"and": [{"defined": {"ref": "initial_done_b"}}, {"defined": {"ref": "next_reserved_a"}}]}
+            ]}
+          ]}
+        ]},
+        {"and": [
+          {"and": [
+            {"and": [{"defined": {"ref": "next_queued_a"}}, {"defined": {"ref": "next_issued_a"}}]},
+            {"and": [
+              {"defined": {"ref": "next_ack_a"}},
+              {"and": [{"defined": {"ref": "next_done_a"}}, {"defined": {"ref": "next_reserved_b"}}]}
+            ]}
+          ]},
+          {"and": [
+            {"and": [
+              {"defined": {"ref": "next_queued_b"}},
+              {"and": [{"defined": {"ref": "next_issued_b"}}, {"defined": {"ref": "next_ack_b"}}]}
+            ]},
+            {"and": [
+              {"defined": {"ref": "next_done_b"}},
+              {"and": [{"defined": {"ref": "credit_a"}}, {"defined": {"ref": "credit_b"}}]}
+            ]}
+          ]}
+        ]}
+      ]}
+    }
+  ]
+}

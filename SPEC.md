@@ -253,6 +253,10 @@ The [two-worker model](examples/interleaving/README.md) represents concurrent at
 
 The [delivery model](examples/delivery/README.md) has one stable key and one settled payment. Persist the first affordable positive amount. Preserve one coalescing transport slot through local crashes. Delivery, response and local completion are separate atomic events. Require a matching reply after a durable receipt, preserve the original amount across conflicting retries and prohibit any duplicate credit even after completion. Prove DLV-01 through DLV-09 and both induction obligations. Reproduce payload redirection, acceptance of an incorrect acknowledgement and a late duplicate payout from reset. Assume atomic provider deduplication. No eventual delivery claim.
 
+### 5H · Two in-flight keys
+
+The [two-slot fixture](examples/inflight/README.md) checks two reservations on one settled payment. Queue atomically with reservation. Match authenticated replies by key and amount, consume only the selected message and preserve both slots through local crashes. Require FLT-01 through FLT-13 and both induction obligations. Reproduce wrong-key acknowledgement, cross-key delivery, a late second credit and excess commitments from reset. Keep atomic provider issuance and durable per-key receipts explicit. No claim about liveness or unbounded transport.
+
 ### 4B · Multiple unconditional calls
 
 Accept a typed acyclic graph of named model calls. Require deterministic dependency order and report every transitive dependency. Prove each implementation independently and every concrete call site's preconditions over all top-level inputs. Only then check the caller for every joint result allowed by the contracts. Preserve blocked claims, retain abstract failures as incomplete unless refined with the actual computations, and reject cycles, shadowing and ill-typed wiring. Exercise shared dependencies in a split-payment example.
@@ -283,7 +287,7 @@ Serialize each read, publication, eviction and quarantine operation across coope
 
 Keep follow-ups here until each has a reproducible acceptance test. Limit changes to one independently verified checkpoint at a time.
 
-- **Stateful systems.** The combined example assumes atomic reservation. The two-worker fixture checks overlapping attempts with atomic commits. The single-key delivery example now separates provider issuance from local confirmation. More than one distinct in-flight message and non-atomic provider transactions require additional assumptions. Before increasing search limits, measure peak memory and latency on the enlarged workloads. Require explicit event assumptions and a reproducible trace for each reachable failure.
+- **Stateful systems.** The combined example assumes atomic reservation. The two-worker fixture checks overlapping attempts with atomic commits. The single-key delivery example now separates provider issuance from local confirmation. The two-key fixture admits distinct in-flight messages, one per key. Multiple queued retries for one key and non-atomic provider transactions require additional assumptions. Before increasing search limits, measure peak memory and latency on the enlarged workloads. Require explicit event assumptions and a reproducible trace for each reachable failure.
 - **Composition.** The [graph benchmark](docs/graph-benchmark.md) measures all concrete predecessor costs. Require measurable savings before adopting finer-grained reuse. Require per-claim agreement with forced fresh checks across the graph suite. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
 - **Rust coverage.** The [differential suite](docs/decisions/0050-branch-coverage.md) checks localized branch edits and unsafe forms. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
 - **Impact scaling.** The [serial impact profile](docs/cache-benchmark.md#process-tree-memory-and-tail-latency) samples process-tree RSS and measures p95 latency. Repeat on dedicated hardware with an explicit memory budget before adding parallel execution. Require stable explanations, unchanged outcomes and a measured improvement within the agreed memory budget.
@@ -354,3 +358,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0061](docs/decisions/0061-draft-comparison.md) | Check successive unapproved proposals for changed semantics, assumptions and examples. |
 | [0062](docs/decisions/0062-draft-revision.md) | Keep the observation interface fixed across session revisions. |
 | [0063](docs/decisions/0063-git-modules.md) | Compare committed module implementations under protected base wiring. |
+| [0064](docs/decisions/0064-inflight.md) | Check two in-flight keys with independent reply identities and shared commitments. |
