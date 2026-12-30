@@ -2,6 +2,8 @@
 
 These criteria track delivered capabilities and proposed work. Keep the [current CLI and evidence contracts](../SPEC.md#2-current-implementation) as the reference. Start with local fixtures and saved reports. Defer hosted storage and a web interface until the workflow below is reproducible.
 
+The [offline fee review](fee-review.md) exercises the local workflow from policy review through history replay in one command. It uses a recorded suggestion and separate committed paths at one revision.
+
 ## 1. Compare Git revisions locally
 
 [Implemented for one restricted Rust pair](revisions.md). Resolve the selected base and candidate to commit IDs. Record both paths, blob IDs, content digests and the protected specification revision. Test an unchanged file, an equivalent rewrite, the [fee threshold regression](fees.md), a rename, a deletion and a missing commit. Require identical per-claim outcomes to a direct comparison of the same bytes. Report unresolved inputs explicitly. Leave a dirty checkout unchanged.

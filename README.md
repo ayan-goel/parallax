@@ -48,6 +48,12 @@ Add `--format json` for [replayable evidence](docs/model-format.md#evidence). Us
 
 ## Review a change
 
+Run the [offline review walkthrough](docs/fee-review.md) after the release build. It finds a policy change that hides the fee regression, reproduces the error on compiled Rust, checks a recorded suggestion, then verifies the corrected file independently. Requires Git, Python 3.9 or later, Z3 and the Rust toolchain.
+
+```sh
+python3 -B tools/demo_fee_review.py
+```
+
 Use [signed approvals](docs/signed-approvals.md) to check an independent review against a protected project policy. Run the disposable demo to see a valid review pass and revocation stop verification before the solver runs.
 
 ## Optional Codex review

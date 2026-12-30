@@ -133,6 +133,8 @@ One USD transaction uses unsigned 64-bit cents and prior settled monthly volume,
 
 The [fixture design](docs/fees.md) specifies golden examples, mutations, translation checks and source verification targets. Keep the reference independent of the candidate.
 
+The [offline review walkthrough](docs/fee-review.md) must detect the weakened policy and compiled threshold failure separately, replay both Git checks and the recorded edit, and identify the actual corrected source as a fix under the same baseline. Keep diagnostic success distinct from release decisions.
+
 ## 4. Evidence and release policy
 
 Start from the full manifest. Associate attempts with the exact requirement revision, encoding and assumptions. Several candidate attempts may address one requirement. A successful attempt for one ID gives no credit to another. Distinguish requirements, generated obligations and attempts in reports.
@@ -388,3 +390,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0072](docs/decisions/0072-git-policy.md) | Compare committed requirements without changing the protected source policy. |
 | [0073](docs/decisions/0073-inspection-inputs.md) | Trace source comparisons at one concrete input. |
 | [0074](docs/decisions/0074-focused-advice.md) | Limit Rust advice requests to options that can resolve one compiled violation. |
+| [0075](docs/decisions/0075-fee-review.md) | Exercise the protected fee review from a lost boundary through the corrected file. |

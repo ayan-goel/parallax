@@ -2,6 +2,7 @@
 
 [The specification](../SPEC.md) owns the requirements, delivery order and acceptance criteria.
 
+- [Offline fee review](fee-review.md) follows one policy change and compiled regression through a verified fix.
 - [Architecture](architecture.md) explains component responsibilities and trust boundaries.
 - [Signed approval records](signed-approvals.md) verify a detached reviewer signature under a current policy.
 - [Two in-flight keys](../examples/inflight/README.md) checks wrong-key replies and delayed duplicates across local crashes.
@@ -108,5 +109,6 @@
 | [0072 · Git policy review](decisions/0072-git-policy.md) | Compare requirements at two exact Git revisions independently of the implementation |
 | [0073 · Inspection at one input](decisions/0073-inspection-inputs.md) | Identify evaluated comparisons and the selected scale for one assignment |
 | [0074 · Focused advice](decisions/0074-focused-advice.md) | Filter candidate comparisons at a compiled violation before requesting a suggestion |
+| [0075 · Offline fee review](decisions/0075-fee-review.md) | Exercise local policy, source checks, advice and history together |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.
