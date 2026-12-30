@@ -53,3 +53,25 @@ If FEE-02 still needs approval, the FEE-01 repair can prove all five claims and 
 | 3 | File, tool or direct provider failure, or contradictory evidence |
 
 The diagnostic has no release authority. Keep both comparison results. If you adopt an edit, review it separately and run `compare` on the actual files. A model, source digest or reviewer approval associated with the old code cannot authorize the new code. See [decision 0058](decisions/0058-rust-advice.md).
+
+## Audit a saved suggestion
+
+Keep the complete saved report and the original suggestion separately. For an authorized session, retain the raw reply privately. For a direct request, keep an independent copy of the `advice` object when the report is first produced. The following offline example uses the synthetic recording. Run from the repository root in Bash with the release binary, Z3, Rust, a native linker and jq on PATH.
+
+```bash
+set -eu
+work=$(mktemp -d)
+args=(--spec examples/fees/spec.json --base examples/fees/before.rs
+      --candidate examples/fees/threshold.rs --id FEE-01
+      --recorded examples/agents/rust-advice.json)
+parallax advise-rust "${args[@]}" > "$work/saved.json"
+parallax advise-rust "${args[@]}" --audit "$work/saved.json" > "$work/audit.json"
+jq '{exit_code, saved_exit_code, before: .original.saved_decision,
+     after: .replacement.saved_decision, witnesses_replayed}' "$work/audit.json"
+```
+
+Expect the original failure, a passing replacement and one compiled counterexample replayed against the replacement. The audit checks the recorded suggestion, recomputes the operator location, rebuilds both source comparisons and runs every original violation on the edited functions. The source files stay unchanged. No provider is started. The same target ID, exact original sources, specification and query budget are required. The suggestion is compared as a validated JSON object, so property order and formatting may differ.
+
+Read `exit_code` and `saved_exit_code` separately. The former is 0 when all checks agree, 2 for invalid or incomplete evidence and 3 for file errors, tool failures or contradictions. The latter describes the saved diagnostic. A failing edit or a missing approval can replay successfully. Check the saved outcome only after successful replay. A pending request, failed provider call or inconclusive source comparison lacks a complete pair to audit.
+
+Keep the report under 16 MiB, each Rust source at most 16 KiB, the specification at most 1 MiB and the suggestion at most 64 KiB. The [audit](decisions/0068-rust-advice-replay.md) checks consistency. It cannot establish provider identity, certify the explanation or authenticate an unprotected recording. Only the existing release check on the actual adopted files can support a release.

@@ -101,5 +101,6 @@
 | [0065 · Implementation sharing](decisions/0065-shared-callees.md) | Share passing proofs within one graph and replay each independently |
 | [0066 · Induction history](decisions/0066-state-history.md) | Replay original system documents across revisions and preserve changed invariants |
 | [0067 · Chained guards](decisions/0067-chained-guards.md) | Check up to four guard terms while preserving older Rust replay |
+| [0068 · Rust advice replay](decisions/0068-rust-advice-replay.md) | Recheck a suggestion, both compiled comparisons and the original violations |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

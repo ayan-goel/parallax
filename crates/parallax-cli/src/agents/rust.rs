@@ -1,5 +1,7 @@
 //! Check a single proposed source operator edit against the frozen source pair.
 
+mod audit;
+
 use std::path::PathBuf;
 
 use anyhow::{ensure, Context, Result};
@@ -27,6 +29,9 @@ pub(crate) struct AdviseRust {
     /// Check an offline v1 Rust suggestion.
     #[arg(long)]
     recorded: Option<PathBuf>,
+    /// Audit a complete saved report against --recorded, without any provider request.
+    #[arg(long, requires="recorded", conflicts_with_all=["session","codex"])]
+    audit: Option<PathBuf>,
     /// Send spec, candidate source, thresholds, target and witness to Codex. Consumes ChatGPT usage.
     #[arg(long)]
     codex: bool,
@@ -111,6 +116,12 @@ fn complete(pair: &Comparison) -> bool {
 
 impl AdviseRust {
     pub(crate) async fn run(self) -> Result<u8> {
+        if let Some(report) = &self.audit {
+            let Some(recording) = &self.recorded else {
+                return super::invalid("Rust advice audit requires --recorded");
+            };
+            return audit::run(&self, report, recording).await;
+        }
         let (spec, base, candidate) = self.pair.read().await?;
         let original = match compare(&spec, &base, &candidate, self.timeout_ms).await {
             Ok(pair) => pair,

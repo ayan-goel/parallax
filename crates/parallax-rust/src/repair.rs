@@ -1,6 +1,8 @@
 //! Replay the original counterexamples after a proposed restricted Rust edit.
 //! A single concrete observation can contradict a proof but cannot establish one.
 
+pub mod audit;
+
 use std::collections::BTreeMap;
 
 use parallax_engine::{
