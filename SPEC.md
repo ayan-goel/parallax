@@ -57,6 +57,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `approval-message --spec FILE --model FILE --approval-record FILE --approval-policy FILE` | Validate inputs and emit exact signing bytes. No keys or solver required beyond the public policy. |
 | `approval-identity --spec FILE --model FILE` | Compute exact digests for an independent review. No approval or solver call. Reject invalid pairs with exit 2. |
 | `check-module --root DIR --contract NAME --observations FILE` | [Reviewed module compatibility](docs/module-profiles.md). Select `identity`, `amounts`, `percentage`, `percentage-rule` or `percentage-json`. Fixed source inventory and independent native observations. Optional `--timeout-ms` and `--audit FILE`. No release authority. |
+| `compare-results --spec FILE --base FILE --candidate FILE` | [Fallible Rust methods](docs/fallible-rust.md). Local JSON diagnostic with optional `--timeout-ms` or `--audit FILE`. |
 | `check-graph-sources --graph FILE --caller FILE --helper ID=PATH ...` | [Check the graph, caller and all selected functions](docs/graph-sources.md). Optional `--timeout-ms` and `--audit FILE`. Local v1 or Git v2 with `--base REF --candidate REF [--repo DIR]`. |
 | `check-helper --graph FILE --site NAME --source FILE` | [Compare a restricted helper](docs/rust-helper.md) to its modeled graph body. Optional `--timeout-ms` and `--audit FILE`. JSON v1 diagnostic. |
 | `inspect-calls --source FILE --graph FILE` | [Compare a straight-line Rust caller](docs/rust-calls.md) to explicit graph wiring. Exit 0 on a match, 2 for differences or unsupported inputs, 3 for file errors. |
@@ -76,6 +77,8 @@ The CLI limits each spec and model to 1 MiB. Read failures and size violations r
 For model verification, both observations come from a single typed calculation. Every invocation validates the full manifest. Dependency diagnostics compare two complete runs. The optional `verify --baseline-spec FILE` gate compares the trusted and proposed specifications before checking the model. A blocked proposal cannot produce a release decision. The optional `verify --cache-dir DIR` uses isolated queries and emits report v2. `--fresh` requires this flag and runs the solver even on a validated hit. Both modes still validate the entire input, run the solver version probe and enforce current approval policy.
 
 ### Restricted Rust
+
+[Fallible Rust v1](docs/decisions/0113-fallible-rust.md) compares two complete 16 KiB wrapper units with a matching inherent or local trait method. Bind the first of 1–16 u64 fields to the receiver. Use raw bits for i64. Keep success and payload separate in base_ok, base_bits, candidate_ok, candidate_bits order. Admit checked add and subtract, typed comparisons, complete branches and unit errors. Require compiled agreement on solver samples for conclusive outcomes. Audit the exact context and recheck saved and fresh assignments. No release authority. Existing grammars remain unchanged.
 
 [Reviewed module translation](docs/decisions/0107-module-identity.md) is separate from executable Rust. Check the fixed source inventory, typed wrapper, selected inherent and trait methods, associated result and return arms before translating. Require three independent identity claims over all signed 64-bit patterns and agreement with the selected native sample. The 1 MiB per-file limit applies only to this pinned input path. Do not execute modules or generalize these claims to unreviewed code. Version 1 reports have no release authority.
 
@@ -510,3 +513,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0110](docs/decisions/0110-percentage-rule.md) | Prove the percentage decision and result over all post-parse summaries. |
 | [0111](docs/decisions/0111-module-replay.md) | Rebuild source selection, observations and solver evidence for a complete module audit. |
 | [0112](docs/decisions/0112-percentage-json.md) | Compose normalized single-entry JSON field selection with percentage validation. |
+| [0113](docs/decisions/0113-fallible-rust.md) | Compare typed Result methods across signed and unsigned revisions with compiled observations. |

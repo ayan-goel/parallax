@@ -38,6 +38,8 @@ Use [committed policy comparison](revisions.md#review-committed-requirements-sep
 
 [Financial evaluation v2](finance-v2.md) adds reachability checks to all stateful cases. Preserve the original public holdout and v1 measurements.
 
+[Fallible Rust comparisons](fallible-rust.md) cover checked debits and signed adjustments on one tuple wrapper. Multiple helpers, external traits and richer error types remain open.
+
 ## 6. Review and delivery checks
 
 [Signed approval records](signed-approvals.md) bind exact files to an independent reviewer under a current protected policy. Test policy rotation, expiry, tampering and role separation. A deployment still needs its own key custody, clock and rollback protection.

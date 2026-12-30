@@ -1,0 +1,24 @@
+{
+  "version":1,
+  "scope":"Signed ledger adjustment. Both u64 input fields and successful payloads carry the original two's-complement i64 bit patterns. Require the checked sum in each revision, with unit error exactly at signed overflow. Errors encode zero in the inactive payload. The first input is the current total, the second is a signed change.",
+  "inputs":[{"name":"total","type":"u64"},{"name":"change","type":"u64"}],
+  "outputs":[{"name":"base_ok","type":"bool"},{"name":"base_bits","type":"u64"},{"name":"candidate_ok","type":"bool"},{"name":"candidate_bits","type":"u64"}],
+  "definitions":[
+    {"name":"sign","value":{"u64":9223372036854775808}},
+    {"name":"modulus","value":{"add":[{"wide":{"ref":"sign"}},{"wide":{"ref":"sign"}}]}},
+    {"name":"sum","value":{"add":[{"wide":{"ref":"total"}},{"wide":{"ref":"change"}}]}},
+    {"name":"wrapped","value":{"narrow":{"if":[{"lt":[{"ref":"sum"},{"ref":"modulus"}]},{"ref":"sum"},{"sub":[{"ref":"sum"},{"ref":"modulus"}]}]}}},
+    {"name":"left_positive_or_zero","value":{"lt":[{"ref":"total"},{"ref":"sign"}]}},
+    {"name":"right_positive_or_zero","value":{"lt":[{"ref":"change"},{"ref":"sign"}]}},
+    {"name":"fits","value":{"or":[{"not":{"eq":[{"ref":"left_positive_or_zero"},{"ref":"right_positive_or_zero"}]}},{"eq":[{"ref":"left_positive_or_zero"},{"lt":[{"ref":"wrapped"},{"ref":"sign"}]}]}]}},
+    {"name":"payload","value":{"if":[{"ref":"fits"},{"ref":"wrapped"},{"u64":0}]}}
+  ],
+  "requirements":[
+    {"id":"ADJUST-01","revision":1,"approved":true,"required":true,
+     "description":"The original result tag and payload encode the exact checked signed sum.",
+     "assert":{"and":[{"eq":[{"ref":"base_ok"},{"ref":"fits"}]},{"eq":[{"ref":"base_bits"},{"ref":"payload"}]}]}},
+    {"id":"ADJUST-02","revision":1,"approved":true,"required":true,
+     "description":"The proposed result tag and payload encode the exact checked signed sum.",
+     "assert":{"and":[{"eq":[{"ref":"candidate_ok"},{"ref":"fits"}]},{"eq":[{"ref":"candidate_bits"},{"ref":"payload"}]}]}}
+  ]
+}

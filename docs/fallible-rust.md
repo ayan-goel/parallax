@@ -1,0 +1,57 @@
+# Compare fallible Rust methods
+
+A debit that spends the entire balance should succeed and leave zero. Changing `<` to `<=` rejects the same request. Checking the numeric result alone would miss that edit, since the unused payload on an error is also zero.
+
+## Try the two examples
+
+Run from the repository root in Bash with the locked release binary and Z3 on PATH. The directory holds local reports only.
+
+```bash
+set -eu
+p=target/release/parallax
+f=examples/fallible
+work=$(mktemp -d)
+debit=(compare-results --spec "$f/debit.json" --base "$f/debit.rs")
+"$p" "${debit[@]}" --candidate "$f/guarded.rs" > "$work/equivalent"
+code=0
+"$p" "${debit[@]}" --candidate "$f/regression.rs" > "$work/broken" || code=$?
+test "$code" -eq 1
+jq -e '.verification.results[1] | .id == "DEBIT-02" and .outcome == "refuted" and
+  .witness.inputs.balance == .witness.inputs.amount' "$work/broken"
+"$p" "${debit[@]}" --candidate "$f/regression.rs" --audit "$work/broken" > "$work/audit"
+jq -e '.exit_code == 0 and .saved_exit_code == 1 and .verification.queries_replayed == 6' "$work/audit"
+adjust=(compare-results --spec "$f/adjust.json" --base "$f/adjust.rs" --candidate "$f/reordered.rs")
+"$p" "${adjust[@]}" > "$work/adjust"
+"$p" "${adjust[@]}" --audit "$work/adjust" > "$work/adjust-audit"
+jq -e '.exit_code == 0 and .saved_exit_code == 0 and .verification.queries_replayed == 4' "$work/adjust-audit"
+```
+
+The [debit policy](../examples/fallible/debit.json) covers all unsigned balances and debit amounts. The [ledger policy](../examples/fallible/adjust.json) covers all signed totals and changes. It independently computes a widened sum, reduces it modulo 2⁶⁴ and checks the sign. The translation uses a different calculation described in [decision 0113](decisions/0113-fallible-rust.md). No source digest or method name selects an example.
+
+## Supply another pair
+
+Use the same public tuple struct and public method signature on each side. Each source must be complete and at most 16 KiB. The first field in the [specification](model-format.md) stands for the receiver. The remaining input names match parameters in declaration order. Supply 1–16 u64 inputs, using raw two’s-complement bits for signed values. Declare exactly these four outputs in order.
+
+| Output | Type | Meaning |
+| --- | --- | --- |
+| `base_ok` | bool | Original returned `Ok` |
+| `base_bits` | u64 | Original result bits on success, zero on error |
+| `candidate_ok` | bool | Candidate returned `Ok` |
+| `candidate_bits` | u64 | Candidate result bits on success, zero on error |
+
+Check both fields of each result in the policy. A rule about payloads alone cannot distinguish a failed call from a successful zero. Review new policies independently. The tool trusts the approval flags supplied in the policy.
+
+The accepted file contains one public tuple wrapper around `i64` or `u64` with a private or public field. Follow it with an inherent implementation or one locally declared public trait and its implementation. A trait declaration uses the concrete wrapper as the success type. Use one method with `self` or `&self`, wrapper arguments and `Result<Wrapper, ()>`. The implementation may spell the wrapper `Self`.
+
+- Return `Ok(self)` for an owned receiver, `Ok(other)`, `Ok(Self(value))` or `Err(())`. A value is a field projection or an in-range unsuffixed decimal integer.
+- Use `self.0.checked_add(other.0).map(Self).ok_or(())` or `Ok(Self(self.0.checked_sub(other.0).ok_or(())?))`. Both forms accept checked addition or subtraction on a field with a field or literal operand.
+- A complete `if` expression may compare a field against another field or literal with any of the six integer comparisons. Include both branches and use at most eight conditions per path. The parser checks every arm before running tools.
+- Other items, imports, derives, generic implementations, side effects, casts, unchecked arithmetic, custom errors and arbitrary method calls are unsupported. No project build or dependency resolution occurs.
+
+## Interpret the evidence
+
+`fallible_rust` v1 records the exact policy and source digests, interface, generated model, model verification and compiled observations in solver order. Each input array follows the manifest order. Payloads are JSON integers. Use an integer-preserving JSON reader for large values. Require the outer success status and compiled agreement. A nested model pass alone is insufficient. The report has no release authority.
+
+The default per-query timeout is 5,000 ms. Set `--timeout-ms` explicitly to change it. Exit 0 means approved required claims passed with compiled agreement at the observed inputs. Exit 1 preserves an approved refutation. Exit 2 covers unsupported, invalid or incomplete cases. Exit 3 covers file or execution failure and contradictory observations. Syntax errors can return a diagnostic on stderr before a report exists.
+
+Use `--audit FILE` on the same command and preserve the original budget, solver version, compiler and exact files. A `fallible_rust_replay` v1 success means replay reproduced the saved decision. Read `saved_exit_code` to distinguish a reproduced failure from a pass. The audit reconstructs the model, checks saved evidence, reissues the queries, recompiles the original points and checks fresh assignments outside that set. The 16 MiB report cap applies. As with [ordinary source replay](source-replay.md), compilation verifies concrete points. General correctness relies on the grammar, lowering, compiler and solver.

@@ -8,6 +8,8 @@ Supply two [standalone Rust functions](docs/decisions/0015-restricted-rust.md) i
 
 The first example is a merchant discount. An enterprise customer qualifies when prior monthly settlements **exceed** $1 million. Change `>` to `>=` and a $100 payment at exactly the threshold now costs $2.50 instead of $2.90. Parallax identifies the broken requirement, shows the inputs and checks the four remaining requirements independently.
 
+For fallible methods, [compare a debit and a signed ledger adjustment](docs/fallible-rust.md). The checker distinguishes a rejected debit from a successful zero balance.
+
 ## Try the fee comparison
 
 Use the pinned Rust 1.88 toolchain and install Z3 on your `PATH`. Verification runs locally without credentials.

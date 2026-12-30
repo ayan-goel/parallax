@@ -13,6 +13,7 @@
 - [Agent workflow](agents.md) covers offline inspection, typed drafts, critique and optional Codex access.
 - [Rust advisor](rust-advice.md) tests one comparison edit without writing to the source file.
 - [Strategy checks](strategy.md) validate case splits and one-binding repairs.
+- [Fallible Rust methods](fallible-rust.md) compare success tags and payloads under checked integer arithmetic.
 - [Rust replay](source-replay.md) reconstructs the model and repeats compiled observations.
 - [Reviewed replay](reviewed-replay.md) rechecks baseline reviews, model receipts and signed authority.
 - [Trace reduction](trace-reduction.md) removes state-preserving loops before an observed failure.
@@ -154,5 +155,6 @@
 | [0110 · Percentage rule](decisions/0110-percentage-rule.md) | Prove the post-parse decision over all binary64 encodings and u8 precisions |
 | [0111 · Module replay](decisions/0111-module-replay.md) | Reconstruct the complete module report and replay the exact proof |
 | [0112 · Percentage JSON](decisions/0112-percentage-json.md) | Distinguish value and field errors and compare the original JSON test sequence |
+| [0113 · Fallible Rust](decisions/0113-fallible-rust.md) | Compare closed tuple wrappers with checked arithmetic and replay both result fields |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

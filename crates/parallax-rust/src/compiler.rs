@@ -212,3 +212,11 @@ pub(crate) async fn observe_helper(
     }
     Ok((build, values))
 }
+
+// Only the closed Result grammar can construct this type. Keep raw program
+// execution private so other adapters cannot pass unchecked source strings.
+pub(crate) async fn observe_results(
+    program: crate::fallible::Harness,
+) -> Result<(Build, String), String> {
+    execute(program.into_source()).await
+}

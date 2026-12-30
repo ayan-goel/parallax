@@ -14,6 +14,7 @@ mod check;
 mod compose;
 mod display;
 mod evidence;
+mod fallible;
 mod graph;
 mod graph_sources;
 mod history;
@@ -86,6 +87,8 @@ enum Command {
     CheckHelper(graph::CheckHelper),
     /// Check a pinned Rust module profile with offline native observations. Diagnostic only.
     CheckModule(module_check::CheckModule),
+    /// Compare closed Rust wrappers returning Result and replay compiled samples. Diagnostic only.
+    CompareResults(fallible::CompareResults),
     /// Check caller wiring, every selected Rust helper and the full graph. Diagnostic only.
     CheckGraphSources(graph_sources::GraphSources),
     /// Validate a formal draft and preserve a separate critique. No approval.
@@ -184,6 +187,7 @@ async fn run(command: Command) -> Result<u8> {
         Command::InspectCalls(args) => return args.run().await,
         Command::CheckHelper(args) => return args.run().await,
         Command::CheckModule(args) => return args.run().await,
+        Command::CompareResults(args) => return args.run().await,
         Command::CheckGraphSources(args) => return args.run().await,
         Command::Draft(args) => return args.run().await,
         Command::CompareDrafts(args) => return args.run().await,

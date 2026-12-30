@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "scope": "Unsigned balance debit in minor units. The first input is the available balance. The second is the requested debit. Both Rust revisions must accept every affordable debit, including zero and exact depletion, and return the exact remaining balance. Reject larger requests. Errors have unit type and encode zero in the inactive value field.",
+  "inputs": [{"name":"balance","type":"u64"},{"name":"amount","type":"u64"}],
+  "outputs": [{"name":"base_ok","type":"bool"},{"name":"base_bits","type":"u64"},{"name":"candidate_ok","type":"bool"},{"name":"candidate_bits","type":"u64"}],
+  "definitions": [
+    {"name":"affordable","value":{"le":[{"ref":"amount"},{"ref":"balance"}]}},
+    {"name":"remaining","value":{"if":[{"ref":"affordable"},{"sub":[{"ref":"balance"},{"ref":"amount"}]},{"u64":0}]}}
+  ],
+  "requirements": [
+    {"id":"DEBIT-01","revision":1,"approved":true,"required":true,
+     "description":"The original debit accepts exactly the affordable requests and returns the remaining balance or the inactive zero.",
+     "assert":{"and":[{"eq":[{"ref":"base_ok"},{"ref":"affordable"}]},{"eq":[{"ref":"base_bits"},{"ref":"remaining"}]}]}},
+    {"id":"DEBIT-02","revision":1,"approved":true,"required":true,
+     "description":"The candidate accepts exactly the affordable requests, including equal balances.",
+     "assert":{"eq":[{"ref":"candidate_ok"},{"ref":"affordable"}]}},
+    {"id":"DEBIT-03","revision":1,"approved":true,"required":true,
+     "description":"The candidate returns the remaining balance on every affordable request and the inactive zero otherwise.",
+     "assert":{"eq":[{"ref":"candidate_bits"},{"ref":"remaining"}]}}
+  ]
+}

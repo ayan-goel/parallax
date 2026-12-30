@@ -3,6 +3,7 @@
 
 pub mod calls;
 mod compiler;
+pub mod fallible;
 pub mod helper;
 pub mod inspect;
 pub mod modules;
