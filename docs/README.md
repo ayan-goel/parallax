@@ -135,5 +135,6 @@
 | [0091 · State strategies](decisions/0091-state-strategy.md) | Freeze reset and transition guarantees across a model edit or case split |
 | [0092 · State advice](decisions/0092-state-advice.md) | Check an advisor’s edit against every business rule and both state obligations |
 | [0093 · Trace comparison](decisions/0093-trace-comparison.md) | Locate the first changed value per output and the first failure on each side |
+| [0094 · State impact](decisions/0094-state-impact.md) | Identify changes to business, reset and transition claims with fresh verification |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

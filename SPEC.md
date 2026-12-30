@@ -52,7 +52,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `replay-evidence --report FILE --contract FILE --callee FILE --caller FILE` | Recheck [single-call composition](docs/composition-replay.md) using the original refinement choice. Accept `--refine`. |
 | `replay-evidence --graph FILE --report FILE` | [Audit graph evidence](docs/graph-replay.md) in dependency order. Require `--share-callees` for v2 only. Supply the expected `--refine` and `--timeout-ms` settings. |
 | `review-spec --baseline-spec FILE --spec FILE` | Add `--audit FILE` for [saved reviews](docs/policy-replay.md). Compare against a separately trusted revision. Use `--base REV --candidate REV` and optional `--repo DIR` for committed paths. Exit 0 for retained approval, 2 for invalid or changed requirements, 3 for execution failures. Text or JSON, same timeout option. |
-| `impact --spec FILE --before FILE --after FILE` | Compare two fresh runs, optionally using `--after-spec FILE`. Report dependency paths, predictions, actual outcomes and solver query counts. Text by default, `--format json` for diagnostic v1. |
+| `impact --spec FILE --before FILE --after FILE` | Compare two fresh runs, optionally using `--after-spec FILE` and `--system FILE`. Report dependency paths, predictions, actual outcomes and solver query counts. Text by default, `--format json` for diagnostic v1. |
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
 | `approval-message --spec FILE --model FILE --approval-record FILE --approval-policy FILE` | Validate inputs and emit exact signing bytes. No keys or solver required beyond the public policy. |
 | `approval-identity --spec FILE --model FILE` | Compute exact digests for an independent review. No approval or solver call. Reject invalid pairs with exit 2. |
@@ -202,6 +202,8 @@ For `call_graph` v1 and v2, reconstruct typed edges, names, argument order, impl
 ### Evidence across model revisions
 
 Keep three identities distinct. A **claim** binds its reviewed ID, revision, typed guard and assertion, input domain, observations, semantics, assumptions and relevant calculation dependencies. An **attempt** adds the check purpose, encoder, exact solver input, backend version, settings, limits and evidence method. A **run** retains the original file identities, complete manifest, review metadata and policy decision. A run must identify the origin of any reused attempt.
+
+[State impact](docs/decisions/0094-state-impact.md) freezes a common system and includes IND-BASE and IND-STEP on both sides. Report both original specification digests and the system digest alongside complete fresh impact results for the expanded manifests. Apply the 1 MiB limit to each input and each expansion. A successful diagnostic may report a regression. No release or proof reuse follows.
 
 Validate the entire model first. Record feasibility and violation dependencies separately. Trace both branches, conversions, definedness and transitive definitions. Internal node indices are local to a compilation. Neither a matching requirement ID nor a matching SMT suffix establishes identical evidence. Use separate, versioned diagnostics so v1 reports retain their meaning.
 
@@ -454,3 +456,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0091](docs/decisions/0091-state-strategy.md) | Include both generated induction claims in repair, split and replay checks. |
 | [0092](docs/decisions/0092-state-advice.md) | Bind a model advisor to the original state guarantees and generated obligations. |
 | [0093](docs/decisions/0093-trace-comparison.md) | Compare two transitions over one full history with independent resets. |
+| [0094](docs/decisions/0094-state-impact.md) | Explain expired induction evidence under a fixed system and validate every prediction. |

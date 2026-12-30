@@ -75,3 +75,27 @@ Use a dedicated private directory on a local Unix filesystem. [Store coordinatio
 Even after a hit, another claim’s sample can expose a contradiction. The hit and query counts still describe work performed. Check the final decision and preserve the conflicting report and [quarantine marker](decisions/0069-cross-claim.md).
 
 [Concurrent cold checks](decisions/0046-cold-conflicts.md) also retain a small record of an infeasible guard or a satisfiable violation query under the same key. These entries count toward eviction. They always require fresh verification. Upgrade all writers together and keep the original reports. A conflict can be detected only while the other result remains available.
+
+## Find affected state guarantees
+
+Supply one `--system` for both revisions. Parallax expands each manifest using the reset and transition obligations from [induction](state-replay.md). The same input partition and invariant apply on both sides. Use `--after-spec` for a changed business specification that still satisfies this interface. Use [state history](history.md#replay-an-induction-history) to distinguish changes of system across snapshots.
+
+Run from the repository root with Bash, the release binary, Z3 and jq on PATH.
+
+```bash
+set -eu
+d=examples/receipt-retirement
+args=(impact --system "$d/system.json" --spec "$d/spec.json"
+      --before "$d/safe.json" --after "$d/closed-only.json")
+parallax "${args[@]}"
+parallax "${args[@]}" --format json |
+  jq -e '.target == "state_impact" and .release_authority == false and
+         .impact.before.decision == "pass" and .impact.after.decision == "fail" and
+         [.impact.claims[] | select(.action == "rerun") | .id] == ["RET-05","IND-STEP"] and
+         ([.impact.claims[] | select(.prediction_validated == true)] | length == 9) and
+         .impact.before_solver_calls == 22 and .impact.after_solver_calls == 22'
+```
+
+The [receipt cleanup edit](../examples/receipt-retirement/README.md) changes `clear`, which the next receipt depends on. The retention rule and the inductive step both need fresh evidence. Reset remains independent. All nine other predictions agree with the fresh results on this example. This diagnostic runs all 44 queries. It neither consults a store nor saves solver work.
+
+The `state_impact` v1 envelope records the system and original specification digests for both sides. The nested `impact` report includes the expanded digests, dependencies, forecasts, outcomes and actual solver calls. Keep original and expanded inputs within 1 MiB each. Exit 0 means both checks completed without a contradictory prediction. Inspect both decisions for regressions. Incomplete or invalid work exits 2 and file errors, tool failures or a contradiction exit 3. See [decision 0094](decisions/0094-state-impact.md).

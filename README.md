@@ -123,7 +123,7 @@ For independently reviewed model changes, add [`--approval-record FILE`](docs/de
 
 **Model reuse.** Verification starts fresh by default. Add [`--cache-dir DIR`](docs/incremental-verification.md#3-reuse-only-validated-evidence) to reuse proven claims from a dedicated [private directory](docs/decisions/0026-store-coordination.md). Add `--fresh` to recheck them. The compiled Rust examples test agreement on selected inputs. A model proof cannot establish that a production program implements the model.
 
-**See what the change affects.** [Impact analysis](docs/incremental-verification.md) runs the full verifier twice. Four claims read the new fee even though only one fails. The fifth checks the old fee independently. Impact is a diagnostic and can exit successfully when the second model fails. Use `verify` for a release decision.
+**See what the change affects.** [Impact analysis](docs/incremental-verification.md) runs the full verifier twice. Four claims read the new fee even though only one fails. The fifth checks the old fee independently. Impact is a diagnostic and can exit successfully when the second model fails. Use `verify` for a release decision. For state models, [include the original system](docs/incremental-verification.md#find-affected-state-guarantees) to check how the edit affects initialization and preservation.
 
 ```sh
 parallax impact --spec examples/fees/spec.json \

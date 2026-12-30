@@ -5,12 +5,18 @@ use clap::Args;
 use parallax_engine::impact::{analyze, ImpactReport};
 
 use crate::{read, Format, MAX_BYTES};
+use parallax_engine::system::obligations;
+use serde::Serialize;
+use sha2::{Digest, Sha256};
 
 #[derive(Args)]
 pub(super) struct Impact {
     /// Approved manifest for the original model.
     #[arg(long)]
     spec: PathBuf,
+    /// Freeze this system across both models. Include both induction obligations.
+    #[arg(long)]
+    system: Option<PathBuf>,
     /// Optional changed manifest. Defaults to the original.
     #[arg(long)]
     after_spec: Option<PathBuf>,
@@ -35,43 +41,115 @@ impl Impact {
             Some(path) => Some(read(&path, MAX_BYTES).await?),
             None => None,
         };
-        let report = match analyze(
-            &spec,
-            &before,
-            changed.as_deref().unwrap_or(&spec),
-            &after,
-            self.timeout_ms,
-        )
-        .await
-        {
+        let revised = changed.as_deref().unwrap_or(&spec);
+        let state = if let Some(path) = self.system {
+            let system = read(&path, MAX_BYTES).await?;
+            match StateInputs::new(&spec, revised, &system) {
+                Ok(inputs) => Some(inputs),
+                Err(reason) => {
+                    eprintln!("parallax: {reason}");
+                    return Ok(2);
+                }
+            }
+        } else {
+            None
+        };
+        let (old, new) = match &state {
+            Some(inputs) => (inputs.before.as_slice(), inputs.after.as_slice()),
+            None => (spec.as_slice(), revised),
+        };
+        let report = match analyze(old, &before, new, &after, self.timeout_ms).await {
             Ok(report) => report,
             Err(e) => {
                 eprintln!("parallax: {e}");
                 return Ok(2);
             }
         };
-        match self.format {
-            Format::Json => println!("{}", serde_json::to_string_pretty(&report)?),
-            Format::Text => summary(&report),
+        let code = exit_code(&report);
+        match (self.format, state) {
+            (Format::Json, Some(inputs)) => {
+                let result = StateImpact {
+                    version: 1,
+                    target: "state_impact",
+                    release_authority: false,
+                    exit_code: code,
+                    before_spec_sha256: digest(&spec),
+                    after_spec_sha256: digest(revised),
+                    system_sha256: inputs.system_sha256,
+                    impact: report,
+                };
+                println!("{}", serde_json::to_string_pretty(&result)?);
+            }
+            (Format::Json, None) => println!("{}", serde_json::to_string_pretty(&report)?),
+            (Format::Text, inputs) => {
+                if let Some(inputs) = inputs {
+                    println!(
+                        "State impact · fixed system {} · no release authority",
+                        inputs.system_sha256
+                    );
+                }
+                summary(&report);
+            }
         }
-        // The diagnostic describes two completed runs. A confirmed regression
-        // is a useful comparison, while a contradicted prediction invalidates it.
-        if report.before.exit_code == 3
-            || report.after.exit_code == 3
-            || report
-                .claims
-                .iter()
-                .any(|c| c.prediction_validated == Some(false))
-        {
-            return Ok(3);
+        Ok(code)
+    }
+}
+
+#[derive(Serialize)]
+struct StateImpact {
+    version: u32,
+    target: &'static str,
+    release_authority: bool,
+    exit_code: u8,
+    before_spec_sha256: String,
+    after_spec_sha256: String,
+    system_sha256: String,
+    impact: ImpactReport,
+}
+
+struct StateInputs {
+    system_sha256: String,
+    before: Vec<u8>,
+    after: Vec<u8>,
+}
+
+fn digest(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+impl StateInputs {
+    fn new(spec: &[u8], revised: &[u8], system: &[u8]) -> Result<Self, String> {
+        // Use a single state/event partition for both runs. Different system
+        // assumptions could make unchanged expressions incomparable.
+        let before = obligations(spec, system).map_err(|e| format!("before: {e}"))?;
+        let after = obligations(revised, system).map_err(|e| format!("after: {e}"))?;
+        if before.len().max(after.len()) as u64 > MAX_BYTES {
+            return Err("expanded state manifest exceeds 1 MiB".into());
         }
-        Ok(
-            if report.before.exit_code == 2 || report.after.exit_code == 2 {
-                2
-            } else {
-                0
-            },
-        )
+        Ok(Self {
+            system_sha256: digest(system),
+            before,
+            after,
+        })
+    }
+}
+
+fn exit_code(report: &ImpactReport) -> u8 {
+    // The diagnostic describes two completed runs. A confirmed regression
+    // is a useful comparison, while a contradicted prediction invalidates it.
+    if report.before.exit_code == 3
+        || report.after.exit_code == 3
+        || report
+            .claims
+            .iter()
+            .any(|c| c.prediction_validated == Some(false))
+    {
+        return 3;
+    }
+    if report.before.exit_code == 2 || report.after.exit_code == 2 {
+        2
+    } else {
+        0
     }
 }
 
