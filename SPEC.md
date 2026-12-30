@@ -1,16 +1,16 @@
 # Parallax specification
 
-**Source of truth · 2026-12-30 · Local verification, review and evidence replay**
+**Source of truth · 2026-12-30 · Product direction and current engine contracts**
 
 This document defines what Parallax is intended to guarantee and how we will decide whether it works. The [implementation map](docs/architecture.md) and [current CLI reference](README.md) describe the existing system. Requirements below are targets until their acceptance tests pass.
 
 ## 1. Product
 
-Parallax aims to make formal verification continuous across software revisions. Given two implementations and an approved description of the change, identify what may differ, establish the required relationship and reproduce unauthorized differences. On each revision explain which guarantees are affected, what evidence expired, and which claims require independent review. Preserve evidence that still applies only when its dependencies and provenance can be checked.
+**Parallax is intended to be the living rulebook of what software is allowed to do.** When a person or AI changes code, the product should show every observable change it can establish in plain English, with an example executed against both versions. A human marks each change as intended or a bug. Preserve that decision, its exact scope, its author and its justification as a versioned rule that later changes must satisfy. Let coding agents check the same rules before human review. Keep the rulebook through rewrites, including across languages with independently verified mappings.
 
-Reducing repeat work is a design goal. Measure end-to-end cost and agreement with fresh decisions before claiming an improvement.
+The [product specification](docs/product.md) defines the review experience and safety requirements under [decision 0121](docs/decisions/0121-living-rulebook.md). The destination is a hosted GitHub app. Start with deterministic financial operations and expand next to cloud infrastructure. The current release is a local CLI. Hosted review, automatic enumeration, authenticated customer decisions and cross-language equivalence are **targets**, not available features.
 
-The initial market is financial infrastructure. Begin with deterministic payment, billing and ledger rules because an engineer can specify inputs, arithmetic and observations precisely. The first paired example is a merchant fee. Industry-specific rules belong in reviewed specifications and fixtures. Each language adapter must justify its own semantics.
+A complete review requires an explicit domain, comparable observations, validated mappings and a proof that the verified groups cover all differences within that scope. A replayed example establishes existence. It cannot establish completeness. Show unsupported code, missing effects, timeouts, scope exclusions and unknowns. A partial comparison can expose a bug but cannot authorize a change. Preserve affected rule identities and reasons for expired evidence. Keep industry-specific rules in reviewed policies and fixtures. Each language adapter must justify its own semantics. Measure end-to-end cost and agreement with fresh decisions before claiming savings.
 
 Three questions share this foundation.
 
@@ -144,6 +144,8 @@ Optional `verify --approval-record FILE` requires a separately trusted [review r
 [Policy review replay](docs/decisions/0081-policy-replay.md) rebuilds local or committed comparisons under caller-selected inputs and timeout. Require a nonempty required set, comparable context, all structural fields and conclusive checks. Reproduce each saved symbolic observation before repeating the original solver questions. Require the exact committed object identities for Git review. Exit 0 on agreement, preserving the original review decision, 2 on invalid or inconclusive evidence and 3 on execution failure or a contradiction. No approval or release authority.
 
 **Current trust boundary.** Plain `verify` assumes a trusted v1 manifest. For proposed revisions supply a baseline from a protected source. Compare every ID and its reachable definitions against this baseline. Changes require independent review even when the proposal claims approval, is logically equivalent, or changes only an advisory entry. The caller controls baseline provenance. A guard or assertion witness uses symbolic observations shared by both contracts. Preserve deleted IDs and unresolved comparisons.
+
+**Local approval and product authority.** The following delegation applies to local development and examples. In the proposed hosted rulebook only an authorized independent human can approve a behavior or change its scope. Agent drafts and existing local approvals confer no hosted authority.
 
 A versioned manifest must identify each requirement by stable ID and revision, origin and source span, scope, domain, formal expression, assumptions, observed outputs and effects, required or advisory status, and approval state. A reviewed file committed to the repository suffices for the demo. An [independent agent](docs/decisions/0018-delegated-review.md) may approve new requirements using its own judgment. Record the reviewed scope and rationale. An author cannot supply that independent review.
 
@@ -294,6 +296,10 @@ With [witness filtering](docs/decisions/0074-focused-advice.md), include per-sit
 
 ## 5. Roadmap
 
+Follow the [staged product roadmap](docs/roadmap.md#proposed-delivery-stages). First [test the premise](docs/rulebook-experiment.md) on existing public revisions, counting skipped cases. The proposed trial begins with Rust and tests whether a short, complete account improves human decisions. The hosted rollout and later markets depend on that result. Numerical thresholds are proposals for review.
+
+### Engine milestones
+
 0. **Complete.** Replace the old workspace and workflows. See [the reset and migration](docs/milestone-0.md).
 1. **Complete for models.** Prove all five claims, confirm the threshold violation on the faulty variant, replay witnesses, reject unsupported calculations and distinguish timeouts. Check agreement with compiled examples on boundaries and seeded inputs. Introduce opt-in Codex review.
 2. **Implemented for models · Understand repeated changes.** Follow the [milestone 2 acceptance tests](docs/incremental-verification.md) in order. Keep draft assistance optional throughout.
@@ -304,7 +310,7 @@ With [witness filtering](docs/decisions/0074-focused-advice.md), include per-sit
 4. **Implemented for single calls and acyclic call graphs.** [Composition](docs/decisions/0016-composition.md) checks contract validity and applicability before using the postcondition. Abstract failures leave the run incomplete unless `--refine` rechecks the actual callee with the unchanged caller requirements. Reprove changed callees. Retain caller evidence only where a checked, unchanged contract applies and preconditions hold. Recheck cycles together or mark them unsupported. Add budgeted backend routing only for a measured gap against Z3. Validate any suggested repair against the frozen requirements.
 5. **Implemented for sequential transitions and one- and two-key refunds.** [State verification](docs/decisions/0017-induction.md) checks base and successor obligations for a supplied invariant. Keep history replay finite and diagnostic. The [refund fixture](examples/refunds/README.md) covers one payment, one durable idempotency key and serial atomic requests. Concurrent delivery, crash recovery, settlement services and ledgers are outside this example.
 
-The [integration roadmap](docs/roadmap.md) tracks Git, pull request, review, history and evaluation criteria.
+The [integration inventory](docs/roadmap.md#existing-engine-integration-and-acceptance-criteria) tracks Git, pull request, review, history and evaluation criteria. The engineering queue below records possible work, not a commitment to expand syntax before the trial.
 
 The [development checks](docs/development.md) are the CI acceptance gate for milestones 0 and 1. Exercise the release binary against real Z3 and keep live agent calls out of CI.
 
@@ -538,3 +544,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0118](docs/decisions/0118-repository-checks.md) | Run a protected check list and audit every selected Git comparison. |
 | [0119](docs/decisions/0119-init-check.md) | Draft unapproved equivalence policies and validate the complete source grammar. |
 | [0120](docs/decisions/0120-repository-graphs.md) | Bind reviewed graphs and their complete candidate helper inventory to repository checks. |
+| [0121](docs/decisions/0121-living-rulebook.md) | Make reviewed behavior the durable product and test the quality of the change list first. |

@@ -2,6 +2,8 @@
 
 [The specification](../SPEC.md) owns the requirements, delivery order and acceptance criteria.
 
+- [The living rulebook](product.md) describes the proposed hosted experience and the evidence behind each reviewer decision.
+- [First experiment](rulebook-experiment.md) tests the idea on existing code before building the app.
 - [Draft a first check](repository.md#draft-a-first-check) from a committed source without solver or provider access.
 - [Check your repository](repository.md) runs an ordered list of Rust checks under a protected base commit.
 - [Offline fee review](fee-review.md) follows one policy change and compiled regression through a verified fix.
@@ -36,7 +38,7 @@
 - [Git revisions](revisions.md) compares committed functions against a base policy.
 - [Overlapping refunds](../examples/interleaving/README.md) tests stale reads and conflicting retries.
 - [Shared reservations](../examples/reservations/README.md) covers two pending refunds across a crash.
-- [Product roadmap](roadmap.md) defines proposed acceptance tests for Git and CI integration.
+- [Product roadmap](roadmap.md) separates proposed delivery stages from existing engine capabilities.
 - [Development](development.md) covers tools, tests and documentation.
 - [Model and report v1](model-format.md) specifies operators, checks and evidence.
 - [Refunds](../examples/refunds/README.md) shows how conservation can hold despite a duplicate credit.
@@ -165,5 +167,6 @@
 | [0118 · Repository checks](decisions/0118-repository-checks.md) | Run a protected check list and audit every selected Git comparison |
 | [0119 · Starter checks](decisions/0119-init-check.md) | Draft unapproved equivalence policies and validate the complete source grammar |
 | [0120 · Repository graph checks](decisions/0120-repository-graphs.md) | Bind reviewed graphs and their complete candidate helper inventory to repository checks |
+| [0121 · The living rulebook](decisions/0121-living-rulebook.md) | Accepted product direction and proposed experiment. No runtime change. |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

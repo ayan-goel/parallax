@@ -2,6 +2,10 @@
 
 **Formal verification for software changes**
 
+[Product direction](docs/product.md) · [Staged roadmap](docs/roadmap.md) · [First experiment](docs/rulebook-experiment.md)
+
+The goal is a living rulebook. Review a behavior change once, see a real example and keep the decision for future developers and coding agents. The hosted GitHub app is a product target. The tools below run locally.
+
 When you change one rule, what else changes with it? Parallax checks that the new behavior matches an approved requirement where the change applies and preserves the old behavior everywhere else in scope.
 
 Supply two [standalone Rust functions](docs/decisions/0015-restricted-rust.md) in the [supported subset](docs/agents.md#inspect-the-implementation) or describe both calculations in a [typed model](docs/model-format.md). Parallax checks each claim with Z3, replays counterexamples in Rust and gives you a report you can inspect without an AI account.
