@@ -70,6 +70,18 @@ fn check(policy: &[u8], record: &[u8], signature: &[u8], expected: i32) -> Value
     check_model("fees/correct.json", policy, record, signature, expected)
 }
 
+fn approval_files(cmd: &mut Command, dir: &Path, record: &[u8], policy: &[u8], signature: &[u8]) {
+    for (flag, bytes) in [
+        ("--approval-record", record),
+        ("--approval-policy", policy),
+        ("--approval-signature", signature),
+    ] {
+        let path = dir.join(&flag[2..]);
+        fs::write(&path, bytes).unwrap();
+        cmd.arg(flag).arg(path);
+    }
+}
+
 fn check_model(
     model: &str,
     policy: &[u8],
@@ -79,15 +91,7 @@ fn check_model(
 ) -> Value {
     let dir = tempfile::tempdir().unwrap();
     let mut cmd = verify(model);
-    for (flag, bytes) in [
-        ("--approval-record", record),
-        ("--approval-policy", policy),
-        ("--approval-signature", signature),
-    ] {
-        let path = dir.path().join(&flag[2..]);
-        fs::write(&path, bytes).unwrap();
-        cmd.arg(flag).arg(path);
-    }
+    approval_files(&mut cmd, dir.path(), record, policy, signature);
     let cache = dir.path().join("unused");
     if expected == 2 {
         // Rejection must precede solver discovery and any cache creation.
@@ -176,6 +180,16 @@ fn a_valid_signature_never_overrides_a_confirmed_violation() {
     assert_eq!(result["verification"]["decision"], "fail");
     assert_eq!(result["verification"]["results"][0]["id"], "FEE-01");
     assert_eq!(result["verification"]["results"][0]["outcome"], "refuted");
+    let replay = audit(
+        "fees/threshold.json",
+        &result,
+        &record,
+        &policy,
+        &sign(&reviewer(), &policy, &record),
+        0,
+    );
+    assert_eq!(replay["saved_decision"], "fail");
+    assert_eq!(replay["verification"]["saved_decision"], "fail");
 }
 
 #[test]
@@ -262,4 +276,114 @@ fn incomplete_signature_options_cannot_fall_back_to_an_unsigned_review() {
         .output()
         .unwrap();
     assert_eq!(missing.status.code(), Some(3));
+}
+
+fn audit(
+    model: &str,
+    saved: &Value,
+    record: &[u8],
+    policy: &[u8],
+    signature: &[u8],
+    expected: i32,
+) -> Value {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("saved.json");
+    fs::write(&path, serde_json::to_vec(saved).unwrap()).unwrap();
+    let mut cmd = command("replay-evidence", model);
+    cmd.args(["--format", "json", "--report"]).arg(path);
+    approval_files(&mut cmd, dir.path(), record, policy, signature);
+    let output = cmd.output().unwrap();
+    assert_eq!(
+        output.status.code(),
+        Some(expected),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let result: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(result["target"], "reviewed_evidence_replay");
+    assert_eq!(result["version"], 1);
+    assert_eq!(result["exit_code"], expected);
+    assert_eq!(result["release_authority"], false);
+    if expected == 2 {
+        assert_eq!(result.get("verification"), Some(&Value::Null));
+    }
+    result
+}
+
+#[test]
+fn replay_checks_original_authorization_and_rejects_signature_downgrades() {
+    let bytes = serde_json::to_vec(&policy()).unwrap();
+    let sig = sign(&reviewer(), &bytes, RECORD);
+    let saved = check(&bytes, RECORD, &sig, 0);
+    let replay = |saved: &Value, signature: &[u8], status| {
+        audit(
+            "fees/correct.json",
+            saved,
+            RECORD,
+            &bytes,
+            signature,
+            status,
+        )
+    };
+    let result = replay(&saved, &sig, 0);
+    assert_eq!(result["saved_decision"], "pass");
+    assert_eq!(result["approval_matches"], true);
+    assert_eq!(result["authorization_matches"], true);
+    assert_eq!(result["verification"]["queries_replayed"], 10);
+    for (path, value) in [
+        ("/authorization/release_authority", json!(true)),
+        ("/authorization/revision", json!(2)),
+        ("/authorization/checked_at", json!(4_102_444_799u64)),
+        ("/authorization/checked_at", json!(1)),
+        ("/authorization/signature_sha256", json!("0".repeat(64))),
+        ("/authorization/policy_sha256", json!("0".repeat(64))),
+        ("/approval/reviewer", json!("agent/new")),
+        ("/authorization", Value::Null),
+    ] {
+        let mut altered = saved.clone();
+        *altered.pointer_mut(path).unwrap() = value;
+        replay(&altered, &sig, 2);
+    }
+    replay(&saved, &sign(&author(), &bytes, RECORD), 2);
+
+    // The same valid report must not be accepted via the unsigned review path.
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("saved.json");
+    fs::write(&path, serde_json::to_vec(&saved).unwrap()).unwrap();
+    for extra in [&[][..], &["--approval-record", "agents/approval.json"]] {
+        let output = command("replay-evidence", "fees/correct.json")
+            .arg("--report")
+            .arg(&path)
+            .args(extra)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(2));
+    }
+}
+
+#[test]
+fn replay_requires_a_current_and_unchanged_policy_even_with_a_valid_signature() {
+    let original = serde_json::to_vec(&policy()).unwrap();
+    let saved = check(&original, RECORD, &sign(&reviewer(), &original, RECORD), 0);
+    for (field, value) in [
+        ("revoked", json!(true)),
+        ("expires_at", json!(1_700_000_002u64)),
+        ("revision", json!(2)),
+    ] {
+        let mut current = policy();
+        current[field] = value;
+        let bytes = serde_json::to_vec(&current).unwrap();
+        let sig = sign(&reviewer(), &bytes, RECORD);
+        audit("fees/correct.json", &saved, RECORD, &bytes, &sig, 2);
+        if field != "revision" {
+            // Matching historical metadata cannot restore expired or revoked authority.
+            let mut expired = saved.clone();
+            let auth = &mut expired["authorization"];
+            auth["checked_at"] = json!(1_700_000_001u64);
+            auth["expires_at"] = current["expires_at"].clone();
+            auth["policy_sha256"] = digest(&bytes).into();
+            auth["signature_sha256"] = digest(&sig).into();
+            audit("fees/correct.json", &expired, RECORD, &bytes, &sig, 2);
+        }
+    }
 }

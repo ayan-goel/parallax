@@ -30,6 +30,6 @@ Exit 2 indicates invalid, unsupported or inconclusive evidence. Exit 3 indicates
 
 ## Scope and trust
 
-Accept standalone `restricted_rust` v1 with conclusive model v1 evidence only. A `--baseline-spec` review, Git comparison or CI envelope requires additional provenance. Those wrappers are unsupported. The report limit is 16 MiB, the specification limit 1 MiB and the restricted grammar accepts up to 16 KiB per source.
+For standalone `restricted_rust` v1 require conclusive model v1 evidence. Use [reviewed replay](reviewed-replay.md) for a retained `--baseline-spec` review and [Git replay](git-audit.md) for revision or CI reports. The report limit is 16 MiB, the specification limit 1 MiB and the restricted grammar accepts up to 16 KiB per source.
 
 Only accepted tokens and normalized Boolean or u64 literals reach the [compiler harness](decisions/0015-restricted-rust.md). The saved report supplies no executable options. Rustc, the native linker, the frontend, Z3 and the interpreter remain trusted. Running the same checks again cannot prove compiler correctness or authenticate who produced the report. Preserve an independent trusted digest if you need to detect substitutions. See [decision 0038](decisions/0038-source-replay.md).

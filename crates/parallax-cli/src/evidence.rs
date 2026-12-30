@@ -1,3 +1,4 @@
+mod reviewed;
 use std::path::PathBuf;
 
 use anyhow::Result;
@@ -23,22 +24,24 @@ pub(super) struct ReplayEvidence {
     /// Baseline and candidate Rust files used with compare.
     #[arg(long, requires = "candidate")]
     base: Option<PathBuf>,
-    #[arg(long, requires = "base")]
+    #[arg(long, requires = "base", conflicts_with_all = ["model", "composition"])]
     candidate: Option<PathBuf>,
     /// Single-call contract and its two models from compose.
     #[arg(long, requires_all=["callee","caller"])]
     contract: Option<PathBuf>,
-    #[arg(long, requires = "contract")]
+    #[arg(long, requires = "contract", conflicts_with_all = ["model", "base", "graph"])]
     callee: Option<PathBuf>,
-    #[arg(long, requires = "contract")]
+    #[arg(long, requires = "contract", conflicts_with_all = ["model", "base", "graph"])]
     caller: Option<PathBuf>,
     /// Typed call graph used with graph.
     #[arg(long)]
     graph: Option<PathBuf>,
     /// Expect refinement of an abstract violation.
-    #[arg(long, requires = "composition")]
+    #[arg(long, requires = "composition", conflicts_with_all = ["model", "base"])]
     refine: bool,
-    /// Saved verify, plain compare, compose or graph JSON, up to 16 MiB.
+    #[command(flatten)]
+    review: reviewed::Options,
+    /// Saved verify, compare, compose or graph JSON, up to 16 MiB.
     #[arg(long)]
     report: PathBuf,
     /// Expected original time budget per solver query, also used for replay.
@@ -102,6 +105,9 @@ impl ReplayEvidence {
             MAX_BYTES,
         )
         .await?;
+        if self.review.requested() {
+            return reviewed::run(&self, &report, &spec).await;
+        }
         if let (Some(base), Some(candidate)) = (&self.base, &self.candidate) {
             let (base, candidate) =
                 tokio::try_join!(read(base, MAX_BYTES), read(candidate, MAX_BYTES))?;

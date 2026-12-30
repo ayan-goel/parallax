@@ -8,6 +8,7 @@
 - [Agent workflow](agents.md) covers offline inspection, typed drafts, critique and optional Codex access.
 - [Strategy checks](strategy.md) validate case splits and one-binding repairs.
 - [Rust replay](source-replay.md) reconstructs the model and repeats compiled observations.
+- [Reviewed replay](reviewed-replay.md) rechecks baseline reviews, model receipts and signed authority.
 - [Contract replay](composition-replay.md) checks prerequisites, the abstract attempt and any refinement.
 - [Inspection spans](expression-spans.md) locate arithmetic expressions and branch conditions.
 - [Graph assembly](assembly.md) connects separately supplied modules under pinned interfaces.
@@ -82,5 +83,6 @@
 | [0050 · Branch coverage](decisions/0050-branch-coverage.md) | Compare guarded return paths with compiled Rust |
 | [0051 · Impact memory](decisions/0051-impact-memory.md) | Measure sampled process-tree memory and tail latency |
 | [0052 · Signed approval](decisions/0052-signed-approval.md) | Bind a detached signature to the protected policy and review |
+| [0053 · Reviewed replay](decisions/0053-reviewed-replay.md) | Reconstruct baseline and approval checks before replay |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

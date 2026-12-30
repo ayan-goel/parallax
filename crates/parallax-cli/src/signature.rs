@@ -152,6 +152,18 @@ impl Signed {
         })
     }
 
+    /// Require the policy to authorize the check both now and at the claimed
+    /// time. The saved time is descriptive and cannot establish historical use.
+    pub fn replay(&self, receipt: &Receipt, at: u64) -> Result<Authorization, String> {
+        let mut current = self.verify(receipt)?;
+        if at > self.checked_at {
+            return Err("approval check time is in the future".into());
+        }
+        Message::prepare(receipt, &self.policy, at)?;
+        current.checked_at = at;
+        Ok(current)
+    }
+
     pub fn verify(&self, receipt: &Receipt) -> Result<Authorization, String> {
         let msg = Message::prepare(receipt, &self.policy, self.checked_at)?;
         let signature = Signature::from_slice(&self.signature)

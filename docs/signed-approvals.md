@@ -11,7 +11,7 @@ cargo build --locked --release --workspace
 python3 tools/demo_signed_approval.py
 ```
 
-The program prints a passing signed result followed by confirmation that revocation stopped verification. It exercises interoperability. The same program controls both identities and cannot represent an independent production review.
+The program checks a signed result and its [replay](reviewed-replay.md), then confirms that revocation stopped both checks. It exercises interoperability. The same program controls both identities and cannot represent an independent production review.
 
 ## Protect the policy
 

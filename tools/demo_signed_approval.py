@@ -49,15 +49,24 @@ def main():
         signature.write_bytes(reviewer.sign(expected))
         command = [binary, "verify", *args, "--approval-signature", signature,
                    "--format", "json"]
-        result = json.loads(subprocess.check_output(command))
+        report = root / "report.json"
+        report.write_bytes(subprocess.check_output(command))
+        result = json.loads(report.read_bytes())
         if result["target"] != "signed_model" or result["verification"]["decision"] != "pass":
             raise RuntimeError("expected a valid signature and five proven claims")
+        replay = [binary, "replay-evidence", "--report", report, *command[2:]]
+        audit = json.loads(subprocess.check_output(replay))
+        if (audit["target"] != "reviewed_evidence_replay"
+                or not audit["authorization_matches"] or not audit["approval_matches"]
+                or audit["saved_decision"] != "pass" or audit["release_authority"]):
+            raise RuntimeError("signature or model replay failed")
         policy["revoked"] = True
         policy_path.write_bytes(json.dumps(policy).encode())
-        rejected = subprocess.run(command, stdout=subprocess.PIPE, check=False)
-        if rejected.returncode != 2 or json.loads(rejected.stdout)["verification"] is not None:
-            raise RuntimeError("revocation did not block the solver")
-        print("Signed synthetic model passed. Revocation stopped verification.")
+        for invocation in (command, replay):
+            rejected = subprocess.run(invocation, stdout=subprocess.PIPE, check=False)
+            if rejected.returncode != 2 or json.loads(rejected.stdout)["verification"] is not None:
+                raise RuntimeError("revocation did not block the solver")
+        print("Signed model and replay passed. Revocation stopped both checks.")
 
 
 if __name__ == "__main__":
