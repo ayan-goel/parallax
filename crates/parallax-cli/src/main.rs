@@ -64,7 +64,8 @@ enum Command {
     /// Compare two committed Rust files under the base policy or audit a saved Git check.
     Revisions(revisions::Revisions),
     /// Propose and check a case split or repair against a fresh model result.
-    /// Provider file errors retain the original verification in JSON and exit 3.
+    /// Invalid targets or oversized requests exit 2 before login.
+    /// File and provider failures retain any original verification in JSON and exit 3.
     Advise(agents::Advise),
     /// Check a suggested Rust comparison edit against a compiled violation. No files are changed.
     /// Pending approvals keep exit 2 even when all compiled replays agree.

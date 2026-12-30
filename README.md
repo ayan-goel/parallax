@@ -85,6 +85,8 @@ Add [`--ci`](docs/ci.md) for a readable pull request summary and revision-bound 
 parallax advise --spec examples/fees/spec.json --model examples/fees/threshold.json --id FEE-01 --recorded examples/agents/repair-advice.json
 ```
 
+With `advise --codex`, an invalid target or oversized request returns exit 2 before the CLI starts Codex. Provider failures return exit 3.
+
 For independently reviewed model changes, add [`--approval-record FILE`](docs/decisions/0028-approval-records.md) to `verify`. The record must come from a trusted source. See the [proposed integration roadmap](docs/roadmap.md) for Git and CI acceptance criteria.
 
 **Model reuse.** Verification starts fresh by default. Add [`--cache-dir DIR`](docs/incremental-verification.md#3-reuse-only-validated-evidence) to reuse proven claims from a dedicated [private directory](docs/decisions/0026-store-coordination.md). Add `--fresh` to recheck them. The compiled Rust examples test agreement on selected inputs. A model proof cannot establish that a production program implements the model.

@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#agent-workflow)
 
+[Decision 0060](0060-advice-input-errors.md) distinguishes local model advice input errors from provider failures.
+
 ## Context
 
 An unavailable recording stopped [model advice](0027-agent-workflow.md) before verification. A [session](0036-agent-session.md) file error discarded an existing verification. Both returned only stderr. In [Rust advice](0058-rust-advice.md), the release decision could suppress replay even when all solver results had compiled confirmation. A required draft alone can make a release incomplete.

@@ -7,7 +7,10 @@ use std::path::PathBuf;
 
 use anyhow::Result;
 use clap::Args;
-use parallax_agents::workflow::{draft, Provider};
+use parallax_agents::{
+    advice::{self, InvalidRequest},
+    workflow::{draft, Provider},
+};
 use parallax_engine::strategy;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -274,16 +277,11 @@ impl Advise {
         } else {
             return invalid("select a recording, session or Codex");
         };
-        let advice = match parallax_agents::advice::propose(
-            &spec,
-            &model,
-            original,
-            &self.id,
-            recording.as_deref(),
-        )
-        .await
+        let advice = match advice::propose(&spec, &model, original, &self.id, recording.as_deref())
+            .await
         {
-            Err(e) => return advice_error(report, if self.codex { 3 } else { 2 }, e),
+            Err(e) if self.codex && !e.is::<InvalidRequest>() => return advice_error(report, 3, e),
+            Err(e) => return advice_error(report, 2, e),
             Ok(advice) => advice,
         };
         report["advice"] = serde_json::to_value(&advice)?;

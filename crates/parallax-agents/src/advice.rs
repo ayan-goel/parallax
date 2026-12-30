@@ -9,7 +9,24 @@ use parallax_engine::{
     verify::Report,
 };
 use serde::{Deserialize, Serialize};
-use std::path::Path;
+use std::{fmt, path::Path};
+
+/// A local rejection by [propose] before invoking Codex. Callers can use
+/// `error.is::<InvalidRequest>()` without inspecting diagnostic wording.
+#[derive(Debug)]
+pub struct InvalidRequest(anyhow::Error);
+
+impl fmt::Display for InvalidRequest {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(&self.0, f)
+    }
+}
+
+impl std::error::Error for InvalidRequest {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        self.0.source()
+    }
+}
 
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -46,12 +63,12 @@ pub async fn propose(
     id: &str,
     recorded: Option<&[u8]>,
 ) -> Result<Advice> {
-    let (claim, purpose) = target(report, id)?;
+    let (claim, purpose) = target(report, id).map_err(InvalidRequest)?;
     let raw;
     let bytes = if let Some(bytes) = recorded {
         bytes
     } else {
-        let prompt = prompt(spec, model, id, claim, purpose)?;
+        let prompt = prompt(spec, model, id, claim, purpose).map_err(InvalidRequest)?;
         raw = document(Path::new("codex"), &prompt).await?;
         raw.as_bytes()
     };
