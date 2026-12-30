@@ -8,7 +8,7 @@ Supply two [standalone Rust functions](docs/decisions/0015-restricted-rust.md) i
 
 The first example is a merchant discount. An enterprise customer qualifies when prior monthly settlements **exceed** $1 million. Change `>` to `>=` and a $100 payment at exactly the threshold now costs $2.50 instead of $2.90. Parallax identifies the broken requirement, shows the inputs and checks the four remaining requirements independently.
 
-For fallible methods, [compare a debit and a signed ledger adjustment](docs/fallible-rust.md). The checker distinguishes a rejected debit from a successful zero balance.
+For fallible methods, [compare a debit and a signed ledger adjustment](docs/fallible-rust.md). The checker distinguishes a rejected debit from a successful zero balance, including after [private helper extraction](docs/fallible-rust.md#follow-private-helpers).
 
 Use [committed method comparison](docs/fallible-rust.md#compare-commits-under-the-base-policy) to keep the original requirements when a proposed revision changes the policy file.
 

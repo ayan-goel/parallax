@@ -40,6 +40,8 @@ struct Context<'a> {
     candidate_sha256: String,
     api: &'a Interface,
     model: &'a Model,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    calls: Option<[&'a [parse::Call]; 2]>,
 }
 
 struct Pair {
@@ -107,8 +109,11 @@ impl Pair {
 
     fn context(&self) -> Context<'_> {
         let [spec_sha256, base_sha256, candidate_sha256] = self.digests.clone();
+        let calls = self.units.each_ref().map(|u| u.calls.as_slice());
+        let multi = calls.iter().any(|c| !c.is_empty());
         Context {
-            version: 1,
+            version: if multi { 2 } else { 1 },
+            calls: multi.then_some(calls),
             target: "fallible_rust",
             release_authority: false,
             spec_sha256,

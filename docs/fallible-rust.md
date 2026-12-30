@@ -41,7 +41,7 @@ Use the same public tuple struct and public method signature on each side. Each 
 
 Check both fields of each result in the policy. A rule about payloads alone cannot distinguish a failed call from a successful zero. Review new policies independently. The tool trusts the approval flags supplied in the policy.
 
-The accepted file contains one public tuple wrapper around `i64` or `u64` with a private or public field. Follow it with an inherent implementation or one locally declared public trait and its implementation. A trait declaration uses the concrete wrapper as the success type. Use one method with `self` or `&self`, wrapper arguments and `Result<Wrapper, ()>`. The implementation may spell the wrapper `Self`.
+The accepted file contains one public tuple wrapper around `i64` or `u64` with a private or public field. Follow it with an inherent implementation or one locally declared public trait and its implementation. A trait declaration uses the concrete wrapper as the success type. Use one public entry method with `self` or `&self`, wrapper arguments and `Result<Wrapper, ()>`. The implementation may spell the wrapper `Self`.
 
 - Return `Ok(self)` for an owned receiver, `Ok(other)`, `Ok(Self(value))` or `Err(())`. A value is a field projection or an in-range unsuffixed decimal integer.
 - Use `self.0.checked_add(other.0).map(Self).ok_or(())` or `Ok(Self(self.0.checked_sub(other.0).ok_or(())?))`. Both forms accept checked addition or subtraction on a field with a field or literal operand.
@@ -78,3 +78,24 @@ jq -e '.exit_code == 0 and .source_audit.saved_exit_code == 1 and
 ```
 
 The [Git selection rules](revisions.md) apply. Use a trusted local repository. The `git_fallible_rust` v1 envelope contains the resolved commit IDs, paths, blob IDs, SHA-256 digests and complete local comparison. The `git_fallible_replay` v1 audit checks every identity before delegating to the local audit. An identical tree at a different commit is a different input. Protect the original report independently. This diagnostic cannot authorize release or generate the ordinary `--ci` envelope. See [decision 0114](decisions/0114-fallible-revisions.md).
+
+## Follow private helpers
+
+An inherent implementation may put up to eight private methods after the public entry. The [split debit](../examples/fallible/helpers.rs) delegates the guard to `validate` and the checked subtraction to `remaining`. Each helper takes `self` by value and up to 15 other wrapper values, then returns the same result type. Each call must be a complete return expression or branch. The receiver and arguments must be distinct, owned wrapper parameters. Helper names and parameter names may differ between revisions.
+
+```bash
+p=target/release/parallax
+f=examples/fallible
+work=$(mktemp -d)
+args=(compare-results --spec "$f/debit.json" --base "$f/debit.rs")
+"$p" "${args[@]}" --candidate "$f/helpers.rs" > "$work/ok.json"
+jq -e '.version == 2 and .exit_code == 0 and
+  ([.calls[1][].method] == ["validate","remaining"])' "$work/ok.json"
+code=0
+"$p" "${args[@]}" --candidate "$f/helpers-regression.rs" > "$work/bad.json" || code=$?
+test "$code" -eq 1
+"$p" "${args[@]}" --candidate "$f/helpers-regression.rs" --audit "$work/bad.json" |
+  jq -e '.saved_exit_code == 1 and .verification.queries_replayed == 6'
+```
+
+When either side calls a helper, the v2 report lists both call sequences in depth-first expansion order. Each entry names the caller and callee and binds the receiver and arguments to the original manifest inputs. These are syntactic expansions across both arms of each condition. They do not imply runtime reachability. Recursion, unknown calls, unvisited bodies, duplicate declarations, reused moves and more than 32 expanded calls per side are unsupported. The eight-condition budget spans the complete call path. Compilation uses the original checked method tokens. The audit reconstructs each call from source. See [decision 0115](decisions/0115-fallible-helpers.md).

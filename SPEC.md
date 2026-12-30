@@ -81,6 +81,8 @@ For model verification, both observations come from a single typed calculation. 
 
 [Fallible Rust v1](docs/decisions/0113-fallible-rust.md) compares two complete 16 KiB wrapper units with a matching inherent or local trait method. Bind the first of 1–16 u64 fields to the receiver. Use raw bits for i64. Keep success and payload separate in base_ok, base_bits, candidate_ok, candidate_bits order. Admit checked add and subtract, typed comparisons, complete branches and unit errors. Require compiled agreement on solver samples for conclusive outcomes. Audit the exact context and recheck saved and fresh assignments. No release authority. Existing grammars remain unchanged.
 
+[Private helper methods](docs/decisions/0115-fallible-helpers.md) extend fallible comparisons to eight private methods and 32 expanded tail calls per side. Reject unvisited bodies, cycles and ambiguous moves. Rebuild both ordered call sequences for v2 source replay. Keep single-method v1 checks unchanged.
+
 [Reviewed module translation](docs/decisions/0107-module-identity.md) is separate from executable Rust. Check the fixed source inventory, typed wrapper, selected inherent and trait methods, associated result and return arms before translating. Require three independent identity claims over all signed 64-bit patterns and agreement with the selected native sample. The 1 MiB per-file limit applies only to this pinned input path. Do not execute modules or generalize these claims to unreviewed code. Version 1 reports have no release authority.
 
 [Amount specialization](docs/decisions/0108-amount-specialization.md) checks the seven published amount conversions at their fixed inputs. Derive currency branches and scale operations from the reviewed source. Preserve exact ASCII or binary64 outputs and check the reverse result. Use the locked decimal primitives and a separate expected table. Verify every listed row and leave unlisted indices undefined. These obligations do not quantify over arbitrary amounts.
@@ -518,3 +520,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0112](docs/decisions/0112-percentage-json.md) | Compose normalized single-entry JSON field selection with percentage validation. |
 | [0113](docs/decisions/0113-fallible-rust.md) | Compare typed Result methods across signed and unsigned revisions with compiled observations. |
 | [0114](docs/decisions/0114-fallible-revisions.md) | Bind fallible methods to the base policy across committed renames. |
+| [0115](docs/decisions/0115-fallible-helpers.md) | Bind private method calls and argument order to both revisions. |

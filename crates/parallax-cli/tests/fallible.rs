@@ -140,3 +140,33 @@ fn no_proof_credit_when_budget_compiler_or_approval_is_missing() {
             .all(|s| s["observed"].is_null()));
     }
 }
+
+#[test]
+fn helper_edges_are_bound_to_both_compiled_outcomes_and_cannot_be_downgraded() {
+    for (candidate, code) in [("helpers", 0), ("helpers-regression", 1)] {
+        let make = || command("debit", "debit", candidate);
+        let mut report = run(&mut make(), code);
+        assert_eq!(report["version"], 2);
+        assert_eq!(report["calls"][0], serde_json::json!([]));
+        assert_eq!(report["calls"][1][1]["method"], "remaining");
+        assert_eq!(
+            report["calls"][1][1]["inputs"],
+            serde_json::json!(["balance", "amount"])
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("evidence");
+        let save = |doc: &Value| fs::write(&path, serde_json::to_vec(doc).unwrap()).unwrap();
+        save(&report);
+        assert_eq!(
+            run(make().arg("--audit").arg(&path), 0)["saved_exit_code"],
+            code
+        );
+        report["calls"][1][1]["method"] = Value::from("unrelated");
+        save(&report);
+        run(make().arg("--audit").arg(&path).env("PATH", ""), 2);
+        report.as_object_mut().unwrap().remove("calls");
+        report["version"] = Value::from(1);
+        save(&report);
+        run(make().arg("--audit").arg(&path).env("PATH", ""), 2);
+    }
+}

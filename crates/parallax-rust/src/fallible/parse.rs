@@ -1,7 +1,10 @@
 //! Consume a whole, closed Rust unit. No imports, derives, coercions,
 //! user-defined operators or additional items can change name resolution.
+mod methods;
 use super::arithmetic::{ordered, Return};
 use crate::parse::{location, name, tokens};
+pub(super) use methods::Call;
+use methods::Methods;
 use parallax_engine::ir::{
     Expr::{self, *},
     Field,
@@ -27,6 +30,7 @@ pub(super) struct Unit {
     pub api: Interface,
     pub tokens: String,
     pub result: Return,
+    pub calls: Vec<Call>,
 }
 
 fn end(input: ParseStream) -> Result<()> {
@@ -78,6 +82,9 @@ fn wrapped(input: ParseStream, wrapper: &str) -> Result<()> {
 struct Scope<'a> {
     wrapper: &'a str,
     fields: &'a [Field],
+    methods: &'a Methods,
+    bindings: &'a [String],
+    current: &'a str,
     signed: bool,
 }
 
@@ -122,13 +129,14 @@ impl Scope<'_> {
                 return Err(input.error("cannot move borrowed wrapper"));
             }
             input.parse::<Token![self]>()?;
-            return Ok(Ref(self.fields[0].name.clone()));
+            return Ok(Ref(self.bindings[0].clone()));
         }
         let id = ident(input)?;
-        if !self.fields[1..].iter().any(|f| f.name == id) {
-            return Err(input.error("unknown wrapper parameter"));
-        }
-        Ok(Ref(id))
+        let pos = self.fields[1..]
+            .iter()
+            .position(|f| f.name == id)
+            .ok_or_else(|| input.error("unknown wrapper parameter"))?;
+        Ok(Ref(self.bindings[pos + 1].clone()))
     }
 
     fn field(&self, input: ParseStream) -> Result<Expr> {
@@ -284,6 +292,9 @@ impl Scope<'_> {
                 bits,
             });
         }
+        if input.peek3(syn::Ident) {
+            return self.call(input, borrowed, depth);
+        }
         let left = self.field(input)?;
         self.arithmetic(input, left, true)
     }
@@ -305,7 +316,12 @@ pub(super) fn parse(bytes: &[u8], fields: &[Field]) -> std::result::Result<Unit,
         };
         end(&field)?;
         input.parse::<Token![;]>()?;
+        let mut methods = Methods::default();
+        let bindings: Vec<_> = fields.iter().map(|f| f.name.clone()).collect();
         let scope = Scope {
+            methods: &methods,
+            bindings: &bindings,
+            current: "",
             wrapper: &wrapper,
             fields,
             signed,
@@ -341,8 +357,23 @@ pub(super) fn parse(bytes: &[u8], fields: &[Field]) -> std::result::Result<Unit,
         if declared.is_some_and(|(m, b)| m != method || b != borrowed) {
             return Err(body.error("trait and implementation disagree"));
         }
-        let result = scope.block(&body, borrowed, 0)?;
+        let entry;
+        braced!(entry in body);
+        if interface.is_none() {
+            methods.read(&body, &wrapper, &method)?;
+        }
         end(&body)?;
+        let scope = Scope {
+            wrapper: &wrapper,
+            fields,
+            signed,
+            methods: &methods,
+            bindings: &bindings,
+            current: &method,
+        };
+        let result = scope.expression(&entry, borrowed, 0)?;
+        end(&entry)?;
+        let calls = methods.finish(input)?;
         Ok((
             Interface {
                 wrapper,
@@ -353,14 +384,16 @@ pub(super) fn parse(bytes: &[u8], fields: &[Field]) -> std::result::Result<Unit,
                 borrowed,
             },
             result,
+            calls,
         ))
     };
-    let (api, result) = parser
+    let (api, result, calls) = parser
         .parse2(tokens.clone())
         .map_err(|e| location(e.span(), e))?;
     Ok(Unit {
         api,
         result,
         tokens: tokens.to_string(),
+        calls,
     })
 }

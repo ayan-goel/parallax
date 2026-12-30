@@ -134,3 +134,51 @@ async fn arbitrary_names_and_signed_guards_select_the_same_arm_as_compiled_rust(
     assert_eq!(samples[2].expected[0], result(Some(u64::MAX)));
     pair.compile(&mut samples).await.unwrap();
 }
+
+const HELPERS: &str = include_str!("../../../../examples/fallible/helpers.rs");
+
+#[test]
+fn all_helper_bodies_must_be_reachable_closed_and_acyclic() {
+    for source in [
+        HELPERS.replace("self.validate(amount)", "self.unknown(amount)"),
+        HELPERS.replace("self.validate(amount)", "self.validate(self)"),
+        HELPERS.replace("self.validate(amount)", "self.validate()"),
+        HELPERS.replace("self.validate(amount)", "self.validate(amount, amount)"),
+        HELPERS.replace("self.validate(amount)", "Ok(amount)"),
+        HELPERS.replace("fn remaining", "fn validate"),
+        HELPERS.replace("self.remaining(requested)", "self.validate(requested)"),
+        HELPERS.replace(
+            "self.0.checked_sub(part.0).map(Self).ok_or(())",
+            "self.validate(part)",
+        ),
+        HELPERS.replace(
+            "self.0.checked_sub(part.0).map(Self).ok_or(())",
+            "Ok(Self(self.0 - part.0))",
+        ),
+        HELPERS
+            .replace("self.0 < requested.0", "self.0 < 0")
+            .replace("Err(())", "self.unseen(requested)"),
+        HELPERS.replace("fn validate", "pub fn validate"),
+    ] {
+        assert!(
+            Pair::new(DEBIT, source.as_bytes(), source.as_bytes()).is_err(),
+            "{source}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn explicitly_reordered_receivers_and_repeated_call_sites_use_distinct_bindings() {
+    let swapped = HELPERS.replace(
+        "self.validate(amount)",
+        "if self.0 == 0 { amount.validate(self) } else { self.validate(amount) }",
+    );
+    let pair = Pair::new(DEBIT, HELPERS.as_bytes(), swapped.as_bytes()).unwrap();
+    let mut points = pair
+        .expected(&[vec!["0".into(), "4".into()], vec!["4".into(), "1".into()]])
+        .unwrap();
+    assert_eq!(points[0].expected, [result(None), result(Some(4))]);
+    assert_eq!(points[1].expected, [result(Some(3)), result(Some(3))]);
+    assert_eq!(pair.units[1].calls.len(), 4);
+    pair.compile(&mut points).await.unwrap();
+}

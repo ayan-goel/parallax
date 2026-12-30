@@ -43,7 +43,10 @@ async fn audit(args: &Revisions, path: &std::path::Path) -> Result<(u8, Value), 
         .ok_or_else(|| Failure::Input("missing comparison".into()))?
         .take();
     let code = match nested["exit_code"].as_u64() {
-        Some(n @ (0 | 1)) if nested["target"] == "fallible_rust" && nested["version"] == 1 => {
+        Some(n @ (0 | 1))
+            if nested["target"] == "fallible_rust"
+                && matches!(nested["version"].as_u64(), Some(1 | 2)) =>
+        {
             n as u8
         }
         _ => {
