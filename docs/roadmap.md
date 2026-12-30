@@ -12,6 +12,8 @@ These criteria track delivered capabilities and proposed work. Keep the [current
 
 Use [baseline review](incremental-verification.md#2-review-the-requirements-themselves) and [exact model records](decisions/0028-approval-records.md). Show added, removed and changed claims separately from code edits. Exercise changes to guards, assertions, assumptions, scope, domains, observations, definitions and source identity individually. Each must invalidate stale approval. Reject copied flags and self-review. Retain the [independent review](decisions/0018-delegated-review.md), rationale and exact reviewed inputs.
 
+[Draft comparison](agents.md#compare-two-drafts) checks two proposals against their own contexts and reports lost coverage even when both retain the same IDs and include valid examples. An independent reviewer still needs to check the intent of each draft.
+
 ## 3. Verify pull requests and publish CI reports
 
 [Implemented as local CI output and a read-only workflow example](ci.md). Hosted enforcement depends on repository settings. Use a trusted verifier and base policy. Test synthetic pull requests for all four [exit codes](../SPEC.md#4-evidence-and-release-policy), including a proposed policy change that hides a failing boundary. Require the CI decision, versioned JSON and readable summary to agree on every required ID and outcome. Include scope, assumptions, open work, witnesses and replay commands. Annotate the correct revision and line when known. Use a summary entry for unmapped findings. A repeated run must produce no duplicate annotations. Test fork submissions without write credentials.

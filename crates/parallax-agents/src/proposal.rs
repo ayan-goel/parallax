@@ -35,7 +35,7 @@ pub struct Annotation {
     pub negative: Example,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Example {
     #[serde(deserialize_with = "unique_values")]

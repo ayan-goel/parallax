@@ -85,3 +85,30 @@ Only send text authorized for the provider. Live calls can consume ChatGPT allow
 - For `advise-rust`, one direct request sends the original specification, candidate source including comments, thresholds, target and compiled witness. The baseline text stays local.
 
 Parallax checks the login, forces ChatGPT authentication, clears inherited API keys and ignores user configuration for execution. Each request uses stdin and an ephemeral read-only working directory with shell tools, apps, plugins, browsing, web search, memories and nested agents disabled. No Parallax retry or API-key fallback. Authentication, execution and output share a 120-second deadline per request. Selected text or the serialized advice input is capped at 16 KiB. Each response or recording is limited to 64 KiB. The critic additionally receives the validated draft. Provider failures exit 3. Invalid recordings exit 2, and file or size errors exit 3. Service-side retention and correctness remain outside these guarantees.
+
+## Compare two drafts
+
+After drafting, keep the raw author proposal and matching context for each revision. Use the JSON object in `proposal` if you saved the full draft response. For exact reply digests, keep the original reply bytes. The comparison runs locally and accepts no provider flags.
+
+This example uses Bash, jq, Z3 and the release binary. It changes the discount test from strict to inclusive and moves the preservation examples one cent below the threshold. Both examples still pass. Both IDs remain present.
+
+```bash
+d=examples/agents
+work=$(mktemp -d)
+jq '.spec.definitions[0].value.and[1] = {le: [{u64: 100000000}, {ref: "monthly_volume"}]}
+  | .annotations[0].positive.inputs.monthly_volume = "99999999"
+  | .annotations[0].negative.inputs.monthly_volume = "99999999"' \
+  "$d/draft.json" > "$work/revised.json"
+parallax compare-drafts --before "$d/draft.json" --after "$work/revised.json" \
+  --before-context "$d/context.txt" --after-context "$d/context.txt" \
+  > "$work/comparison.json" || test "$?" = 2
+jq '.status, .annotations[0].changes,
+    (.review.claims[] | select(.id == "FEE-01") | .checks[] |
+     select(.purpose == "lost_coverage") | .witness.inputs)' "$work/comparison.json"
+```
+
+Expect `changed`, edits to both examples and an enterprise customer at exactly 100,000,000 cents. Read the full `review` for every ID, including additions and deletions. The solver checks for undefined guards, lost coverage and weaker assertions in that direction. Observations are symbolic. No implementation is executed. Each changed formal expression needs review even if the solver finds no witness.
+
+The `annotations` list matches IDs across drafts. It flags moved line ranges, changed text at a fixed range (`citation`), assumptions and examples. `context_changed` compares all bytes, including uncited edits. Keep reports private. They contain both annotations and the specifications. Each context is limited to 16 KiB and each raw proposal to 64 KiB. `--timeout-ms` defaults to 5,000 per query.
+
+Exit 0 means unchanged drafts, including identical context bytes. JSON formatting and claim or annotation order can differ. The nested review still exits 2 because drafts are unapproved. Exit 2 means changed, unresolved or invalid input. Exit 3 means a file or tool failure. Invalid inputs and read errors can stop before JSON output. No result grants approval. See [decision 0061](decisions/0061-draft-comparison.md).

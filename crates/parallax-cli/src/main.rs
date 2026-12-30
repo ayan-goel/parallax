@@ -78,6 +78,8 @@ enum Command {
     InspectRust(agents::Inspect),
     /// Validate a formal draft and preserve a separate critique. No approval.
     Draft(agents::Draft),
+    /// Compare two unapproved proposals and their examples locally. Exit 2 on changes or unresolved checks.
+    CompareDrafts(agents::comparison::CompareDrafts),
     /// Check case coverage and every original goal. JSON diagnostic only.
     CheckSplit(agents::Split),
     /// Replay violations and verify a one-binding model repair. JSON diagnostic only.
@@ -167,6 +169,7 @@ async fn run(command: Command) -> Result<u8> {
         }
         Command::InspectRust(args) => return args.run().await,
         Command::Draft(args) => return args.run().await,
+        Command::CompareDrafts(args) => return args.run().await,
         Command::CheckSplit(args) => return args.run().await,
         Command::CheckRepair(args) => return args.run().await,
         Command::Induct(args) => return args.run().await,

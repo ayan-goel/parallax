@@ -1,5 +1,6 @@
 //! Explicitly selected provider inputs and offline, JSON-only diagnostics.
 
+pub(super) mod comparison;
 pub(super) mod rust;
 mod session;
 
