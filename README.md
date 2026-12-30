@@ -91,7 +91,7 @@ Add [`--ci`](docs/ci.md) for a readable pull request summary and revision-bound 
 parallax advise --spec examples/fees/spec.json --model examples/fees/threshold.json --id FEE-01 --recorded examples/agents/repair-advice.json
 ```
 
-[Replay a saved model suggestion](docs/strategy.md#audit-a-saved-strategy) with the same ID, input files and separately retained reply. This also works for standalone splits and repairs.
+A repair that fixes one counterexample can still violate a different guarantee. Parallax checks every replacement proof at each original counterexample. [Replay a saved model suggestion](docs/strategy.md#audit-a-saved-strategy) with the same ID, input files and separately retained reply. This also works for standalone splits and repairs.
 
 With `advise --codex`, an invalid target or oversized request returns exit 2 before the CLI starts Codex. Provider failures return exit 3.
 

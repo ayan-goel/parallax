@@ -2,6 +2,7 @@
 
 mod cache;
 mod consistency;
+pub(crate) use consistency::violates;
 pub mod evidence;
 pub use cache::{CacheOptions, CacheRecord, CacheSummary};
 

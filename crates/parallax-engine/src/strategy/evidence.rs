@@ -167,11 +167,11 @@ impl Audit {
                 let old: Model = serde_json::from_slice(model).map_err(|e| e.to_string())?;
                 let new: Model = serde_json::from_slice(replacement).map_err(|e| e.to_string())?;
                 let (binding, location) = repair::edit(&old, &new).unzip();
-                let diagnoses = diagnoses(spec, &original, &old, &new)?;
+                let replay = diagnoses(spec, &original, &old, &new)?;
                 expected["binding"] = json!(binding);
                 expected["location"] = json!(location);
-                expected["diagnoses"] = json!(diagnoses);
-                repair::classify(&before, &after, &diagnoses, binding.is_some())
+                expected["diagnoses"] = json!(replay.diagnoses);
+                repair::classify(&before, &after, &replay, binding.is_some())
             }
         };
         if code == 3 {
@@ -192,7 +192,7 @@ fn diagnoses(
     original: &Value,
     old: &Model,
     new: &Model,
-) -> Result<Vec<repair::Diagnosis>, String> {
+) -> Result<repair::Replay, String> {
     let manifest: Specification = serde_json::from_slice(spec).map_err(|e| e.to_string())?;
     let mut points = Vec::new();
     // A fresh solver may choose another valid assignment. Reproduce the old

@@ -197,3 +197,54 @@ fn a_refutation_can_disprove_a_different_id_without_losing_the_original_failure(
         .unwrap()
         .contains("D violation"));
 }
+
+#[test]
+fn original_violation_also_challenges_other_claims_about_the_replacement() {
+    let tmp = fixture();
+    let d = tmp.path();
+    // The replacement satisfies B's old failure at true but breaks A there.
+    // Its two new solver samples use false and cannot expose the hidden fault.
+    spec(d, &["B", "A"]);
+    let mut data: Value = serde_json::from_slice(&fs::read(d.join("spec")).unwrap()).unwrap();
+    data["requirements"][0]["when"] = json!({"bool":true});
+    data["requirements"][0]["assert"] = json!({"eq":[{"ref":"flag"},{"ref":"out"}]});
+    fs::write(d.join("spec"), data.to_string()).unwrap();
+    fs::write(
+        d.join("old"),
+        json!({"version":1,"bindings":[{"name":"out","value":{"bool":false}}]}).to_string(),
+    )
+    .unwrap();
+    let mut command = Command::new(env!("CARGO_BIN_EXE_parallax"));
+    command.current_dir(d).env("PATH", d).args([
+        "check-repair",
+        "--spec",
+        "spec",
+        "--model",
+        "old",
+        "--replacement",
+        "model",
+    ]);
+    for audit in [false, true] {
+        fs::write(
+            d.join("assignments"),
+            "false violation true false false false\n",
+        )
+        .unwrap();
+        if audit {
+            command.args(["--audit", "saved"]);
+        }
+        let output = command.output().unwrap();
+        let doc: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(output.status.code(), Some(3));
+        assert_eq!(doc["exit_code"], 3);
+        if audit {
+            assert_eq!(doc["original"]["exit_code"], 0);
+            assert_eq!(doc["follow_up"]["exit_code"], 0);
+        } else {
+            assert_eq!(doc["diagnoses"][0]["repaired"], true);
+            assert_eq!(doc["replacement"]["decision"], "pass");
+            assert!(doc["diagnostic"].as_str().unwrap().contains("for A"));
+            fs::write(d.join("saved"), doc.to_string()).unwrap();
+        }
+    }
+}

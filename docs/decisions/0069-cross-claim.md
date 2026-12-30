@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#4-evidence-and-release-policy)
 
+[Decision 0071](0071-repair-consistency.md) checks every replacement proof on the original counterexamples.
+
 ## Context
 
 A deliberately inconsistent solver double can label A proven under one assignment and expose a direct violation of A in the feasibility sample for B. Checking only the claim that requested each assignment allowed a passing decision. The same contradiction could survive a warm cache hit or a replay with different satisfying assignments. The regression uses a synthetic solver response. It does not demonstrate a defect in Z3.

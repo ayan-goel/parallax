@@ -44,6 +44,8 @@ Supply the complete replacement model with exactly one changed binding expressio
 
 The example exits 0. It changes `eligible` at `/bindings/0/value` to exclude equality. Both models use the exact same specification bytes. The original model must have an approved required violation and all its claims must be approved and conclusive. The engine verifies both models in full and evaluates each original counterexample on the replacement. Disabling all discounts would fix the equality example but violate FEE-02 for eligible merchants.
 
+[Every replacement proof](decisions/0071-repair-consistency.md) is checked against all original violation inputs. An individual `repaired: true` applies only to the original ID at that input. If another claim fails there despite its replacement proof, the repair diagnostic and its audit exit 3.
+
 ## Read the reports
 
 Both v1 reports include `release_authority: false`, `exit_code`, a nullable `diagnostic` and the full `original` [verification report](model-format.md#evidence).

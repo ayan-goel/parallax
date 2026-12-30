@@ -4,7 +4,7 @@ use super::{replay, CacheOptions, Evaluation, Evidence, Failure, Outcome, Sessio
 use crate::{eval::Observation, store};
 use serde_json::json;
 
-pub(super) fn violates(check: &Observation) -> bool {
+pub(crate) fn violates(check: &Observation) -> bool {
     check.when.is_none() || (check.when == Some(true) && check.assertion != Some(true))
 }
 

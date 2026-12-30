@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Serialize;
 use serde_json::json;
@@ -61,17 +61,30 @@ pub(super) fn edit(old: &Model, new: &Model) -> Option<(String, String)> {
     changed
 }
 
+#[derive(Default)]
+pub(super) struct Replay {
+    pub diagnoses: Vec<Diagnosis>,
+    challenged: BTreeSet<String>,
+}
+
 pub(super) fn diagnose<'a>(
     spec: &Specification,
     failures: impl IntoIterator<Item = (&'a Requirement, &'a Evaluation)>,
     old: &Model,
     new: Option<&Model>,
-) -> Result<Vec<Diagnosis>, String> {
+) -> Result<Replay, String> {
     let graph = Graph::validated(spec, old)?;
-    let mut diagnoses = Vec::new();
+    let mut replay = Replay::default();
     for (req, witness) in failures {
         let point = new.and_then(|model| evaluate(spec, model, &witness.inputs).ok());
         let repaired = point.as_ref().map(|point| {
+            // Fixing one violation can break another claim at this same input.
+            // Preserve the per-witness diagnosis separately from the veto.
+            for (id, check) in &point.checks {
+                if crate::verify::violates(check) {
+                    replay.challenged.insert(id.clone());
+                }
+            }
             let check = &point.checks[&req.id];
             check.when == Some(true) && check.assertion == Some(true)
         });
@@ -80,7 +93,7 @@ pub(super) fn diagnose<'a>(
             .into_iter()
             .filter_map(|(name, _)| name.strip_prefix("model.").map(str::to_owned))
             .collect();
-        diagnoses.push(Diagnosis {
+        replay.diagnoses.push(Diagnosis {
             id: req.id.clone(),
             description: req.description.clone(),
             inputs: witness.inputs.clone(),
@@ -90,13 +103,13 @@ pub(super) fn diagnose<'a>(
             dependencies,
         });
     }
-    Ok(diagnoses)
+    Ok(replay)
 }
 
 pub(super) fn classify(
     original: &Assessment,
     replacement: &Assessment,
-    diagnoses: &[Diagnosis],
+    replay: &Replay,
     single_edit: bool,
 ) -> (u8, Option<String>) {
     if original.decision == Decision::Error || replacement.decision == Decision::Error {
@@ -108,10 +121,7 @@ pub(super) fn classify(
             (old.outcome, new.outcome),
             (Outcome::Refuted, Outcome::Proven) | (Outcome::Proven, Outcome::Refuted)
         );
-        let failed_replay = new.outcome == Outcome::Proven
-            && diagnoses
-                .iter()
-                .any(|d| d.id == new.id && d.repaired == Some(false));
+        let failed_replay = new.outcome == Outcome::Proven && replay.challenged.contains(&new.id);
         if (unchanged && contradicted) || failed_replay {
             return (3, Some(format!("contradictory evidence for {}", old.id)));
         }
@@ -137,8 +147,8 @@ pub(super) fn classify(
     if replacement.decision != Decision::Pass
         || !replacement.complete()
         || !replacement.proven()
-        || diagnoses.is_empty()
-        || diagnoses.iter().any(|d| d.repaired != Some(true))
+        || replay.diagnoses.is_empty()
+        || replay.diagnoses.iter().any(|d| d.repaired != Some(true))
     {
         return (
             2,
@@ -182,7 +192,7 @@ impl super::Baseline<'_> {
             .zip(new.as_ref())
             .and_then(|(a, b)| edit(a, b))
             .unzip();
-        let diagnoses = match old {
+        let replay = match old {
             Some(old) if original.solver_version.is_some() => {
                 let manifest = serde_json::from_slice(spec).map_err(|e| e.to_string())?;
                 let failures = original
@@ -198,12 +208,12 @@ impl super::Baseline<'_> {
                     .collect::<Result<Vec<_>, _>>()?;
                 diagnose(&manifest, failures, &old, new.as_ref())?
             }
-            _ => vec![],
+            _ => Replay::default(),
         };
         let (exit_code, diagnostic) = classify(
             &Assessment::from(&original),
             &Assessment::from(&candidate),
-            &diagnoses,
+            &replay,
             binding.is_some(),
         );
         Ok(RepairReport {
@@ -214,7 +224,7 @@ impl super::Baseline<'_> {
             replacement: candidate,
             binding,
             location,
-            diagnoses,
+            diagnoses: replay.diagnoses,
             exit_code,
             diagnostic,
         })

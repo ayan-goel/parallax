@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#agent-workflow)
 
+[Decision 0071](0071-repair-consistency.md) checks every replacement proof on the original counterexamples.
+
 ## Context and decision
 
 A [model audit](0025-evidence-replay.md) cannot establish that a generated case uses the requested assertion or that the recorded diagnosis follows from the edited computation. Repeating a live advice request could select another strategy. A fresh solver run could return another valid witness.
