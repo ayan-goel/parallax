@@ -42,3 +42,18 @@ In the `rust_graph_sources` v1 diagnostic, read each part independently.
 Exit 3 has priority for execution failures, translation disagreements or conflicting implementation results. Next, exit 1 retains a model failure or an approved helper check with a refutation. Exit 2 covers wiring differences, unsupported sources, incomplete checks and pending approvals. Exit 0 requires a matching caller and successful graph and helper checks. Invalid selection or graph input returns 2 with a diagnostic on stderr. An unreadable or over-limit file returns 3.
 
 Keep the exact files and protect the graph separately. The report binds contents by digest. It neither follows module imports nor establishes which functions a built crate links. The helper harnesses execute only individual restricted functions. No release authority follows. See [decision 0087](decisions/0087-graph-sources.md).
+
+## Replay the entire selection
+
+Continue in the same Bash session with the original files, compiler, solver and query budget. Repeat the exact helper selection for the faulty run.
+
+```bash
+parallax "${args[@]}" --helper "CAP=$work/wrong.rs" --audit "$work/fault.json" > "$work/audit.json"
+jq -e '.target == "rust_graph_sources_replay" and .exit_code == 0 and .saved_exit_code == 1 and
+       (.graph_audit.stages | length == 9) and (.helper_audits | length == 4) and
+       .helper_audits.CAP.compiled_replays == 3 and .release_authority == false' "$work/audit.json"
+```
+
+A successful replay reproduces the check, including its original failure. The original outcome is available in `saved_exit_code` only after all checks succeed. A wiring mismatch or pending approval can likewise reproduce with a saved exit of 2. Missing source evidence, a timeout or an unsupported helper cannot count as a complete audit.
+
+The [v1 replay](decisions/0088-graph-sources-replay.md) compares the entire caller inspection and the exact contract-to-site lists. It then checks every [graph stage](graph-replay.md) and every [helper observation](rust-helper.md#audit-a-saved-helper-check) with fresh execution. It stops at the first unsuccessful audit and retains prior results. The outer digest identifies the supplied report bytes. Nested digests cover reserialized records. Keep reports within the 16 MiB replay limit. An invalid or incomplete record returns 2. File or tool errors and contradictions with fresh execution return 3. No proof store, provider or external source lookup is involved.

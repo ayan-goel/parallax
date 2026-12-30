@@ -225,3 +225,6 @@ fn swapped_files_and_pending_approval_cannot_count_as_correspondence() {
     assert_eq!(pending["graph"]["decision"], "incomplete");
     assert_eq!(pending["helpers"]["MERCHANT"]["check"]["exit_code"], 2);
 }
+
+#[path = "graph_sources/replay.rs"]
+mod replay;

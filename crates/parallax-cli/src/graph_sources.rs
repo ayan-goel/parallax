@@ -1,4 +1,6 @@
 //! Bind one explicit source inventory to fresh site and caller checks.
+mod replay;
+
 use std::{
     collections::{BTreeMap, BTreeSet},
     path::PathBuf,
@@ -27,10 +29,15 @@ pub(super) struct GraphSources {
     /// Supply exactly one restricted Rust function per distinct graph contract ID.
     #[arg(long, required = true, value_name = "ID=PATH")]
     helper: Vec<String>,
+    /// Replay a complete saved diagnostic using the same inputs and budget.
+    #[arg(long)]
+    audit: Option<PathBuf>,
     /// Budget per solver query, for the graph and each helper.
     #[arg(long, default_value_t = 5000)]
     timeout_ms: u64,
 }
+
+type Sources = BTreeMap<String, (Vec<String>, Vec<u8>)>;
 
 struct Selection {
     path: PathBuf,
@@ -103,6 +110,13 @@ impl GraphSources {
             sources.insert(id, (entry.sites, read(&entry.path, MAX_BYTES).await?));
         }
         let inspection = inspect_calls(&bytes, &caller);
+        if let Some(path) = self.audit {
+            let saved = read(&path, 16 * MAX_BYTES).await?;
+            let result =
+                replay::audit(&saved, &bytes, &inspection, &sources, self.timeout_ms).await;
+            println!("{}", serde_json::to_string_pretty(&result)?);
+            return Ok(result.exit_code);
+        }
         // Check all modeled sites afresh even for a caller mismatch. Refinement
         // preserves an abstract failure and its exact follow-up separately.
         let graph = match graph::check(&bytes, self.timeout_ms, None, true).await {

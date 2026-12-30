@@ -15,3 +15,5 @@ The combined diagnostic spends additional queries on repeated modeled claims. Th
 ## Validation
 
 Run the guide, `cargo test --locked -p parallax-cli --test graph_sources --test helper --test inspect_calls`, `cargo test --locked -p parallax-cli --bin parallax graph_sources::` and the engine's graph and graph_evidence tests. Check repeated calls, missing, wrong or extra mappings, argument swaps, an incorrect model with a matching function, a one-cent source fault, a weak contract requiring refinement, an exact caller failure, contradictory outcomes, a draft, missing tools and a zero budget.
+
+[Decision 0088](0088-graph-sources-replay.md) adds replay of the entire selection.

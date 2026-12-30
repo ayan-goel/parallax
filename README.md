@@ -85,7 +85,7 @@ This command sends the selected text to Codex using your local ChatGPT login and
 
 **Check overlapping refunds.** The [two-worker example](examples/interleaving/README.md) finds a duplicate credit and an overpayment in four events each. The corrected model rechecks the key and available funds at commit.
 
-**Check the complete source selection.** [Run one graph check with all four Rust functions and their caller](docs/graph-sources.md). A correct model can still have a faulty implementation.
+**Check the complete source selection.** [Run one graph check with all four Rust functions and their caller](docs/graph-sources.md). [Replay the complete selection](docs/graph-sources.md#replay-the-entire-selection) to reproduce a failure.
 
 **Check a Rust helper.** [Check all four payment helpers](docs/rust-helper.md) and reproduce a one-cent source discrepancy with compiled Rust. [Audit the saved failure](docs/rust-helper.md#audit-a-saved-helper-check) with the original inputs.
 
