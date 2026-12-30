@@ -1,6 +1,6 @@
 # Parallax specification
 
-**Source of truth · 2026-12-29 · Implemented through acyclic call graphs and sequential state invariants**
+**Source of truth · 2026-12-30 · Local verification, review and evidence replay**
 
 This document defines what Parallax is intended to guarantee and how we will decide whether it works. The [implementation map](docs/architecture.md) and [current CLI reference](README.md) describe the existing system. Requirements below are targets until their acceptance tests pass.
 
@@ -42,6 +42,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `doctor` | Exercise real Z3 satisfiable and unsatisfiable queries and witness retrieval. |
 | `verify --spec FILE --model FILE` | Check every requirement under the strict exit policy. Default text or `--format json`. Each query has `--timeout-ms 5000` by default. Zero exhausts the budget. The Z3 version probe has a separate five-second deadline. |
 | `replay-evidence --report FILE --spec FILE --model FILE` | Audit conclusive model-only v1 or v2 JSON with a fresh local solver. Supports `--timeout-ms` (expected original budget, default 5000) and text or JSON output. |
+| `replay-evidence --report FILE --spec FILE --model FILE --system FILE` | Rebuild the [induction obligations](docs/state-replay.md) from the original inputs. Require the expected timeout and a conclusive fresh report. |
 | `replay-evidence --report FILE --spec FILE --base FILE --candidate FILE` | Recheck [plain Rust comparisons](docs/source-replay.md) including the compiled observations. |
 | `replay-evidence` with review flags | [Reviewed replay](docs/reviewed-replay.md) accepts `--baseline-spec FILE` for models and Rust pairs. Models also accept `--approval-record FILE` and the optional pair `--approval-policy FILE --approval-signature FILE`. |
 | `replay-evidence --report FILE --contract FILE --callee FILE --caller FILE` | Recheck [single-call composition](docs/composition-replay.md) using the original refinement choice. Accept `--refine`. |
@@ -164,6 +165,8 @@ Report integrity, assignment and witness reproduction, fresh query agreement and
 For reviewed model and source reports, reconstruct the exact successful baseline review and require the same approval inputs as the original invocation. Validate a model receipt against both reviewed files. For a signed report require the original signature, unchanged current protected policy and authorization both now and at the claimed check time, which cannot be in the future. The timestamp is descriptive. Recheck the entire wrapper and nested evidence. Reject missing, mismatched or incompatible checks. The `reviewed_evidence_replay` v1 diagnostic separates baseline, record and authorization matches from the nested audit. A rejected review has no proof to replay.
 
 For plain `restricted_rust` v1, require the exact source pair (up to 16 KiB each) and original specification. Reconstruct the translated model, verify its v1 evidence, regenerate the harness from checked assignments and repeat compiled observations with matching compiler identity, flags and digest. For `single_call_contract` v1, regenerate the implementation and call-site obligations before any caller proof. Check the entire blocked list or replay the abstract caller with its original obligation identity. Require a concrete stage exactly when an abstract failure meets `--refine`. Recompute the outer decision and reject missing or extra stages. All replay modes require caller-supplied original settings. A successful diagnostic preserves any recorded violation.
+
+For `state_invariant` v1 reconstruct the expanded specification with `IND-BASE` and `IND-STEP` from the caller's exact specification and system. Check the model identity, embedded system, top-level exit and complete fresh v1 evidence including the generated claims. Reject cached or reviewed wrappers, changed settings, mismatches or an expanded manifest over the replay limit. Emit `state_evidence_replay` v1 with the saved decision separate from the diagnostic. A failing step need not be reachable from reset.
 
 For Git comparisons, require selectors, paths and budget from the caller and re-resolve the protected base policy and both sources. Verify exact commit, path, blob and byte identities and require a complete source replay. In CI mode reconstruct the summary, annotations and replay arguments. Never use saved commands to select or execute inputs. Preserve the saved decision separately from the diagnostic.
 
@@ -328,3 +331,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0053](docs/decisions/0053-reviewed-replay.md) | Recheck retained baseline reviews and model approvals before auditing saved verification. |
 | [0054](docs/decisions/0054-input-modes.md) | Reject incompatible draft and archive flags and positional agent records. |
 | [0055](docs/decisions/0055-publication-pressure.md) | Measure eviction and identify each reused proof under competing writers. |
+| [0056](docs/decisions/0056-state-replay.md) | Rebuild induction obligations and replay all original and generated claims. |

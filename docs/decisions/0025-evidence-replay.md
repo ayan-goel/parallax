@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-29** · [Specification](../../SPEC.md#model-evidence-replay)
 
+[Decision 0056](0056-state-replay.md) supports the generated manifest in state invariant reports.
+
 The verifier records SMT and concrete assignments, but rerunning the solver on arbitrary report text would trust the very artifact under inspection. Add `replay-evidence` as a separate local diagnostic. Keep the [v1 and v2 report formats](../model-format.md) unchanged. Replay accepts conclusive standalone model reports only. Embedded reports about generated specifications require the original generated input bytes.
 
 ## Checks

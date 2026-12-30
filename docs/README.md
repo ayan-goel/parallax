@@ -9,6 +9,7 @@
 - [Strategy checks](strategy.md) validate case splits and one-binding repairs.
 - [Rust replay](source-replay.md) reconstructs the model and repeats compiled observations.
 - [Reviewed replay](reviewed-replay.md) rechecks baseline reviews, model receipts and signed authority.
+- [State replay](state-replay.md) regenerates reset and successor obligations from the original system.
 - [Contract replay](composition-replay.md) checks prerequisites, the abstract attempt and any refinement.
 - [Inspection spans](expression-spans.md) locate arithmetic expressions and branch conditions.
 - [Graph assembly](assembly.md) connects separately supplied modules under pinned interfaces.
@@ -86,5 +87,6 @@
 | [0053 · Reviewed replay](decisions/0053-reviewed-replay.md) | Reconstruct baseline and approval checks before replay |
 | [0054 · Input modes](decisions/0054-input-modes.md) | Enforce exclusive CLI modes and named agent fields |
 | [0055 · Publication pressure](decisions/0055-publication-pressure.md) | Check eviction and per-claim origins under competing writers |
+| [0056 · State replay](decisions/0056-state-replay.md) | Bind induction evidence to the original system and claims |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

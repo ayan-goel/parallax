@@ -18,9 +18,15 @@ pub(super) struct ReplayEvidence {
         conflicts_with_all = ["contract","graph"]
     )]
     spec: Option<PathBuf>,
-    /// Model used with verify.
+    /// Model used with verify or induct.
     #[arg(long)]
     model: Option<PathBuf>,
+    /// Original state and invariant description used with induct.
+    #[arg(long, requires = "model", conflicts_with_all = [
+        "base", "candidate", "composition", "baseline_spec", "approval_record",
+        "approval_policy", "approval_signature"
+    ])]
+    system: Option<PathBuf>,
     /// Baseline and candidate Rust files used with compare.
     #[arg(long, requires = "candidate")]
     base: Option<PathBuf>,
@@ -41,7 +47,7 @@ pub(super) struct ReplayEvidence {
     refine: bool,
     #[command(flatten)]
     review: reviewed::Options,
-    /// Saved verify, compare, compose or graph JSON, up to 16 MiB.
+    /// Saved verify, induct, compare, compose or graph JSON, up to 16 MiB.
     #[arg(long)]
     report: PathBuf,
     /// Expected original time budget per solver query, also used for replay.
@@ -141,6 +147,30 @@ impl ReplayEvidence {
             MAX_BYTES,
         )
         .await?;
+        if let Some(path) = &self.system {
+            let system = read(path, MAX_BYTES).await?;
+            let result = parallax_engine::system::evidence::audit(
+                &report,
+                &spec,
+                &model,
+                &system,
+                self.timeout_ms,
+            )
+            .await;
+            match self.format {
+                Format::Json => println!("{}", serde_json::to_string_pretty(&result)?),
+                Format::Text => {
+                    header(result.exit_code, result.saved_decision.as_deref());
+                    println!("Induction inputs match  {}", result.inputs_match);
+                    if let Some(nested) = &result.model_audit {
+                        display(nested);
+                    } else if let Some(reason) = &result.diagnostic {
+                        println!("{reason}");
+                    }
+                }
+            }
+            return Ok(result.exit_code);
+        }
         let result = audit(&report, &spec, &model, self.timeout_ms).await;
         match self.format {
             Format::Json => println!("{}", serde_json::to_string_pretty(&result)?),

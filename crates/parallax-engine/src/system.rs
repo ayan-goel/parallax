@@ -1,5 +1,7 @@
 //! Generate the two state invariant obligations from one reviewed expression.
 
+pub mod evidence;
+
 use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
@@ -144,6 +146,21 @@ pub async fn induct(
     system_bytes: &[u8],
     timeout_ms: u64,
 ) -> Result<Induction, String> {
+    let (system, bytes) = expand(spec_bytes, system_bytes)?;
+    let report = verify(&bytes, model, timeout_ms).await?;
+    Ok(Induction {
+        version: 1,
+        target: "state_invariant",
+        exit_code: report.exit_code,
+        system_sha256: format!("{:x}", Sha256::digest(system_bytes)),
+        original_spec_sha256: format!("{:x}", Sha256::digest(spec_bytes)),
+        system,
+        report,
+    })
+}
+
+// Keep generation and replay on the same typed substitution path.
+fn expand(spec_bytes: &[u8], system_bytes: &[u8]) -> Result<(System, Vec<u8>), String> {
     let mut spec: Specification = serde_json::from_slice(spec_bytes).map_err(|e| e.to_string())?;
     let system: System = serde_json::from_slice(system_bytes).map_err(|e| e.to_string())?;
     system.validate(&spec)?;
@@ -158,14 +175,5 @@ pub async fn induct(
         spec.requirements.push(req);
     }
     let bytes = serde_json::to_vec(&spec).map_err(|e| e.to_string())?;
-    let report = verify(&bytes, model, timeout_ms).await?;
-    Ok(Induction {
-        version: 1,
-        target: "state_invariant",
-        exit_code: report.exit_code,
-        system_sha256: format!("{:x}", Sha256::digest(system_bytes)),
-        original_spec_sha256: format!("{:x}", Sha256::digest(spec_bytes)),
-        system,
-        report,
-    })
+    Ok((system, bytes))
 }

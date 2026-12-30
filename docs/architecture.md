@@ -25,6 +25,8 @@ The engine has no dependency on the agent crate. Every decision starts with a co
 
 [Evidence replay](decisions/0025-evidence-replay.md) reconstructs the verification inputs, checks concrete observations and reruns matching queries through the same solver adapter. Its diagnostic cannot change the original decision.
 
+For [state proofs](state-replay.md), regenerate the augmented specification from the original model inputs and system. For [reviewed reports](reviewed-replay.md), reconstruct the approval and baseline checks before auditing the nested proof.
+
 ## Repeated verification
 
 The default encoder emits one shared prefix. Every run validates the full model. Without a cache the verifier recomputes all claims. The [impact diagnostic](incremental-verification.md) uses resolved, typed dependencies to explain why evidence would expire. Its predictions have no role in the release decision. The [opt-in cache](decisions/0014-local-reuse.md) uses the same dependency graph and a separate deterministic SMT slice per claim. The full evaluator checks any reused feasibility sample. The default [v1 evidence contract](model-format.md#evidence) is unchanged.

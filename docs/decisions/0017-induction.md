@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-29** · [Specification](../../SPEC.md#5-roadmap)
 
+[Decision 0056](0056-state-replay.md) adds replay for this proof format.
+
 ## Decision
 
 Separate preservation of an invariant from reachability of a particular failure. Checking many short histories can find mistakes but cannot establish preservation for arbitrary sequences. A proof obligation about all states may include unreachable states. Provide both views while retaining the existing v1 model and manifest.
