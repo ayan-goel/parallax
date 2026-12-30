@@ -63,3 +63,5 @@ The [model advisor](../crates/parallax-cli/src/agents/model.rs) owns provider se
 The [Git reader](../crates/parallax-cli/src/revisions/git.rs) resolves a revision pair before reading either implementation. A shared ref is resolved once. Specification comparison resolves the baseline separately to preserve its identity even when the proposed revision is unavailable.
 
 The Rust adapter can [prepare an evaluator](decisions/0102-prepared-evaluation.md) once for a fixed translated model. Each concrete input is still validated independently and produces a new full evaluation. Only the immutable program is shared.
+
+[Module translation](module-profiles.md) prepares the exact contract, generated model, source sites and independent observation comparison before selecting a solver action. Keep this input construction separate from execution. Output records still contain the original serialized model and specification for exact replay.

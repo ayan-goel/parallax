@@ -74,7 +74,7 @@ struct Translation {
 }
 
 #[derive(Serialize)]
-pub struct Check {
+struct Prepared {
     version: u32,
     target: &'static str,
     release_authority: bool,
@@ -89,6 +89,11 @@ pub struct Check {
     observations_match: bool,
     specification: String,
     model: String,
+}
+#[derive(Serialize)]
+pub struct Check {
+    #[serde(flatten)]
+    context: Prepared,
     verification: Report,
     pub exit_code: u8,
 }
@@ -138,6 +143,32 @@ pub async fn check(
     observations: &[u8],
     timeout: u64,
 ) -> Result<Check, String> {
+    let context = prepare(files, contract, observations).await?;
+    let verification = verify(
+        context.specification.as_bytes(),
+        context.model.as_bytes(),
+        timeout,
+    )
+    .await?;
+    let exit_code = if context.observations_match {
+        verification.exit_code
+    } else {
+        3
+    };
+    Ok(Check {
+        context,
+        verification,
+        exit_code,
+    })
+}
+
+// Both checking and replay must reconstruct the same snapshot and selected
+// methods independently of all claims made by a saved report.
+async fn prepare(
+    files: BTreeMap<String, Vec<u8>>,
+    contract: String,
+    observations: &[u8],
+) -> Result<Prepared, String> {
     let selected = contract.clone();
     let (translation, sites) = tokio::task::spawn_blocking(move || translate(files, &selected))
         .await
@@ -157,9 +188,7 @@ pub async fn check(
     }
     let agrees = observed[key] == translation.native;
     let model = serde_json::to_vec(&translation.model).map_err(|e| e.to_string())?;
-    let verification = verify(&translation.spec, &model, timeout).await?;
-    let exit_code = if agrees { verification.exit_code } else { 3 };
-    Ok(Check {
+    Ok(Prepared {
         version: 1,
         target: "rust_module_check",
         release_authority: false,
@@ -174,7 +203,5 @@ pub async fn check(
         observations_match: agrees,
         specification: String::from_utf8(translation.spec).map_err(|e| e.to_string())?,
         model: String::from_utf8(model).map_err(|e| e.to_string())?,
-        verification,
-        exit_code,
     })
 }
