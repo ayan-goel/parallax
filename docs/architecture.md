@@ -49,3 +49,5 @@ The [managed Codex transport](decisions/0029-codex-transport.md) preserves netwo
 Source replay reconstructs a comparison from validated inputs and only returns its compiled observations internally after the full source audit succeeds. The repair checker can then exercise the original counterexamples through the same compiler batch used by a live comparison. No saved report becomes executable configuration or a deserialized live verification.
 
 Strategy policy takes the decision, model identity and ordered claim outcomes through a small internal assessment. Keep the solver queries and witness evidence in their own reports. Repair diagnosis takes the original requirement and its counterexample together, so a newly chosen solver assignment cannot replace the one under review.
+
+Specification review resolves both manifests before preparing the ordered changes and symbolic questions. Only the resulting shared domain and changed claim indices determine the queries. Committed review resolves its two blobs independently of the solver, so review and replay use the same input boundary.

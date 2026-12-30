@@ -6,7 +6,7 @@ use parallax_engine::review::{compare, ReviewReport};
 use serde::Serialize;
 use serde_json::Value;
 
-use super::{ci, identity, Failure, Git};
+use super::{ci, identity, Blob, Failure, Git};
 use crate::{review, Format};
 
 #[derive(Args)]
@@ -101,6 +101,18 @@ impl Selection {
         proposal: &Path,
         timeout: u64,
     ) -> Result<ReviewReport, Failure> {
+        let (old, new) = self.resolve(result, baseline, proposal).await?;
+        compare(&old.bytes, &new.bytes, timeout)
+            .await
+            .map_err(Failure::Input)
+    }
+
+    async fn resolve(
+        &self,
+        result: &mut Review,
+        baseline: &Path,
+        proposal: &Path,
+    ) -> Result<(Blob, Blob), Failure> {
         let (Some(base), Some(candidate)) = (&self.base, &self.candidate) else {
             return Err(Failure::Input("supply both Git revisions".into()));
         };
@@ -131,8 +143,6 @@ impl Selection {
             .await
             .map_err(|e| e.at("candidate policy"))?;
         result.candidate = Some(identity(&second, after, &new));
-        compare(&old.bytes, &new.bytes, timeout)
-            .await
-            .map_err(Failure::Input)
+        Ok((old, new))
     }
 }

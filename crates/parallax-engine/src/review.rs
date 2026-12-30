@@ -179,6 +179,52 @@ pub async fn compare(
     new_spec: &[u8],
     timeout_ms: u64,
 ) -> Result<ReviewReport, String> {
+    let (mut report, work) = prepare(old_spec, new_spec, timeout_ms)?;
+    let Some(work) = work else {
+        return Ok(report);
+    };
+    match solver::version(Duration::from_secs(5)).await {
+        Ok(version) => report.solver_version = Some(version),
+        Err(reason) => {
+            report.exit_code = 3;
+            report.diagnostic = Some(reason);
+            return Ok(report);
+        }
+    }
+    let budget = Duration::from_millis(timeout_ms);
+    for site in work.sites {
+        let claim = &mut report.claims[site.row];
+        claim.checks = work
+            .pair
+            .checks(&claim.id, site.old, site.new, budget)
+            .await;
+        if claim.checks.iter().any(|q| q.status == "error") {
+            report.exit_code = 3;
+        }
+    }
+    report.smt_prefix = work.pair.prefix;
+    report.assignment_order = work.pair.order;
+    Ok(report)
+}
+
+struct Site {
+    row: usize,
+    old: usize,
+    new: usize,
+}
+
+struct Work {
+    pair: Pair,
+    sites: Vec<Site>,
+}
+
+// Build the reviewed claim order and all required comparisons from the
+// two manifests alone. A saved result cannot select which questions to ask.
+fn prepare(
+    old_spec: &[u8],
+    new_spec: &[u8],
+    timeout_ms: u64,
+) -> Result<(ReviewReport, Option<Work>), String> {
     let old =
         Manifest::parse(old_spec).map_err(|e| format!("invalid baseline specification: {e}"))?;
     let new =
@@ -219,42 +265,29 @@ pub async fn compare(
         .any(|key| report.before_context[key] != report.after_context[key])
     {
         report.diagnostic = Some("unresolved comparison: changed interface or scope".into());
-        return Ok(report);
+        return Ok((report, None));
     }
-    let mut changed = report
+    let sites: Vec<_> = report
         .claims
-        .iter_mut()
-        .filter(|r| r.changes.contains(&Change::Guard) || r.changes.contains(&Change::Assertion))
-        .peekable();
-    if changed.peek().is_none() {
-        return Ok(report);
+        .iter()
+        .enumerate()
+        .filter(|(_, r)| {
+            r.changes.contains(&Change::Guard) || r.changes.contains(&Change::Assertion)
+        })
+        .map(|(row, r)| Site {
+            row,
+            old: old.indices[&r.id],
+            new: new.indices[&r.id],
+        })
+        .collect();
+    if sites.is_empty() {
+        return Ok((report, None));
     }
-    let pair = match Pair::build(old.spec, new.spec) {
-        Ok(pair) => pair,
+    match Pair::build(old.spec, new.spec) {
+        Ok(pair) => Ok((report, Some(Work { pair, sites }))),
         Err(reason) => {
             report.diagnostic = Some(format!("unresolved comparison: {reason}"));
-            return Ok(report);
-        }
-    };
-    match solver::version(Duration::from_secs(5)).await {
-        Ok(version) => report.solver_version = Some(version),
-        Err(reason) => {
-            report.exit_code = 3;
-            report.diagnostic = Some(reason);
-            return Ok(report);
+            Ok((report, None))
         }
     }
-    let budget = Duration::from_millis(timeout_ms);
-    for claim in changed {
-        let id = &claim.id;
-        claim.checks = pair
-            .checks(id, old.indices[id], new.indices[id], budget)
-            .await;
-        if claim.checks.iter().any(|q| q.status == "error") {
-            report.exit_code = 3;
-        }
-    }
-    report.smt_prefix = pair.prefix;
-    report.assignment_order = pair.order;
-    Ok(report)
 }

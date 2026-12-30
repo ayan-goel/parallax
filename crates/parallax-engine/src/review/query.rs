@@ -33,7 +33,7 @@ pub struct Witness {
 }
 
 #[derive(Clone, Copy)]
-enum Question {
+pub(super) enum Question {
     Undefined,
     Coverage,
     Assertion,
@@ -76,7 +76,12 @@ impl Question {
 }
 
 impl Pair {
-    fn confirm(&self, id: &str, q: Question, values: &[String]) -> Result<Witness, String> {
+    pub(super) fn confirm(
+        &self,
+        id: &str,
+        q: Question,
+        values: &[String],
+    ) -> Result<Witness, String> {
         // INVARIANT: validate both sides independently before showing a lost
         // input. A translation or binding mismatch cannot be evidence of a change.
         let mut old = replay(&self.before.spec, &self.before.program, values)?;
@@ -98,6 +103,20 @@ impl Pair {
         })
     }
 
+    pub(super) fn questions(
+        &self,
+        old_index: usize,
+        new_index: usize,
+    ) -> [(Question, &'static str, String); 3] {
+        [Question::Undefined, Question::Coverage, Question::Assertion].map(|question| {
+            let (purpose, expr) = question.predicate(
+                self.before.program.goals[old_index],
+                self.revised_goals[new_index],
+            );
+            (question, purpose, format!("(assert {expr})\n(check-sat)"))
+        })
+    }
+
     pub async fn checks(
         &self,
         id: &str,
@@ -106,12 +125,7 @@ impl Pair {
         budget: Duration,
     ) -> Vec<ReviewCheck> {
         let mut checks = Vec::new();
-        for question in [Question::Undefined, Question::Coverage, Question::Assertion] {
-            let (purpose, expr) = question.predicate(
-                self.before.program.goals[old_index],
-                self.revised_goals[new_index],
-            );
-            let suffix = format!("(assert {expr})\n(check-sat)");
+        for (question, purpose, suffix) in self.questions(old_index, new_index) {
             let query = format!("{}{suffix}", self.prefix);
             let start = Instant::now();
             let answer = solver::solve(&query, self.order.len(), budget).await;
