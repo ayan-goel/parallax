@@ -29,6 +29,8 @@ The v1 result includes the context digest, provider, proposal and separate criti
 
 ## Check advice against the original requirements
 
+For a failing Rust pair, use the [Rust advisor](rust-advice.md). It changes one comparison in memory and rechecks the source pair. The following examples operate on model bindings.
+
 ```sh
 parallax advise --spec examples/fees/spec.json --model examples/fees/correct.json \
   --id FEE-04 --recorded examples/agents/plan-advice.json
@@ -76,5 +78,6 @@ Only send text authorized for the provider. Live calls can consume ChatGPT allow
 - `parallax review examples/fees/rule.txt` sends one selected UTF-8 file for draft findings, ambiguities and boundary cases.
 - For `draft`, replace both recording flags with `--codex`. The author receives numbered context lines. The critic receives those lines and the locally validated proposal.
 - For `advise`, replace the recording flag with `--codex`. One request includes the model, manifest, target ID, outcome and witness if available. Witnesses can include sensitive input and output values.
+- For `advise-rust`, one direct request sends the original specification, candidate source including comments, thresholds, target and compiled witness. The baseline text stays local.
 
 Parallax checks the login, forces ChatGPT authentication, clears inherited API keys and ignores user configuration for execution. Each request uses stdin and an ephemeral read-only working directory with shell tools, apps, plugins, browsing, web search, memories and nested agents disabled. No Parallax retry or API-key fallback. Authentication, execution and output share a 120-second deadline per request. Selected text or the serialized advice input is capped at 16 KiB. Each response or recording is limited to 64 KiB. The critic additionally receives the validated draft. Provider failures exit 3. Invalid recordings exit 2, and file or size errors exit 3. Service-side retention and correctness remain outside these guarantees.

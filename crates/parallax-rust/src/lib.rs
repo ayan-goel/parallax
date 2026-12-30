@@ -5,6 +5,7 @@ mod compiler;
 pub mod inspect;
 mod parse;
 mod point;
+pub mod repair;
 mod replay_evidence;
 pub use point::{replay, Point};
 pub use replay_evidence::{audit_source, SourceAudit};

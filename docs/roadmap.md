@@ -33,3 +33,7 @@ Use [baseline review](incremental-verification.md#2-review-the-requirements-them
 [Signed approval records](signed-approvals.md) bind exact files to an independent reviewer under a current protected policy. Test policy rotation, expiry, tampering and role separation. A deployment still needs its own key custody, clock and rollback protection.
 
 The [delivery example](../examples/delivery/README.md) separates dispatch, provider delivery and local acknowledgement. Reproduce a delayed duplicate after completion and reject a conflicting amount. Preserve the provider deduplication assumption explicitly.
+
+## 7. Check suggested Rust edits
+
+[Implemented for one operator](rust-advice.md). Exercise an agent-proposed comparison change on a compiled threshold regression. Preserve all requirements and the original violation. Check that a proposal resolving that one input can still fail other inputs. Reject fabricated source, stale sessions and a passing target before any edit. Require the corrected candidate to satisfy every required claim and reproduce all earlier counterexamples on compiled functions. Keep files unchanged. See [the source advisor](rust-advice.md).

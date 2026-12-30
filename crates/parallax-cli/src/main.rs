@@ -65,6 +65,8 @@ enum Command {
     Revisions(revisions::Revisions),
     /// Propose and check a case split or repair against a fresh model result.
     Advise(agents::Advise),
+    /// Check a suggested Rust comparison edit against a compiled violation. No files are changed.
+    AdviseRust(agents::rust::AdviseRust),
     /// Emit the exact approval message for an external reviewer to sign.
     ApprovalMessage(signature::ApprovalMessage),
     /// Compute exact identities for independent review. No approval is granted.
@@ -148,6 +150,7 @@ async fn run(command: Command) -> Result<u8> {
         Command::Discover(args) => return args.run().await,
         Command::Revisions(args) => return args.run().await,
         Command::Advise(args) => return args.run().await,
+        Command::AdviseRust(args) => return args.run().await,
         Command::ApprovalMessage(args) => return args.run().await,
         Command::ApprovalIdentity(files) => {
             let (spec, model) = files.read().await?;

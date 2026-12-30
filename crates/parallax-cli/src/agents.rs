@@ -1,5 +1,6 @@
 //! Explicitly selected provider inputs and offline, JSON-only diagnostics.
 
+pub(super) mod rust;
 mod session;
 
 use std::path::PathBuf;

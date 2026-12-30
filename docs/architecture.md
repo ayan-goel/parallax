@@ -15,6 +15,7 @@ The engine has no dependency on the agent crate. Every decision starts with a co
 - [Git comparison](revisions.md) resolves committed source and uses the policy from the selected base. Replaying an archived report [reconstructs the CI output](git-audit.md) without executing commands found in the report.
 - [Graph assembly](assembly.md) resolves explicit modules. [Graph audits](graph-replay.md) reconstruct each concrete predecessor and conditional refinement. [History](history.md) replays standalone model and source results under separate versioned snapshots.
 - The [existing agent session](agents.md#work-in-an-existing-codex-session) handles role-specific tasks without starting another provider client. Neither a session response nor a successful evidence audit issues a release decision.
+- The [Rust advisor](rust-advice.md) proposes one replacement operator. The CLI resolves a checked position, and the Rust frontend rechecks both files and replays the original counterexamples.
 
 ## Model verification path
 

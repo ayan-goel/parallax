@@ -5,6 +5,7 @@ pub mod advice;
 mod codex;
 pub mod proposal;
 mod response;
+pub mod rust_advice;
 pub mod workflow;
 
 use std::{path::Path, time::Duration};

@@ -50,7 +50,9 @@ Use [signed approvals](docs/signed-approvals.md) to check an independent review 
 
 ## Optional Codex review
 
-Already working in Codex? Use the [session workflow](docs/agents.md#work-in-an-existing-codex-session) for rule reviews, independent drafting and critique, proof splits or repairs. Parallax checks named JSON replies locally. Use `--retain-ids` with `draft --session` to keep previous requirement IDs. For a direct subscription request, run the following commands.
+Already working in Codex? Use the [session workflow](docs/agents.md#work-in-an-existing-codex-session) for rule reviews, independent drafting and critique, proof splits or repairs. Parallax checks named JSON replies locally. Use `--retain-ids` with `draft --session` to keep previous requirement IDs.
+
+The [Rust advisor](docs/rust-advice.md) can check a proposed comparison edit against the full specification and replay the original failures on compiled code. For a direct subscription request to review a rule, run the following commands.
 
 ```sh
 codex login status

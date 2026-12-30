@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-29** · [Specification](../../SPEC.md#agent-workflow)
 
+[Decision 0058](0058-rust-advice.md) adds a separate advisor for restricted Rust comparison edits.
+
 Extend [prose review](0010-cli-and-review.md) with [inspectable stages](../agents.md). An automatic editing loop could change the question being verified. Keep each stage optional, explicit and reproducible with synthetic recordings. The agent crate now consumes the existing engine and workspace SHA-256 dependencies. Verification still has no agent dependency. Existing CLI defaults and report formats are unchanged.
 
 Use the restricted frontend for source facts. A provider supplies formal draft JSON and another session challenges it. A string envelope accommodates recursive expressions without making a second, provider-specific IR. Decode into strict local types, require nonempty cited passages and exercise both outcomes of each active claim against hypothetical observations. This rejects vacuous examples and copied approval but cannot prove that the intended rule was captured. Keep unresolved objections with the proposal.

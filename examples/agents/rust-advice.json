@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "explanation": "The rule excludes the exact volume threshold. Use a strict comparison at the first candidate site.",
+  "threshold_index": 0,
+  "operator": ">"
+}

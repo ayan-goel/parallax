@@ -53,6 +53,8 @@ parallax replay --spec examples/fees/spec.json --base examples/fees/before.rs --
 
 The first two pass, the threshold fails FEE-01, and the unsupported calculation exits 2. Replay reports 290 and 250 cents. Its successful execution is a single observation.
 
+Use [Rust advice](rust-advice.md) to check a proposed change to the threshold without modifying the candidate.
+
 The [nested implementation](../examples/fees/branches.rs) returns zero below 40 cents in the discounted branch. At 40 cents the fee becomes one cent. All five claims pass and the compiler confirms all five replay inputs.
 
 ```sh

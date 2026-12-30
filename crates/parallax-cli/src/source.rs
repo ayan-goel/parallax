@@ -19,7 +19,7 @@ pub(super) struct Pair {
 }
 
 impl Pair {
-    async fn read(&self) -> Result<(Vec<u8>, Vec<u8>, Vec<u8>)> {
+    pub(super) async fn read(&self) -> Result<(Vec<u8>, Vec<u8>, Vec<u8>)> {
         tokio::try_join!(
             read(&self.spec, MAX_BYTES),
             read(&self.base, MAX_BYTES),

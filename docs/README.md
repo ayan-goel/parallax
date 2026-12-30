@@ -6,6 +6,7 @@
 - [Signed approval records](signed-approvals.md) verify a detached reviewer signature under a current policy.
 - [Delivery after a crash](../examples/delivery/README.md) models replies and duplicate dispatches separately.
 - [Agent workflow](agents.md) covers offline inspection, typed drafts, critique and optional Codex access.
+- [Rust advisor](rust-advice.md) tests one comparison edit without writing to the source file.
 - [Strategy checks](strategy.md) validate case splits and one-binding repairs.
 - [Rust replay](source-replay.md) reconstructs the model and repeats compiled observations.
 - [Reviewed replay](reviewed-replay.md) rechecks baseline reviews, model receipts and signed authority.
@@ -89,5 +90,6 @@
 | [0055 · Publication pressure](decisions/0055-publication-pressure.md) | Check eviction and per-claim origins under competing writers |
 | [0056 · State replay](decisions/0056-state-replay.md) | Bind induction evidence to the original system and claims |
 | [0057 · Rust guards](decisions/0057-rust-guards.md) | Check unsigned comparisons, negated flags and short-circuit alternatives |
+| [0058 · Rust advice](decisions/0058-rust-advice.md) | Recheck a proposed operator edit and every old counterexample |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.
