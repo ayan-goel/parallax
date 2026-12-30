@@ -1,5 +1,9 @@
 //! Recognize the wrapper and its complete public interface before lowering bodies.
-use super::{end, ident, word, wrapped, Errors, Field, Interface, Methods, Scope, Unit};
+use super::{
+    end,
+    external::{associated, Contract},
+    ident, word, wrapped, Errors, Field, Interface, Methods, Scope, Unit,
+};
 use crate::parse::{location, name, tokens};
 use syn::{
     braced, parenthesized,
@@ -8,7 +12,12 @@ use syn::{
 };
 
 impl Scope<'_> {
-    fn signature(&self, input: ParseStream, declaration: bool) -> Result<(String, bool)> {
+    fn signature(
+        &self,
+        input: ParseStream,
+        declaration: bool,
+        external: bool,
+    ) -> Result<(String, bool)> {
         input.parse::<Token![fn]>()?;
         let method = ident(input)?;
         let args;
@@ -37,7 +46,11 @@ impl Scope<'_> {
             wrapped(input, self.wrapper)?;
         }
         input.parse::<Token![,]>()?;
-        Errors::ty(self.errors, input)?;
+        if external {
+            associated(input)?;
+        } else {
+            Errors::ty(self.errors, input)?;
+        }
         input.parse::<Token![>]>()?;
         Ok((method, borrowed))
     }
@@ -46,6 +59,7 @@ impl Scope<'_> {
 pub(in crate::fallible) fn parse(
     bytes: &[u8],
     fields: &[Field],
+    contract: Option<&Contract>,
 ) -> std::result::Result<Unit, String> {
     let tokens = tokens(bytes)?;
     let parser = |input: ParseStream| {
@@ -76,7 +90,13 @@ pub(in crate::fallible) fn parse(
         };
         let mut interface = None;
         let mut declared = None;
-        if input.peek(Token![pub]) {
+        if let Some(contract) = contract {
+            if wrapper == "contract" {
+                return Err(input.error("wrapper shadows trait crate"));
+            }
+            interface = Some(format!("contract::{}", contract.name));
+            declared = Some(contract.signature.clone());
+        } else if input.peek(Token![pub]) {
             input.parse::<Token![pub]>()?;
             input.parse::<Token![trait]>()?;
             let name = ident(input)?;
@@ -85,14 +105,20 @@ pub(in crate::fallible) fn parse(
             }
             let decl;
             braced!(decl in input);
-            declared = Some(scope.signature(&decl, true)?);
+            declared = Some(scope.signature(&decl, true, false)?);
             decl.parse::<Token![;]>()?;
             end(&decl)?;
             interface = Some(name);
         }
         input.parse::<Token![impl]>()?;
         if let Some(name) = &interface {
-            word(input, name)?;
+            if let Some(contract) = contract {
+                word(input, "contract")?;
+                input.parse::<Token![::]>()?;
+                word(input, &contract.name)?;
+            } else {
+                word(input, name)?;
+            }
             input.parse::<Token![for]>()?;
         }
         word(input, &wrapper)?;
@@ -101,7 +127,14 @@ pub(in crate::fallible) fn parse(
         if interface.is_none() {
             body.parse::<Token![pub]>()?;
         }
-        let (method, borrowed) = scope.signature(&body, false)?;
+        if contract.is_some() {
+            body.parse::<Token![type]>()?;
+            word(&body, "Error")?;
+            body.parse::<Token![=]>()?;
+            Errors::ty(errors.as_ref(), &body)?;
+            body.parse::<Token![;]>()?;
+        }
+        let (method, borrowed) = scope.signature(&body, false, contract.is_some())?;
         if declared.is_some_and(|(m, b)| m != method || b != borrowed) {
             return Err(body.error("trait and implementation disagree"));
         }
@@ -111,6 +144,18 @@ pub(in crate::fallible) fn parse(
             methods.read(&body, &wrapper, &method, errors.as_ref())?;
         }
         end(&body)?;
+        // Rust requires inherent helpers to live outside the trait impl.
+        // Select the same wrapper and reject any additional public surface.
+        if contract.is_some() && !input.is_empty() {
+            input.parse::<Token![impl]>()?;
+            word(input, &wrapper)?;
+            let private;
+            braced!(private in input);
+            if private.is_empty() {
+                return Err(private.error("empty helper implementation"));
+            }
+            methods.read(&private, &wrapper, &method, errors.as_ref())?;
+        }
         let scope = Scope {
             wrapper: &wrapper,
             fields,

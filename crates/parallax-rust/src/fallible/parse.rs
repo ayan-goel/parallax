@@ -3,6 +3,8 @@
 mod declarations;
 pub(super) use declarations::parse;
 mod errors;
+mod external;
+pub(crate) use external::Contract;
 mod methods;
 use super::arithmetic::{ordered, Return};
 use crate::parse::name;

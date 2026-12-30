@@ -1,34 +1,62 @@
 //! Bind fallible source evidence to independently selected Git objects.
-use super::{ci, identity, Failure, Inputs, Revisions};
+use super::{ci, identity, Failure, Git, Inputs, Revisions};
 use crate::{read, MAX_BYTES};
 use parallax_engine::verify::evidence::parse_document;
 use parallax_rust::fallible;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
-fn envelope(args: &Revisions, inputs: &Inputs, code: u8) -> Value {
+struct Contract {
+    identity: Value,
+    bytes: Vec<u8>,
+}
+
+async fn resolve(args: &Revisions, inputs: &Inputs) -> Result<Option<Contract>, Failure> {
+    let Some(path) = &args.trait_file else {
+        return Ok(None);
+    };
+    // Reuse the base already resolved for the policy. A moving ref or
+    // candidate replacement cannot silently substitute a different trait.
+    let blob = Git(&args.repo)
+        .blob(&inputs.base, path)
+        .await
+        .map_err(|e| e.at("trait"))?;
+    Ok(Some(Contract {
+        identity: identity(&inputs.base, path, &blob),
+        bytes: blob.bytes,
+    }))
+}
+
+fn envelope(args: &Revisions, inputs: &Inputs, contract: Option<&Contract>, code: u8) -> Value {
     let path = args.candidate_path.as_ref().unwrap_or(&args.path);
-    json!({
+    let mut doc = json!({
         "version":1,"target":"git_fallible_rust","release_authority":false,"exit_code":code,
         "spec":identity(&inputs.base,&args.spec,&inputs.spec),
         "base":identity(&inputs.base,&args.path,&inputs.before),
         "candidate":identity(&inputs.candidate,path,&inputs.after),
         "comparison":null
-    })
+    });
+    if let Some(contract) = contract {
+        doc["version"] = json!(2);
+        doc["trait_file"] = contract.identity.clone();
+    }
+    doc
 }
 
 async fn compare(args: &Revisions) -> Result<(u8, Value), Failure> {
     let inputs = args.resolve().await?;
-    let result = fallible::compare(
+    let contract = resolve(args, &inputs).await?;
+    let result = fallible::compare_with_trait(
         &inputs.spec.bytes,
         &inputs.before.bytes,
         &inputs.after.bytes,
+        contract.as_ref().map(|c| c.bytes.as_slice()),
         args.timeout_ms,
     )
     .await
     .map_err(Failure::Input)?;
     let code = result.exit_code;
-    let mut doc = envelope(args, &inputs, code);
+    let mut doc = envelope(args, &inputs, contract.as_ref(), code);
     doc["comparison"] = json!(result);
     Ok((code, doc))
 }
@@ -45,7 +73,7 @@ async fn audit(args: &Revisions, path: &std::path::Path) -> Result<(u8, Value), 
     let code = match nested["exit_code"].as_u64() {
         Some(n @ (0 | 1))
             if nested["target"] == "fallible_rust"
-                && matches!(nested["version"].as_u64(), Some(1..=3)) =>
+                && matches!(nested["version"].as_u64(), Some(1..=4)) =>
         {
             n as u8
         }
@@ -58,17 +86,19 @@ async fn audit(args: &Revisions, path: &std::path::Path) -> Result<(u8, Value), 
     // Equal file bytes do not establish which policy, commit or path was
     // selected. Verify the entire wrapper before invoking either proof tool.
     let inputs = args.resolve().await?;
-    if saved != envelope(args, &inputs, code) {
+    let contract = resolve(args, &inputs).await?;
+    if saved != envelope(args, &inputs, contract.as_ref(), code) {
         return Err(Failure::Input(
             "Git input identities or result differ".into(),
         ));
     }
     let body = serde_json::to_vec(&nested).map_err(|e| Failure::Input(e.to_string()))?;
-    let result = fallible::audit(
+    let result = fallible::audit_with_trait(
         &body,
         &inputs.spec.bytes,
         &inputs.before.bytes,
         &inputs.after.bytes,
+        contract.as_ref().map(|c| c.bytes.as_slice()),
         args.timeout_ms,
     )
     .await;

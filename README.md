@@ -10,7 +10,7 @@ The first example is a merchant discount. An enterprise customer qualifies when 
 
 For fallible methods, [compare a debit and a signed ledger adjustment](docs/fallible-rust.md). The checker distinguishes a rejected debit from a successful zero balance, including after [private helper extraction](docs/fallible-rust.md#follow-private-helpers). [Check a changed rejection reason](docs/fallible-rust.md#distinguish-custom-errors) even when the balance and success flag agree.
 
-Use [committed method comparison](docs/fallible-rust.md#compare-commits-under-the-base-policy) to keep the original requirements when a proposed revision changes the policy file.
+Use [committed method comparison](docs/fallible-rust.md#compare-commits-under-the-base-policy) to keep the original requirements when a proposed revision changes the policy file. A [shared trait crate](docs/fallible-rust.md#use-a-separate-trait-crate) can supply the method signature for both revisions.
 
 ## Try the fee comparison
 

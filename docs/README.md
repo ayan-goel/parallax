@@ -159,5 +159,6 @@
 | [0114 · Fallible revisions](decisions/0114-fallible-revisions.md) | Pin fallible method comparison and audit to the same committed objects |
 | [0115 · Private helper methods](decisions/0115-fallible-helpers.md) | Bind private method calls and argument order to both revisions |
 | [0116 · Custom errors](decisions/0116-custom-errors.md) | Distinguish explicit fieldless errors in model and native replay |
+| [0117 · External trait declarations](decisions/0117-external-trait.md) | Compile a separately checked signature and bind both implementations to it |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

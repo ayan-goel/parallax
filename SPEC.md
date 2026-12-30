@@ -40,7 +40,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `graph --graph FILE` | Verify a [typed call graph](docs/decisions/0023-call-graphs.md) with fresh prerequisites by default. Optional `--share-callees` selects v2. Supports `--refine`, `--cache-dir`, `--fresh`, `--timeout-ms` and `--format`. |
 | `assemble --wiring FILE --module FILE` | Resolve up to sixteen [modules](docs/assembly.md) into deterministic graph v1. Repeat `--module` or use `--identity` instead of wiring for one module. |
 | `compose --contract FILE --callee FILE --caller FILE` | Check a single modeled call. Reprove both prerequisites. Allow downstream `--cache-dir`, `--fresh`, optional `--refine`, `--format` and `--timeout-ms`. |
-| `revisions --fallible --base REV --candidate REV --spec PATH --path PATH` | [Committed Result methods](docs/fallible-rust.md#compare-commits-under-the-base-policy). Optional `--candidate-path`, `--repo`, `--timeout-ms` and `--audit FILE`. Excludes `--ci`. |
+| `revisions --fallible --base REV --candidate REV --spec PATH --path PATH` | [Committed Result methods](docs/fallible-rust.md#compare-commits-under-the-base-policy). Optional `--trait-file PATH`, `--candidate-path`, `--repo`, `--timeout-ms` and `--audit FILE`. Excludes `--ci`. |
 | `revisions --base REV --candidate REV --spec PATH --path PATH` | [Git comparison](docs/revisions.md) using the base policy. JSON v1. Optional `--candidate-path`, `--repo`, `--timeout-ms`, [`--ci`](docs/ci.md) and [`--audit FILE`](docs/git-audit.md). |
 | `compare --spec FILE --base FILE --candidate FILE` | Compare two restricted Rust functions, using fresh Z3 queries and compiled replay. Supports `--baseline-spec`, `--timeout-ms` and `--format`. |
 | `replay --spec FILE --base FILE --candidate FILE --inputs JSON` | Compile and evaluate one assignment on both functions, without a solver. |
@@ -58,7 +58,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `approval-message --spec FILE --model FILE --approval-record FILE --approval-policy FILE` | Validate inputs and emit exact signing bytes. No keys or solver required beyond the public policy. |
 | `approval-identity --spec FILE --model FILE` | Compute exact digests for an independent review. No approval or solver call. Reject invalid pairs with exit 2. |
 | `check-module --root DIR --contract NAME --observations FILE` | [Reviewed module compatibility](docs/module-profiles.md). Select `identity`, `amounts`, `percentage`, `percentage-rule` or `percentage-json`. Fixed source inventory and independent native observations. Optional `--timeout-ms` and `--audit FILE`. No release authority. |
-| `compare-results --spec FILE --base FILE --candidate FILE` | [Fallible Rust methods](docs/fallible-rust.md). Local JSON diagnostic with optional `--timeout-ms` or `--audit FILE`. |
+| `compare-results --spec FILE --base FILE --candidate FILE` | [Fallible Rust methods](docs/fallible-rust.md). Local JSON diagnostic with optional `--trait-file FILE`, `--timeout-ms` or `--audit FILE`. |
 | `check-graph-sources --graph FILE --caller FILE --helper ID=PATH ...` | [Check the graph, caller and all selected functions](docs/graph-sources.md). Optional `--timeout-ms` and `--audit FILE`. Local v1 or Git v2 with `--base REF --candidate REF [--repo DIR]`. |
 | `check-helper --graph FILE --site NAME --source FILE` | [Compare a restricted helper](docs/rust-helper.md) to its modeled graph body. Optional `--timeout-ms` and `--audit FILE`. JSON v1 diagnostic. |
 | `inspect-calls --source FILE --graph FILE` | [Compare a straight-line Rust caller](docs/rust-calls.md) to explicit graph wiring. Exit 0 on a match, 2 for differences or unsupported inputs, 3 for file errors. |
@@ -84,6 +84,8 @@ For model verification, both observations come from a single typed calculation. 
 [Private helper methods](docs/decisions/0115-fallible-helpers.md) extend fallible comparisons to eight private methods and 32 expanded tail calls per side. Reject unvisited bodies, cycles and ambiguous moves. Rebuild both ordered call sequences for v2 source replay. Keep single-method v1 checks unchanged.
 
 [Custom errors](docs/decisions/0116-custom-errors.md) add one explicit u64 error output per side. Use v3 for a shared local enum with unique decimal discriminants from 1 to 255 and zero on success. Reject changed mappings. Compile and audit every observed code.
+
+[External trait declarations](docs/decisions/0117-external-trait.md) use an optional --trait-file in compare-results or revisions --fallible. Require one Sized trait with one associated Error and one Result method. Compile the declaration independently as the contract library. Bind the file and compiler inputs in v4 source evidence and the base-owned declaration in Git v2. Rebuild and replay with caller-selected inputs.
 
 [Reviewed module translation](docs/decisions/0107-module-identity.md) is separate from executable Rust. Check the fixed source inventory, typed wrapper, selected inherent and trait methods, associated result and return arms before translating. Require three independent identity claims over all signed 64-bit patterns and agreement with the selected native sample. The 1 MiB per-file limit applies only to this pinned input path. Do not execute modules or generalize these claims to unreviewed code. Version 1 reports have no release authority.
 
@@ -524,3 +526,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0114](docs/decisions/0114-fallible-revisions.md) | Bind fallible methods to the base policy across committed renames. |
 | [0115](docs/decisions/0115-fallible-helpers.md) | Bind private method calls and argument order to both revisions. |
 | [0116](docs/decisions/0116-custom-errors.md) | Distinguish explicit fieldless errors in model and native replay. |
+| [0117](docs/decisions/0117-external-trait.md) | Compile a separately checked signature and bind both implementations to it. |

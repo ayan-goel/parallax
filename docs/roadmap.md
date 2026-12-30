@@ -40,7 +40,7 @@ Use [committed policy comparison](revisions.md#review-committed-requirements-sep
 
 [Financial evaluation v2](finance-v2.md) adds reachability checks to all stateful cases. Preserve the original public holdout and v1 measurements.
 
-[Fallible Rust comparisons](fallible-rust.md) cover checked debits and signed adjustments on one tuple wrapper. [Private helper calls](fallible-rust.md#follow-private-helpers) can be checked across an entire closed implementation. [Custom error codes](fallible-rust.md#distinguish-custom-errors) distinguish rejections. External traits and data-bearing errors remain open.
+[Fallible Rust comparisons](fallible-rust.md) cover checked debits and signed adjustments on one tuple wrapper. [Private helper calls](fallible-rust.md#follow-private-helpers) can be checked across an entire closed implementation. [Custom error codes](fallible-rust.md#distinguish-custom-errors) distinguish rejections. [Shared external traits](fallible-rust.md#use-a-separate-trait-crate) cover one declaration-only crate. General crate resolution and data-bearing errors remain open.
 
 ## 6. Review and delivery checks
 

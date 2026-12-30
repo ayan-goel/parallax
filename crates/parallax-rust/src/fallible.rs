@@ -2,12 +2,13 @@
 //! This diagnostic never promotes a nested model decision to release authority.
 mod arithmetic;
 mod audit;
-pub use audit::{audit, Audit};
+pub use audit::{audit, audit_with_trait, Audit};
 mod native;
 pub(crate) use native::Harness;
 mod parse;
+pub(crate) use parse::Contract;
 
-use crate::{digest, Build};
+use crate::{compiler::ResultBuild, digest};
 use parallax_engine::{
     eval::Evaluator,
     ir::{Binding, Model, Specification, Type},
@@ -40,6 +41,8 @@ struct Context<'a> {
     spec_sha256: String,
     base_sha256: String,
     candidate_sha256: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    trait_sha256: Option<&'a str>,
     api: &'a Interface,
     model: &'a Model,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -50,11 +53,21 @@ struct Pair {
     spec: Specification,
     model: Model,
     units: [Unit; 2],
+    contract: Option<Contract>,
     digests: [String; 3],
 }
 
 impl Pair {
+    #[cfg(test)]
     fn new(spec: &[u8], base: &[u8], candidate: &[u8]) -> Result<Self, String> {
+        Self::load(spec, base, candidate, None)
+    }
+    fn load(
+        spec: &[u8],
+        base: &[u8],
+        candidate: &[u8],
+        trait_file: Option<&[u8]>,
+    ) -> Result<Self, String> {
         if spec.len() > 1024 * 1024 {
             return Err("specification exceeds 1 MiB".into());
         }
@@ -83,9 +96,13 @@ impl Pair {
         {
             return Err("expected 1–16 u64 inputs and base then candidate ok, bits and optional error outputs".into());
         }
+        let contract = trait_file
+            .map(|source| Contract::read(source, &spec.inputs))
+            .transpose()?;
         let units = [
-            parse::parse(base, &spec.inputs).map_err(|e| format!("base:{e}"))?,
-            parse::parse(candidate, &spec.inputs).map_err(|e| format!("candidate:{e}"))?,
+            parse::parse(base, &spec.inputs, contract.as_ref()).map_err(|e| format!("base:{e}"))?,
+            parse::parse(candidate, &spec.inputs, contract.as_ref())
+                .map_err(|e| format!("candidate:{e}"))?,
         ];
         if units[0].api != units[1].api {
             return Err("wrapper interfaces differ".into());
@@ -122,6 +139,7 @@ impl Pair {
             spec,
             model,
             units,
+            contract,
             digests,
         })
     }
@@ -131,7 +149,10 @@ impl Pair {
         let calls = self.units.each_ref().map(|u| u.calls.as_slice());
         let multi = calls.iter().any(|c| !c.is_empty());
         Context {
-            version: if self.units[0].api.errors.is_some() {
+            trait_sha256: self.contract.as_ref().map(|c| c.sha256.as_str()),
+            version: if self.contract.is_some() {
+                4
+            } else if self.units[0].api.errors.is_some() {
                 3
             } else if multi {
                 2
@@ -193,9 +214,9 @@ impl Pair {
         Ok(samples)
     }
 
-    async fn compile(&self, samples: &mut [Sample]) -> Result<Build, String> {
+    async fn compile(&self, samples: &mut [Sample]) -> Result<ResultBuild, String> {
         let args: Vec<_> = samples.iter().map(|s| s.inputs.clone()).collect();
-        let (build, observed) = native::observe(&self.units, &args).await?;
+        let (build, observed) = native::observe(&self.units, &args, self.contract.as_ref()).await?;
         for (s, value) in samples.iter_mut().zip(observed) {
             s.observed = Some(value);
         }
@@ -211,7 +232,7 @@ pub struct Check {
     #[serde(flatten)]
     context: serde_json::Value,
     verification: Report,
-    compiler: Option<Build>,
+    compiler: Option<ResultBuild>,
     samples: Vec<Sample>,
     diagnostic: Option<String>,
     pub exit_code: u8,
@@ -225,7 +246,19 @@ pub async fn compare(
     candidate: &[u8],
     timeout: u64,
 ) -> Result<Check, String> {
-    let pair = Pair::new(spec, base, candidate)?;
+    compare_with_trait(spec, base, candidate, None, timeout).await
+}
+
+/// Bind both implementations to a caller-selected, declaration-only trait.
+/// The optional file is part of the comparison identity and compiled separately.
+pub async fn compare_with_trait(
+    spec: &[u8],
+    base: &[u8],
+    candidate: &[u8],
+    trait_file: Option<&[u8]>,
+    timeout: u64,
+) -> Result<Check, String> {
+    let pair = Pair::load(spec, base, candidate, trait_file)?;
     let bytes = serde_json::to_vec(&pair.model).map_err(|e| e.to_string())?;
     let verification = verify(spec, &bytes, timeout).await?;
     let mut result = Check {

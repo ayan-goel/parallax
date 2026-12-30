@@ -16,7 +16,10 @@ pub(super) struct CompareResults {
     /// Proposed wrapper with the same interface.
     #[arg(long)]
     candidate: PathBuf,
-    /// Audit a saved comparison against all three original files.
+    /// Shared declaration-only trait crate for both implementations.
+    #[arg(long)]
+    trait_file: Option<PathBuf>,
+    /// Audit a saved comparison against every original file.
     #[arg(long)]
     audit: Option<PathBuf>,
     /// Per-query solver budget in milliseconds.
@@ -31,13 +34,33 @@ impl CompareResults {
             read(&self.base, MAX_BYTES),
             read(&self.candidate, MAX_BYTES)
         )?;
+        let contract = match self.trait_file {
+            Some(path) => Some(read(&path, MAX_BYTES).await?),
+            None => None,
+        };
         if let Some(path) = self.audit {
             let bytes = read(&path, 16 * MAX_BYTES).await?;
-            let report = fallible::audit(&bytes, &spec, &base, &candidate, self.timeout_ms).await;
+            let report = fallible::audit_with_trait(
+                &bytes,
+                &spec,
+                &base,
+                &candidate,
+                contract.as_deref(),
+                self.timeout_ms,
+            )
+            .await;
             println!("{}", serde_json::to_string_pretty(&report)?);
             return Ok(report.exit_code);
         }
-        match fallible::compare(&spec, &base, &candidate, self.timeout_ms).await {
+        match fallible::compare_with_trait(
+            &spec,
+            &base,
+            &candidate,
+            contract.as_deref(),
+            self.timeout_ms,
+        )
+        .await
+        {
             Ok(report) => {
                 println!("{}", serde_json::to_string_pretty(&report)?);
                 Ok(report.exit_code)

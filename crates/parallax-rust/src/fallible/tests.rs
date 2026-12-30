@@ -240,3 +240,51 @@ async fn native_error_codes_agree_on_zero_excess_and_depletion() {
         );
     }
 }
+
+#[test]
+fn trait_source_is_declaration_only_and_implementation_cannot_select_a_different_interface() {
+    let api = include_str!("../../../../examples/fallible/contract/lib.rs");
+    let source = include_str!("../../../../examples/fallible/contract/original.rs");
+    let attempt =
+        |t: &str, s: &str| Pair::load(ERRORS, source.as_bytes(), s.as_bytes(), Some(t.as_bytes()));
+    assert!(attempt(api, source).is_ok());
+    for wrong in [
+        api.replace("type Error;", "type Error = ();"),
+        api.replace("Self::Error>;", "Self::Error> { Err(()) }"),
+        api.replace("fn send", "fn changed"),
+        api.replace("amount: Self", "amount: i64"),
+        api.replace("(self,", "(&self,"),
+        api.replace("Self::Error", "Other"),
+        format!("{api} pub fn extra() {{}}"),
+        format!("{api}{api}"),
+        format!("{api}{}", " ".repeat(16384)),
+    ] {
+        assert!(attempt(&wrong, source).is_err(), "{wrong}");
+    }
+    for wrong in [
+        source.replace("contract::", "another::"),
+        source.replace("contract::Transfer", "contract::Other"),
+        source.replace("type Error = DebitError", "type Error = ()"),
+        source.replace("Self::Error", "DebitError"),
+        source.replace("fn send", "fn discard"),
+        format!("{source} impl Balance {{ pub fn extra() {{}} }}"),
+    ] {
+        assert!(attempt(api, &wrong).is_err(), "{wrong}");
+    }
+}
+
+#[tokio::test]
+async fn borrowed_signed_trait_uses_unit_errors_and_no_project_names() {
+    let api=b"pub trait Combine: Sized { type Error; fn apply(&self, change: Self) -> Result<Self, Self::Error>; }";
+    let source=b"pub struct Total(i64); impl contract::Combine for Total { type Error = (); fn apply(&self, change: Self) -> Result<Self, Self::Error> { self.0.checked_add(change.0).map(Self).ok_or(()) } }";
+    let pair = Pair::load(LEDGER, source, source, Some(api)).unwrap();
+    let mut samples = pair
+        .expected(&[
+            vec![i64::MAX.to_string(), "1".into()],
+            vec!["1".into(), u64::MAX.to_string()],
+        ])
+        .unwrap();
+    pair.compile(&mut samples).await.unwrap();
+    assert_eq!(samples[0].observed, Some([result(None); 2]));
+    assert_eq!(samples[1].observed, Some([result(Some(0)); 2]));
+}

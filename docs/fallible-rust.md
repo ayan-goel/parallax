@@ -41,7 +41,7 @@ Use the same public tuple struct and public method signature on each side. Each 
 
 Check both fields of each result in the policy. A rule about payloads alone cannot distinguish a failed call from a successful zero. Review new policies independently. The tool trusts the approval flags supplied in the policy.
 
-The accepted file contains one public tuple wrapper around `i64` or `u64` with a private or public field. Follow it with an inherent implementation or one locally declared public trait and its implementation. A trait declaration uses the concrete wrapper as the success type. Use one public entry method with `self` or `&self`, wrapper arguments and `Result<Wrapper, ()>`. The implementation may spell the wrapper `Self`.
+The accepted file contains one public tuple wrapper around `i64` or `u64` with a private or public field. Follow it with an inherent implementation or one locally declared public trait and its implementation. A trait declaration uses the concrete wrapper as the success type. For a separately compiled trait, see [external declarations](#use-a-separate-trait-crate). Use one public entry method with `self` or `&self`, wrapper arguments and `Result<Wrapper, ()>`. The implementation may spell the wrapper `Self`.
 
 - Return `Ok(self)` for an owned receiver, `Ok(other)`, `Ok(Self(value))` or `Err(())`. A value is a field projection or an in-range unsuffixed decimal integer.
 - Use `self.0.checked_add(other.0).map(Self).ok_or(())` or `Ok(Self(self.0.checked_sub(other.0).ok_or(())?))`. Both forms accept checked addition or subtraction on a field with a field or literal operand.
@@ -123,3 +123,57 @@ jq -e '[.verification.results[].outcome] == ["proven","proven","refuted"] and
 Declare one public fieldless enum immediately after the wrapper. Assign each variant a unique decimal code from 1 to 255. Use the same type and mapping in both revisions. The parser accepts explicit `Err(DebitError::Zero)` and checked operations with `.ok_or(DebitError::Insufficient)`, including propagation through `?` and private helpers. Neither variant data nor implicit discriminants are supported.
 
 The six outputs in order are `base_ok`, `base_bits`, `base_error`, `candidate_ok`, `candidate_bits`, `candidate_error`. Both error fields are u64. The [v3 report](decisions/0116-custom-errors.md) binds the variant map, raw compiled codes and generated error expressions. A successful zero and both errors can have identical payloads. Check the code and tag in the approved requirements.
+
+## Use a separate trait crate
+
+The [contract](../examples/fallible/contract/lib.rs) defines a shared method and an associated error type. The [original](../examples/fallible/contract/original.rs) and [proposal](../examples/fallible/contract/proposed.rs) implement that trait. The proposal moves subtraction into an inherent helper. This example keeps the same transfer policy.
+
+```bash
+set -eu
+p=target/release/parallax
+f=examples/fallible
+t="$f/contract"
+work=$(mktemp -d)
+args=(compare-results --spec "$f/errors.json" --trait-file "$t/lib.rs" --base "$t/original.rs")
+"$p" "${args[@]}" --candidate "$t/proposed.rs" > "$work/check"
+jq -e '.exit_code == 0 and .version == 4 and .api.interface == "contract::Transfer" and
+    .compiler.external.source_sha256 == .trait_sha256' "$work/check"
+"$p" "${args[@]}" --candidate "$t/proposed.rs" --audit "$work/check" > "$work/audit"
+jq -e '.saved_exit_code == 0 and .verification.queries_replayed == 6' "$work/audit"
+code=0
+"$p" "${args[@]}" --candidate "$t/regression.rs" > "$work/wrong" || code=$?
+test "$code" -eq 1
+jq -e '.verification.results[2].outcome == "refuted" and
+    [.samples[3].observed[].error] == [1,2]' "$work/wrong"
+```
+
+Pass one file of up to 16 KiB containing a single declaration of this form. The trait and method names are chosen by the source. Match the non-receiver parameter names to the manifest. The receiver can be `self` or `&self`.
+
+```rust
+pub trait Transfer: Sized {
+    type Error;
+    fn send(self, amount: Self) -> Result<Self, Self::Error>;
+}
+```
+
+Both implementations must use `impl contract::Transfer for Balance`, with the selected names, bind `type Error` to the local enum or `()`, and return `Result<Self, Self::Error>`. An optional second `impl Balance` block may contain private helpers with concrete return types. No default bodies, extra declarations, dependencies or caller-supplied compiler options are accepted.
+
+Parallax builds the declaration as a separate Rust library in its temporary directory and links both implementations to that same library. It does not load an existing binary. The [v4 report](decisions/0117-external-trait.md) records the declaration and compilation inputs. Even a whitespace change to the original file invalidates the old report.
+
+For committed files use this example from a revision containing the four inputs. For different commits, use separate commit IDs. Only the proposed method comes from the candidate.
+
+```bash
+set -eu
+p=target/release/parallax
+f=examples/fallible
+t="$f/contract"
+work=$(mktemp -d)
+rev=$(git rev-parse HEAD)
+args=(revisions --fallible --base "$rev" --candidate "$rev" --spec "$f/errors.json"
+      --trait-file "$t/lib.rs" --path "$t/original.rs" --candidate-path "$t/proposed.rs")
+"$p" "${args[@]}" > "$work/check"
+jq -e --arg rev "$rev" '.version == 2 and .trait_file.commit == $rev and
+    .comparison.trait_sha256 == .trait_file.sha256' "$work/check"
+"$p" "${args[@]}" --audit "$work/check" > "$work/audit"
+jq -e '.source_audit.saved_exit_code == 0 and .source_audit.verification.queries_replayed == 6' "$work/audit"
+```

@@ -30,6 +30,25 @@ pub struct Build {
     pub harness_sha256: String,
 }
 
+// Preserve the public Build type and the existing wire format on paths
+// that compile only a standalone harness.
+#[derive(Serialize)]
+pub(crate) struct ResultBuild {
+    #[serde(flatten)]
+    pub build: Build,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    external: Option<External>,
+}
+
+#[derive(Serialize, Debug)]
+struct External {
+    name: &'static str,
+    source_sha256: String,
+    tokens_sha256: String,
+    flags: &'static [&'static str],
+    link: &'static str,
+}
+
 pub(crate) struct Unit {
     pub name: String,
     pub tokens: String,
@@ -120,6 +139,15 @@ pub(crate) async fn observe(
 // Keep harness construction private to this module. Only fully consumed,
 // allowlisted source tokens and normalized observations may reach rustc.
 async fn execute(program: String) -> Result<(Build, String), String> {
+    execute_bound(program, None)
+        .await
+        .map(|(record, stdout)| (record.build, stdout))
+}
+
+async fn execute_bound(
+    program: String,
+    contract: Option<&crate::fallible::Contract>,
+) -> Result<(ResultBuild, String), String> {
     let directory = tempfile::tempdir().map_err(|e| e.to_string())?;
     let dir = directory.path();
     let source = dir.join("replay.rs");
@@ -153,18 +181,49 @@ async fn execute(program: String) -> Result<(Build, String), String> {
     if !version.starts_with("rustc ") {
         return Err("missing rustc version".into());
     }
+    let mut compile = tool(&compiler);
+    compile.current_dir(dir).args(FLAGS);
+    let external = if let Some(contract) = contract {
+        // No Cargo, search path, build script or caller-selected library.
+        // Only the signature-only crate built here can satisfy this link.
+        const LIB_FLAGS: &[&str] = &[
+            "--edition=2021",
+            "--crate-type=rlib",
+            "--crate-name",
+            "contract",
+        ];
+        const LINK: &str = "contract=libcontract.rlib";
+        fs::write(dir.join("contract.rs"), contract.source())
+            .await
+            .map_err(|e| e.to_string())?;
+        run(
+            tool(&compiler).current_dir(dir).args(LIB_FLAGS).args([
+                "contract.rs",
+                "-o",
+                "libcontract.rlib",
+            ]),
+            "trait compilation",
+            30,
+        )
+        .await?;
+        compile.args(["--extern", LINK]);
+        Some(External {
+            name: "contract",
+            source_sha256: contract.sha256.clone(),
+            tokens_sha256: digest(contract.source().as_bytes()),
+            flags: LIB_FLAGS,
+            link: LINK,
+        })
+    } else {
+        None
+    };
     let build = Build {
         version,
         flags: FLAGS,
         harness_sha256: digest(program.as_bytes()),
     };
     run(
-        tool(&compiler)
-            .current_dir(dir)
-            .args(FLAGS)
-            .arg(&source)
-            .arg("-o")
-            .arg(&binary),
+        compile.arg(&source).arg("-o").arg(&binary),
         "rustc compilation",
         30,
     )
@@ -179,7 +238,7 @@ async fn execute(program: String) -> Result<(Build, String), String> {
     )
     .await?;
     let stdout = String::from_utf8(result.stdout).map_err(|_| "invalid compiled output")?;
-    Ok((build, stdout))
+    Ok((ResultBuild { build, external }, stdout))
 }
 
 pub(crate) async fn observe_helper(
@@ -217,6 +276,7 @@ pub(crate) async fn observe_helper(
 // execution private so other adapters cannot pass unchecked source strings.
 pub(crate) async fn observe_results(
     program: crate::fallible::Harness,
-) -> Result<(Build, String), String> {
-    execute(program.into_source()).await
+    contract: Option<&crate::fallible::Contract>,
+) -> Result<(ResultBuild, String), String> {
+    execute_bound(program.into_source(), contract).await
 }

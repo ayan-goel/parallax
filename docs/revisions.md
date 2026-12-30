@@ -59,3 +59,5 @@ Use [policy replay](policy-replay.md) with the original selectors to recheck the
 ## Fallible methods
 
 Use [revisions --fallible](fallible-rust.md#compare-commits-under-the-base-policy) for closed tuple wrappers returning Result. It keeps the original policy and supports explicit renames, compiled observation checks and replay. The ordinary CI renderer accepts only ordinary source comparisons.
+
+For [shared trait comparisons](fallible-rust.md#use-a-separate-trait-crate), `--trait-file PATH` reads one declaration from the same resolved base commit as the policy. Changing the candidate's trait file cannot change the contract. Replay requires its original commit and path.

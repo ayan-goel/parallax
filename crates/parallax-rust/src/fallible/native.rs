@@ -1,6 +1,6 @@
 //! Only complete syntax checked by the fallible parser reaches this harness.
 use super::{parse::Unit, Value};
-use crate::compiler::{observe_results, Build};
+use crate::compiler::{observe_results, ResultBuild};
 use std::fmt::Write;
 
 pub(crate) struct Harness(String);
@@ -51,7 +51,8 @@ fn module(source: &mut String, side: &str, unit: &Unit, count: usize) {
 pub(super) async fn observe(
     units: &[Unit; 2],
     inputs: &[Vec<u64>],
-) -> Result<(Build, Vec<[Value; 2]>), String> {
+    contract: Option<&super::Contract>,
+) -> Result<(ResultBuild, Vec<[Value; 2]>), String> {
     let count = inputs.first().ok_or("empty native replay")?.len();
     let mut source = String::new();
     for (side, unit) in ["base", "candidate"].into_iter().zip(units) {
@@ -69,7 +70,7 @@ pub(super) async fn observe(
         }
     }
     source.push_str("}\n");
-    let (build, stdout) = observe_results(Harness(source)).await?;
+    let (build, stdout) = observe_results(Harness(source), contract).await?;
     let mut observations = Vec::new();
     for line in stdout.lines() {
         let mut fields = line.split(' ');

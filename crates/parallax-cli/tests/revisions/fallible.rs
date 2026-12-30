@@ -81,3 +81,53 @@ fn no_local_fallback_or_ordinary_ci_rendering() {
     assert_eq!(output.status.code(), Some(2));
     assert!(output.stdout.is_empty());
 }
+
+#[test]
+fn trait_and_policy_are_protected_base_objects_and_the_local_tree_is_ignored() {
+    let dir = tempfile::tempdir().unwrap();
+    let d = dir.path();
+    let f = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/fallible");
+    git(d, &["init", "-q", "-b", "main"]);
+    fs::copy(f.join("errors.json"), d.join("policy.json")).unwrap();
+    fs::copy(f.join("contract/original.rs"), d.join("fee.rs")).unwrap();
+    for name in ["lib.rs", "copy.rs"] {
+        fs::copy(f.join("contract/lib.rs"), d.join(name)).unwrap();
+    }
+    let base = commit(d);
+    fs::write(d.join("lib.rs"), "changed trait").unwrap();
+    fs::write(d.join("policy.json"), "changed policy").unwrap();
+    fs::copy(f.join("contract/regression.rs"), d.join("fee.rs")).unwrap();
+    let tip = commit(d);
+    fs::write(d.join("fee.rs"), "dirty checkout").unwrap();
+    let make = |path: &str| {
+        let mut cmd = revisions(d, &base, &tip);
+        cmd.args(["--fallible", "--trait-file", path]);
+        cmd
+    };
+    let report = run(&mut make("lib.rs"), 1);
+    assert_eq!(report["version"], 2);
+    assert_eq!(report["trait_file"]["commit"], base);
+    assert_eq!(
+        report["trait_file"]["sha256"],
+        report["comparison"]["trait_sha256"]
+    );
+    let path = d.join("saved");
+    fs::write(&path, serde_json::to_vec(&report).unwrap()).unwrap();
+    let replay = run(make("lib.rs").arg("--audit").arg(&path), 0);
+    assert_eq!(replay["source_audit"]["saved_exit_code"], 1);
+    let wrong = run(make("copy.rs").arg("--audit").arg(&path), 2);
+    assert!(wrong["source_audit"].is_null());
+    run(
+        revisions(d, &base, &tip)
+            .arg("--fallible")
+            .arg("--audit")
+            .arg(&path),
+        2,
+    );
+    let ordinary = revisions(d, &base, &tip)
+        .args(["--trait-file", "lib.rs"])
+        .output()
+        .unwrap();
+    assert_eq!(ordinary.status.code(), Some(2));
+    assert!(ordinary.stdout.is_empty());
+}

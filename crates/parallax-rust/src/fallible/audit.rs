@@ -26,6 +26,18 @@ pub async fn audit(
     candidate: &[u8],
     timeout: u64,
 ) -> Audit {
+    audit_with_trait(saved, spec, base, candidate, None, timeout).await
+}
+
+/// Reparse the exact original trait file before accepting external evidence.
+pub async fn audit_with_trait(
+    saved: &[u8],
+    spec: &[u8],
+    base: &[u8],
+    candidate: &[u8],
+    trait_file: Option<&[u8]>,
+    timeout: u64,
+) -> Audit {
     let mut record = Audit {
         version: 1,
         target: "fallible_rust_replay",
@@ -37,7 +49,10 @@ pub async fn audit(
         diagnostic: None,
         exit_code: 2,
     };
-    match record.run(saved, spec, base, candidate, timeout).await {
+    match record
+        .run(saved, spec, base, candidate, trait_file, timeout)
+        .await
+    {
         Ok(code) => {
             record.saved_exit_code = Some(code);
             record.exit_code = 0;
@@ -54,9 +69,10 @@ impl Audit {
         spec: &[u8],
         base: &[u8],
         candidate: &[u8],
+        trait_file: Option<&[u8]>,
         timeout: u64,
     ) -> Result<u8, String> {
-        let pair = Pair::new(spec, base, candidate)?;
+        let pair = Pair::load(spec, base, candidate, trait_file)?;
         let mut doc = evidence::parse_document(saved)?;
         let envelope = doc.as_object_mut().ok_or("invalid report")?;
         let nested = envelope
@@ -124,7 +140,7 @@ impl Audit {
                 .compile(&mut extra)
                 .await
                 .inspect_err(|_| self.exit_code = 3)?;
-            if build.version != fresh.version {
+            if build.build.version != fresh.build.version {
                 return Err("compiler changed during replay".into());
             }
             self.compiled_replays += extra.len();

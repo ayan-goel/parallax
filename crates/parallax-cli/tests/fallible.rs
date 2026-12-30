@@ -204,3 +204,54 @@ fn wrong_error_code_is_visible_even_when_balance_and_tag_agree() {
         run(make().arg("--audit").arg(&path).env("PATH", ""), 2);
     }
 }
+
+fn with_trait(candidate: &str) -> Command {
+    let mut cmd = command("errors", "contract/original", candidate);
+    cmd.arg("--trait-file").arg(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/fallible/contract/lib.rs"),
+    );
+    cmd
+}
+
+#[test]
+fn external_trait_compiles_as_an_independent_library_and_audits_exact_inputs() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("saved");
+    for (candidate, code) in [("contract/proposed", 0), ("contract/regression", 1)] {
+        let mut report = run(&mut with_trait(candidate), code);
+        assert_eq!(report["version"], 4);
+        assert_eq!(report["api"]["interface"], "contract::Transfer");
+        assert_eq!(report["compiler"]["external"]["name"], "contract");
+        assert_eq!(
+            report["compiler"]["external"]["source_sha256"],
+            report["trait_sha256"]
+        );
+        let save = |r: &Value| fs::write(&path, serde_json::to_vec(r).unwrap()).unwrap();
+        save(&report);
+        let audit = run(with_trait(candidate).arg("--audit").arg(&path), 0);
+        assert_eq!(audit["saved_exit_code"], code);
+        assert_eq!(audit["verification"]["queries_replayed"], 6);
+        let updated = dir.path().join("changed.rs");
+        let original = include_str!("../../../examples/fallible/contract/lib.rs");
+        fs::write(&updated, format!("{original}\n")).unwrap();
+        run(
+            command("errors", "contract/original", candidate)
+                .arg("--trait-file")
+                .arg(&updated)
+                .arg("--audit")
+                .arg(&path)
+                .env("PATH", ""),
+            2,
+        );
+        run(
+            command("errors", "contract/original", candidate)
+                .arg("--audit")
+                .arg(&path)
+                .env("PATH", ""),
+            2,
+        );
+        report["compiler"]["external"]["source_sha256"] = Value::from("other");
+        save(&report);
+        run(with_trait(candidate).arg("--audit").arg(&path), 2);
+    }
+}

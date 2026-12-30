@@ -45,6 +45,9 @@ pub(super) struct Revisions {
     /// Compare closed Rust Result methods under the base policy. Incompatible with --ci.
     #[arg(long, conflicts_with = "ci")]
     fallible: bool,
+    /// Trusted declaration-only trait path in the base commit. Requires --fallible.
+    #[arg(long, requires = "fallible")]
+    trait_file: Option<String>,
     /// Audit a saved Git report against these inputs. Add --ci for a saved CI envelope.
     #[arg(long)]
     audit: Option<PathBuf>,
