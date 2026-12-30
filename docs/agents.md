@@ -31,7 +31,7 @@ The v1 result includes the context digest, provider, proposal and separate criti
 
 ## Check advice against the original requirements
 
-For a failing Rust pair, use the [Rust advisor](rust-advice.md). It changes one comparison in memory and rechecks the source pair. The following examples operate on model bindings.
+For a single comparison edit, [`--focus-witness`](rust-advice.md#focus-the-advisor-on-a-compiled-example) uses the target’s compiled violation to rule out ineffective operators before requesting a suggestion. For a failing Rust pair, use the [Rust advisor](rust-advice.md). It changes one comparison in memory and rechecks the source pair. The following examples operate on model bindings.
 
 ```sh
 parallax advise --spec examples/fees/spec.json --model examples/fees/correct.json \

@@ -54,6 +54,15 @@ pub fn prompt(data: &str) -> Result<String> {
     Ok(format!("{INSTRUCTIONS}{data}"))
 }
 
+const FOCUS: &str = "Select only an operator listed under options[threshold_index]. \
+    The list is filtered on this witness alone. A null threshold_results entry was skipped. \
+    Check other inputs before suggesting an edit.\n";
+
+/// Restrict a suggestion to the caller's locally checked witness options.
+pub fn focused_prompt(data: &str) -> Result<String> {
+    Ok(format!("{FOCUS}{}", prompt(data)?))
+}
+
 /// Validate the named fields of an untrusted recording, session or direct reply.
 /// The caller still has to check that the index exists and the operator changes.
 pub fn parse(bytes: &[u8]) -> Result<Advice> {
@@ -78,6 +87,8 @@ pub fn parse(bytes: &[u8]) -> Result<Advice> {
 /// consume ChatGPT usage and requires explicit authorization to send the data.
 pub async fn live(prompt: &str) -> Result<Advice> {
     let data = prompt
+        .strip_prefix(FOCUS)
+        .unwrap_or(prompt)
         .strip_prefix(INSTRUCTIONS)
         .context("expected a Rust advice prompt")?;
     validate_input(data)?;

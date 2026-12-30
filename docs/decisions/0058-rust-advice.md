@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#agent-workflow)
 
+[Decision 0074](0074-focused-advice.md) adds an optional witness filter before requesting an edit.
+
 [Decision 0059](0059-advisor-evidence.md) clarifies evidence retention on provider file errors and pending approvals.
 
 [Decision 0068](0068-rust-advice-replay.md) adds a complete offline audit of the recorded edit and both checks.

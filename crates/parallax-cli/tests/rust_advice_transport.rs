@@ -69,6 +69,17 @@ EOF_REPLY
     assert_eq!(fields["thresholds"][0]["operator"], ">=");
     assert_eq!(fields["witness"]["purpose"], "violation");
     assert!(!input.contains("Widen first"));
+
+    let focused = run(dir, &["--codex", "--focus-witness"], 0);
+    assert_eq!(focused["replacement"]["decision"], "pass");
+    let prompt = fs::read_to_string(dir.join("codex.input")).unwrap();
+    let focused_data: Value = serde_json::from_str(prompt.lines().last().unwrap()).unwrap();
+    assert_eq!(focused_data["threshold_results"], serde_json::json!([true]));
+    assert_eq!(
+        focused_data["options"],
+        serde_json::json!([["<", ">", "!="]])
+    );
+    assert!(!prompt.contains("Widen first"));
 }
 
 #[test]
@@ -86,4 +97,43 @@ fn provider_failure_retains_the_original_and_has_no_fallback() {
         assert!(result["replacement"].is_null());
         assert!(result["diagnostic"].is_string());
     }
+}
+
+#[test]
+fn focus_avoids_login_when_no_operator_changes_the_observed_output() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    let stub = d.join("codex");
+    fs::write(&stub, "#!/bin/sh\ntouch \"$0.called\"\nexit 1\n").unwrap();
+    fs::set_permissions(&stub, fs::Permissions::from_mode(0o700)).unwrap();
+    let mut paths = vec![d.to_owned()];
+    paths.extend(env::split_paths(&env::var_os("PATH").unwrap()));
+    let candidate = d.join("same.rs");
+    fs::write(
+        &candidate,
+        include_str!("../../../examples/fees/after.rs").replace("250", "290"),
+    )
+    .unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_parallax"))
+        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/fees"))
+        .env("PATH", env::join_paths(paths).unwrap())
+        .args([
+            "advise-rust",
+            "--spec",
+            "spec.json",
+            "--base",
+            "before.rs",
+            "--id",
+            "FEE-02",
+            "--focus-witness",
+            "--codex",
+            "--candidate",
+        ])
+        .arg(candidate)
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(2));
+    let result: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(result["original"]["decision"], "fail");
+    assert!(!d.join("codex.called").exists());
 }

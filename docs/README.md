@@ -107,5 +107,6 @@
 | [0071 · Repair consistency](decisions/0071-repair-consistency.md) | Compare every replacement proof with all original counterexamples |
 | [0072 · Git policy review](decisions/0072-git-policy.md) | Compare requirements at two exact Git revisions independently of the implementation |
 | [0073 · Inspection at one input](decisions/0073-inspection-inputs.md) | Identify evaluated comparisons and the selected scale for one assignment |
+| [0074 · Focused advice](decisions/0074-focused-advice.md) | Filter candidate comparisons at a compiled violation before requesting a suggestion |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

@@ -82,8 +82,13 @@ impl Audit {
             rust_advice::parse(response).map_err(|_| "invalid independent Rust suggestion")?;
         let inspection = inspect_with_spans(spec, candidate)?;
         // Never accept byte offsets or replacement text from the saved report.
-        let (patch, edited) = edit(candidate, &inspection.inspection.thresholds, &advice)
-            .map_err(|e| e.to_string())?;
+        let (patch, edited) = edit(
+            candidate,
+            &inspection.inspection.thresholds,
+            advice.threshold_index,
+            &advice.operator,
+        )
+        .map_err(|e| e.to_string())?;
         let original = saved.get_mut("original").ok_or("missing original")?.take();
         let replacement = saved
             .get_mut("replacement")

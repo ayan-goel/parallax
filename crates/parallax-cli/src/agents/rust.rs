@@ -1,6 +1,7 @@
 //! Check a single proposed source operator edit against the frozen source pair.
 
 mod audit;
+mod focus;
 
 use std::path::PathBuf;
 
@@ -29,6 +30,9 @@ pub(crate) struct AdviseRust {
     /// Check an offline v1 Rust suggestion.
     #[arg(long)]
     recorded: Option<PathBuf>,
+    /// Offer only comparison edits that resolve the selected witness in the model.
+    #[arg(long,conflicts_with_all=["recorded","audit"])]
+    focus_witness: bool,
     /// Audit a complete saved report against --recorded, without any provider request.
     #[arg(long, requires="recorded", conflicts_with_all=["session","codex"])]
     audit: Option<PathBuf>,
@@ -75,12 +79,11 @@ struct Edit {
 fn edit(
     source: &[u8],
     thresholds: &[parallax_rust::inspect::Threshold],
-    advice: &Advice,
+    index: usize,
+    operator: &str,
 ) -> Result<(Edit, Vec<u8>)> {
-    let site = thresholds
-        .get(advice.threshold_index)
-        .context("unknown threshold index")?;
-    ensure!(site.operator != advice.operator, "operator is unchanged");
+    let site = thresholds.get(index).context("unknown threshold index")?;
+    ensure!(site.operator != operator, "operator is unchanged");
     // Locations refer to the original bytes. Validated code is ASCII, but
     // preceding comments can be UTF-8 and line endings can be CRLF.
     let line_start: usize = source
@@ -95,14 +98,14 @@ fn edit(
         "operator position mismatch"
     );
     let mut changed = source.to_vec();
-    changed.splice(start..end, advice.operator.bytes());
+    changed.splice(start..end, operator.bytes());
     ensure!(changed.len() <= 16384, "edited source exceeds 16 KiB");
     Ok((
         Edit {
             byte_start: start,
             byte_end: end,
             previous: site.operator,
-            operator: advice.operator.clone(),
+            operator: operator.into(),
         },
         changed,
     ))
@@ -177,18 +180,39 @@ impl AdviseRust {
             return report.finish(2, Some("candidate has no numeric comparisons".into()));
         }
 
+        let focus = if self.focus_witness {
+            match focus::options(&spec, &candidate, &sites, witness) {
+                Ok(options) if options.options.iter().all(Vec::is_empty) => {
+                    return report.finish(
+                        2,
+                        Some("no comparison edit resolves the selected witness".into()),
+                    )
+                }
+                Ok(options) => Some(options),
+                Err(e) => return report.finish(3, Some(e.to_string())),
+            }
+        } else {
+            None
+        };
         let proposal = if let Some(path) = self.recorded {
             match read(&path, 65536).await {
                 Ok(bytes) => rust_advice::parse(&bytes),
                 Err(e) => return report.finish(3, Some(e.to_string())),
             }
         } else {
-            let data = json!({
+            let mut data = json!({
                 "spec": std::str::from_utf8(&spec)?,
                 "candidate": std::str::from_utf8(&candidate)?,
                 "thresholds": sites, "id":report.id, "witness": witness
             });
-            let prompt = match rust_advice::prompt(&data.to_string()) {
+            let prepared = if let Some(focus) = &focus {
+                data["threshold_results"] = json!(focus.threshold_results);
+                data["options"] = json!(focus.options);
+                rust_advice::focused_prompt(&data.to_string())
+            } else {
+                rust_advice::prompt(&data.to_string())
+            };
+            let prompt = match prepared {
                 Ok(prompt) => prompt,
                 Err(e) => return report.finish(2, Some(e.to_string())),
             };
@@ -209,7 +233,14 @@ impl AdviseRust {
             Ok(a) => a,
             Err(e) => return report.finish(if self.codex { 3 } else { 2 }, Some(e.to_string())),
         };
-        let edited = edit(&candidate, &sites, &advice);
+        if focus.as_ref().is_some_and(|f| !f.accepts(&advice)) {
+            report.advice = Some(advice);
+            return report.finish(
+                2,
+                Some("suggestion is outside the selected witness options".into()),
+            );
+        }
+        let edited = edit(&candidate, &sites, advice.threshold_index, &advice.operator);
         report.advice = Some(advice);
         let (patch, changed) = match edited {
             Ok(edit) => edit,

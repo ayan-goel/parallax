@@ -75,3 +75,24 @@ Expect the original failure, a passing replacement and one compiled counterexamp
 Read `exit_code` and `saved_exit_code` separately. The former is 0 when all checks agree, 2 for invalid or incomplete evidence and 3 for file errors, tool failures or contradictions. The latter describes the saved diagnostic. A failing edit or a missing approval can replay successfully. Check the saved outcome only after successful replay. A pending request, failed provider call or inconclusive source comparison lacks a complete pair to audit.
 
 Keep the report under 16 MiB, each Rust source at most 16 KiB, the specification at most 1 MiB and the suggestion at most 64 KiB. The [audit](decisions/0068-rust-advice-replay.md) checks consistency. It cannot establish provider identity, certify the explanation or authenticate an unprotected recording. Only the existing release check on the actual adopted files can support a release.
+
+## Focus the advisor on a compiled example
+
+Use `--focus-witness` with an existing session to exclude changes that cannot solve the reported input. This example uses Bash and jq after a release build with Z3, Rust and a native linker. It creates a temporary copy of the [chained fee function](../examples/fees/chained.rs) and breaks the first discounted cent.
+
+```bash
+set -eu
+work=$(mktemp -d)
+sed 's/amount < 40/amount <= 40/' examples/fees/chained.rs > "$work/candidate.rs"
+args=(advise-rust --spec examples/fees/spec.json --base examples/fees/before.rs
+      --candidate "$work/candidate.rs" --id FEE-02 --session "$work" --focus-witness)
+status=0
+parallax "${args[@]}" > "$work/request.json" || status=$?
+test "$status" = 2
+jq -e '.status == "awaiting_response" and .role == "rust_advisor"' "$work/request.json"
+jq -r .prompt "$work/request.json" | tail -1 | jq '{threshold_results, options}'
+```
+
+The compiled example reaches the first two comparisons and skips the third. Expect `threshold_results` equal to `[true,true,null]`. Each entry of `options` lists permitted replacements for that original threshold index. A skipped comparison has an empty list. Index 1 permits `<`, `>` and `!=` because all three exclude equality. Only the complete check can distinguish edits that break other amounts.
+
+Follow the [session exchange](agents.md#work-in-an-existing-codex-session), then repeat the command with the same arguments. A suggestion outside the list returns exit 2 with no replacement. An empty set across every site stops before session lookup or direct login, preserving the original failure with exit 2. The focus option also works with explicit `--codex` and keeps the existing request limit. It does not apply to recordings or audits. See [decision 0074](decisions/0074-focused-advice.md).
