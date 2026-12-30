@@ -58,7 +58,7 @@ fn combine(a: u8, b: u8) -> u8 {
 fn envelope(plan: &Plan, code: u8, checks: Vec<Value>) -> Value {
     let mut doc = json!(plan);
     doc["target"] = json!("repository_check");
-    doc["version"] = json!(1);
+    doc["version"] = json!(plan.version());
     doc["release_authority"] = json!(false);
     doc["checks"] = Value::Array(checks);
     doc["exit_code"] = json!(code);
@@ -69,6 +69,14 @@ fn row(id: &str, code: u8, report: Value, diagnostic: Option<String>) -> Value {
     json!({"id":id,"exit_code":code,"report":report,"diagnostic":diagnostic})
 }
 
+fn graph_failure((code, reason): (u8, String)) -> Failure {
+    if code == 3 {
+        Failure::Tool(reason)
+    } else {
+        Failure::Input(reason)
+    }
+}
+
 impl CheckRepo {
     async fn verify(&self, plan: &Plan) -> (u8, Value) {
         let mut code = if plan.review_required() { 2 } else { 0 };
@@ -76,7 +84,9 @@ impl CheckRepo {
         let mut size = 0;
         for item in &plan.selected {
             let args = item.selection(self, plan);
-            let result = if args.fallible {
+            let result = if let Some(graph) = item.graph(self, plan) {
+                graph.repository_check(None).await.map_err(graph_failure)
+            } else if args.fallible {
                 fallible::compare(&args).await
             } else {
                 args.compare().await.map(|(code, doc, _)| (code, doc))
@@ -143,7 +153,12 @@ impl CheckRepo {
         for (item, report) in plan.selected.iter().zip(reports) {
             let args = item.selection(self, plan);
             let raw = serde_json::to_vec(&report).map_err(|_| bad())?;
-            let (exit, nested) = if args.fallible {
+            let (exit, nested) = if let Some(graph) = item.graph(self, plan) {
+                graph
+                    .repository_check(Some(&raw))
+                    .await
+                    .map_err(graph_failure)?
+            } else if args.fallible {
                 fallible::audit_bytes(&args, &raw).await?
             } else {
                 let audited = audit::audit_bytes(&args, &raw).await;

@@ -178,3 +178,107 @@ fn configuration_is_required_at_the_selected_base_even_when_it_exists_locally() 
         .unwrap()
         .contains("base configuration"));
 }
+
+#[test]
+fn payment_graph_checks_every_protected_helper_and_replays_compiled_disagreement() {
+    let dir = tempfile::tempdir().unwrap();
+    let d = dir.path();
+    git(d, &["init", "-q", "-b", "main"]);
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let cfg: Value =
+        serde_json::from_slice(&fs::read(repo.join("examples/repository-graph.json")).unwrap())
+            .unwrap();
+    fs::write(d.join(".parallax.json"), serde_json::to_vec(&cfg).unwrap()).unwrap();
+    let entry = &cfg["checks"][0];
+    let helpers = entry["helpers"].as_array().unwrap();
+    for path in [&entry["spec"], &entry["path"]]
+        .into_iter()
+        .chain(helpers.iter().map(|h| &h["path"]))
+    {
+        let name = path.as_str().unwrap();
+        let out = d.join(name);
+        fs::create_dir_all(out.parent().unwrap()).unwrap();
+        fs::copy(repo.join(name), out).unwrap();
+    }
+    let base = commit(d);
+    let good = run(&mut command(d, &base, &base), 0);
+    assert_eq!(good["version"], 2);
+    assert_eq!(good["checks"][0]["report"]["caller_executed"], false);
+    let cap = d.join("examples/graph/helpers/cap.rs");
+    let original = fs::read_to_string(&cap).unwrap();
+    fs::write(&cap, original.replace("{ 10_000 }", "{ 9_999 }")).unwrap();
+    fs::write(
+        d.join("examples/graph/payment.json"),
+        "candidate replacement",
+    )
+    .unwrap();
+    let tip = commit(d);
+    fs::write(&cap, original).unwrap();
+    let mut bad = run(&mut command(d, &base, &tip), 1);
+    assert_eq!(
+        bad["changed_controls"],
+        json!(["examples/graph/payment.json"])
+    );
+    assert_eq!(bad["uncovered_rust"], json!([]));
+    let report = &bad["checks"][0]["report"];
+    assert_eq!(report["graph"]["decision"], "pass");
+    assert_eq!(report["helpers"]["CAP"]["check"]["exit_code"], 1);
+    assert_eq!(report["git"]["graph"]["commit"], base);
+    assert_eq!(report["git"]["helpers"]["CAP"]["commit"], tip);
+    let path = d.join("saved");
+    let save = |r: &Value| fs::write(&path, serde_json::to_vec(r).unwrap()).unwrap();
+    save(&bad);
+    let replay = run(command(d, &base, &tip).arg("--audit").arg(&path), 0);
+    assert_eq!(replay["saved_exit_code"], 1);
+    assert_eq!(
+        replay["checks"][0]["audit"]["helper_audits"]
+            .as_object()
+            .unwrap()
+            .len(),
+        4
+    );
+    bad["checks"][0]["report"]["helpers"]
+        .as_object_mut()
+        .unwrap()
+        .remove("CAP");
+    save(&bad);
+    run(command(d, &base, &tip).arg("--audit").arg(&path), 2);
+    git(d, &["rm", "-f", "examples/graph/helpers/cap.rs"]);
+    let deleted = commit(d);
+    let missing = run(&mut command(d, &base, &deleted), 2);
+    assert_eq!(
+        missing["uncovered_rust"],
+        json!(["examples/graph/helpers/cap.rs"])
+    );
+}
+
+#[test]
+fn invalid_graph_inventory_is_rejected_before_any_source_comparison() {
+    let dir = tempfile::tempdir().unwrap();
+    let d = dir.path();
+    git(d, &["init", "-q", "-b", "main"]);
+    let cfg: Value =
+        serde_json::from_str(include_str!("../../../../examples/repository-graph.json")).unwrap();
+    for (key, value) in [
+        ("helpers", json!([])),
+        (
+            "helpers",
+            json!([{"id":"A","path":"a.rs"},{"id":"A","path":"b.rs"}]),
+        ),
+        ("helpers", json!([{"id":"A","path":"../other.rs"}])),
+        ("candidate_path", json!("renamed.rs")),
+        ("trait_file", json!("other.rs")),
+        ("kind", json!("function")),
+    ] {
+        let mut invalid = cfg.clone();
+        invalid["checks"][0][key] = value;
+        fs::write(
+            d.join(".parallax.json"),
+            serde_json::to_vec(&invalid).unwrap(),
+        )
+        .unwrap();
+        let base = commit(d);
+        let doc = run(&mut command(d, &base, &base), 2);
+        assert!(doc["checks"].is_null());
+    }
+}

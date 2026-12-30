@@ -164,5 +164,6 @@
 | [0117 · External trait declarations](decisions/0117-external-trait.md) | Compile a separately checked signature and bind both implementations to it |
 | [0118 · Repository checks](decisions/0118-repository-checks.md) | Run a protected check list and audit every selected Git comparison |
 | [0119 · Starter checks](decisions/0119-init-check.md) | Draft unapproved equivalence policies and validate the complete source grammar |
+| [0120 · Repository graph checks](decisions/0120-repository-graphs.md) | Bind reviewed graphs and their complete candidate helper inventory to repository checks |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

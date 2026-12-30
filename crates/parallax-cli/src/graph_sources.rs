@@ -21,7 +21,7 @@ use crate::{read, revisions::sources as committed, MAX_BYTES};
 #[derive(Args)]
 pub(super) struct GraphSources {
     #[command(flatten)]
-    revisions: committed::Selection,
+    pub(crate) revisions: committed::Selection,
     /// Reviewed graph with one direct return binding.
     #[arg(long)]
     pub(crate) graph: PathBuf,
@@ -30,13 +30,13 @@ pub(super) struct GraphSources {
     pub(crate) caller: PathBuf,
     /// Supply exactly one restricted Rust function per distinct graph contract ID.
     #[arg(long, required = true, value_name = "ID=PATH")]
-    helper: Vec<String>,
+    pub(crate) helper: Vec<String>,
     /// Replay a complete saved diagnostic using the same inputs and budget.
     #[arg(long)]
-    audit: Option<PathBuf>,
+    pub(crate) audit: Option<PathBuf>,
     /// Budget per solver query, for the graph and each helper.
     #[arg(long, default_value_t = 5000)]
-    timeout_ms: u64,
+    pub(crate) timeout_ms: u64,
 }
 
 type Sources = BTreeMap<String, (Vec<String>, Vec<u8>)>;
@@ -150,6 +150,37 @@ impl GraphSources {
             println!("{}", self.revisions.render(&result)?);
             return Ok(result.exit_code);
         }
+        let report = match self.verify_inputs(inputs, inspection).await {
+            Ok(report) => report,
+            Err(reason) => {
+                eprintln!("parallax: {reason}");
+                return Ok(2);
+            }
+        };
+        println!("{}", self.revisions.render(&report)?);
+        Ok(report.exit_code)
+    }
+
+    // The repository path shares exactly the standalone selection, verification
+    // and audit logic. It cannot fall back to local files or a saved selection.
+    pub(crate) async fn repository_check(
+        &self,
+        saved: Option<&[u8]>,
+    ) -> Result<(u8, Value), (u8, String)> {
+        let inputs = self.revisions.load(self).await?;
+        let inspection = inspect_calls(&inputs.graph, &inputs.caller);
+        if let Some(bytes) = saved {
+            let result = replay::audit(bytes, &inputs, &inspection, self.timeout_ms).await;
+            return Ok((result.exit_code, serde_json::json!(result)));
+        }
+        let result = self
+            .verify_inputs(inputs, inspection)
+            .await
+            .map_err(|e| (2, e))?;
+        Ok((result.exit_code, serde_json::json!(result)))
+    }
+
+    async fn verify_inputs(&self, inputs: Inputs, inspection: Value) -> Result<Report, String> {
         let Inputs {
             graph: bytes,
             sources,
@@ -158,13 +189,7 @@ impl GraphSources {
         } = inputs;
         // Check all modeled sites afresh even for a caller mismatch. Refinement
         // preserves an abstract failure and its exact follow-up separately.
-        let graph = match graph::check(&bytes, self.timeout_ms, None, true).await {
-            Ok(graph) => graph,
-            Err(reason) => {
-                eprintln!("parallax: {reason}");
-                return Ok(2);
-            }
-        };
+        let graph = graph::check(&bytes, self.timeout_ms, None, true).await?;
         let mut helpers = BTreeMap::new();
         for (id, (sites, source)) in sources {
             // Graph validation makes a contract ID unique to one typed body.
@@ -198,8 +223,7 @@ impl GraphSources {
             conflicts,
             exit_code: code,
         };
-        println!("{}", self.revisions.render(&report)?);
-        Ok(code)
+        Ok(report)
     }
 }
 

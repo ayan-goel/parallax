@@ -93,6 +93,8 @@ For model verification, both observations come from a single typed calculation. 
 
 [Starter checks](docs/decisions/0119-init-check.md) infer the ordered signature of a selected committed Rust source, validate the full comparison grammar and propose an unapproved equality for each output. Print repository_draft v1 JSON only. No file edits, solver execution or provider requests.
 
+[Repository graph checks](docs/decisions/0120-repository-graphs.md) allow kind graph with explicit contract IDs and candidate paths. Retain the existing caller inspection and every compiled helper check. Emit repository_check v2 for these lists and require full nested graph audit. Keep non-graph lists on v1.
+
 [Reviewed module translation](docs/decisions/0107-module-identity.md) is separate from executable Rust. Check the fixed source inventory, typed wrapper, selected inherent and trait methods, associated result and return arms before translating. Require three independent identity claims over all signed 64-bit patterns and agreement with the selected native sample. The 1 MiB per-file limit applies only to this pinned input path. Do not execute modules or generalize these claims to unreviewed code. Version 1 reports have no release authority.
 
 [Amount specialization](docs/decisions/0108-amount-specialization.md) checks the seven published amount conversions at their fixed inputs. Derive currency branches and scale operations from the reviewed source. Preserve exact ASCII or binary64 outputs and check the reverse result. Use the locked decimal primitives and a separate expected table. Verify every listed row and leave unlisted indices undefined. These obligations do not quantify over arbitrary amounts.
@@ -535,3 +537,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0117](docs/decisions/0117-external-trait.md) | Compile a separately checked signature and bind both implementations to it. |
 | [0118](docs/decisions/0118-repository-checks.md) | Run a protected check list and audit every selected Git comparison. |
 | [0119](docs/decisions/0119-init-check.md) | Draft unapproved equivalence policies and validate the complete source grammar. |
+| [0120](docs/decisions/0120-repository-graphs.md) | Bind reviewed graphs and their complete candidate helper inventory to repository checks. |

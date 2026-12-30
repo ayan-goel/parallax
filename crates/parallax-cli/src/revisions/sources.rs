@@ -27,6 +27,13 @@ fn relative(path: &Path) -> Result<&str, Failure> {
 }
 
 impl Selection {
+    pub(super) fn pinned(repo: PathBuf, base: String, candidate: String) -> Self {
+        Self {
+            base: Some(base),
+            candidate: Some(candidate),
+            repo: Some(repo),
+        }
+    }
     pub(crate) fn requested(&self) -> bool {
         self.base.is_some() || self.candidate.is_some() || self.repo.is_some()
     }

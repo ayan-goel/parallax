@@ -22,6 +22,15 @@ pub(super) struct Entry {
     path: String,
     candidate_path: Option<String>,
     trait_file: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    helpers: Option<Vec<Helper>>,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Helper {
+    id: String,
+    path: String,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -29,9 +38,37 @@ pub(super) struct Entry {
 enum Kind {
     Function,
     Result,
+    Graph,
 }
 
 impl Entry {
+    fn helper_files(&self) -> impl Iterator<Item = &Helper> {
+        self.helpers.iter().flatten()
+    }
+
+    pub fn graph(
+        &self,
+        args: &CheckRepo,
+        plan: &Plan,
+    ) -> Option<crate::graph_sources::GraphSources> {
+        let helpers = self.helpers.as_ref()?;
+        Some(crate::graph_sources::GraphSources {
+            revisions: crate::revisions::sources::Selection::pinned(
+                args.repo.clone(),
+                plan.base.clone(),
+                plan.candidate.clone(),
+            ),
+            graph: self.spec.clone().into(),
+            caller: self.path.clone().into(),
+            helper: helpers
+                .iter()
+                .map(|h| format!("{}={}", h.id, h.path))
+                .collect(),
+            timeout_ms: args.timeout_ms,
+            audit: None,
+        })
+    }
+
     pub fn selection(&self, args: &CheckRepo, plan: &Plan) -> Revisions {
         Revisions {
             repo: args.repo.clone(),
@@ -87,13 +124,30 @@ impl Config {
                     "expected unique short check IDs using letters, digits, dash or underscore",
                 ));
             }
-            if matches!(item.kind, Kind::Function) && item.trait_file.is_some() {
+            if !matches!(item.kind, Kind::Result) && item.trait_file.is_some() {
                 return Err(invalid("trait_file requires a result check"));
+            }
+            if matches!(item.kind, Kind::Graph) != item.helpers.is_some() {
+                return Err(invalid("only graph entries require a helpers list"));
+            }
+            if let Some(helpers) = &item.helpers {
+                let mut ids = BTreeSet::new();
+                if helpers.is_empty()
+                    || item.candidate_path.is_some()
+                    || helpers
+                        .iter()
+                        .any(|h| h.id.is_empty() || h.id.contains('=') || !ids.insert(&h.id))
+                {
+                    return Err(invalid(
+                        "graph entries require unique helper IDs and one candidate caller path",
+                    ));
+                }
             }
             for p in [&item.spec, &item.path]
                 .into_iter()
                 .chain(item.candidate_path.iter())
                 .chain(item.trait_file.iter())
+                .chain(item.helper_files().map(|h| &h.path))
             {
                 if p.len() > 4096
                     || p.contains(['\\', '\0', '\r', '\n', '\t'])
@@ -137,6 +191,7 @@ impl Plan {
                         &s.path == path && s.candidate_path.as_ref().is_some_and(|p| p != path)
                     } else {
                         s.candidate_path.as_ref().unwrap_or(&s.path) == path
+                            || s.helper_files().any(|h| &h.path == path)
                     }
                 })
             {
@@ -153,6 +208,13 @@ impl Plan {
             uncovered_rust,
             changed_files: changes.len(),
         })
+    }
+    pub fn version(&self) -> u8 {
+        if self.selected.iter().any(|s| s.helpers.is_some()) {
+            2
+        } else {
+            1
+        }
     }
     pub fn review_required(&self) -> bool {
         !self.changed_controls.is_empty() || !self.uncovered_rust.is_empty()

@@ -58,6 +58,34 @@ pub(super) fn print(doc: &Value) {
             continue;
         }
         let report = &row["report"];
+        if report["target"] == "rust_graph_sources" {
+            println!(
+                "  Caller {}  wiring match {}  (inspected only)",
+                literal(report["git"]["caller"]["path"].as_str().unwrap_or("?")),
+                report["caller"]["matches"]
+            );
+            println!("  Modeled graph  {}", status(&report["graph"]["exit_code"]));
+            if let Some(helpers) = report["helpers"].as_object() {
+                for (id, entry) in helpers {
+                    let check = &entry["check"];
+                    println!(
+                        "  {}  {}  {}",
+                        literal(id),
+                        status(&check["exit_code"]),
+                        literal(report["git"]["helpers"][id]["path"].as_str().unwrap_or("?"))
+                    );
+                    if let Some(reason) = check["diagnostic"].as_str() {
+                        println!("    {}", literal(reason));
+                    }
+                    for observation in check["observations"].as_array().into_iter().flatten() {
+                        if observation["purpose"] == "violation" {
+                            println!("    {}", literal(&observation.to_string()));
+                        }
+                    }
+                }
+            }
+            continue;
+        }
         println!(
             "  {}",
             literal(report["candidate"]["path"].as_str().unwrap())

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "payment",
+      "kind": "graph",
+      "spec": "examples/graph/payment.json",
+      "path": "examples/graph/caller.rs",
+      "helpers": [
+        {"id":"CAP", "path":"examples/graph/helpers/cap.rs"},
+        {"id":"MERCHANT", "path":"examples/graph/helpers/merchant.rs"},
+        {"id":"RESERVE", "path":"examples/graph/helpers/reserve.rs"},
+        {"id":"SUM", "path":"examples/graph/helpers/sum.rs"}
+      ]
+    }
+  ]
+}
