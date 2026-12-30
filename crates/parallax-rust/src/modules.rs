@@ -1,6 +1,7 @@
 //! Closed compatibility profiles for larger modules. No supplied source is
 //! compiled here and this mode cannot grant a release decision.
 mod amounts;
+pub mod audit;
 mod currency;
 mod identity;
 mod percentage;

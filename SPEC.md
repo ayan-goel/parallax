@@ -56,7 +56,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
 | `approval-message --spec FILE --model FILE --approval-record FILE --approval-policy FILE` | Validate inputs and emit exact signing bytes. No keys or solver required beyond the public policy. |
 | `approval-identity --spec FILE --model FILE` | Compute exact digests for an independent review. No approval or solver call. Reject invalid pairs with exit 2. |
-| `check-module --root DIR --contract NAME --observations FILE` | [Reviewed module compatibility](docs/module-profiles.md). Select `identity`, `amounts`, `percentage` or `percentage-rule`. Fixed source inventory and independent native observations. Optional `--timeout-ms`. No release authority. |
+| `check-module --root DIR --contract NAME --observations FILE` | [Reviewed module compatibility](docs/module-profiles.md). Select `identity`, `amounts`, `percentage` or `percentage-rule`. Fixed source inventory and independent native observations. Optional `--timeout-ms` and `--audit FILE`. No release authority. |
 | `check-graph-sources --graph FILE --caller FILE --helper ID=PATH ...` | [Check the graph, caller and all selected functions](docs/graph-sources.md). Optional `--timeout-ms` and `--audit FILE`. Local v1 or Git v2 with `--base REF --candidate REF [--repo DIR]`. |
 | `check-helper --graph FILE --site NAME --source FILE` | [Compare a restricted helper](docs/rust-helper.md) to its modeled graph body. Optional `--timeout-ms` and `--audit FILE`. JSON v1 diagnostic. |
 | `inspect-calls --source FILE --graph FILE` | [Compare a straight-line Rust caller](docs/rust-calls.md) to explicit graph wiring. Exit 0 on a match, 2 for differences or unsupported inputs, 3 for file errors. |
@@ -84,6 +84,8 @@ For model verification, both observations come from a single typed calculation. 
 [Percentage specialization](docs/decisions/0109-percentage-examples.md) checks ten published direct constructor examples. Preserve the const precision, raw string, inclusive bounds, success or failure status and exact binary64 value or expected error context. No JSON deserialization or application of the rate follows from those examples.
 
 [The general percentage rule](docs/decisions/0110-percentage-rule.md) verifies the constructor decision, returned bit pattern on success and rejection context over every post-parse summary at every u8 precision. Assume deterministic parsing, the specified string summaries and normal termination. Distinguish negative zero from negative nonzero values. Keep native checks limited to the published calls.
+
+[Full module replay](docs/decisions/0111-module-replay.md) regenerates the translation and checks the exact selected source inventory, scope, observation record, generated model and specification, then audits all solver queries without executing submitted source. Accept complete reports up to 16 MiB. Retain original outcomes separately and give the replay no release authority.
 
 [Unsupported source diagnostics](docs/decisions/0106-rust-input-diagnostics.md) identify the rejected item or signature at its original location. Never extract a nested method or substitute a different type automatically.
 
@@ -504,3 +506,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0108](docs/decisions/0108-amount-specialization.md) | Specialize seven published conversions with exact payloads and round trips. |
 | [0109](docs/decisions/0109-percentage-examples.md) | Translate the published percentage constructors with explicit success and error outcomes. |
 | [0110](docs/decisions/0110-percentage-rule.md) | Prove the percentage decision and result over all post-parse summaries. |
+| [0111](docs/decisions/0111-module-replay.md) | Rebuild source selection, observations and solver evidence for a complete module audit. |

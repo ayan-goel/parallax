@@ -16,6 +16,9 @@ pub(super) struct CheckModule {
     /// Select the reviewed proof domain.
     #[arg(long,value_parser=["identity","amounts","percentage","percentage-rule"])]
     contract: String,
+    /// Recompute source selection and observations and replay a saved module report.
+    #[arg(long)]
+    audit: Option<PathBuf>,
     /// Budget for each solver query in milliseconds.
     #[arg(long, default_value_t = 5000)]
     timeout_ms: u64,
@@ -42,6 +45,13 @@ impl CheckModule {
             files.insert(name.to_owned(), read(&path, MAX_BYTES).await?);
         }
         let native = read(&self.observations, 65536).await?;
+        if let Some(path) = self.audit {
+            let saved = read(&path, 16 * MAX_BYTES).await?;
+            let replay =
+                modules::audit::audit(files, self.contract, &native, &saved, self.timeout_ms).await;
+            println!("{}", serde_json::to_string_pretty(&replay)?);
+            return Ok(replay.exit_code);
+        }
         let report = match modules::check(files, self.contract, &native, self.timeout_ms).await {
             Ok(report) => report,
             Err(reason) => {

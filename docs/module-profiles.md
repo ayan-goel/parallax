@@ -47,7 +47,7 @@ The [three identity claims](../examples/module-contracts/identity.json) cover th
 
 Version 1 of `rust_module_check` includes the pinned input digests, selected method ranges, exact generated specification and model strings, the native observation file digest and a nested fresh model verification. `observations` gives the translated example values and `observations_match` compares them with the separately supplied record. The report cannot authorize release. Protect the source tree, toolchains and native record independently.
 
-With jq, recover the exact generated solver inputs without adding a newline. This rechecks the nested proof only. Rerun the module command to recheck source selection and observations.
+With jq, recover the exact generated solver inputs without adding a newline. This rechecks the nested proof only. Use the complete audit below to recheck source selection and observations.
 
 ```bash
 jq -jr .specification "$work/identity.json" > "$work/spec"
@@ -103,3 +103,18 @@ The [rule contract](../examples/module-contracts/percentage-rule.json) covers ev
 The profile derives the bounds, comparisons, separator and suffix operation from the same checked methods as the example profile. It assumes deterministic Rust parsing and the stated string primitives. Quantifying over all summaries includes combinations no string can produce. Thus the proof needs no assumption about which numerical values occur in normal traffic.
 
 The proof starts after library parsing. It does not prove Rust's parser, convert a string to an exact mathematical decimal, establish JSON visitor behavior or verify arithmetic on an amount. Native agreement covers the ten direct examples. See [decision 0110](decisions/0110-percentage-rule.md).
+
+## Audit a complete module report
+
+Keep the exact native file including whitespace. Continue with the original checkout, contract selection, timeout and saved JSON.
+
+```bash
+"$p" check-module --root "$HS" --contract amounts --observations "$work/native.json" \
+  --audit "$work/amounts.json" > "$work/audit.json"
+jq -e '.exit_code == 0 and .context_matches and .saved_exit_code == 0 and
+       .verification.queries_replayed == 14 and .release_authority == false' "$work/audit.json"
+```
+
+The [complete audit](decisions/0111-module-replay.md) re-reads the pinned files, translates the selected methods again, compares the original observations and checks every report field. It reissues queries generated locally from the recovered model. The saved report supplies neither executable source nor the query budget. The 16 MiB report limit applies.
+
+The `rust_module_replay` v1 record reports the supplied report digest, context match, nested proof audit and saved exit after a successful reproduction. Exit 2 covers invalid or inconclusive evidence and an incorrect selection. File or solver failures and contradictory solver answers return 3. A successful audit cannot authenticate the native report or establish compiler semantics. Regenerate the observations independently to repeat that part of the experiment.
