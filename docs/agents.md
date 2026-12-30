@@ -86,6 +86,20 @@ Only send text authorized for the provider. Live calls can consume ChatGPT allow
 
 Parallax checks the login, forces ChatGPT authentication, clears inherited API keys and ignores user configuration for execution. Each request uses stdin and an ephemeral read-only working directory with shell tools, apps, plugins, browsing, web search, memories and nested agents disabled. No Parallax retry or API-key fallback. Authentication, execution and output share a 120-second deadline per request. Selected text or the serialized advice input is capped at 16 KiB. Each response or recording is limited to 64 KiB. The critic additionally receives the validated draft. Provider failures exit 3. Invalid recordings exit 2, and file or size errors exit 3. Service-side retention and correctness remain outside these guarantees.
 
+## Revise a draft with the same interface
+
+Use this mode when the observation names, types, order and scope must stay fixed. Supply the earlier raw proposal and its original context. Here the intent document stays unchanged. For a new document, change only `--context`.
+
+```bash
+work=$(mktemp -d)
+parallax draft --session "$work" --context examples/agents/context.txt \
+  --revise examples/agents/draft.json --previous-context examples/agents/context.txt
+```
+
+Expect an author request with exit 2. Follow the [session exchange](#work-in-an-existing-codex-session) using the same command for both replies. The author receives the new context plus prior IDs, scope and ordered fields. Keep this information private. Parallax validates the old proposal against the old context and the new proposal against the new one. If the reply drops an ID or changes the interface, the command exits 2 without a critic request. Both tasks depend on the exact prior context bytes.
+
+Use `--retain-ids` instead for intentional interface changes. Never combine the two modes. Each proposal is limited to 64 KiB and each context to 16 KiB. File, size and context decoding errors exit 3. The final successful draft is advisory. [Compare the drafts](#compare-two-drafts) to review changed formal claims and assumptions even after successful critique. See [decision 0062](decisions/0062-draft-revision.md).
+
 ## Compare two drafts
 
 After drafting, keep the raw author proposal and matching context for each revision. Use the JSON object in `proposal` if you saved the full draft response. For exact reply digests, keep the original reply bytes. The comparison runs locally and accepts no provider flags.

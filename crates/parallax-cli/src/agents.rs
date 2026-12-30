@@ -121,6 +121,12 @@ pub(super) struct Draft {
     /// With --session, keep every prior v1 proposal ID and allow new claims.
     #[arg(long, requires = "session", conflicts_with_all = ["codex", "recorded", "critique"])]
     retain_ids: Option<PathBuf>,
+    /// With --session, preserve IDs, scope and the ordered typed interface of this v1 proposal.
+    #[arg(long, requires_all = ["session", "previous_context"], conflicts_with_all = ["retain_ids", "codex", "recorded", "critique"])]
+    revise: Option<PathBuf>,
+    /// Original context for validating the --revise proposal. Kept local.
+    #[arg(long, requires = "revise", conflicts_with_all = ["retain_ids", "codex", "recorded", "critique"])]
+    previous_context: Option<PathBuf>,
     /// Offline v1 proposal, checked against this context.
     #[arg(long, requires = "critique", required_unless_present_any = ["codex", "session"])]
     recorded: Option<PathBuf>,
@@ -136,7 +142,12 @@ impl Draft {
     pub async fn run(self) -> Result<u8> {
         let context = String::from_utf8(read(&self.context, 16384).await?)?;
         if let Some(dir) = self.session {
-            return session::draft(&context, &dir, self.retain_ids.as_deref()).await;
+            let prior = match (self.revise, self.previous_context) {
+                (Some(proposal), Some(text)) => session::Prior::Revision(proposal, text),
+                (None, None) => session::Prior::Ids(self.retain_ids),
+                _ => return invalid("revision requires both prior files"),
+            };
+            return session::draft(&context, &dir, prior).await;
         }
         let result = if let (Some(proposal), Some(critique)) = (self.recorded, self.critique) {
             let proposal = read(&proposal, 65536).await?;

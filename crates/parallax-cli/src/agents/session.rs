@@ -1,7 +1,10 @@
 //! Caller-driven JSON requests for an existing agent session. The CLI never
 //! spawns another client, writes files, or treats a filename as authentication.
 
-use std::{io::ErrorKind, path::Path};
+use std::{
+    io::ErrorKind,
+    path::{Path, PathBuf},
+};
 
 use anyhow::{ensure, Result};
 use parallax_agents::{proposal, workflow};
@@ -48,24 +51,39 @@ pub(super) async fn response(
     }
 }
 
-pub(super) async fn draft(context: &str, dir: &Path, retain: Option<&Path>) -> Result<u8> {
-    // A previous proposal supplies ID names only. Its old citations refer to
-    // its own context, so do not validate them against the new document.
-    let previous = if let Some(path) = retain {
-        read(path, 65536).await?
-    } else {
-        Vec::new()
+pub(super) enum Prior {
+    Ids(Option<PathBuf>),
+    Revision(PathBuf, PathBuf),
+}
+
+pub(super) async fn draft(context: &str, dir: &Path, prior: Prior) -> Result<u8> {
+    let (previous, previous_context) = match prior {
+        Prior::Ids(None) => (None, None),
+        Prior::Ids(Some(path)) => (Some(read(&path, 65536).await?), None),
+        Prior::Revision(path, text) => {
+            let (bytes, text) = tokio::try_join!(read(&path, 65536), read(&text, 16384))?;
+            (Some(bytes), Some(text))
+        }
     };
-    let baseline = if retain.is_some() {
-        match proposal::decode(&previous) {
+    let baseline = match (previous.as_deref(), previous_context.as_deref()) {
+        // An ID-only request has no prior context. Never validate its old citations
+        // against the current text or pass its old annotations to the author.
+        (None, _) => None,
+        (Some(bytes), None) => match proposal::decode(bytes) {
             Ok(p) if p.version == 1 && p.spec.version == 1 && !p.spec.requirements.is_empty() => {
                 Some(p)
             }
             _ => return super::invalid("expected a previous v1 proposal with requirements"),
+        },
+        (Some(bytes), Some(text)) => {
+            let text = std::str::from_utf8(text)?;
+            match proposal::validate(text, bytes) {
+                Ok(p) => Some(p),
+                Err(e) => return super::invalid(format!("invalid previous proposal: {e:#}")),
+            }
         }
-    } else {
-        None
     };
+    let previous = previous.as_deref().unwrap_or_default();
     let mut ids: Vec<_> = baseline
         .iter()
         .flat_map(|p| &p.spec.requirements)
@@ -75,26 +93,26 @@ pub(super) async fn draft(context: &str, dir: &Path, retain: Option<&Path>) -> R
     if ids.iter().any(|id| id.trim().is_empty()) || ids.windows(2).any(|pair| pair[0] == pair[1]) {
         return super::invalid("expected distinct nonempty prior IDs");
     }
-    let prompt = match workflow::session_author(context, &ids) {
+    let interface = baseline.as_ref().filter(|_| previous_context.is_some());
+    let prompt = match workflow::revision_author(context, &ids, interface) {
         Ok(p) => p,
         Err(e) => return super::invalid(e),
     };
-    let Some(author) = response(dir, "author", prompt, &[context.as_bytes(), &previous]).await?
-    else {
+    // Append the old context only for revisions. This binds both tasks to the
+    // validation inputs without changing existing ID-only response names.
+    let mut inputs = vec![context.as_bytes(), previous];
+    if let Some(text) = previous_context.as_deref() {
+        inputs.push(text);
+    }
+    let Some(author) = response(dir, "author", prompt, &inputs).await? else {
         return Ok(2);
     };
-    let prompt = match workflow::session_critic(context, &author, &ids) {
+    let prompt = match workflow::revision_critic(context, &author, &ids, interface) {
         Ok(p) => p,
         Err(e) => return super::invalid(e),
     };
-    let Some(critic) = response(
-        dir,
-        "critic",
-        prompt,
-        &[context.as_bytes(), &previous, &author],
-    )
-    .await?
-    else {
+    inputs.push(&author);
+    let Some(critic) = response(dir, "critic", prompt, &inputs).await? else {
         return Ok(2);
     };
     let provider = workflow::Provider::Recorded {

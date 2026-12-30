@@ -94,5 +94,6 @@
 | [0059 · Advisor evidence](decisions/0059-advisor-evidence.md) | Retain verification on provider file errors and replay compiled violations while approval is pending |
 | [0060 · Model advice inputs](decisions/0060-advice-input-errors.md) | Distinguish invalid requests before login from direct Codex failures |
 | [0061 · Draft comparison](decisions/0061-draft-comparison.md) | Compare successive proposals, their assumptions, citations and examples under local review |
+| [0062 · Draft revision](decisions/0062-draft-revision.md) | Preserve prior IDs, scope and typed observations before critique |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

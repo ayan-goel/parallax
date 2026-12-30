@@ -52,7 +52,7 @@ Use [signed approvals](docs/signed-approvals.md) to check an independent review 
 
 Already working in Codex? Use the [session workflow](docs/agents.md#work-in-an-existing-codex-session) for rule reviews, independent drafting and critique, proof splits or repairs. Parallax checks named JSON replies locally. Use `--retain-ids` with `draft --session` to keep previous requirement IDs.
 
-Keeping an ID can still hide a change in meaning. [Compare two drafts](docs/agents.md#compare-two-drafts) locally to see changed assumptions and examples and find previously covered inputs that the new rule excludes.
+Use [draft revision](docs/agents.md#revise-a-draft-with-the-same-interface) when a new proposal must keep the same scope, inputs and outputs. Keeping an ID can still hide a change in meaning. [Compare two drafts](docs/agents.md#compare-two-drafts) locally to see changed assumptions and examples and find previously covered inputs that the new rule excludes.
 
 The [Rust advisor](docs/rust-advice.md) can check a proposed comparison edit against the full specification and replay the original failures on compiled code. For a direct subscription request to review a rule, run the following commands.
 
