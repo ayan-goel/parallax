@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
-use super::{complete, limits, proven};
+use super::{assessment::Assessment, limits};
 use crate::{
     ir::{Expr, Specification},
     policy::{Decision, Outcome},
@@ -75,15 +75,15 @@ impl Plan {
     }
 }
 
-pub(super) fn classify(original: &Report, obligations: &Report, id: &str) -> (u8, Option<String>) {
+pub(super) fn classify(
+    original: &Assessment,
+    obligations: &Assessment,
+    id: &str,
+) -> (u8, Option<String>) {
     if original.decision == Decision::Error || obligations.decision == Decision::Error {
         return (3, Some("verification infrastructure error".into()));
     }
-    let target = original
-        .results
-        .iter()
-        .find(|r| r.requirement.id == id)
-        .unwrap();
+    let target = original.results.iter().find(|r| r.id == id).unwrap();
     // A coverage counterexample only refutes the plan. A case refutation
     // has the original assertion and guard, so it also refutes the target.
     let case_failed = obligations
@@ -92,7 +92,7 @@ pub(super) fn classify(original: &Report, obligations: &Report, id: &str) -> (u8
         .skip(1)
         .any(|r| r.outcome == Outcome::Refuted);
     if (target.outcome == Outcome::Proven && case_failed)
-        || (target.outcome == Outcome::Refuted && proven(obligations))
+        || (target.outcome == Outcome::Refuted && obligations.proven())
     {
         return (
             3,
@@ -105,7 +105,7 @@ pub(super) fn classify(original: &Report, obligations: &Report, id: &str) -> (u8
             Some("the original model violates a required claim".into()),
         );
     }
-    if !complete(original) || !proven(original) || !proven(obligations) {
+    if !original.complete() || !original.proven() || !obligations.proven() {
         return (2, Some("all original claims need approval and proof, and coverage and every case must be proven".into()));
     }
     (0, None)
@@ -140,7 +140,11 @@ impl super::Baseline<'_> {
             serde_json::from_slice(plan).map_err(|e| format!("invalid split plan: {e}"))?;
         let expanded = plan.expand(spec)?;
         let obligations = verify(&expanded, model, timeout_ms).await?;
-        let (exit_code, diagnostic) = classify(&original, &obligations, &plan.id);
+        let (exit_code, diagnostic) = classify(
+            &Assessment::from(&original),
+            &Assessment::from(&obligations),
+            &plan.id,
+        );
         Ok(SplitReport {
             version: 1,
             target: "case_split",

@@ -3,11 +3,11 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 use serde_json::json;
 
-use super::{complete, limits, proven};
+use super::{assessment::Assessment, limits};
 use crate::{
-    eval::evaluate,
+    eval::{evaluate, Evaluation},
     impact::Graph,
-    ir::{Model, Specification},
+    ir::{Model, Requirement, Specification},
     policy::{Decision, Outcome},
     verify::{verify, Report},
 };
@@ -61,20 +61,15 @@ fn edit(old: &Model, new: &Model) -> Option<(String, String)> {
     changed
 }
 
-fn diagnose(
+fn diagnose<'a>(
     spec: &Specification,
-    original: &Report,
+    failures: impl IntoIterator<Item = (&'a Requirement, &'a Evaluation)>,
     old: &Model,
     new: Option<&Model>,
 ) -> Result<Vec<Diagnosis>, String> {
     let graph = Graph::validated(spec, old)?;
     let mut diagnoses = Vec::new();
-    for finding in &original.results {
-        if finding.outcome != Outcome::Refuted {
-            continue;
-        }
-        let req = &finding.requirement;
-        let witness = finding.witness.as_ref().ok_or("missing original witness")?;
+    for (req, witness) in failures {
         let point = new.and_then(|model| evaluate(spec, model, &witness.inputs).ok());
         let repaired = point.as_ref().map(|point| {
             let check = &point.checks[&req.id];
@@ -99,8 +94,8 @@ fn diagnose(
 }
 
 fn classify(
-    original: &Report,
-    replacement: &Report,
+    original: &Assessment,
+    replacement: &Assessment,
     diagnoses: &[Diagnosis],
     single_edit: bool,
 ) -> (u8, Option<String>) {
@@ -116,12 +111,9 @@ fn classify(
         let failed_replay = new.outcome == Outcome::Proven
             && diagnoses
                 .iter()
-                .any(|d| d.id == new.requirement.id && d.repaired == Some(false));
+                .any(|d| d.id == new.id && d.repaired == Some(false));
         if (unchanged && contradicted) || failed_replay {
-            return (
-                3,
-                Some(format!("contradictory evidence for {}", old.requirement.id)),
-            );
+            return (3, Some(format!("contradictory evidence for {}", old.id)));
         }
     }
     if !single_edit {
@@ -130,7 +122,7 @@ fn classify(
             Some("change exactly one binding value without changing binding names or order".into()),
         );
     }
-    if original.decision != Decision::Fail || !complete(original) {
+    if original.decision != Decision::Fail || !original.complete() {
         return (
             2,
             Some("need a required violation and approved, conclusive original claims".into()),
@@ -143,8 +135,8 @@ fn classify(
         );
     }
     if replacement.decision != Decision::Pass
-        || !complete(replacement)
-        || !proven(replacement)
+        || !replacement.complete()
+        || !replacement.proven()
         || diagnoses.is_empty()
         || diagnoses.iter().any(|d| d.repaired != Some(true))
     {
@@ -193,12 +185,27 @@ impl super::Baseline<'_> {
         let diagnoses = match old {
             Some(old) if original.solver_version.is_some() => {
                 let manifest = serde_json::from_slice(spec).map_err(|e| e.to_string())?;
-                diagnose(&manifest, &original, &old, new.as_ref())?
+                let failures = original
+                    .results
+                    .iter()
+                    .filter(|r| r.outcome == Outcome::Refuted)
+                    .map(|r| {
+                        r.witness
+                            .as_ref()
+                            .map(|w| (&r.requirement, w))
+                            .ok_or("missing original witness")
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                diagnose(&manifest, failures, &old, new.as_ref())?
             }
             _ => vec![],
         };
-        let (exit_code, diagnostic) =
-            classify(&original, &candidate, &diagnoses, binding.is_some());
+        let (exit_code, diagnostic) = classify(
+            &Assessment::from(&original),
+            &Assessment::from(&candidate),
+            &diagnoses,
+            binding.is_some(),
+        );
         Ok(RepairReport {
             version: 1,
             target: "model_repair",

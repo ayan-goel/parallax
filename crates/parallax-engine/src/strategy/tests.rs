@@ -41,7 +41,12 @@ async fn split_preserves_all_original_claims_and_checks_each_case_fresh() {
     // Exercise the conflict policy separately from solver behavior.
     result.obligations.results[1].outcome = Outcome::Refuted;
     assert_eq!(
-        super::split::classify(&result.original, &result.obligations, &result.id).0,
+        super::split::classify(
+            &super::assessment::Assessment::from(&result.original),
+            &super::assessment::Assessment::from(&result.obligations),
+            &result.id
+        )
+        .0,
         3
     );
 }
