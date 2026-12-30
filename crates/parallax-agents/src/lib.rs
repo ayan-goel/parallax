@@ -4,6 +4,7 @@
 pub mod advice;
 mod codex;
 pub mod proposal;
+mod response;
 pub mod workflow;
 
 use std::{path::Path, time::Duration};
@@ -74,14 +75,7 @@ pub fn parse_review(response: &[u8]) -> Result<Review> {
         response.len() <= 64 * 1024,
         "review response exceeds 64 KiB"
     );
-    // Serde's diagnostic can quote provider output, including a confidential rule.
-    let suggestions: Suggestions = serde_json::from_slice(response).map_err(|e| {
-        anyhow::anyhow!(
-            "invalid Codex review JSON at line {}, column {}",
-            e.line(),
-            e.column()
-        )
-    })?;
+    let suggestions: Suggestions = response::decode(response, "Codex review")?;
     let mut items = suggestions
         .findings
         .iter()

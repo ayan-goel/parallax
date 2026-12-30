@@ -84,5 +84,7 @@
 | [0051 · Impact memory](decisions/0051-impact-memory.md) | Measure sampled process-tree memory and tail latency |
 | [0052 · Signed approval](decisions/0052-signed-approval.md) | Bind a detached signature to the protected policy and review |
 | [0053 · Reviewed replay](decisions/0053-reviewed-replay.md) | Reconstruct baseline and approval checks before replay |
+| [0054 · Input modes](decisions/0054-input-modes.md) | Enforce exclusive CLI modes and named agent fields |
+| [0055 · Publication pressure](decisions/0055-publication-pressure.md) | Check eviction and per-claim origins under competing writers |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

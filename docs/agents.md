@@ -14,6 +14,8 @@ This reads one [restricted Rust](decisions/0015-restricted-rust.md) function and
 
 ## Draft and critique
 
+All providers must use named objects for records, including nested proposals, annotations, fields and advice. Keep arrays for lists, expression operands and line ranges. Positional records are rejected. Use `--retain-ids` only with `--session`. Mixing it with `--codex`, `--recorded` or `--critique` exits 2 before reading the context or contacting Codex. See [decision 0054](decisions/0054-input-modes.md).
+
 ```sh
 parallax draft --context examples/agents/context.txt \
   --recorded examples/agents/draft.json --critique examples/agents/critic.json

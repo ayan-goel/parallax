@@ -2,6 +2,8 @@
 
 Use `history archive` to keep a local copy of a standalone [model report](model-format.md), its manifest and the checked model. You can also archive a [restricted Rust comparison](source-replay.md) with both source files. Use `history replay` to recheck a caller-ordered sequence. Both commands are diagnostics. They never authorize a release.
 
+Choose `--model FILE` or the pair `--base FILE --candidate FILE`. [Mixed options](decisions/0054-input-modes.md) exit 2 before any file access.
+
 ## Replay a regression and a fix
 
 Run this Bash example from the repository root with the release binary and Z3 on PATH. Each run uses a new private directory. The example deliberately verifies a model that discounts the exact threshold and expects exit 1 for that revision.

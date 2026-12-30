@@ -198,3 +198,19 @@ fn invalid_responses_and_ambiguous_providers_fail_closed() {
         2,
     );
 }
+
+#[test]
+fn retention_requires_a_session_before_reading_context_or_starting_codex() {
+    for args in [
+        &["--codex"][..],
+        &["--recorded", "author.json", "--critique", "critic.json"],
+    ] {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_parallax"));
+        cmd.env("PATH", "")
+            .args(["draft", "--context", "missing", "--retain-ids", "missing"])
+            .args(args);
+        let output = run(&mut cmd, 2);
+        assert!(output.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&output.stderr).contains("--retain-ids"));
+    }
+}

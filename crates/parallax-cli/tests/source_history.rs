@@ -189,3 +189,28 @@ fn altered_snapshot_and_forged_compiled_output_are_not_evidence() {
         assert!(result["entries"][0].get("audit").is_none(), "{field}");
     }
 }
+
+#[test]
+fn archive_rejects_a_stray_candidate_in_model_mode_before_io() {
+    let history = History::new();
+    let out = parallax("history")
+        .args(["archive", "--dir"])
+        .arg(&history.dir)
+        .args([
+            "--revision",
+            "mixed",
+            "--spec",
+            "spec.json",
+            "--model",
+            "correct.json",
+            "--report",
+            "spec.json",
+            "--candidate",
+            "after.rs",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(2));
+    assert!(out.stdout.is_empty());
+    assert!(!history.dir.exists());
+}

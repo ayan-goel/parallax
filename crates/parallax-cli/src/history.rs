@@ -47,7 +47,7 @@ struct Archive {
     #[arg(long, requires = "candidate")]
     base: Option<PathBuf>,
     /// Candidate restricted Rust function checked by compare.
-    #[arg(long, requires = "base")]
+    #[arg(long, requires = "base", conflicts_with = "model")]
     candidate: Option<PathBuf>,
     /// Original standalone verify v1/v2 or plain compare v1 JSON.
     #[arg(long)]

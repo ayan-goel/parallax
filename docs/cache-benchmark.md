@@ -135,3 +135,31 @@ All 27 comparisons completed, with 81 candidate claim observations and 324 solve
 | diamond | small | 1789.77 | 1931.06 | 78,756 |
 | diamond | shared | 1966.43 | 2124.11 | 55,396 |
 | diamond | spec | 1832.40 | 2655.57 | 55,392 |
+
+## Competing publications
+
+Run the [publication benchmark](../tools/bench_publication.py) from the root after the release build. Use the same Linux and Python prerequisites as above. It creates private temporary directories. Keep the binary and Z3 version fixed.
+
+```sh
+python3 -B tools/bench_publication.py > target/publication.jsonl
+python3 -B -m unittest discover -s tools
+```
+
+Two independent stores provide fresh references for three Boolean identity claims. Only B changes revision, so two keys are shared and four keys are distinct. In each of four new stores, run both forced writers and then two warm readers. Serial runs start with the original revision. Concurrent runs release the two launches together. The wall interval covers both writer commands, including verification, publication and output. This does not measure time waiting for a lock.
+
+- For entry pressure, seed 4,095 one-byte files. For byte pressure, seed 72 sparse files totaling 64 MiB minus one byte. These private placeholders exercise logical file size and count only. Give them identical old timestamps so the filename determines eviction order.
+- Compare every outcome and obligation key with the appropriate independent fresh result. Check the identities and observed sizes of the surviving files. Test each warm hit against the exact writer's input digests, query prefix, queries and assignments. Timings can change the size of the serialized envelope between runs.
+- Inspect the `origins` object per sample. Values are `cold` for the original and `spec` for the revised specification. With serial updates, shared keys must come from the last writer. Concurrent updates may leave different writers for different keys. Both readers must agree.
+
+### Release observation
+
+One run on 2026-12-30 used Linux x86-64, Parallax 0.1.0, Python 3.12.14, Z3 4.15.4 and a 5,000 ms per-query limit. All 48 claim comparisons matched, with 60 solver queries in 18 invocations and 24 warm hits. No skipped or inconclusive cases. Both schedules preserved all four proof keys.
+
+| Pressure | Schedule | Evictions | Final entries | Logical bytes | Writer wall ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Entries | Serial | 3 | 4,096 | 7,700 | 369.39 |
+| Entries | Concurrent | 3 | 4,096 | 7,700 | 230.12 |
+| Bytes | Serial | 4 | 72 | 67,108,375 | 377.13 |
+| Bytes | Concurrent | 4 | 72 | 67,108,375 | 136.70 |
+
+Both concurrent runs retained evidence for A from the revised writer and C from the original writer. The benchmark checks the identity of each claim independently. This single sample on a shared machine supports no general speedup claim. No cross-machine trust, file transfer or change to solver scheduling follows from [decision 0055](decisions/0055-publication-pressure.md).

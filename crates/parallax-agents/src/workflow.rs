@@ -35,7 +35,7 @@ pub struct Draft {
 // nested fields against the actual typed IR, including recursive expressions.
 const SCHEMA: &str = r#"{"type":"object","properties":{"document":{"type":"string"}},"required":["document"],"additionalProperties":false}"#;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Envelope {
     document: String,
@@ -73,7 +73,7 @@ pub(crate) async fn document(binary: &Path, prompt: &str) -> Result<String> {
         SCHEMA,
     )
     .await?;
-    let envelope: Envelope = serde_json::from_slice(&response)
+    let envelope: Envelope = crate::response::decode(&response, "Codex envelope")
         .map_err(|_| anyhow::anyhow!("malformed Codex envelope"))?;
     Ok(envelope.document)
 }

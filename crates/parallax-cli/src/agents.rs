@@ -113,8 +113,8 @@ pub(super) struct Draft {
     /// Read task-specific replies from an existing private directory. Print missing requests.
     #[arg(long, conflicts_with_all=["codex","recorded","critique"])]
     session: Option<PathBuf>,
-    /// Keep all IDs from a previous v1 proposal, allowing new claims.
-    #[arg(long, requires = "session")]
+    /// With --session, keep every prior v1 proposal ID and allow new claims.
+    #[arg(long, requires = "session", conflicts_with_all = ["codex", "recorded", "critique"])]
     retain_ids: Option<PathBuf>,
     /// Offline v1 proposal, checked against this context.
     #[arg(long, requires = "critique", required_unless_present_any = ["codex", "session"])]

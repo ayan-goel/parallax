@@ -56,8 +56,7 @@ pub async fn propose(
         raw.as_bytes()
     };
     ensure!(bytes.len() <= 65536, "advice exceeds 64 KiB");
-    let advice: Advice =
-        serde_json::from_slice(bytes).map_err(|_| anyhow::anyhow!("invalid advice response"))?;
+    let advice: Advice = crate::response::decode(bytes, "advice")?;
     ensure!(
         !advice.explanation.trim().is_empty() && advice.hints.iter().all(|s| !s.trim().is_empty()),
         "empty advice"

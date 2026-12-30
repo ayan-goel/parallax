@@ -118,6 +118,13 @@ impl Example {
     }
 }
 
+/// Decode a named proposal without evaluating it against a new context.
+/// Use `validate` for any proposal that will enter critique.
+pub fn decode(bytes: &[u8]) -> Result<Proposal> {
+    ensure!(bytes.len() <= 64 * 1024, "proposal exceeds 64 KiB");
+    crate::response::decode(bytes, "proposal")
+}
+
 /// Check well-formed citations and contrasting examples for each draft claim.
 /// This cannot establish that a citation justifies its formal interpretation.
 pub fn validate(context: &str, bytes: &[u8]) -> Result<Proposal> {
@@ -125,15 +132,7 @@ pub fn validate(context: &str, bytes: &[u8]) -> Result<Proposal> {
         context.len() <= 16 * 1024 && !context.trim().is_empty(),
         "expected nonempty context up to 16 KiB"
     );
-    ensure!(bytes.len() <= 64 * 1024, "proposal exceeds 64 KiB");
-    // Avoid echoing arbitrary provider content in parse errors.
-    let proposal: Proposal = serde_json::from_slice(bytes).map_err(|e| {
-        anyhow::anyhow!(
-            "invalid proposal JSON at line {}, column {}",
-            e.line(),
-            e.column()
-        )
-    })?;
+    let proposal = decode(bytes)?;
     let spec = &proposal.spec;
     ensure!(
         proposal.version == 1 && spec.version == 1,

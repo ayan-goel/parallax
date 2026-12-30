@@ -57,7 +57,7 @@ pub(super) async fn draft(context: &str, dir: &Path, retain: Option<&Path>) -> R
         Vec::new()
     };
     let baseline = if retain.is_some() {
-        match serde_json::from_slice::<proposal::Proposal>(&previous) {
+        match proposal::decode(&previous) {
             Ok(p) if p.version == 1 && p.spec.version == 1 && !p.spec.requirements.is_empty() => {
                 Some(p)
             }
