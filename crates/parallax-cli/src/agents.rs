@@ -83,13 +83,24 @@ pub(super) struct Inspect {
     /// Include exact source spans and branch conditions in inspection v2.
     #[arg(long)]
     spans: bool,
+    /// Inspection v3 with spans and reached comparisons. Supply one JSON object of string inputs.
+    #[arg(long)]
+    inputs: Option<String>,
 }
 
 impl Inspect {
     pub async fn run(self) -> Result<u8> {
         let spec = read(&self.spec, MAX_BYTES).await?;
         let source = read(&self.source, MAX_BYTES).await?;
-        let result = if self.spans {
+        let result = if let Some(text) = self.inputs {
+            // Duplicate assignments could change the branch silently under
+            // ordinary JSON map decoding, including escaped aliases.
+            let values = parallax_engine::verify::evidence::parse_document(text.as_bytes())
+                .and_then(|doc| serde_json::from_value(doc).map_err(|e| e.to_string()));
+            values
+                .and_then(|inputs| parallax_rust::inspect::inspect_at(&spec, &source, &inputs))
+                .map(|report| serde_json::to_string_pretty(&report))
+        } else if self.spans {
             parallax_rust::inspect::inspect_with_spans(&spec, &source)
                 .map(|report| serde_json::to_string_pretty(&report))
         } else {

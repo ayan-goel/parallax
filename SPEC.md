@@ -54,7 +54,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
 | `approval-message --spec FILE --model FILE --approval-record FILE --approval-policy FILE` | Validate inputs and emit exact signing bytes. No keys or solver required beyond the public policy. |
 | `approval-identity --spec FILE --model FILE` | Compute exact digests for an independent review. No approval or solver call. Reject invalid pairs with exit 2. |
-| `inspect-rust --spec FILE --source FILE` | Inspect one restricted function, its arithmetic and comparison sites. Add [`--spans`](docs/expression-spans.md) for v2 branch guards and exact expression ranges. Exit 2 for an unsupported function or invalid signature. |
+| `inspect-rust --spec FILE --source FILE` | Inspect one restricted function, its arithmetic and comparison sites. Use `--inputs JSON` for v3 path results. Add [`--spans`](docs/expression-spans.md) for v2 branch guards and exact expression ranges. Exit 2 for an unsupported function or invalid signature. |
 | `draft --context FILE` | Choose `--recorded FILE --critique FILE`, `--session DIR [--retain-ids PREVIOUS_PROPOSAL]` or explicit `--codex`. Session mode also accepts `--revise PROPOSAL --previous-context FILE` instead of ID-only retention. Validate an unapproved manifest and contrasting examples. Keep the critique separate. |
 | `compare-drafts --before FILE --before-context FILE --after FILE --after-context FILE` | [Compare unapproved proposals](docs/agents.md#compare-two-drafts) locally. JSON v1. Optional `--timeout-ms`. |
 | `advise-rust --spec FILE --base FILE --candidate FILE --id ID` | [Check a Rust operator edit](docs/rust-advice.md) with `--session DIR`, `--recorded FILE` or explicit `--codex`. Add `--audit FILE` only with a recording. JSON v1. Supports `--timeout-ms`. |
@@ -72,6 +72,8 @@ For model verification, both observations come from a single typed calculation. 
 ### Restricted Rust
 
 Inspection v2 keeps the v1 diagnostic and adds source-order expression IDs, half-open byte ranges, one-based line and column positions, enclosing conditions and links to arithmetic observations. Inspect only functions that pass the restricted grammar. A recorded branch condition need not be feasible. Neither inspection mode provides proof evidence.
+
+[Inspection v3](docs/decisions/0073-inspection-inputs.md) keeps v2 expression ranges and adds a single interpreted assignment. Require exactly one string value for each declared input. Report the normalized inputs, output, selected scale index and one true, false or skipped result per physical comparison. Cross-check the selected result with the checked interpreter. No compiler, solver or release authority.
 
 [Decision 0015](docs/decisions/0015-restricted-rust.md) defines the supported grammar, lossless conversions and replay contract. Separate sources share the same typed inputs. Output order is baseline then candidate. Reject unsupported behavior before compiling. Require compiled agreement on conclusive assignments before crediting source results. A model result alone cannot establish source correspondence. Arbitrary crates, side effects, panics, lossy casts and unchecked overflow are outside this frontend.
 
@@ -382,3 +384,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0070](docs/decisions/0070-strategy-replay.md) | Audit complete case splits, model repairs and recorded advice. |
 | [0071](docs/decisions/0071-repair-consistency.md) | Challenge replacement proofs at counterexamples from other claims. |
 | [0072](docs/decisions/0072-git-policy.md) | Compare committed requirements without changing the protected source policy. |
+| [0073](docs/decisions/0073-inspection-inputs.md) | Trace source comparisons at one concrete input. |

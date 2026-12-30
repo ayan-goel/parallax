@@ -34,3 +34,36 @@ The target stays `restricted_rust_inspection`. Without `--spans` the command ret
 - `threshold_index` identifies the comparison's boundary facts. `scale_indices` links a multiplication to its scale facts. In [the local-factor variant](../examples/fees/after.rs), one unconditional product refers to both scales. Its factor's two literal expressions carry the opposing guards.
 
 This [offline inspection](agents.md#inspect-the-implementation) uses the [restricted predicate grammar](decisions/0057-rust-guards.md). Exit 2 means invalid or unsupported input. No solver, compiler or model provider is invoked. Guards describe syntax and evaluation order. Use `compare` to check a [change against requirements](fees.md#milestone-3--restricted-rust-comparison).
+
+## Inspect one assignment
+
+Use `--inputs` to see which comparisons matter at a particular counterexample. Run the first example from the repository root with the release binary and jq on PATH. This command needs no compiler, solver or provider.
+
+```bash
+set -eu
+parallax inspect-rust --spec examples/fees/spec.json --source examples/fees/chained.rs \
+  --inputs '{"amount":"40","monthly_volume":"100000000","enterprise":"true"}' \
+  | jq '.point'
+```
+
+At exactly the volume threshold the first comparison returns false. Rust skips the amount test and then finds that the exclusion test is true. Expect `threshold_results` equal to `[false,null,true]`, `scale_index` 0 and output `"1"`. Raise the volume by one and the results become `[true,false,false]`, selecting the other scale. Both paths return a one-cent fee on this payment.
+
+To inspect a real compiled witness, use Bash, jq, Z3, Rust and the native linker. This example deliberately changes the first discounted cent.
+
+```bash
+set -eu
+d=examples/fees
+work=$(mktemp -d)
+sed 's/amount < 40/amount <= 40/' "$d/chained.rs" > "$work/edited.rs"
+status=0
+parallax compare --spec "$d/spec.json" --base "$d/before.rs" \
+  --candidate "$work/edited.rs" --format json > "$work/report.json" || status=$?
+test "$status" = 1
+inputs=$(jq -ce '.replays[] | select(.id == "FEE-02" and .purpose == "violation") | .inputs' "$work/report.json")
+parallax inspect-rust --spec "$d/spec.json" --source "$work/edited.rs" --inputs "$inputs" \
+  | jq '.point, .thresholds[1]'
+```
+
+The second comparison evaluates true at 40 cents and returns zero directly. The third comparison is skipped. The result identifies a site to investigate. It does not establish causation or prove a proposed edit correct.
+
+Inspection v3 retains all v2 fields. The `point` object includes canonical string inputs, the interpreted return value as a decimal string, the selected index in `scales` or null for a direct return, and one result per threshold in source order. Null marks an unselected branch or short-circuited operand. The two possible factors at a single product have different scale indices. Use each expression's `threshold_index` to connect results to exact source ranges. Supply each input name once, with decimal or Boolean string values. `--inputs` implies spans. See [decision 0073](decisions/0073-inspection-inputs.md).

@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#restricted-rust)
 
+[Decision 0073](0073-inspection-inputs.md) adds input-specific inspection v3.
+
 ## Context
 
 [Inspection v1](0027-agent-workflow.md) locates arithmetic operators, but matching two occurrences of an identical comparison by value is ambiguous. [Conditional returns](0024-branch-returns.md) also permit several scales under different guards. Lowering reverses comparison operands, introduces a false literal for short-circuiting and can duplicate a product when its factor is a local. Walking the translated model alone would lose physical source identity.

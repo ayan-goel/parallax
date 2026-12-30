@@ -1,5 +1,7 @@
 //! Offline observations about one function in the restricted Rust grammar.
 
+mod point;
+pub use point::{inspect_at, Path as InspectionPath, PointInspection};
 mod spans;
 pub use spans::{inspect_with_spans, Expression, Guard, Position, SourceSpan, SpannedInspection};
 
