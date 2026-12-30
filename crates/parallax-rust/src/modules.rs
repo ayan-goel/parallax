@@ -109,6 +109,10 @@ fn translate(
     let mut source = Module::parse(&files[TYPES])?;
     let result = match contract {
         "identity" => identity::lower(&mut source)?,
+        "percentage-rule" => percentage::rule::lower(
+            &mut source,
+            &Module::parse(&files["crates/common_utils/src/errors.rs"])?,
+        )?,
         "percentage" => percentage::lower(
             &mut source,
             &Module::parse(&files["crates/common_utils/src/errors.rs"])?,
@@ -142,10 +146,16 @@ pub async fn check(
         return Err("observation input exceeds 64 KiB".into());
     }
     let observed = parse_document(observations)?;
-    if observed["version"] != 1 || observed.get(&contract).is_none() {
+    // Both percentage profiles use the same independently collected calls.
+    let key = if contract == "percentage-rule" {
+        "percentage"
+    } else {
+        contract.as_str()
+    };
+    if observed["version"] != 1 || observed.get(key).is_none() {
         return Err("missing versioned native observations".into());
     }
-    let agrees = observed[&contract] == translation.native;
+    let agrees = observed[key] == translation.native;
     let model = serde_json::to_vec(&translation.model).map_err(|e| e.to_string())?;
     let verification = verify(&translation.spec, &model, timeout).await?;
     let exit_code = if agrees { verification.exit_code } else { 3 };

@@ -14,7 +14,7 @@ pub(super) struct CheckModule {
     #[arg(long)]
     observations: PathBuf,
     /// Select the reviewed proof domain.
-    #[arg(long,value_parser=["identity","amounts","percentage"])]
+    #[arg(long,value_parser=["identity","amounts","percentage","percentage-rule"])]
     contract: String,
     /// Budget for each solver query in milliseconds.
     #[arg(long, default_value_t = 5000)]

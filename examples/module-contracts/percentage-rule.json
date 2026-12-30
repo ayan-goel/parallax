@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "scope": "Post-parse Percentage::from_string rule. Inputs summarize a deterministic Rust binary64 parse and byte operations on the original string. bits is the exact f64 bit pattern when parsed. dotted indicates a literal period. length is the byte length after the last period with trailing ASCII zeroes removed. All such summaries are admitted, including unrealizable ones. precision is a u8. Normal termination is assumed. Excludes Serde and payment arithmetic.",
+  "inputs": [
+    {"name":"parsed","type":"bool"},
+    {"name":"bits","type":"u64"},
+    {"name":"dotted","type":"bool"},
+    {"name":"length","type":"u64"},
+    {"name":"precision","type":"u64"}
+  ],
+  "outputs": [
+    {"name":"ok","type":"bool"},
+    {"name":"value_bits","type":"u64"},
+    {"name":"invalid","type":"bool"}
+  ],
+  "definitions": [
+    {"name":"admitted","value":{"le":[{"ref":"precision"},{"u64":255}]}},
+    {"name":"in_range","value":{"or":[
+      {"lt":[{"ref":"bits"},{"u64":4636737291354636289}]},
+      {"eq":[{"ref":"bits"},{"u64":9223372036854775808}]}
+    ]}},
+    {"name":"precision_ok","value":{"not":{"and":[
+      {"ref":"dotted"},{"lt":[{"ref":"precision"},{"ref":"length"}]}
+    ]}}},
+    {"name":"accepted","value":{"and":[{"ref":"parsed"},{"and":[{"ref":"in_range"},{"ref":"precision_ok"}]}]}}
+  ],
+  "requirements":[
+    {"id":"RATE-01","revision":1,"approved":true,"required":true,
+     "description":"Success exactly for a parsed binary64 value between zero and one hundred inclusive, with sufficient precision. Both signed zeroes compare equal.",
+     "when":{"ref":"admitted"},"assert":{"eq":[{"ref":"ok"},{"ref":"accepted"}]}},
+    {"id":"RATE-02","revision":1,"approved":true,"required":true,
+     "description":"The getter preserves the exact parsed binary64 bits on every accepted input.",
+     "when":{"and":[{"ref":"admitted"},{"ref":"accepted"}]},
+     "assert":{"eq":[{"ref":"value_bits"},{"ref":"bits"}]}},
+    {"id":"RATE-03","revision":1,"approved":true,"required":true,
+     "description":"The error is InvalidPercentageValue exactly on rejection.",
+     "when":{"ref":"admitted"},"assert":{"eq":[{"ref":"invalid"},{"not":{"ref":"accepted"}}]}}
+  ]
+}

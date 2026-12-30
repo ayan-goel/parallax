@@ -99,7 +99,7 @@ This command sends the selected text to Codex using your local ChatGPT login and
 
 **Check the complete source selection.** [Run one graph check with all four Rust functions and their caller](docs/graph-sources.md). [Check one committed proposal](docs/graph-sources.md#check-a-candidate-commit-under-a-protected-graph) against a trusted base graph. [Replay the complete selection](docs/graph-sources.md#replay-the-entire-selection) to reproduce a failure.
 
-**Check a pinned module.** [Verify the minor-unit identity converter](docs/module-profiles.md) against the unchanged Rust module and separate native observations. Check [seven published conversions](docs/module-profiles.md#published-amount-conversions) and [ten percentage examples](docs/module-profiles.md#published-percentage-constructor-cases) on the same snapshot.
+**Check a pinned module.** [Verify the minor-unit identity converter](docs/module-profiles.md) against the unchanged Rust module and separate native observations. Check [seven published conversions](docs/module-profiles.md#published-amount-conversions) and [ten percentage examples](docs/module-profiles.md#published-percentage-constructor-cases) on the same snapshot. [Prove the general percentage decision](docs/module-profiles.md#the-general-percentage-decision-rule) under explicit parsing assumptions.
 
 **Check a Rust helper.** [Check all four payment helpers](docs/rust-helper.md) and reproduce a one-cent source discrepancy with compiled Rust. [Audit the saved failure](docs/rust-helper.md#audit-a-saved-helper-check) with the original inputs.
 

@@ -151,5 +151,6 @@
 | [0107 · Module identity](decisions/0107-module-identity.md) | Translate a closed trait implementation and compare independent native observations |
 | [0108 · Finite conversions](decisions/0108-amount-specialization.md) | Validate exact outputs and reverse conversions for seven reviewed calls |
 | [0109 · Percentage examples](decisions/0109-percentage-examples.md) | Preserve binary64 values and error contexts for the direct constructor cases |
+| [0110 · Percentage rule](decisions/0110-percentage-rule.md) | Prove the post-parse decision over all binary64 encodings and u8 precisions |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

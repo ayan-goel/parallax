@@ -89,3 +89,17 @@ jq -e '.exit_code == 0 and .observations_match and
 The adapter checks the result alias and return arms, reads both inclusive floating-point bounds and examines the actual string operations used for decimal precision. It preserves the original text during validation, including trailing zeros. Parsing and precision operations use the local Rust standard library. Matching the accessor requires equal binary64 bits. Invalid input must produce the intended error context. Printable error attachments are outside the claim.
 
 This profile covers direct calls to the constructor only. The separate upstream tests also exercise JSON deserialization. Those tests and the finite solver claims have different scope. See [decision 0109](decisions/0109-percentage-examples.md).
+
+## The general percentage decision rule
+
+```bash
+"$p" check-module --root "$HS" --contract percentage-rule --observations "$work/native.json" > "$work/rule.json"
+jq -e '.observations_match and .exit_code == 0 and
+       (.verification.results | length == 3 and all(.[]; .outcome == "proven"))' "$work/rule.json"
+```
+
+The [rule contract](../examples/module-contracts/percentage-rule.json) covers every combination of parse success, binary64 bits, decimal-point presence, trimmed fractional byte length and u8 precision. It requires a successful result exactly for a parsed value in the inclusive range from 0 to 100 with adequate precision. The getter must preserve the exact bits on success. Rejection must carry the specified error context.
+
+The profile derives the bounds, comparisons, separator and suffix operation from the same checked methods as the example profile. It assumes deterministic Rust parsing and the stated string primitives. Quantifying over all summaries includes combinations no string can produce. Thus the proof needs no assumption about which numerical values occur in normal traffic.
+
+The proof starts after library parsing. It does not prove Rust's parser, convert a string to an exact mathematical decimal, establish JSON visitor behavior or verify arithmetic on an amount. Native agreement covers the ten direct examples. See [decision 0110](decisions/0110-percentage-rule.md).

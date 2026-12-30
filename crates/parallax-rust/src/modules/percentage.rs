@@ -1,5 +1,6 @@
 //! Specialize the const-generic percentage constructor on its published direct
 //! calls. Preserve the error discriminant separately from the binary64 payload.
+pub(super) mod rule;
 use super::{
     currency::{local, tail},
     source::{require, tokens, Module},
