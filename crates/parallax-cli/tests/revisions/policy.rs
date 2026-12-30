@@ -151,3 +151,41 @@ fn partial_git_selection_cannot_read_working_tree_policies() {
         assert!(out.stdout.is_empty());
     }
 }
+
+#[test]
+fn verify_a_saved_policy_change_only_at_the_pinned_objects() {
+    let (repo, base) = setup();
+    let dir = repo.path();
+    fs::write(dir.join("policy.json"), WEAK).unwrap();
+    let candidate = commit(dir);
+    let saved = report(&mut command(dir, &base, &candidate, "policy.json"), 2);
+    let path = dir.join("report");
+    fs::write(&path, saved.to_string()).unwrap();
+    let audit = |rev: &str, code: i32| {
+        run(
+            command(dir, &base, rev, "policy.json")
+                .args(["--format", "json", "--audit"])
+                .arg(&path),
+            code,
+        )
+    };
+    let checked = audit("HEAD", 0);
+    assert_eq!(checked["target"], "git_spec_review_replay");
+    assert_eq!(checked["release_authority"], false);
+    assert_eq!(checked["review"]["saved_exit_code"], 2);
+    assert_eq!(checked["review"]["queries_replayed"], 3);
+    // HEAD advances but the two policy blobs stay identical.
+    fs::write(dir.join("unrelated"), "change").unwrap();
+    git(dir, &["add", "unrelated"]);
+    git(dir, &["commit", "-qm", "unrelated edit"]);
+    assert!(audit("HEAD", 2)["review"].is_null());
+    audit(&candidate, 0);
+    let mut edited = saved.clone();
+    edited["review"]["claims"][0]["approval_retained"] = json!(true);
+    fs::write(&path, edited.to_string()).unwrap();
+    assert_eq!(audit(&candidate, 2)["review"]["queries_replayed"], 0);
+    let mut forged = saved;
+    forged["candidate"]["path"] = json!("other");
+    fs::write(&path, forged.to_string()).unwrap();
+    assert!(audit(&candidate, 2)["review"].is_null());
+}

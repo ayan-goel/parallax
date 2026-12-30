@@ -127,7 +127,7 @@ parallax verify --baseline-spec examples/fees/spec.json \
 
 To inspect policies without a checkout, [review both committed manifests](docs/revisions.md#review-committed-requirements-separately) at the same two commit IDs used for code verification.
 
-Use [`review-spec`](docs/incremental-verification.md#2-review-the-requirements-themselves) to inspect the difference separately. Plain `verify` assumes its manifest is already trusted.
+Use [`review-spec`](docs/incremental-verification.md#2-review-the-requirements-themselves) to inspect the difference separately. Use [`review-spec --audit`](docs/policy-replay.md) to reproduce the saved policy decision and any lost coverage. Plain `verify` assumes its manifest is already trusted.
 
 The [capacity example](examples/capacity/) checks a scheduler policy through the same Rust frontend. [Checked contracts](docs/decisions/0016-composition.md) let Parallax reuse a caller proof across a helper refactor after rechecking the helper and its arguments. Use `parallax compose --help` for options. The [payment split](examples/graph/README.md) uses `parallax graph` to check four calls with a shared dependency.
 

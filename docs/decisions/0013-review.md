@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-29** · [Specification](../../SPEC.md#approval)
 
+[Decision 0081](0081-policy-replay.md) adds an audit of saved policy comparisons and symbolic witnesses.
+
 [Decision 0072](0072-git-policy.md) supports separate policy review between committed manifests.
 
 A proposed file can copy its predecessor's approval flag, remove a required ID or change a definition indirectly. Require a separate trusted manifest for revision-aware checks. The caller must supply that baseline from a protected revision. This is an explicit trust boundary. No code in the proposal can establish that the supplied baseline is trustworthy.

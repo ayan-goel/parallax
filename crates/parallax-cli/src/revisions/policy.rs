@@ -2,9 +2,13 @@
 use std::path::{Path, PathBuf};
 
 use clap::Args;
-use parallax_engine::review::{compare, ReviewReport};
+use parallax_engine::{
+    review::{compare, evidence, ReviewReport},
+    verify::evidence::parse_document,
+};
 use serde::Serialize;
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 
 use super::{ci, identity, Blob, Failure, Git};
 use crate::{review, Format};
@@ -46,16 +50,7 @@ impl Selection {
         timeout: u64,
         format: Format,
     ) -> anyhow::Result<u8> {
-        let mut result = Review {
-            target: "git_spec_review",
-            version: 1,
-            release_authority: false,
-            exit_code: 2,
-            base: None,
-            candidate: None,
-            review: None,
-            diagnostic: None,
-        };
+        let mut result = Review::empty();
         match self.compare(&mut result, baseline, proposal, timeout).await {
             Ok(report) => {
                 result.exit_code = report.exit_code;
@@ -144,5 +139,111 @@ impl Selection {
             .map_err(|e| e.at("candidate policy"))?;
         result.candidate = Some(identity(&second, after, &new));
         Ok((old, new))
+    }
+}
+
+impl Review {
+    fn empty() -> Self {
+        Self {
+            target: "git_spec_review",
+            version: 1,
+            release_authority: false,
+            exit_code: 2,
+            base: None,
+            candidate: None,
+            review: None,
+            diagnostic: None,
+        }
+    }
+}
+
+#[derive(Serialize)]
+struct Audit {
+    version: u32,
+    target: &'static str,
+    report_sha256: String,
+    release_authority: bool,
+    exit_code: u8,
+    diagnostic: Option<String>,
+    review: Option<evidence::Audit>,
+}
+
+impl Selection {
+    pub(crate) async fn audit(
+        &self,
+        baseline: &Path,
+        proposal: &Path,
+        timeout: u64,
+        format: Format,
+        bytes: &[u8],
+    ) -> anyhow::Result<u8> {
+        let mut result = Audit {
+            version: 1,
+            target: "git_spec_review_replay",
+            report_sha256: format!("{:x}", Sha256::digest(bytes)),
+            release_authority: false,
+            exit_code: 2,
+            diagnostic: None,
+            review: None,
+        };
+        match self.check_report(baseline, proposal, timeout, bytes).await {
+            Ok(review) => {
+                result.exit_code = review.exit_code;
+                result.review = Some(review);
+            }
+            Err(Failure::Input(reason)) => result.diagnostic = Some(reason),
+            Err(Failure::Tool(reason)) => {
+                result.exit_code = 3;
+                result.diagnostic = Some(reason);
+            }
+        }
+        match format {
+            Format::Json => println!("{}", ci::encode(&result)?),
+            Format::Text => {
+                if let Some(checked) = &result.review {
+                    review::audit_summary(checked)
+                } else {
+                    println!(
+                        "Git policy replay · exit {} · no release authority",
+                        result.exit_code
+                    );
+                    if let Some(reason) = &result.diagnostic {
+                        println!("  {}", ci::literal(reason));
+                    }
+                }
+            }
+        }
+        Ok(result.exit_code)
+    }
+
+    async fn check_report(
+        &self,
+        baseline: &Path,
+        proposal: &Path,
+        timeout: u64,
+        bytes: &[u8],
+    ) -> Result<evidence::Audit, Failure> {
+        let mut saved =
+            parse_document(bytes).map_err(|_| Failure::Input("invalid Git policy JSON".into()))?;
+        let review = saved
+            .get_mut("review")
+            .ok_or_else(|| Failure::Input("missing review".into()))?
+            .take();
+        let mut expected = Review::empty();
+        expected.exit_code = match review["exit_code"].as_u64() {
+            Some(0) => 0,
+            Some(2) => 2,
+            _ => return Err(Failure::Input("missing complete review".into())),
+        };
+        // Bind the entire outer wrapper to newly resolved objects. Identical
+        // bytes in a moved branch are not the same historical revision.
+        let (base, candidate) = self.resolve(&mut expected, baseline, proposal).await?;
+        if saved != serde_json::json!(expected) {
+            return Err(Failure::Input(
+                "Git policy identities or wrapper differ".into(),
+            ));
+        }
+        let nested = serde_json::to_vec(&review).map_err(|e| Failure::Input(e.to_string()))?;
+        Ok(evidence::audit(&nested, &base.bytes, &candidate.bytes, timeout).await)
     }
 }

@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#approval)
 
+[Decision 0081](0081-policy-replay.md) adds an audit of saved policy comparisons and symbolic witnesses.
+
 ## Context and decision
 
 [Git source checks](0030-git-revisions.md) use the trusted base policy. They cannot tell a reviewer whether a proposed policy would have hidden the same failure. Extracting the proposal into a checkout risks inspecting a different edit, particularly after a rename or a staged change.

@@ -36,6 +36,14 @@ def require_identity(receipt, commit, path, data):
             (commit, path, sha256(data).hexdigest()), f"input mismatch for {path}")
 
 
+def require_policy_audit(report):
+    checked = report["review"]
+    require(report["target"] == "git_spec_review_replay" and checked["saved_exit_code"] == 2
+            and checked["exit_code"] == 0 and checked["release_authority"] is False
+            and checked["queries_replayed"] == 3 and checked["witnesses_checked"] == 1
+            and checked["solver_agreement"] == "passed", "policy rejection did not replay")
+
+
 def require_timeline(report):
     require(report["first_failure"] == {"revision": "boundary", "ids": ["FEE-01"]},
             "unexpected first failure")
@@ -76,8 +84,9 @@ def demo(work):
         return doc
 
     selectors = ["--base", commit, "--candidate", commit]
-    policy = run("policy.json", 2, "review-spec", *selectors, "--baseline-spec", SPEC,
-                 "--spec", WEAKER, "--format", "json")
+    review = ["review-spec", *selectors, "--baseline-spec", SPEC, "--spec", WEAKER, "--format", "json"]
+    policy = run("policy.json", 2, *review)
+    require_policy_audit(run("policy-audit.json", 0, *review, "--audit", work / "policy.json"))
     for key, path in (("base", SPEC), ("candidate", WEAKER)):
         require_identity(policy[key], commit, path, files[path].read_bytes())
     claim = policy["review"]["claims"][0]

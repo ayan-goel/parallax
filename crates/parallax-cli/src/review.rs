@@ -17,6 +17,9 @@ pub(super) struct ReviewSpec {
     /// Proposed manifest. With --candidate use a repository-relative path.
     #[arg(long)]
     spec: PathBuf,
+    /// Audit saved JSON against the same independent inputs, without issuing approval.
+    #[arg(long)]
+    audit: Option<PathBuf>,
     #[arg(long, default_value_t = 5000)]
     timeout_ms: u64,
     #[arg(long, value_enum, default_value = "text")]
@@ -25,6 +28,33 @@ pub(super) struct ReviewSpec {
 
 impl ReviewSpec {
     pub async fn run(self) -> Result<u8> {
+        if let Some(path) = &self.audit {
+            let saved = read(path, 16 * MAX_BYTES).await?;
+            if self.revisions.requested() {
+                return self
+                    .revisions
+                    .audit(
+                        &self.baseline_spec,
+                        &self.spec,
+                        self.timeout_ms,
+                        self.format,
+                        &saved,
+                    )
+                    .await;
+            }
+            let (base, proposal) = tokio::try_join!(
+                read(&self.baseline_spec, MAX_BYTES),
+                read(&self.spec, MAX_BYTES)
+            )?;
+            let checked =
+                parallax_engine::review::evidence::audit(&saved, &base, &proposal, self.timeout_ms)
+                    .await;
+            match self.format {
+                Format::Text => audit_summary(&checked),
+                Format::Json => println!("{}", serde_json::to_string_pretty(&checked)?),
+            }
+            return Ok(checked.exit_code);
+        }
         if self.revisions.requested() {
             return self
                 .revisions
@@ -96,4 +126,22 @@ pub(super) fn summary(report: &ReviewReport) -> Result<()> {
         }
     }
     Ok(())
+}
+
+pub(super) fn audit_summary(audit: &parallax_engine::review::evidence::Audit) {
+    println!(
+        "Policy review replay · exit {} · no approval or release authority",
+        audit.exit_code
+    );
+    if let Some(code) = audit.saved_exit_code {
+        println!("Saved review exit  {code}");
+    }
+    println!("Symbolic witnesses checked  {}", audit.witnesses_checked);
+    println!(
+        "Solver agreement  {} · {} queries",
+        audit.solver_agreement, audit.queries_replayed
+    );
+    if let Some(reason) = &audit.diagnostic {
+        println!("  {reason}");
+    }
 }

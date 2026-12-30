@@ -4,6 +4,7 @@
 
 - [Offline fee review](fee-review.md) follows one policy change and compiled regression through a verified fix.
 - [Architecture](architecture.md) explains component responsibilities and trust boundaries.
+- [Policy replay](policy-replay.md) rechecks saved coverage and assertion witnesses on local or committed manifests.
 - [Signed approval records](signed-approvals.md) verify a detached reviewer signature under a current policy.
 - [Late settlement](../examples/late-settlement/README.md) distinguishes provisional timeouts from irreversible declines.
 - [Recovery between payment and receipt](../examples/provider-gap/README.md) compares two identical local restart states with different external postings.
@@ -119,5 +120,6 @@
 | [0078 · Trace reduction](decisions/0078-trace-reduction.md) | Shorten a history while preserving every retained transition and the first failure |
 | [0079 · Late settlement](decisions/0079-late-settlement.md) | Prevent two outstanding attempts while permitting retry after final decline |
 | [0080 · Financial reachability](decisions/0080-finance-reachability.md) | Check first failing histories separately from the proof corpus |
+| [0081 · Policy replay](decisions/0081-policy-replay.md) | Reproduce changed policy witnesses and verify Git identities |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

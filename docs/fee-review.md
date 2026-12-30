@@ -32,6 +32,6 @@ jq '.first_failure, [.entries[] | {revision, change, resolved}]' "$work/review/t
   --include-source --revision boundary --revision corrected
 ```
 
-Keep the full directory private. It contains the exact source files, manifest, recording, solver queries and witnesses. Use `policy.json` for the proposed requirements, `boundary.json` and `corrected.json` for the CI reports, `path.json` for the candidate comparison at the violating input, and `advice.json` for the suggested edit. Each source check and the advice have a corresponding `-audit.json` result. Two snapshots in `history/` support the final replay without the standalone input files.
+Keep the full directory private. It contains the exact source files, manifest, recording, solver queries and witnesses. Use `policy.json` and [`policy-audit.json`](policy-replay.md) for the proposed requirements and their replay, `boundary.json` and `corrected.json` for the CI reports, `path.json` for the candidate comparison at the violating input, and `advice.json` for the suggested edit. Each source check and the advice have a corresponding `-audit.json` result. Two snapshots in `history/` support the final replay without the standalone input files.
 
 A successful walkthrough checks this synthetic scenario. It does not approve a change, authenticate the recording, establish production behavior or check a hosted pull request. See [decision 0075](decisions/0075-fee-review.md).

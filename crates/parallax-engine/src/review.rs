@@ -1,5 +1,6 @@
 //! Compare a proposed manifest against a separately trusted reviewed revision.
 
+pub mod evidence;
 mod pair;
 mod query;
 

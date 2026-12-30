@@ -2,7 +2,7 @@
 import copy
 import unittest
 
-from demo_fee_review import require_claims, require_identity, require_timeline
+from demo_fee_review import require_claims, require_identity, require_policy_audit, require_timeline
 
 
 class ReviewTests(unittest.TestCase):
@@ -33,6 +33,15 @@ class ReviewTests(unittest.TestCase):
                                    ("abc", "a.rs", b"abc\n")]:
             with self.assertRaises(ValueError):
                 require_identity(receipt, commit, path, data)
+
+    def test_policy_audit_must_preserve_the_rejected_change(self):
+        review = {"saved_exit_code": 2, "queries_replayed": 3, "witnesses_checked": 1,
+                  "solver_agreement": "passed", "exit_code": 0, "release_authority": False}
+        require_policy_audit({"target": "git_spec_review_replay", "review": review})
+        for field, value in (("saved_exit_code", 0), ("queries_replayed", 0),
+                             ("witnesses_checked", 0), ("solver_agreement", "failed")):
+            with self.assertRaises(ValueError):
+                require_policy_audit({"target": "git_spec_review_replay", "review": dict(review, **{field: value})})
 
     def test_unrelated_fix_or_missing_history_fails(self):
         timeline = {
