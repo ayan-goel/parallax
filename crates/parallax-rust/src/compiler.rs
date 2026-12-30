@@ -102,6 +102,24 @@ pub(crate) async fn observe(
     samples: &[Vec<String>],
 ) -> Result<(Build, Vec<[u64; 2]>), String> {
     let program = build_source(base, candidate, samples);
+    let (build, stdout) = execute(program).await?;
+    let mut pairs = Vec::new();
+    for line in stdout.lines() {
+        let (a, b) = line.split_once(' ').ok_or("malformed compiled output")?;
+        pairs.push([
+            a.parse().map_err(|_| "invalid baseline")?,
+            b.parse().map_err(|_| "invalid candidate")?,
+        ]);
+    }
+    if pairs.len() != samples.len() {
+        return Err("unexpected observation count".into());
+    }
+    Ok((build, pairs))
+}
+
+// Keep harness construction private to this module. Only fully consumed,
+// allowlisted source tokens and normalized observations may reach rustc.
+async fn execute(program: String) -> Result<(Build, String), String> {
     let directory = tempfile::tempdir().map_err(|e| e.to_string())?;
     let dir = directory.path();
     let source = dir.join("replay.rs");
@@ -152,8 +170,8 @@ pub(crate) async fn observe(
     )
     .await?;
 
-    // The generated executable only receives literals and prints two integers
-    // per sample. It has neither a shell nor input from the parent environment.
+    // The generated executable receives only checked literals. It has neither
+    // a shell nor input from the parent environment.
     let result = run(
         Command::new(binary).env_clear().current_dir(dir),
         "compiled replay",
@@ -161,16 +179,5 @@ pub(crate) async fn observe(
     )
     .await?;
     let stdout = String::from_utf8(result.stdout).map_err(|_| "invalid compiled output")?;
-    let mut pairs = Vec::new();
-    for line in stdout.lines() {
-        let (a, b) = line.split_once(' ').ok_or("malformed compiled output")?;
-        pairs.push([
-            a.parse().map_err(|_| "invalid baseline")?,
-            b.parse().map_err(|_| "invalid candidate")?,
-        ]);
-    }
-    if pairs.len() != samples.len() {
-        return Err("unexpected observation count".into());
-    }
-    Ok((build, pairs))
+    Ok((build, stdout))
 }

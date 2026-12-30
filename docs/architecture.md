@@ -53,3 +53,5 @@ Strategy policy takes the decision, model identity and ordered claim outcomes th
 Specification review resolves both manifests before preparing the ordered changes and symbolic questions. Only the resulting shared domain and changed claim indices determine the queries. Committed review resolves its two blobs independently of the solver, so review and replay use the same input boundary.
 
 Rust inspections share the existing bounded lexical gate. Each allowed grammar must still consume its entire token stream. Tokenization alone cannot grant access to compiler replay.
+
+The restricted compiler module keeps harness construction and execution private. Each harness decodes its own output shape and uses the same toolchain selection, environment allowlist, timeouts and build identity. Its public caller cannot submit a compiler command.
