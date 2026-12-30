@@ -17,3 +17,5 @@ The `rust_helper` v1 diagnostic has no release authority. A matching faulty refe
 ## Validation
 
 Run the example, `cargo test --locked -p parallax-cli --test helper --test inspect_calls --test source_evidence` and `cargo test --locked -p parallax-rust --test sources --test guard_replay --test call_wiring`. Check a one-cent source fault, a matching but broken model and source, a changed precondition, undefined model output, an unapproved contract, a reserved-name capture, a conflicting shared helper, unsupported bodies, unavailable tools and an exhausted budget.
+
+[Decision 0085](0085-helper-replay.md) adds independent replay of these checks.

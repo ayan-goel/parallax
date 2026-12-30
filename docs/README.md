@@ -126,5 +126,6 @@
 | [0082 · Rust caller wiring](decisions/0082-rust-call-wiring.md) | Compare typed calls to the source argument order without executing the caller |
 | [0083 · Committed Rust callers](decisions/0083-committed-callers.md) | Check both caller sources and retain the two graph decisions |
 | [0084 · Rust helper correspondence](decisions/0084-rust-helper.md) | Check an individual modeled helper against restricted Rust and compiled observations |
+| [0085 · Rust helper replay](decisions/0085-helper-replay.md) | Reconstruct each obligation and compiled observation for the selected site |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

@@ -174,6 +174,9 @@ pub(super) struct CheckHelper {
     /// Single restricted Rust function named for the helper contract.
     #[arg(long)]
     source: PathBuf,
+    /// Rebuild a saved helper comparison, including the compiled observations.
+    #[arg(long)]
+    audit: Option<PathBuf>,
     #[arg(long, default_value_t = 5000)]
     timeout_ms: u64,
 }
@@ -182,6 +185,19 @@ impl CheckHelper {
     pub async fn run(self) -> Result<u8> {
         let (graph, source) =
             tokio::try_join!(read(&self.graph, MAX_BYTES), read(&self.source, MAX_BYTES))?;
+        if let Some(path) = self.audit {
+            let saved = read(&path, 16 * MAX_BYTES).await?;
+            let audit = parallax_rust::helper::evidence::audit(
+                &saved,
+                &graph,
+                &self.site,
+                &source,
+                self.timeout_ms,
+            )
+            .await;
+            println!("{}", serde_json::to_string_pretty(&audit)?);
+            return Ok(audit.exit_code);
+        }
         let report =
             parallax_rust::helper::check(&graph, &self.site, &source, self.timeout_ms).await;
         println!("{}", serde_json::to_string_pretty(&report)?);

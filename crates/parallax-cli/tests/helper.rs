@@ -183,3 +183,121 @@ fn missing_compiler_preserves_model_evidence_but_blocks_correspondence() {
     assert!(report["compiler"].is_null());
     assert_eq!(report["observations"], json!([]));
 }
+
+fn audit(d: &Path, graph: &str, site: &str, source: &str, saved: &Value, code: i32) -> Value {
+    fs::write(d.join("saved.json"), saved.to_string()).unwrap();
+    let out = command(d, graph, site, source)
+        .args(["--audit", "saved.json"])
+        .output()
+        .unwrap();
+    assert_eq!(
+        out.status.code(),
+        Some(code),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let result: Value = serde_json::from_slice(&out.stdout)
+        .unwrap_or_else(|_| panic!("{}", String::from_utf8_lossy(&out.stderr)));
+    assert_eq!(result["target"], "rust_helper_replay");
+    assert_eq!(result["version"], 1);
+    assert_eq!(result["exit_code"], code);
+    assert_eq!(result["release_authority"], false);
+    result
+}
+
+#[test]
+fn audit_preserves_reproduced_failures_and_incomplete_approval() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    let mut graph: Value = serde_json::from_str(GRAPH).unwrap();
+    graph["calls"][3]["contract"]["approved"] = json!(false);
+    let draft = graph.to_string();
+    let wrong = CAP.replace("{ 10_000 }", "{ 9_999 }");
+    for (graph, source, exit, observations) in [
+        (GRAPH, CAP, 0, 2),
+        (GRAPH, &wrong, 1, 3),
+        (&draft, CAP, 2, 2),
+    ] {
+        let saved = run(&mut command(d, graph, "capped", source), exit);
+        let result = audit(d, graph, "capped", source, &saved, 0);
+        assert_eq!(result["saved_exit_code"], exit);
+        assert_eq!(result["compiled_replays"], observations);
+        assert_eq!(result["model_audit"]["queries_replayed"], 4);
+        assert_eq!(result["compiler_agreement"], "passed");
+    }
+}
+
+#[test]
+fn require_exact_graph_site_source_compiler_and_each_concrete_value() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    let saved = run(&mut command(d, GRAPH, "capped", CAP), 0);
+    for (path, value) in [
+        ("/contract", json!("OTHER")),
+        ("/site", json!("other")),
+        ("/exit_code", json!(1)),
+        ("/contract_sha256", json!("changed")),
+        ("/frontend_version", json!("other")),
+        ("/compiler/flags", json!([])),
+        ("/compiler/harness_sha256", json!("changed")),
+        ("/report/results/1/approved", json!(true)),
+        ("/observations/0/inputs/amount", json!("not an integer")),
+        ("/observations/0/compiled", json!("fake")),
+        ("/observations/0/modeled", json!("changed")),
+        ("/observations", json!([])),
+    ] {
+        let mut altered = saved.clone();
+        let field = altered.pointer_mut(path).unwrap();
+        assert_ne!(field, &value);
+        *field = value;
+        let result = audit(d, GRAPH, "capped", CAP, &altered, 2);
+        assert!(result["diagnostic"].is_string());
+    }
+    for (graph, site, source) in [
+        (format!("{GRAPH} "), "capped", CAP.to_owned()),
+        (GRAPH.to_owned(), "merchant", CAP.to_owned()),
+        (GRAPH.to_owned(), "capped", format!("{CAP}\n")),
+    ] {
+        let rejected = audit(d, &graph, site, &source, &saved, 2);
+        assert!(rejected["model_audit"].is_null());
+    }
+    let wrong = run(
+        command(d, GRAPH, "capped", CAP).args(["--timeout-ms", "0"]),
+        2,
+    );
+    audit(d, GRAPH, "capped", CAP, &wrong, 2);
+    let malformed = audit(d, GRAPH, "capped", CAP, &json!([]), 2);
+    assert!(malformed["model_audit"].is_null());
+}
+
+#[test]
+fn audit_never_accepts_a_different_budget_or_a_missing_tool() {
+    let dir = tempfile::tempdir().unwrap();
+    let d = dir.path();
+    let saved = run(&mut command(d, GRAPH, "capped", CAP), 0);
+    let path = d.join("check.json");
+    fs::write(&path, saved.to_string()).unwrap();
+    for (flags, exit) in [(&["--timeout-ms", "1000"][..], 2), (&[][..], 3)] {
+        let out = command(d, GRAPH, "capped", CAP)
+            .arg("--audit")
+            .arg(&path)
+            .args(flags)
+            .env("PATH", "")
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(exit));
+        let result: Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(result["model_audit"]["queries_replayed"], 0);
+        assert_eq!(result["compiled_replays"], 0);
+    }
+    fs::write(&path, saved.to_string().replacen('{', "{\"version\":1,", 1)).unwrap();
+    let duplicate = command(d, GRAPH, "capped", CAP)
+        .arg("--audit")
+        .arg(&path)
+        .env("PATH", "")
+        .output()
+        .unwrap();
+    assert_eq!(duplicate.status.code(), Some(2));
+    let doc: Value = serde_json::from_slice(&duplicate.stdout).unwrap();
+    assert!(doc["model_audit"].is_null());
+}

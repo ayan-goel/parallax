@@ -55,7 +55,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
 | `approval-message --spec FILE --model FILE --approval-record FILE --approval-policy FILE` | Validate inputs and emit exact signing bytes. No keys or solver required beyond the public policy. |
 | `approval-identity --spec FILE --model FILE` | Compute exact digests for an independent review. No approval or solver call. Reject invalid pairs with exit 2. |
-| `check-helper --graph FILE --site NAME --source FILE` | [Compare a restricted helper](docs/rust-helper.md) to its modeled graph body. Optional `--timeout-ms`. JSON v1 diagnostic. |
+| `check-helper --graph FILE --site NAME --source FILE` | [Compare a restricted helper](docs/rust-helper.md) to its modeled graph body. Optional `--timeout-ms` and `--audit FILE`. JSON v1 diagnostic. |
 | `inspect-calls --source FILE --graph FILE` | [Compare a straight-line Rust caller](docs/rust-calls.md) to explicit graph wiring. Exit 0 on a match, 2 for differences or unsupported inputs, 3 for file errors. |
 | `inspect-rust --spec FILE --source FILE` | Inspect one restricted function, its arithmetic and comparison sites. Use `--inputs JSON` for v3 path results. Add [`--spans`](docs/expression-spans.md) for v2 branch guards and exact expression ranges. Exit 2 for an unsupported function or invalid signature. |
 | `draft --context FILE` | Choose `--recorded FILE --critique FILE`, `--session DIR [--retain-ids PREVIOUS_PROPOSAL]` or explicit `--codex`. Session mode also accepts `--revise PROPOSAL --previous-context FILE` instead of ID-only retention. Validate an unapproved manifest and contrasting examples. Keep the critique separate. |
@@ -315,6 +315,8 @@ Bind explicit v1 wiring to typed module contracts by ID, revision and contract d
 
 [Helper correspondence](docs/decisions/0084-rust-helper.md) checks the original implementation contract and a separate unapproved equality against a selected restricted Rust function with the exact contract name. Use the same guard for both. Require full graph validation, fresh verification, and compiled confirmation of feasibility and violation samples. Exit 0 for two proofs with an approved contract and matching compiled observations, 1 for conclusive refutations under an approved contract, 2 for invalid, unsupported, unapproved or inconclusive cases, 3 for execution or translation failures. No release authority, caller proof or implicit source selection.
 
+[Helper replay](docs/decisions/0085-helper-replay.md) requires the original graph bytes, site, Rust bytes and timeout. Validate the v1 envelope (16 MiB maximum), regenerate both claims, audit each solver query and replay all recorded assignments against the interpreter and a fresh harness with matching compiler identity. The v1 replay exits 0 on successful reproduction, including a saved refutation or pending approval, 2 for invalid or incomplete evidence and 3 for execution errors or fresh disagreement. It has no release authority.
+
 ### Financial evaluation
 
 The [frozen financial corpus](docs/financial-evaluation.md) v1 includes six default cases and four separately selected shared-reservation cases. Preserve case denominators and explicit unresolved results. Reject any accepted known fault, missing result or discrepancy with forced fresh verification. The public holdout measures a separate workload.
@@ -423,3 +425,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0082](docs/decisions/0082-rust-call-wiring.md) | Compare straight-line Rust call sites with an independently supplied graph. |
 | [0083](docs/decisions/0083-committed-callers.md) | Bind Rust caller wiring inspections to exact Git module comparisons. |
 | [0084](docs/decisions/0084-rust-helper.md) | Check restricted Rust against one modeled helper under its original precondition. |
+| [0085](docs/decisions/0085-helper-replay.md) | Audit saved helper diagnostics against regenerated claims and compiled results. |

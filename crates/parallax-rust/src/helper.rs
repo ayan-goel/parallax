@@ -1,5 +1,7 @@
 //! Compare a selected graph implementation with one allowlisted Rust function.
 //! The graph still needs independent site and caller checks.
+pub mod evidence;
+
 use parallax_engine::{
     composition::graph::interface,
     eval::evaluate,

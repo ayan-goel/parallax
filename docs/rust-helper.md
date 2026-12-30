@@ -31,3 +31,18 @@ The generated equality is always unapproved. On two proofs the nested release de
 The graph must validate as a whole. Use the exact case-sensitive contract ID for the function name and the contract's formal input names in order, subject to the [restricted grammar](decisions/0015-restricted-rust.md). The existing 16 KiB source limit, 1–16 Boolean or u64 inputs, u64 result, 1 MiB graph and generated input limits and `--timeout-ms 5000` per query apply. Both identity digests match the graph's typed contract and implementation serialization. Every confirming observation includes the original inputs, the modeled value or null if undefined, and the interpreted and compiled Rust values.
 
 The test covers one helper, under its precondition. Run the full graph separately to check the site arguments and caller. The example's plain addition in SUM and subtraction in RESERVE are outside the executable Rust grammar. Matching the two supplied functions says nothing about the remaining helpers, actual module resolution or the correctness of arbitrary compiled code. See [decision 0084](decisions/0084-rust-helper.md).
+
+## Audit a saved helper check
+
+Continue in the same Bash session with the original graph, site, source and query budget. The example intentionally replays the failing function.
+
+```bash
+parallax "${args[@]}" --source "$work/wrong.rs" --audit "$work/failure.json" > "$work/audit.json"
+jq -e '.exit_code == 0 and .saved_exit_code == 1 and
+       .model_audit.queries_replayed == 4 and .compiled_replays == 3 and
+       .compiler_agreement == "passed" and .release_authority == false' "$work/audit.json"
+```
+
+A zero audit exit means both obligations and every saved observation reproduced. The original discrepancy still stands. A conclusive check of an unapproved contract can likewise replay with `saved_exit_code` 2. Read that field only after a successful audit.
+
+Use the recorded Z3 and rustc versions. Reports are limited to 16 MiB. Invalid, changed or incomplete evidence returns 2. File or tool errors and new execution disagreements return 3. The verifier reconstructs the harness from the supplied source and validated assignments and compares its identity with the record. No code or flags from the saved report are executed. See [decision 0085](decisions/0085-helper-replay.md).
