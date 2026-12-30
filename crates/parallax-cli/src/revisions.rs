@@ -1,5 +1,6 @@
 //! Compare one restricted Rust function across commits with the base policy.
 
+mod ci;
 mod git;
 
 use std::path::PathBuf;
@@ -31,6 +32,9 @@ pub(super) struct Revisions {
     /// Wall clock limit per solver query in milliseconds.
     #[arg(long, default_value_t = 5000)]
     timeout_ms: u64,
+    /// Wrap the JSON report with a Markdown summary and revision-bound annotations.
+    #[arg(long)]
+    ci: bool,
 }
 
 fn identity(commit: &str, path: &str, blob: &Blob, digest: &str) -> Value {
@@ -47,7 +51,7 @@ impl Failure {
 }
 
 impl Revisions {
-    async fn compare(&self) -> Result<(u8, Value), Failure> {
+    async fn compare(&self) -> Result<(u8, Value, Option<String>), Failure> {
         let git = Git(&self.repo);
         git.root().await?;
         let base = git.commit(&self.base).await.map_err(|e| e.at("base"))?;
@@ -77,6 +81,15 @@ impl Revisions {
             parallax_rust::compare(&spec.bytes, &before.bytes, &after.bytes, self.timeout_ms)
                 .await
                 .map_err(Failure::Input)?;
+        // Early source rejection has no nested model report. Use the
+        // same bytes as comparison to describe the protected scope.
+        let scope = if self.ci && comparison.report.is_none() {
+            serde_json::from_slice::<parallax_engine::ir::Specification>(&spec.bytes)
+                .ok()
+                .map(|s| s.scope)
+        } else {
+            None
+        };
         Ok((
             comparison.exit_code,
             json!({
@@ -87,11 +100,12 @@ impl Revisions {
                 "spec":identity(&base,&self.spec,&spec,&comparison.spec_sha256),
                 "comparison":comparison,
             }),
+            scope,
         ))
     }
 
     pub async fn run(self) -> anyhow::Result<u8> {
-        let (exit, report) = match self.compare().await {
+        let (exit, report, scope) = match self.compare().await {
             Ok(result) => result,
             Err(error) => {
                 let (exit, decision, diagnostic) = match error {
@@ -106,10 +120,15 @@ impl Revisions {
                         "requested":{"base":self.base,"candidate":self.candidate,"spec":self.spec,
                             "path":self.path,"candidate_path":self.candidate_path.as_ref().unwrap_or(&self.path)}
                     }),
+                    None,
                 )
             }
         };
-        println!("{}", serde_json::to_string_pretty(&report)?);
+        if self.ci {
+            println!("{}", ci::render(report, scope.as_deref(), self.timeout_ms)?);
+        } else {
+            println!("{}", serde_json::to_string_pretty(&report)?);
+        }
         Ok(exit)
     }
 }

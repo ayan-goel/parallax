@@ -22,6 +22,8 @@ This proves five required claims with exit 0. Change the final path to `examples
 - Select `--spec` and `--path` from protected configuration. A candidate change to the manifest cannot relax this check. This command does not approve a proposed policy or detect which files need verification. Review policy edits separately with [review-spec](incremental-verification.md#2-review-the-requirements-themselves).
 - The verifier accepts up to 1 MiB per blob. The [restricted grammar](decisions/0024-branch-returns.md) admits up to 16 KiB of Rust per function. Each Git invocation has a ten-second deadline. The Z3 query budget is `--timeout-ms 5000` by default. There is no provider call.
 
+For an optional GitHub step summary, revision-bound annotations and pinned replay arguments, use [`--ci`](ci.md).
+
 ## Read the report
 
 The JSON target `git_revisions` v1 includes the decision, exit code and full `comparison` of target `restricted_rust` v1. Read `comparison.results` for each ID, `comparison.replays` for compiled observations and `comparison.report` for nested model evidence when available. Read `spec`, `base` and `candidate` for each resolved commit ID, path, Git blob ID and SHA-256 digest of the bytes supplied to the parser.

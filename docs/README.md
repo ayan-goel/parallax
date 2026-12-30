@@ -5,6 +5,9 @@
 - [Architecture](architecture.md) explains component responsibilities and trust boundaries.
 - [Agent workflow](agents.md) covers offline inspection, typed drafts, critique and optional Codex access.
 - [Strategy checks](strategy.md) validate case splits and one-binding repairs.
+- [Evidence history](history.md) archives and replays local model results.
+- [Pull request reports](ci.md) explains summaries and revision-bound annotations.
+- [Financial evaluation](financial-evaluation.md) measures proof coverage and known regressions.
 - [Git revisions](revisions.md) compares committed functions against a base policy.
 - [Shared reservations](../examples/reservations/README.md) covers two pending refunds across a crash.
 - [Product roadmap](roadmap.md) defines proposed acceptance tests for Git and CI integration.
@@ -47,5 +50,9 @@
 | [0029 · Subscription transport](decisions/0029-codex-transport.md) | Proxy settings and bounded Codex event processing |
 | [0030 · Git revisions](decisions/0030-git-revisions.md) | Immutable local Git inputs and protected policy |
 | [0031 · Shared reservations](decisions/0031-reservations.md) | Two commitments and durable issuance across crashes |
+| [0032 · Dependency discovery](decisions/0032-discovery.md) | Validate impact against fresh typed graph checks |
+| [0033 · CI reports](decisions/0033-ci.md) | Protected policy, summaries and annotations |
+| [0034 · History](decisions/0034-history.md) | Archive model evidence and replay ordered revisions |
+| [0035 · Finance corpus](decisions/0035-finance-corpus.md) | Frozen cases, coverage and performance |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

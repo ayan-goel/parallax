@@ -8,6 +8,9 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+tempfile.workspace = true
+sha2.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 anyhow.workspace = true
 tokio.workspace = true
@@ -20,5 +23,5 @@ parallax-agents = { path = "../parallax-agents" }
 name = "parallax"
 path = "src/main.rs"
 
-[dev-dependencies]
-tempfile.workspace = true
+[target.'cfg(unix)'.dependencies]
+rustix.workspace = true

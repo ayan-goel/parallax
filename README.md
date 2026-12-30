@@ -61,6 +61,8 @@ parallax compare --spec examples/fees/spec.json --base examples/fees/before.rs -
 
 Use [`parallax revisions`](docs/revisions.md) to compare committed Rust functions without switching branches. Both the original function and the policy come from the selected base commit.
 
+Add [`--ci`](docs/ci.md) for a readable pull request summary and revision-bound annotations. [Archive and replay model evidence](docs/history.md) to identify the first observed failure and distinguish a fix from a change to the requirements.
+
 **Try the agent workflow offline.** [Inspect a Rust function, review a draft or check a repair](docs/agents.md) using the recorded examples. Run this from the repository root to reproduce the threshold violation and check its proposed fix. The JSON includes both attempts and the concrete witness.
 
 ```sh
@@ -92,6 +94,8 @@ The [capacity example](examples/capacity/) checks a scheduler policy through the
 **Check stateful behavior.** [Refunds](examples/refunds/README.md) shows a retry that credits money twice while preserving the balance equation. Use `parallax induct` to prove initialization and preservation for a supplied invariant. Use `parallax trace` to reproduce the two events from reset.
 
 The [two-key ledger](examples/ledger/README.md) checks two independent refund keys against one balance. Replay a conflicting retry and an over-budget request followed by a corrected amount. The [settlement example](examples/settlement/README.md) adds early refunds, delayed funding and duplicate notifications.
+
+Use [dependency discovery](examples/graph/README.md#discover-affected-calls) to compare two typed graphs, or run the [financial benchmark](docs/financial-evaluation.md) to measure known faults and proof reuse.
 
 The [shared reservations example](examples/reservations/README.md) combines settlement and recovery for two refunds in flight. It reproduces overbooking, a lost reservation and a second payment after a crash.
 

@@ -1,5 +1,8 @@
 //! Tests use disposable repositories. Neither the working tree nor a proposed
 //! manifest is trusted as the source of the comparison.
+#[path = "revisions/ci.rs"]
+mod ci;
+
 use serde_json::{json, Value};
 use std::{fs, path::Path, process::Command};
 

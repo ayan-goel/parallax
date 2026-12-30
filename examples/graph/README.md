@@ -40,3 +40,16 @@ The tests keep synthetic changes in memory. For each comparison, verify the grap
 The [chain test](../../crates/parallax-engine/tests/graph_chain.rs) feeds four repeated cap calls into the split. A different caller applies the cap once and splits locally. The [rewrite test](../../crates/parallax-engine/tests/graph_cache.rs) checks implementation and wiring changes. The [refinement test](../../crates/parallax-engine/tests/graph_refinement.rs) verifies that a contract admitting underpayment permits reuse of PAY-02 while PAY-01 needs fresh refinement. A zero-returning implementation fails the exact allocation check.
 
 The caller uses one joint assumption, so changing any included contract invalidates all proofs under that assumption. There is no claim of minimal invalidation or of lower end-to-end cost. Implementation and site checks always run afresh.
+
+## Discover affected calls
+
+```sh
+parallax discover --before examples/graph/payment.json --after examples/graph/payment.json \
+  --expected examples/graph/expected.json
+```
+
+The [hand labels](expected.json) list the candidate's direct edges as ordered producer and consumer pairs, plus the expected set of affected calls. The example compares identical files. Expect four validated sites, four edges and an empty affected set. Change a site's implementation and expect that site and all its consumers in `affected`. Omit the optional label file for exploration.
+
+Read the `dependency_discovery` v1 report for additions, removals, direct changes, affected sites and differences from the labels. Inspect the full fresh `before` and `after` results. A caller-only edit can fail even when all site predictions agree. A missing edge in either file or mismatched labels require a broader check. Invalid graphs leave a diagnostic and a null result for that side. Repair the graph before using `graph` for release.
+
+Each input is limited to 1 MiB. Use `--timeout-ms` for the per-query budget, default 5,000. Exit 0 means the diagnostic completed, including when it found an expected regression. Exit 2 indicates invalid or incomplete work, including label discrepancies. Exit 3 indicates execution failure or a refuted reuse prediction. This operation discovers dependencies in explicit typed graph files. It cannot infer arbitrary calls in a Rust repository.

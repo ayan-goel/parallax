@@ -29,9 +29,12 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `induct --spec FILE --model FILE --system FILE` | Check the reviewed claims and a supplied invariant at initialization and across every modeled step. Supports `--format` and `--timeout-ms`. |
 | `search --spec FILE --model FILE --system FILE --alphabet FILE --depth N` | [Bounded diagnostic](docs/decisions/0022-bounded-search.md) over 1–16 event assignments and depth 0–16, up to 4,096 histories. Exit 0 on discovery or exhaustion, 2 for incomplete or invalid searches. |
 | `trace --spec FILE --model FILE --system FILE --history FILE` | Evaluate a finite history from reset, limited to 256 events and 32,768 observations. Exit 0 for a completed diagnostic, including any demonstrated violations, 2 for invalid or stopped traces. No universal proof or release authority. |
+| `discover --before FILE --after FILE` | Compare typed call dependencies with two fresh runs. Optional `--expected FILE` and `--timeout-ms`. |
+| `history archive --dir DIR --revision ID --spec FILE --model FILE --report FILE` | Audit and publish a no-clobber model snapshot. |
+| `history replay --dir DIR --revision ID` | Recheck up to 32 distinct explicit revision labels in supplied order. |
 | `graph --graph FILE` | Verify a [typed call graph](docs/decisions/0023-call-graphs.md) with fresh prerequisites. Supports `--refine`, `--cache-dir`, `--fresh`, `--timeout-ms` and `--format`. |
 | `compose --contract FILE --callee FILE --caller FILE` | Check a single modeled call. Reprove both prerequisites. Allow downstream `--cache-dir`, `--fresh`, optional `--refine`, `--format` and `--timeout-ms`. |
-| `revisions --base REV --candidate REV --spec PATH --path PATH` | [Git comparison](docs/revisions.md) using the base policy. JSON v1. Optional `--candidate-path`, `--repo` and `--timeout-ms`. |
+| `revisions --base REV --candidate REV --spec PATH --path PATH` | [Git comparison](docs/revisions.md) using the base policy. JSON v1. Optional `--candidate-path`, `--repo`, `--timeout-ms` and [`--ci`](docs/ci.md). |
 | `compare --spec FILE --base FILE --candidate FILE` | Compare two restricted Rust functions, using fresh Z3 queries and compiled replay. Supports `--baseline-spec`, `--timeout-ms` and `--format`. |
 | `replay --spec FILE --base FILE --candidate FILE --inputs JSON` | Compile and evaluate one assignment on both functions, without a solver. |
 | `doctor` | Exercise real Z3 satisfiable and unsatisfiable queries and witness retrieval. |
@@ -61,6 +64,8 @@ For model verification, both observations come from a single typed calculation. 
 [Git revisions](docs/decisions/0030-git-revisions.md) resolve exact refs or full commit IDs using trusted local Git metadata. Read only regular blobs from the resolved commits. Read policy exclusively from the base and run the same restricted source comparison without a checkout. Preserve decisions and nested evidence. Report unresolved inputs with exit 2 and tool failures with exit 3.
 
 [Conditional returns](docs/decisions/0024-branch-returns.md) may branch on the original conditions or direct unsigned comparisons with a literal using `>` or `>=`, with at most eight `if` expressions per path, including `else if`. Require total leaves (decimal literals, u64 parameters or lossless fixed scales) and complete branches. Preserve the existing top-level factor local. Reject unsupported arithmetic, trailing tokens and new locals in every branch, including dead code. Check lowered behavior against compiled boundary and seeded examples and replay a threshold regression.
+
+Optional [CI output](docs/decisions/0033-ci.md) wraps the Git report in `git_revisions_ci` v1. Keep decision and exit codes unchanged. Include a readable summary, replay arguments and deduplicated annotations bound to candidate locations when available. Never publish directly from the verifier.
 
 ### Model version 1
 
@@ -145,6 +150,8 @@ Accept at most 16 MiB of report JSON and 1 MiB per original input. Identify both
 
 Report integrity, assignment and witness reproduction, fresh query agreement and certificate availability separately. Accept alternate satisfying assignments when replay confirms the same obligation. Retain both the saved verification decision and the diagnostic result. Exit 0 for a consistent replay including a confirmed refutation, 2 for invalid or inconclusive evidence, 3 for execution failures or contradictory definitive solver answers. No release authority, origin authentication or independent certificate checking. Timings and historical cache metadata are descriptive and cannot independently establish integrity.
 
+[Local history](docs/history.md) preserves exact model inputs and standalone v1/v2 reports after successful audit. Never replace an existing label. Recheck each entry with caller-supplied budgets. Compare adjacent revisions only under identical requirements and settings. Never bridge gaps or incomplete results. Exit 0 on published or fully replayed evidence including historical violations, 2 on invalid, missing or incomplete work and 3 on infrastructure failures or contradictions. Caller labels and checksums do not authenticate provenance.
+
 ### Evidence across model revisions
 
 Keep three identities distinct. A **claim** binds its reviewed ID, revision, typed guard and assertion, input domain, observations, semantics, assumptions and relevant calculation dependencies. An **attempt** adds the check purpose, encoder, exact solver input, backend version, settings, limits and evidence method. A **run** retains the original file identities, complete manifest, review metadata and policy decision. A run must identify the origin of any reused attempt.
@@ -205,6 +212,14 @@ Accept a typed acyclic graph of named model calls. Require deterministic depende
 
 The [graph regression suite](examples/graph/README.md#reuse-across-revisions) checks the following contract. Bind each abstract caller proof to all typed contracts and wiring in deterministic order. Permit reuse across a safe implementation rewrite only after every prerequisite passes afresh. A changed contract, typed interface or source edge must invalidate dependent caller evidence. Compare outcomes by requirement against forced fresh checks for diamonds, transitive chains, multiple callers and refinement. Never allow a warm caller to mask a broken implementation.
 
+### Multiple call dependency discovery
+
+[Discover direct edges](docs/decisions/0032-discovery.md) from validated typed calls. Track additions, removals, changes to complete calls and downstream effects. Report extra and missing edges and affected sites against optional labels. Challenge predicted unchanged sites against fresh checks. Recheck the caller when prerequisites permit. Exit 0 on complete diagnostics including a correctly identified failure, 2 for invalid or unresolved selections, 3 for tool failures or missed regressions. No release authority.
+
+### Financial evaluation
+
+The [frozen financial corpus](docs/financial-evaluation.md) v1 includes six default cases and four separately selected shared-reservation cases. Preserve case denominators and explicit unresolved results. Reject any accepted known fault, missing result or discrepancy with forced fresh verification. The public holdout measures a separate workload.
+
 ### Local proof store coordination
 
 Serialize each read, publication, eviction and quarantine operation across cooperating Unix processes in a dedicated private directory. Hold no store lock during solver work. A forced contradiction against a validated entry must retain both origins, durably block reuse and republishing of that key, and surface an infrastructure error. Reject stale writes after quarantine even if the prior file has been evicted. Bound committed proof data to 64 MiB and 4,096 entries. Preserve quarantine records, unrelated files and prior complete evidence across interrupted replacements. The [benchmark](docs/cache-benchmark.md) compares six edit scenarios with forced verification on three 4,096-node graph shapes. The [impact diagnostic benchmark](docs/cache-benchmark.md#impact-explanation-repeatability) compares complete paths, reasons and actions across repeated fresh checks of output, shared-root and revision edits. Solver execution remains serial. Coordination excludes uncooperative clients, separate stores and concurrent cold misses without a prior validated proof. No locking or eviction guarantee applies on non-Unix targets.
@@ -220,6 +235,7 @@ Keep follow-ups here until each has a reproducible acceptance test. Limit change
 - **Cache investigations.** Investigate simultaneous cold disagreements and cross-store provenance. Require an explicit reconciliation protocol before sharing evidence across machines.
 - **Evidence replay.** Extend the [model diagnostic](docs/decisions/0025-evidence-replay.md) to source and composition wrappers. Require exact regeneration of intermediate inputs, proof identifiers and compiler replay before reporting agreement.
 - **Agent integration.** Confirm subscription access on a compatible runtime with the synthetic fee example. Verify author and critic requests separately without API credentials. Test binding recordings to their precise context and enforcing unchanged IDs across drafts before claiming continuity.
+- **Repository discovery.** Extend typed graph discovery to multiple files only with explicit interface identities, tests for missing or renamed modules, and per-claim fresh agreement on shared dependencies.
 - **Approval history.** Model receipts require trusted distribution. Before accepting remotely supplied approvals, define signer identity, revocation and replay rules. Test aliasing, tampering, expired authority and replaced records.
 
 ## 6. Change control
@@ -252,3 +268,7 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0029](docs/decisions/0029-codex-transport.md) | Preserve proxy settings and handle subscription failures. |
 | [0030](docs/decisions/0030-git-revisions.md) | Read exact committed Rust sources under the base policy. |
 | [0031](docs/decisions/0031-reservations.md) | Check competing commitments and dispatch across crashes. |
+| [0032](docs/decisions/0032-discovery.md) | Check dependency predictions against fresh graph verification. |
+| [0033](docs/decisions/0033-ci.md) | Produce CI summaries and candidate annotations locally. |
+| [0034](docs/decisions/0034-history.md) | Audit local evidence history and classify comparable revisions. |
+| [0035](docs/decisions/0035-finance-corpus.md) | Freeze synthetic regression and evaluation workloads. |

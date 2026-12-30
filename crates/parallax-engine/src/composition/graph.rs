@@ -1,4 +1,5 @@
 //! Contract composition over a finite DAG of unconditional, typed calls.
+pub mod discover;
 mod input;
 mod lower;
 

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "edges": [
+    ["capped", "merchant"],
+    ["capped", "reserve"],
+    ["merchant", "combined"],
+    ["reserve", "combined"]
+  ],
+  "affected": []
+}

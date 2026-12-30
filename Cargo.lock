@@ -337,7 +337,10 @@ dependencies = [
  "parallax-agents",
  "parallax-engine",
  "parallax-rust",
+ "rustix",
+ "serde",
  "serde_json",
+ "sha2",
  "tempfile",
  "tokio",
 ]

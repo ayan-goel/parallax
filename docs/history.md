@@ -1,0 +1,60 @@
+# Track model evidence across revisions
+
+Use `history archive` to keep a local copy of a standalone [model report](model-format.md), its manifest and the checked model. Use `history replay` to recheck a caller-ordered sequence. Both commands are diagnostics. They never authorize a release.
+
+## Replay a regression and a fix
+
+Run this Bash example from the repository root with the release binary and Z3 on PATH. Each run uses a new private directory. The example deliberately verifies a model that discounts the exact threshold and expects exit 1 for that revision.
+
+```bash
+set -eu
+work=$(mktemp -d)
+for rev in base bug fixed; do
+  model=examples/fees/correct.json
+  expected=0
+  if [ "$rev" = bug ]; then
+    model=examples/fees/threshold.json
+    expected=1
+  fi
+  code=0
+  parallax verify --spec examples/fees/spec.json --model "$model" \
+    --format json > "$work/report.json" || code=$?
+  test "$code" = "$expected"
+  parallax history archive --dir "$work/history" --revision "$rev" \
+    --spec examples/fees/spec.json --model "$model" --report "$work/report.json"
+done
+parallax history replay --dir "$work/history" \
+  --revision base --revision bug --revision fixed
+```
+
+The first failure is `bug` with ID `FEE-01`. Its saved verification is still a failure. The third row resolves that ID under the same manifest and settings. Successful replay exits 0. The output includes per-claim revisions, outcomes and approval flags, input identities, settings and replay diagnostics. Keep the history directory private. It contains the complete inputs, queries and any concrete witnesses.
+
+## Supply the order and expected budgets
+
+- Use 1–64 ASCII letters, digits, hyphens or underscores per revision label. A commit hash is a useful label. Parallax does not check the label against Git.
+- Supply 1–32 distinct labels to replay in chronological order. No labels are inferred from file timestamps or directory contents. A skipped label cannot be detected. Include missing and rejected runs explicitly to preserve gaps.
+- The default query budget is 5,000 ms. Provide `--timeout-ms` at archival and replay for another budget. On replay give one common budget or repeat the option once per label in the same order. For example, `--revision a --revision b --timeout-ms 5000 --timeout-ms 6000`. Saved reports cannot set the execution budget.
+- The archive accepts model-only v1 and v2 reports up to 16 MiB and inputs up to 1 MiB each. Supply the exact input bytes. A v2 report can contain reused proofs. Replay checks each claim afresh without opening the proof store. Source, review and composition wrappers are unsupported.
+
+## Interpret the timeline
+
+`first_failure` records the first **observed** replay-confirmed failure in the supplied order and the sorted IDs of approved required refutations. It can be the first row. An earlier gap prevents claims about when the bug actually started. Advisory findings and unapproved claims remain visible in `claims`.
+
+| Change | Meaning |
+| --- | --- |
+| `baseline` | First revision, complete and replayed. |
+| `requirements_changed` | The exact specification digest changed, even if only formatting changed. |
+| `settings_changed` | The report version, engine, solver, timeout or forced-fresh mode differs. Historical cache hits do not count as settings. |
+| `requirements_and_settings_changed` | Both comparisons differ. |
+| `regression`, `fix`, `mixed`, `unchanged` | Comparable adjacent revisions gained failures, resolved failures, did both, or kept the same set. A fix can leave unrelated failures. Inspect `new_failures`, `resolved` and `failures`. |
+| `incomplete` | All saved claim outcomes replayed, but release policy was incomplete, for example due to missing approval. |
+| `gap` | Evidence was missing, malformed, unsupported, inconsistent, or replay failed. |
+| `after_gap` | A complete replay after a gap or incomplete decision starts a new baseline. |
+
+A verifier timeout or an unsupported calculation cannot produce an auditable snapshot. Archival rejects that report and leaves the label unused. For the example above, replaying `--revision bug --revision timed-out --revision fixed` with no `timed-out` snapshot gives a gap, followed by `after_gap` instead of a fix. A missing solver, a solver version change or a timeout mismatch also prevents comparison when replay cannot confirm the original evidence.
+
+## Storage and exits
+
+Use a dedicated directory under an existing trusted parent. On Unix, the directory and entries must be user-owned and private. Parallax creates a missing directory and publishes `revision-LABEL.json` only after a successful [evidence audit](decisions/0025-evidence-replay.md). Repeating a label cannot overwrite the first snapshot. A changed report, even an extra space inside the stored report string, fails the [snapshot checksum](decisions/0034-history.md) before any solver query. The checksum detects accidental corruption. A writer able to replace a snapshot can also recompute the checksum. Protect the storage and keep trusted receipts separately.
+
+Both commands emit v1 JSON with `release_authority: false`. Archival exits 0 when it publishes a replayable snapshot, including a saved failure or policy-incomplete result. Replay exits 0 when all listed snapshots replay with complete decisions. Invalid or unsupported evidence, duplicate labels, replay gaps and incomplete timeline entries exit 2. Execution failures and contradictory solver evidence exit 3 and take precedence. CLI parsing and file access errors can print a diagnostic before any JSON exists.

@@ -84,3 +84,46 @@ fn summary(report: &GraphReport) -> Result<()> {
     }
     Ok(())
 }
+
+#[derive(Args)]
+pub(super) struct Discover {
+    /// Original graph v1.
+    #[arg(long)]
+    before: PathBuf,
+    /// Proposed graph v1.
+    #[arg(long)]
+    after: PathBuf,
+    /// Hand-labeled candidate edges and affected sites.
+    #[arg(long)]
+    expected: Option<PathBuf>,
+    #[arg(long, default_value_t = 5000)]
+    timeout_ms: u64,
+}
+
+impl Discover {
+    pub async fn run(self) -> Result<u8> {
+        let (before, after) =
+            tokio::try_join!(read(&self.before, MAX_BYTES), read(&self.after, MAX_BYTES))?;
+        let labels = match self.expected {
+            Some(path) => Some(read(&path, MAX_BYTES).await?),
+            None => None,
+        };
+        match parallax_engine::composition::graph::discover::discover(
+            &before,
+            &after,
+            labels.as_deref(),
+            self.timeout_ms,
+        )
+        .await
+        {
+            Ok(report) => {
+                println!("{}", serde_json::to_string_pretty(&report)?);
+                Ok(report.exit_code)
+            }
+            Err(e) => {
+                eprintln!("parallax: {e}");
+                Ok(2)
+            }
+        }
+    }
+}

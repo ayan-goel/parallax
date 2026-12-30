@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "source_commit": "50265587e6d1a3ae7da8ceea3d4e957493dbd05e",
+  "seed": 20261230,
+  "families": {
+    "fees": {
+      "split": "regression",
+      "sha256": {
+        "spec": "e47e5dec3f6a1f7103e404861585434b96afe0f4eeb7639ffee668dcba06ca9a",
+        "correct": "2d5cddfbf298416b4b57fbe55b046c5fe3cc49db1e12151a425bb19c13e7c6b7",
+        "threshold": "224e3d80a224859f290c8e401266026c7ec91857298cb9be4a16933125455bfc"
+      },
+      "cases": [
+        {
+          "name": "baseline",
+          "model": "correct",
+          "refuted": []
+        },
+        {
+          "name": "threshold",
+          "model": "threshold",
+          "refuted": [
+            "FEE-01"
+          ]
+        }
+      ]
+    },
+    "refunds": {
+      "split": "regression",
+      "sha256": {
+        "spec": "114a3a0cef4a2b1266d100757ffb8b260f604fe799cea06022f467b254755549",
+        "correct": "afc02060587cf76714c257df4f967536b1f61e08793d1c127e6278fdf8064ecf",
+        "system": "ce5466745b6a90d9ba3eb96b8b92d7f9fffcf5449c8cea78948f09c8fbc7dc31",
+        "double": "68c60ba1aab1c36bf7f5ea31401bc1e979a934b3104989794e2375d605515ccf"
+      },
+      "cases": [
+        {
+          "name": "baseline",
+          "model": "correct",
+          "refuted": []
+        },
+        {
+          "name": "duplicate",
+          "model": "double",
+          "refuted": [
+            "REF-05"
+          ]
+        }
+      ]
+    },
+    "settlement": {
+      "split": "regression",
+      "sha256": {
+        "spec": "33783bb880811add495abe6fb5e0d20a6d330a936b69785c3c394614dcab8a51",
+        "correct": "b74c11a420a5458093354715978c1542b87286cc0a6d74a0e27da49d8b64954a",
+        "system": "3459a81a32d348ace427915f4eee78e60cdf00dad180bf6865b13f7b8034cfb8"
+      },
+      "cases": [
+        {
+          "name": "baseline",
+          "model": "correct",
+          "refuted": []
+        },
+        {
+          "name": "replenish",
+          "model": "correct",
+          "replace": {
+            "fund": {
+              "and": [
+                {
+                  "ref": "settlement"
+                },
+                {
+                  "ref": "matches"
+                }
+              ]
+            }
+          },
+          "refuted": [
+            "SET-03",
+            "SET-10",
+            "IND-STEP"
+          ]
+        }
+      ]
+    },
+    "reservations": {
+      "split": "held_out",
+      "sha256": {
+        "spec": "695f87a8b18104920b828bd38519108dff95eef8cdfef5a0f8cec171b446adee",
+        "correct": "e4981cb1037fa13a39415917da06c01418a5d1fa4153beb9f25d04ed85d7faba",
+        "system": "0f6c14f90949528ef6f1eb5fc906791a35bed9a88c682a6124cfbe5bb7f6f71e"
+      },
+      "cases": [
+        {
+          "name": "baseline",
+          "model": "correct",
+          "refuted": []
+        },
+        {
+          "name": "overbook",
+          "model": "correct",
+          "replace": {
+            "committed": {
+              "ref": "refunded"
+            }
+          },
+          "refuted": [
+            "RSV-08",
+            "RSV-11",
+            "IND-STEP"
+          ]
+        },
+        {
+          "name": "lost",
+          "model": "correct",
+          "replace": {
+            "next_amount_a": {
+              "if": [
+                {
+                  "and": [
+                    {
+                      "ref": "crash"
+                    },
+                    {
+                      "not": {
+                        "ref": "issued_a"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "u64": 0
+                },
+                {
+                  "ref": "record_a"
+                }
+              ]
+            }
+          },
+          "refuted": [
+            "RSV-07"
+          ]
+        },
+        {
+          "name": "duplicate",
+          "model": "correct",
+          "replace": {
+            "already_paid": {
+              "if": [
+                {
+                  "ref": "key_b"
+                },
+                {
+                  "ref": "ack_b"
+                },
+                {
+                  "ref": "ack_a"
+                }
+              ]
+            }
+          },
+          "refuted": [
+            "RSV-05",
+            "RSV-11",
+            "IND-STEP"
+          ]
+        }
+      ]
+    }
+  }
+}
