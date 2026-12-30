@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "revision": 1,
+  "approved": true,
+  "state": ["pending", "receipt", "closed", "issued"],
+  "events": ["action"],
+  "invariant": {
+    "and": [
+      {"eq": [{"ref": "issued"}, {"or": [{"ref": "receipt"}, {"ref": "closed"}]}]},
+      {
+        "and": [
+          {
+            "or": [
+              {"not": {"ref": "closed"}},
+              {"or": [{"ref": "receipt"}, {"eq": [{"ref": "pending"}, {"u64": 0}]}]}
+            ]
+          },
+          {
+            "or": [
+              {"lt": [{"u64": 0}, {"ref": "amount"}]},
+              {"and": [{"eq": [{"ref": "pending"}, {"u64": 0}]}, {"not": {"ref": "issued"}}]}
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

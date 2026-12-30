@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "bindings": [
+    {"name": "initial_pending", "value": {"u64": 0}},
+    {"name": "initial_receipt", "value": {"bool": false}},
+    {"name": "initial_closed", "value": {"bool": false}},
+    {"name": "initial_issued", "value": {"bool": false}},
+    {
+      "name": "sending",
+      "value": {
+        "and": [
+          {"eq": [{"ref": "action"}, {"u64": 0}]},
+          {
+            "and": [
+              {"not": {"ref": "closed"}},
+              {
+                "and": [
+                  {"not": {"eq": [{"ref": "amount"}, {"u64": 0}]}},
+                  {"not": {"eq": [{"ref": "pending"}, {"u64": 18446744073709551615}]}}
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "arrived",
+      "value": {"and": [{"eq": [{"ref": "action"}, {"u64": 1}]}, {"lt": [{"u64": 0}, {"ref": "pending"}]}]}
+    },
+    {
+      "name": "clear",
+      "value": {
+        "and": [
+          {"eq": [{"ref": "action"}, {"u64": 3}]},
+          {"and": [{"ref": "closed"}, {"eq": [{"ref": "pending"}, {"u64": 0}]}]}
+        ]
+      }
+    },
+    {
+      "name": "next_pending",
+      "value": {
+        "if": [
+          {"ref": "sending"},
+          {"add": [{"ref": "pending"}, {"u64": 1}]},
+          {"if": [{"ref": "arrived"}, {"sub": [{"ref": "pending"}, {"u64": 1}]}, {"ref": "pending"}]}
+        ]
+      }
+    },
+    {
+      "name": "next_receipt",
+      "value": {
+        "if": [
+          {"ref": "arrived"},
+          {"bool": true},
+          {"if": [{"ref": "clear"}, {"bool": false}, {"ref": "receipt"}]}
+        ]
+      }
+    },
+    {
+      "name": "next_closed",
+      "value": {
+        "if": [
+          {"eq": [{"ref": "action"}, {"u64": 2}]},
+          {"or": [{"ref": "receipt"}, {"ref": "closed"}]},
+          {"ref": "closed"}
+        ]
+      }
+    },
+    {
+      "name": "credit",
+      "value": {"if": [{"or": [{"ref": "receipt"}, {"not": {"ref": "arrived"}}]}, {"u64": 0}, {"ref": "amount"}]}
+    },
+    {
+      "name": "next_issued",
+      "value": {"if": [{"eq": [{"ref": "credit"}, {"u64": 0}]}, {"ref": "issued"}, {"bool": true}]}
+    }
+  ]
+}

@@ -75,6 +75,8 @@ This command sends the selected text to Codex using your local ChatGPT login and
 
 **Check a misdirected reply.** [Two in-flight refunds](examples/inflight/README.md) have the same amount. A reply for A reaches B. Check why B must verify the key even when its own receipt exists.
 
+**Retire a receipt safely.** [Queued retries](examples/receipt-retirement/README.md) show how an old duplicate or a later send can pay the same key twice after cleanup.
+
 **Check a timeout.** [A transfer can settle late](examples/late-settlement/README.md). The example catches a premature second attempt before either payment moves money.
 
 **Separate a transfer from its receipt.** [Two crashes](examples/provider-gap/README.md) leave identical local records. A blind retry pays twice in one history and assuming success leaves the other customer unpaid.

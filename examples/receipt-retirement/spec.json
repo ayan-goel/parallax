@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "scope": "One fixed refund key and amount in whole cents. Serialized atomic transitions. The exact u64 count covers every in-flight copy. A closed sender never reopens. No key reuse, hidden copies or progress guarantee.",
+  "inputs": [
+    {"name": "amount", "type": "u64"},
+    {"name": "pending", "type": "u64"},
+    {"name": "receipt", "type": "bool"},
+    {"name": "closed", "type": "bool"},
+    {"name": "issued", "type": "bool"},
+    {"name": "action", "type": "u64"}
+  ],
+  "outputs": [
+    {"name": "initial_pending", "type": "u64"},
+    {"name": "initial_receipt", "type": "bool"},
+    {"name": "initial_closed", "type": "bool"},
+    {"name": "initial_issued", "type": "bool"},
+    {"name": "next_pending", "type": "u64"},
+    {"name": "next_receipt", "type": "bool"},
+    {"name": "next_closed", "type": "bool"},
+    {"name": "next_issued", "type": "bool"},
+    {"name": "credit", "type": "u64"}
+  ],
+  "definitions": [
+    {
+      "name": "valid",
+      "value": {
+        "and": [
+          {"eq": [{"ref": "issued"}, {"or": [{"ref": "receipt"}, {"ref": "closed"}]}]},
+          {
+            "and": [
+              {
+                "or": [
+                  {"not": {"ref": "closed"}},
+                  {"or": [{"ref": "receipt"}, {"eq": [{"ref": "pending"}, {"u64": 0}]}]}
+                ]
+              },
+              {
+                "or": [
+                  {"lt": [{"u64": 0}, {"ref": "amount"}]},
+                  {"and": [{"eq": [{"ref": "pending"}, {"u64": 0}]}, {"not": {"ref": "issued"}}]}
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "enqueue",
+      "value": {
+        "and": [
+          {"eq": [{"ref": "action"}, {"u64": 0}]},
+          {
+            "and": [
+              {"lt": [{"u64": 0}, {"ref": "amount"}]},
+              {
+                "and": [{"not": {"ref": "closed"}}, {"lt": [{"ref": "pending"}, {"u64": 18446744073709551615}]}]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "deliver",
+      "value": {"and": [{"eq": [{"ref": "action"}, {"u64": 1}]}, {"not": {"eq": [{"ref": "pending"}, {"u64": 0}]}}]}
+    },
+    {
+      "name": "retire",
+      "value": {
+        "and": [
+          {"eq": [{"ref": "action"}, {"u64": 3}]},
+          {"and": [{"ref": "closed"}, {"eq": [{"ref": "pending"}, {"u64": 0}]}]}
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "id": "RET-01",
+      "revision": 1,
+      "description": "Reset to an empty queue, absent receipt, open sender and empty payment journal.",
+      "approved": true,
+      "required": true,
+      "when": {"bool": true},
+      "assert": {
+        "and": [
+          {"eq": [{"ref": "initial_pending"}, {"u64": 0}]},
+          {
+            "and": [
+              {"not": {"ref": "initial_receipt"}},
+              {"and": [{"not": {"ref": "initial_closed"}}, {"not": {"ref": "initial_issued"}}]}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "RET-02",
+      "revision": 1,
+      "description": "An accepted send adds exactly one outstanding request.",
+      "approved": true,
+      "required": true,
+      "when": {"and": [{"ref": "valid"}, {"ref": "enqueue"}]},
+      "assert": {"eq": [{"ref": "next_pending"}, {"add": [{"ref": "pending"}, {"u64": 1}]}]}
+    },
+    {
+      "id": "RET-03",
+      "revision": 1,
+      "description": "Delivery consumes one copy, including after closure.",
+      "approved": true,
+      "required": true,
+      "when": {"and": [{"ref": "valid"}, {"ref": "deliver"}]},
+      "assert": {"eq": [{"ref": "next_pending"}, {"sub": [{"ref": "pending"}, {"u64": 1}]}]}
+    },
+    {
+      "id": "RET-04",
+      "revision": 1,
+      "description": "All other events preserve the queue count, including a send at capacity.",
+      "approved": true,
+      "required": true,
+      "when": {"and": [{"ref": "valid"}, {"and": [{"not": {"ref": "enqueue"}}, {"not": {"ref": "deliver"}}]}]},
+      "assert": {"eq": [{"ref": "next_pending"}, {"ref": "pending"}]}
+    },
+    {
+      "id": "RET-05",
+      "revision": 1,
+      "description": "Keep or establish a receipt until a cleanup observes both closure and an empty queue.",
+      "approved": true,
+      "required": true,
+      "when": {"ref": "valid"},
+      "assert": {
+        "eq": [
+          {"ref": "next_receipt"},
+          {"and": [{"not": {"ref": "retire"}}, {"or": [{"ref": "receipt"}, {"ref": "deliver"}]}]}
+        ]
+      }
+    },
+    {
+      "id": "RET-06",
+      "revision": 1,
+      "description": "Only a close event with a receipt can close the sender. Closure is permanent.",
+      "approved": true,
+      "required": true,
+      "when": {"ref": "valid"},
+      "assert": {
+        "eq": [
+          {"ref": "next_closed"},
+          {
+            "or": [{"ref": "closed"}, {"and": [{"eq": [{"ref": "action"}, {"u64": 2}]}, {"ref": "receipt"}]}]
+          }
+        ]
+      }
+    },
+    {
+      "id": "RET-07",
+      "revision": 1,
+      "description": "The permanent journal tracks positive credits even after receipt retirement.",
+      "approved": true,
+      "required": true,
+      "when": {"ref": "valid"},
+      "assert": {"eq": [{"ref": "next_issued"}, {"or": [{"ref": "issued"}, {"lt": [{"u64": 0}, {"ref": "credit"}]}]}]}
+    },
+    {
+      "id": "RET-08",
+      "revision": 1,
+      "description": "Pay exactly the authorized amount on delivery without a receipt and zero otherwise.",
+      "approved": true,
+      "required": true,
+      "when": {"ref": "valid"},
+      "assert": {
+        "eq": [
+          {"ref": "credit"},
+          {
+            "if": [{"and": [{"ref": "deliver"}, {"not": {"ref": "receipt"}}]}, {"ref": "amount"}, {"u64": 0}]
+          }
+        ]
+      }
+    },
+    {
+      "id": "RET-09",
+      "revision": 1,
+      "description": "No later event can pay the key again.",
+      "approved": true,
+      "required": true,
+      "when": {"and": [{"ref": "valid"}, {"ref": "issued"}]},
+      "assert": {"eq": [{"ref": "credit"}, {"u64": 0}]}
+    }
+  ]
+}
