@@ -1,7 +1,17 @@
 import express from 'express'
 import path from 'node:path'
 import { run, check } from './run.ts'
+import { Store } from './store.ts'
+import { settings, Gateway } from './github.ts'
+import { webhook, workspace, startJobs } from './workspace.ts'
+const db = new Store(process.env.DATA_DIR ?? 'data')
+const config = settings()
+const github = config ? new Gateway(config) : undefined
 const app = express()
+if (github) {
+  app.use('/api', webhook(db, github))
+  startJobs(db, github)
+}
 const dev = process.argv.includes('--dev')
 app.disable('x-powered-by')
 app.get('/health', (_, res) => res.json({ ok: true }))
@@ -14,6 +24,7 @@ app.use('/api', (req, res, next) => {
   }
   next()
 })
+app.use('/api', workspace(db, github))
 app.post('/api/analyze', async (req, res) => {
   try {
     res.json(await run(req.body))
@@ -28,6 +39,16 @@ app.post('/api/enforce', async (req, res) => {
     res.status(422).json({ error: 'Could not check saved rules.' })
   }
 })
+app.use('/api', ((error, req, res, next) => {
+  res
+    .status(400)
+    .json({
+      error:
+        error instanceof Error && error.name === 'Error' && !error.message.includes('SQL')
+          ? error.message
+          : 'Request could not be processed.',
+    })
+}) as express.ErrorRequestHandler)
 app.use('/api', (_, res) => res.status(404).json({ error: 'Unknown API endpoint.' }))
 if (dev) {
   const { createServer } = await import('vite')

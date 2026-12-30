@@ -1,0 +1,289 @@
+import express from 'express'
+import { randomBytes, randomUUID } from 'node:crypto'
+import { Gateway, verified, type Installation } from './github.ts'
+import { Store } from './store.ts'
+import { ingest, demo, refresh } from './reviews.ts'
+import {
+  closeReview,
+  decide,
+  retire,
+  record,
+  revokePending,
+  type Review,
+  type Space,
+} from '../engine/review.ts'
+import { equal } from '../engine/types.ts'
+import { check } from './run.ts'
+
+const opaque = () => randomBytes(32).toString('hex')
+type Session = { id: string; login?: string; userId?: number }
+type Job = Installation & { number: number }
+function installs(db: Store): Installation[] {
+  return db.db.prepare('SELECT * FROM installs').all() as unknown as Installation[]
+}
+function project(db: Store, id: string) {
+  const i = installs(db).find((item) => item.id === id)
+  if (!i) throw Error('This repository has no active installation.')
+  return i
+}
+function session(req: express.Request, res: express.Response, db: Store): Session {
+  const id = req.headers.cookie?.match(/(?:^|;\s*)pax=([a-f0-9]{64})(?:;|$)/)?.[1]
+  const value = id ? db.get('session:' + id) : undefined
+  if (value) return value as Session
+  const next = { id: opaque() }
+  createSession(res, db, next)
+  return next
+}
+function createSession(res: express.Response, db: Store, s: Session) {
+  db.put('session:' + s.id, s, 12 * 3600000)
+  res.cookie('pax', s.id, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: !!process.env.PUBLIC_ORIGIN,
+    maxAge: 12 * 3600000,
+    path: '/',
+  })
+}
+
+// The included demo has a separate namespace per browser. A real installation
+// always requires fresh repository permission, even to read a saved review.
+async function authorize(req: express.Request, res: express.Response, db: Store, gh?: Gateway) {
+  const s = session(req, res, db)
+  const id = String(req.params.id)
+  if (id === 'demo')
+    return { key: 'demo:' + s.id, space: db.load('demo:' + s.id, 'northstar / checkout'), actor: 'You' }
+  if (!gh || !s.login || !s.userId) throw Error('Sign in with GitHub to review this repository.')
+  const i = project(db, id)
+  const token = await gh.access(i, s.login, s.userId)
+  return { key: id, space: db.load(id, i.repo), actor: s.login, i, token }
+}
+
+async function updateAll(space: Space) {
+  for (const pr of space.reviews) if (pr.state === 'open') await refresh(space, pr)
+}
+export async function syncPull(db: Store, gh: Gateway, job: Job) {
+  const i = project(db, job.id)
+  if (i.installation !== job.installation || i.repo !== job.repo) return
+  const token = await gh.token(i)
+  const meta = await gh.info(i, token, job.number)
+  const space = db.load(i.id, i.repo)
+  const old = space.reviews.find((p) => p.number === job.number)
+  if (meta.state === 'closed') {
+    if (!old || old.state !== 'open') return
+    let confirmed = !!(meta.merged && meta.head.sha === old.head && meta.merge_commit_sha)
+    // Never inherit a decision after an unreviewed merge rewrite. Verify the
+    // resulting source bytes and replay every proposed rule at that merge.
+    if (confirmed) {
+      for (const f of old.files) {
+        const merged = await gh.source(i, token, meta.merge_commit_sha, f.path)
+        if (merged !== f.after) confirmed = false
+        const rules = space.rules.filter(
+          (r) => r.path === f.path && (r.active || (r.pending && r.pr === old.number)),
+        )
+        if ((await check(merged, rules)).some((v) => v.gap || v.failed)) confirmed = false
+      }
+      const cfg = '.parallax/typescript.json'
+      if (
+        (await gh.source(i, token, old.base, cfg)) !==
+        (await gh.source(i, token, meta.merge_commit_sha, cfg))
+      )
+        confirmed = false
+    }
+    if (meta.merged && !confirmed) {
+      revokePending(space, old, 'Parallax')
+      old.gaps.push('Merge bytes or rules differ. New rules were not activated.')
+    }
+    closeReview(space, old, !!meta.merged, 'GitHub')
+    await updateAll(space)
+    db.save(i.id, space)
+    for (const p of space.reviews) if (p.state === 'open') await gh.publish(i, token, p, space)
+    return
+  }
+  const pull = await gh.pull(i, token, job.number, meta)
+  const pr = await ingest(space, pull)
+  db.save(i.id, space)
+  await gh.publish(i, token, pr, space)
+}
+
+export function webhook(db: Store, gh: Gateway) {
+  const router = express.Router()
+  router.post('/webhook', express.raw({ type: 'application/json', limit: '2mb' }), (req, res) => {
+    if (
+      !Buffer.isBuffer(req.body) ||
+      !verified(req.body, req.get('x-hub-signature-256') || '', gh.config.webhook)
+    ) {
+      res.sendStatus(401)
+      return
+    }
+    const kind = req.get('x-github-event')
+    const delivery = req.get('x-github-delivery')
+    if (!delivery) {
+      res.sendStatus(400)
+      return
+    }
+    const body = JSON.parse(req.body.toString('utf8'))
+    const installation = body.installation?.id
+    if (
+      !installation ||
+      !['installation', 'installation_repositories', 'pull_request'].includes(kind ?? '')
+    ) {
+      res.sendStatus(204)
+      return
+    }
+    const remove = db.db.prepare('DELETE FROM installs WHERE id=? AND installation=?')
+    if (kind === 'installation' && ['deleted', 'suspend'].includes(body.action))
+      db.db.prepare('DELETE FROM installs WHERE installation=?').run(installation)
+    else {
+      for (const r of body.repositories_removed ?? []) remove.run(String(r.id), installation)
+      const list =
+        kind === 'pull_request'
+          ? [body.repository]
+          : (body.repositories_added ?? body.repositories ?? [])
+      for (const repo of list) {
+        if (!repo?.id || !/^[-.\w]+\/[-.\w]+$/.test(repo.full_name)) continue
+        const data = { id: String(repo.id), repo: repo.full_name, installation }
+        db.db
+          .prepare('INSERT OR REPLACE INTO installs VALUES(?,?,?)')
+          .run(data.id, installation, data.repo)
+        if (
+          kind === 'pull_request' &&
+          ['opened', 'reopened', 'synchronize', 'ready_for_review', 'closed', 'edited'].includes(
+            body.action,
+          )
+        ) {
+          db.db
+            .prepare('INSERT OR IGNORE INTO jobs(id,body,ready) VALUES(?,?,?)')
+            .run(delivery, JSON.stringify({ ...data, number: body.number }), Date.now())
+        }
+      }
+    }
+    res.sendStatus(202)
+  })
+  return router
+}
+
+export function startJobs(db: Store, gh: Gateway) {
+  let active = false
+  const timer = setInterval(async () => {
+    if (active) return
+    const task = db.db
+      .prepare(
+        'SELECT id,body,attempts FROM jobs WHERE body IS NOT NULL AND ready<=? ORDER BY ready LIMIT 1',
+      )
+      .get(Date.now())
+    if (!task) return
+    active = true
+    try {
+      await syncPull(db, gh, JSON.parse(String(task.body)))
+      db.db.prepare('UPDATE jobs SET body=NULL WHERE id=?').run(task.id)
+    } catch {
+      const n = Number(task.attempts) + 1
+      db.db
+        .prepare('UPDATE jobs SET attempts=?,ready=? WHERE id=?')
+        .run(n, Date.now() + Math.min(3600000, 5000 * 2 ** n), task.id)
+      console.warn('A GitHub delivery needs another attempt.', task.id)
+    } finally {
+      active = false
+    }
+  }, 1500)
+  timer.unref()
+  return timer
+}
+export function workspace(db: Store, gh?: Gateway) {
+  const router = express.Router()
+  if (gh) {
+    router.get('/auth/login', (req, res) => {
+      const s = session(req, res, db),
+        state = opaque()
+      db.put('login:' + state, s.id, 600000)
+      const params = new URLSearchParams({
+        client_id: gh.config.client,
+        state,
+        redirect_uri: gh.config.origin + '/api/auth/callback',
+      })
+      res.redirect('https://github.com/login/oauth/authorize?' + params)
+    })
+    router.get('/auth/callback', async (req, res) => {
+      const s = session(req, res, db)
+      if (
+        db.get('login:' + String(req.query.state), true) !== s.id ||
+        typeof req.query.code !== 'string'
+      ) {
+        res.sendStatus(400)
+        return
+      }
+      const identity = await gh.login(req.query.code)
+      db.get('session:' + s.id, true)
+      createSession(res, db, { ...identity, id: opaque() })
+      res.redirect(gh.config.origin + '/#reviews')
+    })
+  }
+  router.get('/account', async (req, res) => {
+    const s = session(req, res, db)
+    const repos = []
+    if (gh && s.login && s.userId)
+      for (const i of installs(db)) {
+        try {
+          await gh.access(i, s.login, s.userId)
+          repos.push({ id: i.id, name: i.repo })
+        } catch {
+          continue
+        }
+      }
+    res.json({
+      login: s.login ?? null,
+      configured: !!gh,
+      install: gh ? 'https://github.com/apps/' + gh.config.slug + '/installations/new' : null,
+      repos,
+    })
+  })
+  router.post('/logout', (req, res) => {
+    db.get('session:' + session(req, res, db).id, true)
+    res.clearCookie('pax')
+    res.json({ ok: true })
+  })
+  router.get('/projects/:id', async (req, res) => {
+    const { space } = await authorize(req, res, db, gh)
+    res.json(space)
+  })
+  router.post('/projects/:id', async (req, res) => {
+    const { space, actor, key, i, token } = await authorize(req, res, db, gh)
+    const { action, version, ...body } = req.body
+    if (version !== space.version) throw Error('Review changed. Refresh before deciding.')
+    if (action === 'demo' && key.startsWith('demo:')) await demo(space, body.operation)
+    else if (action === 'decide') {
+      const prior = space.reviews.find((p) => p.number === body.number)
+      if (i && token && gh && prior) {
+        const current = await gh.info(i, token, prior.number)
+        if (
+          current.state !== 'open' ||
+          current.head.sha !== prior.head ||
+          current.base.sha !== prior.base ||
+          current.user.login.toLowerCase() === actor.toLowerCase()
+        )
+          throw Error('Independent review on the current commit is required.')
+      }
+      decide(space, body, actor, randomUUID())
+    } else if (action === 'retire') retire(space, body.id, actor, body.reason)
+    else if (action === 'sync' && i && gh && Number.isSafeInteger(body.number) && body.number > 0) {
+      await syncPull(db, gh, { ...i, number: body.number })
+      res.json(db.load(i.id, i.repo))
+      return
+    } else throw Error('Unsupported action.')
+    await updateAll(space)
+    db.save(key, space)
+    if (i && token && gh)
+      for (const pr of space.reviews)
+        if (pr.state === 'open') {
+          try {
+            await gh.publish(i, token, pr, space)
+          } catch {
+            db.db
+              .prepare('INSERT INTO jobs(id,body,ready) VALUES(?,?,?)')
+              .run(randomUUID(), JSON.stringify({ ...i, number: pr.number }), Date.now())
+          }
+        }
+    res.json(space)
+  })
+  return router
+}

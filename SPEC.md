@@ -97,6 +97,8 @@ For model verification, both observations come from a single typed calculation. 
 
 [Repository graph checks](docs/decisions/0120-repository-graphs.md) allow kind graph with explicit contract IDs and candidate paths. Retain the existing caller inspection and every compiled helper check. Emit repository_check v2 for these lists and require full nested graph audit. Keep non-graph lists on v1.
 
+[Review workspaces](docs/decisions/0123-review-workspace.md) add browser-isolated sample reviews and an optional GitHub App adapter. Preserve new decisions on exact reviewed inputs and recheck them against subsequent changes. No new Rust approval or evidence semantics.
+
 [Reviewed module translation](docs/decisions/0107-module-identity.md) is separate from executable Rust. Check the fixed source inventory, typed wrapper, selected inherent and trait methods, associated result and return arms before translating. Require three independent identity claims over all signed 64-bit patterns and agreement with the selected native sample. The 1 MiB per-file limit applies only to this pinned input path. Do not execute modules or generalize these claims to unreviewed code. Version 1 reports have no release authority.
 
 [Amount specialization](docs/decisions/0108-amount-specialization.md) checks the seven published amount conversions at their fixed inputs. Derive currency branches and scale operations from the reviewed source. Preserve exact ASCII or binary64 outputs and check the reverse result. Use the locked decimal primitives and a separate expected table. Verify every listed row and leave unlisted indices undefined. These obligations do not quantify over arbitrary amounts.
@@ -548,3 +550,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0120](docs/decisions/0120-repository-graphs.md) | Bind reviewed graphs and their complete candidate helper inventory to repository checks. |
 | [0121](docs/decisions/0121-living-rulebook.md) | Make reviewed behavior the durable product and test the quality of the change list first. |
 | [0122](docs/decisions/0122-typescript-playground.md) | Compare finite TypeScript behavior in a separate web application. |
+| [0123](docs/decisions/0123-review-workspace.md) | Check versioned repository decisions and retain history. |

@@ -169,5 +169,6 @@
 | [0120 · Repository graph checks](decisions/0120-repository-graphs.md) | Bind reviewed graphs and their complete candidate helper inventory to repository checks |
 | [0121 · The living rulebook](decisions/0121-living-rulebook.md) | Accepted product direction and proposed experiment. No runtime change. |
 | [0122 · TypeScript playground](decisions/0122-typescript-playground.md) | Compare isolated functions over explicit finite selections |
+| [0123 · Review workspaces](decisions/0123-review-workspace.md) | Check versioned repository decisions and retain history |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

@@ -55,7 +55,7 @@ export function Report({
         </h2>
         <span className={'coverage ' + (result.exhaustive ? '' : 'warn')}>
           {result.exhaustive ? <ShieldCheck /> : <AlertTriangle />}
-          {result.exhaustive ? 'All selected inputs' : 'Sample only'}
+          {result.exhaustive ? 'Tested · selected inputs' : 'Tested · sample only'}
         </span>
       </div>
       <div className="counts">

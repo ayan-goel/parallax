@@ -1,0 +1,552 @@
+import { useState, useEffect } from 'react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  GitPullRequest,
+  GitMerge,
+  BookOpen,
+  RefreshCw,
+  ExternalLink,
+  Download,
+  Check,
+  ShieldCheck,
+  LoaderCircle,
+  ChevronRight,
+} from 'lucide-react'
+import { status, type Space, type Review } from '../engine/review.ts'
+import type { Rule } from '../engine/rules.ts'
+import { request } from './client.ts'
+import { Report } from './Report.tsx'
+import { Decision } from './Decision.tsx'
+import { Dialog } from './Dialog.tsx'
+import { Editor } from './Editor.tsx'
+import { Records } from './Records.tsx'
+import './portal.css'
+type Account = {
+  configured: boolean
+  login: string | null
+  install: string | null
+  repos: { id: string; name: string }[]
+}
+type Update = (body: Record<string, unknown>) => Promise<Space>
+function Badge({ pr }: { pr: Review }) {
+  const label = status(pr)
+  return (
+    <span
+      className={
+        'badge ' +
+        (label === 'Changes requested'
+          ? 'red'
+          : label === 'Needs review' || label === 'Incomplete'
+            ? 'warn'
+            : '')
+      }
+    >
+      {label}
+    </span>
+  )
+}
+function Connect({ account }: { account: Account }) {
+  return (
+    <div className="panel setup">
+      <span className="eyebrow">Repository access</span>
+      <h2>Bring Parallax into a pull request</h2>
+      <p>
+        Pick repositories on GitHub. Parallax compares changed functions and posts a check with a link
+        back here. You decide which outcomes to keep.
+      </p>
+      {!account.configured ? (
+        <>
+          <div className="notice">
+            GitHub is not connected on this server. You can try the entire review in a private sample
+            workspace.
+          </div>
+          <details>
+            <summary>What does setup require?</summary>
+            <p>
+              The server operator registers a GitHub App, supplies its credentials and configures the
+              callback and webhook URLs. No credentials belong in the playground. See the installation
+              guide in app/README.md.
+            </p>
+          </details>
+        </>
+      ) : (
+        <div className="buttons">
+          {!account.login ? (
+            <a className="primary" href="/api/auth/login">
+              Sign in with GitHub <ArrowRight />
+            </a>
+          ) : (
+            <>
+              <a className="primary" href={account.install!}>
+                Select repositories <ExternalLink />
+              </a>
+              <button
+                className="secondary"
+                onClick={async () => {
+                  await request('logout', {})
+                  location.reload()
+                }}
+              >
+                Sign out of {account.login}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+function Pull({ pr, space, update, id }: { pr: Review; space: Space; update: Update; id: string }) {
+  const [choice, select] = useState<{ i: number; j: number; k?: number }>()
+  const label = status(pr)
+  return (
+    <>
+      <a className="link back" href={'#reviews/' + id}>
+        <ArrowLeft />
+        All reviews
+      </a>
+      <div className="pageHeader">
+        <div>
+          <h1>{pr.title}</h1>
+          <p>
+            {space.name} · #{pr.number} · {pr.author} · <code>{pr.head.slice(0, 8)}</code>
+          </p>
+        </div>
+        <Badge pr={pr} />
+      </div>
+      {id === 'demo' && (
+        <div className="panel demo">
+          <div>
+            <span className="eyebrow">Sample pull request</span>
+            <p>
+              {pr.state === 'merged'
+                ? 'Try a later edit and see which rules still hold.'
+                : pr.number === 42
+                  ? 'Lower shipping to $6. Members should get free shipping only above $100. Keep the old price at exactly $100.'
+                  : 'A later edit brings back free shipping at $100. Check the rulebook.'}
+            </p>
+          </div>
+          {pr.state === 'merged' ? (
+            <button
+              className="primary"
+              onClick={() =>
+                void update({ action: 'demo', operation: 'retry' })
+                  .then((s) => (location.hash = 'reviews/demo/' + s.reviews[0].number))
+                  .catch(() => {})
+              }
+            >
+              Try a later edit <ArrowRight />
+            </button>
+          ) : label === 'Checks passed' ? (
+            <button
+              className="primary"
+              onClick={() => void update({ action: 'demo', operation: 'merge' }).catch(() => {})}
+            >
+              <GitMerge />
+              Simulate merge
+            </button>
+          ) : label === 'Changes requested' ? (
+            <button
+              className="secondary"
+              onClick={() => void update({ action: 'demo', operation: 'fix' }).catch(() => {})}
+            >
+              Apply sample fix <ArrowRight />
+            </button>
+          ) : null}
+        </div>
+      )}
+      {id !== 'demo' && (
+        <div className="buttons">
+          <a
+            href={'https://github.com/' + space.name + '/pull/' + pr.number}
+            target="_blank"
+            rel="noreferrer"
+            className="secondary"
+          >
+            Open on GitHub
+            <ExternalLink />
+          </a>
+          <button
+            className="secondary"
+            onClick={() => void update({ action: 'sync', number: pr.number }).catch(() => {})}
+          >
+            <RefreshCw />
+            Refresh
+          </button>
+        </div>
+      )}
+      {pr.gaps.map((g, i) => (
+        <div key={i} className="notice">
+          Not checked · {g}
+        </div>
+      ))}
+      {pr.violations.map((v) => (
+        <div key={v.id} className={v.failed || v.gap ? 'notice' : 'success'}>
+          <b>{space.rules.find((r) => r.id === v.id)?.reason}</b> ·{' '}
+          {v.gap || (v.failed ? v.failed + ' failing example(s)' : v.checked + ' expectations met')}
+          {v.first && (
+            <p>
+              {JSON.stringify(v.first.input)} · Expected {JSON.stringify(v.first.expected)}, received{' '}
+              {JSON.stringify(v.first.actual)}
+            </p>
+          )}
+        </div>
+      ))}
+      {pr.files.map((f, i) => (
+        <section className="file" key={i}>
+          <details>
+            <summary>
+              <code>{f.path}</code> · View source
+            </summary>
+            <div className="workspace editors">
+              <Editor value={f.before} other={f.after} />
+              <Editor value={f.after} other={f.before} after />
+            </div>
+          </details>
+          <Report
+            result={f.result}
+            decisions={f.result.changes.map((_, j) => pr.decisions[i + '.' + j])}
+            select={
+              pr.state !== 'open'
+                ? undefined
+                : (change, row) =>
+                    select({
+                      i,
+                      j: f.result.changes.indexOf(change),
+                      k: row ? change.rows.indexOf(row) : undefined,
+                    })
+            }
+          />
+        </section>
+      ))}
+      {pr.state === 'open' && space.rules.some((r) => r.pending && r.pr === pr.number) && (
+        <p>
+          Intended changes are pending. They activate only after the reviewed revision merges. New
+          commits require fresh review.
+        </p>
+      )}
+      {choice && (
+        <Decision
+          result={pr.files[choice.i].result}
+          index={choice.j}
+          single={choice.k}
+          close={() => select(undefined)}
+          save={async (decision, reason) => {
+            await update({
+              action: 'decide',
+              file: choice.i,
+              index: choice.j,
+              single: choice.k,
+              number: pr.number,
+              head: pr.head,
+              decision,
+              reason,
+            })
+          }}
+        />
+      )}
+    </>
+  )
+}
+function download(space: Space) {
+  const data = {
+    version: 1,
+    repository: space.name,
+    revision: space.version,
+    rules: space.rules.filter((r) => r.active),
+  }
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+  )
+  link.download = 'parallax-rules.json'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000)
+}
+export function Portal({
+  path,
+  local,
+  remove,
+}: {
+  path: string
+  local: Rule[]
+  remove: (id: string) => void
+}) {
+  const [view, requested, n] = path.split('/')
+  const id = requested || sessionStorage.getItem('parallax:project') || 'demo'
+  const [account, setAccount] = useState<Account>()
+  const [space, set] = useState<Space>()
+  const [problem, fail] = useState(''),
+    [busy, lock] = useState(false)
+  const [retiring, retire] = useState<Rule>(),
+    [reason, write] = useState('')
+  useEffect(() => {
+    let active = true
+    set(undefined)
+    fail('')
+    sessionStorage.setItem('parallax:project', id)
+    request<Account>('account')
+      .then(async (a) => {
+        if (!active) return
+        setAccount(a)
+        const data = await request<Space>('projects/' + id)
+        if (active) set(data)
+      })
+      .catch((e) => {
+        if (active) fail(e.message)
+      })
+    return () => {
+      active = false
+    }
+  }, [id])
+  async function update(body: Record<string, unknown>) {
+    if (busy) throw Error('Please wait for this review to update.')
+    lock(true)
+    fail('')
+    try {
+      const data = await request<Space>('projects/' + id, { ...body, version: space!.version })
+      set(data)
+      return data
+    } catch (e) {
+      fail((e as Error).message)
+      throw e
+    } finally {
+      lock(false)
+    }
+  }
+  const pr = space?.reviews.find((r) => r.number === Number(n))
+  const projectSelect = (
+    <div className="project">
+      <select
+        aria-label="Repository"
+        value={id}
+        onChange={(e) => (location.hash = view + '/' + e.target.value)}
+      >
+        <option value="demo">Sample · Northstar</option>
+        {account?.repos.map((r) => (
+          <option key={r.id} value={r.id}>
+            {r.name}
+          </option>
+        ))}
+      </select>
+      {busy && <LoaderCircle className="spin" />}
+    </div>
+  )
+  const bars = (
+    <>
+      {projectSelect}
+      {problem && (
+        <div className="error">
+          {problem}{' '}
+          <button className="link" onClick={() => location.reload()}>
+            Refresh
+          </button>
+        </div>
+      )}
+    </>
+  )
+  if (!space || !account)
+    return (
+      <main>
+        {bars}
+        {!problem ? (
+          <div className="empty">Loading your workspace…</div>
+        ) : (
+          account && <Connect account={account} />
+        )}
+      </main>
+    )
+  if (view === 'reviews')
+    return (
+      <main>
+        {bars}
+        {pr ? (
+          <Pull key={pr.head} pr={pr} space={space} update={update} id={id} />
+        ) : (
+          <>
+            <div className="pageHeader">
+              <div>
+                <h1>Pull requests</h1>
+                <p>Review the behavior a change will introduce.</p>
+              </div>
+              {id !== 'demo' && (
+                <form
+                  className="buttons"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    const number = Number(new FormData(e.currentTarget).get('pr'))
+                    void update({ action: 'sync', number })
+                      .then(() => (location.hash = 'reviews/' + id + '/' + number))
+                      .catch(() => {})
+                  }}
+                >
+                  <input
+                    style={{ margin: 0, width: 110 }}
+                    aria-label="Pull number"
+                    name="pr"
+                    placeholder="PR number"
+                    type="number"
+                    min="1"
+                    required
+                  />
+                  <button className="primary">Check PR</button>
+                </form>
+              )}
+            </div>
+            {n && <div className="notice">This review isn’t available in this workspace.</div>}
+            {space.reviews.length ? (
+              <div className="records">
+                {space.reviews.map((r) => (
+                  <button
+                    key={r.number}
+                    onClick={() => (location.hash = 'reviews/' + id + '/' + r.number)}
+                  >
+                    <GitPullRequest />
+                    <div>
+                      <b>{r.title}</b>
+                      <small>
+                        #{r.number} · {r.author} · {r.files.length} comparisons
+                      </small>
+                    </div>
+                    <Badge pr={r} />
+                    <ChevronRight />
+                  </button>
+                ))}
+              </div>
+            ) : id === 'demo' ? (
+              <div className="sampleLaunch">
+                <div>
+                  <span className="eyebrow">Interactive example · 3 minutes</span>
+                  <h2>A discount at the wrong boundary</h2>
+                  <p>
+                    Walk through a shipping change, reject a subtle mistake and try the fix. See your
+                    decisions catch the next regression.
+                  </p>
+                  <button
+                    className="primary"
+                    disabled={busy}
+                    onClick={() =>
+                      void update({ action: 'demo', operation: 'start' })
+                        .then(() => (location.hash = 'reviews/demo/42'))
+                        .catch(() => {})
+                    }
+                  >
+                    Review sample PR <ArrowRight />
+                  </button>
+                </div>
+                <div className="ticket">
+                  <GitPullRequest />
+                  Northstar / checkout <b>#42</b>
+                  <div className="strike">subtotal &gt; 100</div>
+                  <div className="new">subtotal &gt;= 100</div>
+                </div>
+              </div>
+            ) : (
+              <div className="empty">Enter a pull request number to check an existing PR.</div>
+            )}
+            <Connect account={account} />
+          </>
+        )}
+      </main>
+    )
+  const history = view === 'history'
+  const rules = id === 'demo' ? [...local, ...space.rules] : space.rules
+  return (
+    <main>
+      {bars}
+      <div className="pageHeader">
+        <div>
+          <h1>{history ? 'History' : 'Rulebook'}</h1>
+          <p>
+            {history ? 'Who decided what, and why.' : 'The outcomes your next change must preserve.'}
+          </p>
+        </div>
+        {!history && space.rules.some((r) => r.active) && (
+          <button className="secondary" onClick={() => download(space)}>
+            <Download />
+            Export agent rules
+          </button>
+        )}
+      </div>
+      {history ? (
+        <div className="timeline">
+          {[
+            ...space.events,
+            ...(id === 'demo' ? local : []).map((r) => ({
+              at: r.created,
+              actor: 'You',
+              action: r.decision,
+              detail: r.reason,
+              number: 0,
+              head: 'Playground',
+            })),
+          ]
+            .sort((a, b) => b.at.localeCompare(a.at))
+            .map((e, i) => (
+              <section key={i}>
+                <span className="dot" />
+                <div>
+                  <div className="line">
+                    <b>
+                      {e.action} · {e.actor}
+                    </b>
+                    <time>{new Date(e.at).toLocaleString()}</time>
+                  </div>
+                  <p>{e.detail}</p>
+                  {!!e.number && (
+                    <a className="link" href={'#reviews/' + id + '/' + e.number}>
+                      PR #{e.number} · {e.head.slice(0, 8)}
+                    </a>
+                  )}
+                </div>
+              </section>
+            ))}
+          {!space.events.length && (id !== 'demo' || !local.length) && (
+            <div className="empty">
+              Your first decision will appear here.{' '}
+              <a className="link" href="#reviews">
+                Browse reviews <ArrowRight />
+              </a>
+            </div>
+          )}
+        </div>
+      ) : (
+        <Records
+          rules={rules}
+          retire={(rule) => {
+            retire(rule)
+            write('')
+          }}
+        />
+      )}
+      {retiring && (
+        <Dialog title="Retire this rule?" close={() => retire(undefined)}>
+          <p>{retiring.reason}</p>
+          <label>
+            Why should it stop applying?
+            <textarea value={reason} onChange={(e) => write(e.target.value)} />
+          </label>
+          <footer>
+            <button className="secondary" onClick={() => retire(undefined)}>
+              Cancel
+            </button>
+            <button
+              className="primary"
+              disabled={!reason.trim() || busy}
+              onClick={async () => {
+                try {
+                  if (retiring.source === 'playground') remove(retiring.id)
+                  else await update({ action: 'retire', id: retiring.id, reason })
+                  retire(undefined)
+                } catch {}
+              }}
+            >
+              Retire rule
+            </button>
+          </footer>
+        </Dialog>
+      )}
+    </main>
+  )
+}

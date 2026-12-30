@@ -33,10 +33,12 @@ function schedule<T>(jobData: unknown): Promise<T> {
           reject(Error('Analysis exceeded a resource limit. Narrow the inputs.'))
         }
         const timer = setTimeout(fail, 6000)
+        w.ref()
         w.once('error', fail)
         w.once('message', ({ data, error }) => {
           clearTimeout(timer)
           w.off('error', fail)
+          w.unref()
           if (error) reject(Error(error))
           else resolve(data)
         })
