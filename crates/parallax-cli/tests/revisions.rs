@@ -6,6 +6,8 @@ mod audit;
 mod ci;
 #[path = "revisions/graph_sources.rs"]
 mod graph_sources;
+#[path = "revisions/impact.rs"]
+mod impact;
 #[path = "revisions/modules.rs"]
 mod modules;
 #[path = "revisions/policy.rs"]

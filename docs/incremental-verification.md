@@ -99,3 +99,29 @@ parallax "${args[@]}" --format json |
 The [receipt cleanup edit](../examples/receipt-retirement/README.md) changes `clear`, which the next receipt depends on. The retention rule and the inductive step both need fresh evidence. Reset remains independent. All nine other predictions agree with the fresh results on this example. This diagnostic runs all 44 queries. It neither consults a store nor saves solver work.
 
 The `state_impact` v1 envelope records the system and original specification digests for both sides. The nested `impact` report includes the expanded digests, dependencies, forecasts, outcomes and actual solver calls. Keep original and expanded inputs within 1 MiB each. Exit 0 means both checks completed without a contradictory prediction. Inspect both decisions for regressions. Incomplete or invalid work exits 2 and file errors, tool failures or a contradiction exit 3. See [decision 0094](decisions/0094-state-impact.md).
+
+## Compare models at two Git revisions
+
+Choose a trusted base for `--spec`, `--before` and optionally `--system`. The candidate supplies only `--after`. A proposal cannot change the comparison by editing its own specification or invariant. Use the candidate's new path for a rename.
+
+Run from the repository root with Git, the release binary, Z3, jq and Bash. The example compares different model files at the same committed revision. Replace the two commit selectors independently for a real comparison.
+
+```bash
+set -eu
+commit=$(git rev-parse HEAD)
+args=(impact --repo . --base "$commit" --candidate "$commit" --format json)
+d=examples/receipt-retirement
+parallax "${args[@]}" --spec "$d/spec.json" --system "$d/system.json" \
+  --before "$d/safe.json" --after "$d/closed-only.json" |
+  jq -e --arg id "$commit" '.target == "git_impact" and .system.commit == $id and
+    .spec.commit == $id and .after.sha256 == .impact.after.model_sha256 and
+    [.impact.claims[] | select(.outcome == "refuted") | .id] == ["RET-05","IND-STEP"]'
+d=examples/fees
+parallax "${args[@]}" --spec "$d/spec.json" --before "$d/correct.json" --after "$d/threshold.json" |
+  jq -e '.system == null and .impact.before.decision == "pass" and .impact.after.decision == "fail"
+    and [.impact.claims[] | select(.outcome == "refuted") | .id] == ["FEE-01"]'
+```
+
+The `git_impact` v1 report identifies each selected object by commit, repository-relative path, blob ID and SHA-256. The nested `impact` holds both fresh runs and the per-claim predictions. Use full commit IDs to repeat the comparison after a branch advances. See [local Git selection](revisions.md) for allowed refs and paths. No checkout or working-tree fallback occurs.
+
+Git mode excludes `--after-spec`. Use [policy review](revisions.md#review-committed-requirements-separately) to inspect a proposed requirement change separately. A completed diagnostic exits 0 even on a detected regression. Missing inputs, unsupported paths and incomplete verification return 2. Git or solver failures and contradicted predictions return 3. No cached proof or release decision is issued. See [decision 0098](decisions/0098-git-impact.md).

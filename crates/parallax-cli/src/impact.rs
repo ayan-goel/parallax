@@ -4,26 +4,30 @@ use anyhow::Result;
 use clap::Args;
 use parallax_engine::impact::{analyze, ImpactReport};
 
-use crate::{read, Format, MAX_BYTES};
+use crate::{read, revisions::impact as committed, Format, MAX_BYTES};
 use parallax_engine::system::obligations;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
 #[derive(Args)]
 pub(super) struct Impact {
+    #[command(flatten)]
+    revisions: committed::Selection,
     /// Approved manifest for the original model.
     #[arg(long)]
-    spec: PathBuf,
+    pub(crate) spec: PathBuf,
     /// Freeze this system across both models. Include both induction obligations.
     #[arg(long)]
-    system: Option<PathBuf>,
+    pub(crate) system: Option<PathBuf>,
     /// Optional changed manifest. Defaults to the original.
     #[arg(long)]
     after_spec: Option<PathBuf>,
+    /// Original model. Use a path relative to the repository root with Git.
     #[arg(long)]
-    before: PathBuf,
+    pub(crate) before: PathBuf,
+    /// Proposed model. Supply its new path after a rename.
     #[arg(long)]
-    after: PathBuf,
+    pub(crate) after: PathBuf,
     #[arg(long, default_value_t = 5000)]
     timeout_ms: u64,
     #[arg(long, value_enum, default_value = "text")]
@@ -32,6 +36,9 @@ pub(super) struct Impact {
 
 impl Impact {
     pub async fn run(self) -> Result<u8> {
+        if self.revisions.requested() {
+            return self.committed().await;
+        }
         let (spec, before, after) = tokio::try_join!(
             read(&self.spec, MAX_BYTES),
             read(&self.before, MAX_BYTES),
@@ -88,7 +95,55 @@ impl Impact {
                         inputs.system_sha256
                     );
                 }
-                summary(&report);
+                summary(&report, false);
+            }
+        }
+        Ok(code)
+    }
+    async fn committed(&self) -> Result<u8> {
+        let files = match self.revisions.load(self).await {
+            Ok(files) => files,
+            Err((code, reason)) => {
+                eprintln!("parallax: {reason}");
+                return Ok(code);
+            }
+        };
+        let manifest = if let Some(system) = &files.system {
+            match obligations(&files.spec, system) {
+                Ok(spec) if spec.len() as u64 <= MAX_BYTES => spec,
+                Ok(_) => {
+                    eprintln!("parallax: expanded manifest exceeds 1 MiB");
+                    return Ok(2);
+                }
+                Err(e) => {
+                    eprintln!("parallax: {}", committed::literal(&e));
+                    return Ok(2);
+                }
+            }
+        } else {
+            files.spec
+        };
+        let report = match analyze(
+            &manifest,
+            &files.before,
+            &manifest,
+            &files.after,
+            self.timeout_ms,
+        )
+        .await
+        {
+            Ok(report) => report,
+            Err(e) => {
+                eprintln!("parallax: {}", committed::literal(&e));
+                return Ok(2);
+            }
+        };
+        let code = exit_code(&report);
+        match self.format {
+            Format::Json => files.objects.print(&report, code)?,
+            Format::Text => {
+                files.objects.summary();
+                summary(&report, true);
             }
         }
         Ok(code)
@@ -153,7 +208,14 @@ fn exit_code(report: &ImpactReport) -> u8 {
     }
 }
 
-fn summary(report: &ImpactReport) {
+fn summary(report: &ImpactReport, git: bool) {
+    let display = |s: &str| {
+        if git {
+            committed::literal(s)
+        } else {
+            s.to_owned()
+        }
+    };
     println!(
         "Impact only · fresh runs · {:?} → {:?} · {} + {} solver calls",
         report.before.decision,
@@ -163,22 +225,34 @@ fn summary(report: &ImpactReport) {
     );
     for run in [&report.before, &report.after] {
         if let Some(reason) = &run.diagnostic {
-            println!("{reason}");
+            println!("{}", display(reason));
         }
     }
     for claim in &report.claims {
         println!(
             "{} r{} · {:?} · {:?} · {}",
-            claim.id, claim.revision, claim.action, claim.outcome, claim.reason
+            display(&claim.id),
+            claim.revision,
+            claim.action,
+            claim.outcome,
+            display(&claim.reason)
         );
         if !claim.path.is_empty() {
-            println!("  {}", claim.path.join(" → "));
+            println!(
+                "  {}",
+                claim
+                    .path
+                    .iter()
+                    .map(|s| display(s))
+                    .collect::<Vec<_>>()
+                    .join(" → ")
+            );
         }
         if claim.prediction_validated == Some(false) {
             println!("  Fresh evidence contradicts the prediction.");
         }
     }
     for removed in &report.removed {
-        println!("{removed} · removed");
+        println!("{} · removed", display(removed));
     }
 }
