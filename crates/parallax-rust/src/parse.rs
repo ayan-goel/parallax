@@ -138,6 +138,9 @@ impl<'a> Inputs<'a> {
             grammar,
         };
         for f in fields {
+            if args.peek(Token![self]) || args.peek(Token![&]) {
+                return Err(args.error("method receivers and reference parameters are unsupported"));
+            }
             let id = name(args)?;
             let spelling = id.to_string();
             if (spelling != f.name && spelling != format!("_{}", f.name))
@@ -149,14 +152,20 @@ impl<'a> Inputs<'a> {
                 ));
             }
             args.parse::<Token![:]>()?;
-            expect(
-                args,
-                match f.ty {
-                    Type::U64 => "u64",
-                    Type::Bool => "bool",
-                    Type::U128 => return Err(args.error("only bool and u64 inputs are supported")),
-                },
-            )?;
+            let ty = match f.ty {
+                Type::U64 => "u64",
+                Type::Bool => "bool",
+                Type::U128 => return Err(args.error("only bool and u64 inputs are supported")),
+            };
+            expect(args, ty).map_err(|error| {
+                Error::new(
+                    error.span(),
+                    format!(
+                        "expected {ty} for parameter '{}' (only bool or u64 supported)",
+                        f.name
+                    ),
+                )
+            })?;
             inputs.parameters.push((spelling, f));
             if !args.is_empty() {
                 args.parse::<Token![,]>()?;
@@ -315,6 +324,19 @@ impl Choice {
 }
 
 fn function(stream: ParseStream, fields: &[Field], grammar: Grammar) -> Result<Function> {
+    // Reject the entire item rather than stripping a receiver or extracting
+    // a nested body whose meaning depends on the surrounding type.
+    if stream.peek(Token![impl]) {
+        return Err(stream.error("impl blocks are unsupported. Expected one standalone pub fn"));
+    }
+    if stream.peek(Token![trait]) || (stream.peek(Token![pub]) && stream.peek2(Token![trait])) {
+        return Err(stream.error("traits are unsupported. Expected one standalone pub fn"));
+    }
+    if stream.peek(Token![fn]) {
+        return Err(stream.error(
+            "expected one standalone pub fn. Private functions and methods are unsupported",
+        ));
+    }
     let start_line = stream.parse::<Token![pub]>()?.span.start().line;
     stream.parse::<Token![fn]>()?;
     let id = name(stream)?;
@@ -322,7 +344,12 @@ fn function(stream: ParseStream, fields: &[Field], grammar: Grammar) -> Result<F
     parenthesized!(args in stream);
     let inputs = Inputs::parse(&args, fields, grammar)?;
     stream.parse::<Token![->]>()?;
-    expect(stream, "u64")?;
+    expect(stream, "u64").map_err(|error| {
+        Error::new(
+            error.span(),
+            "expected u64 return type. Wrappers and Result are unsupported",
+        )
+    })?;
     let body;
     let end_line = braced!(body in stream).span.close().end().line;
     // Method bodies are a separate whole-function grammar. The paired
@@ -333,6 +360,11 @@ fn function(stream: ParseStream, fields: &[Field], grammar: Grammar) -> Result<F
         inputs.body(&body)?
     };
     end(&body)?;
+    if !stream.is_empty() {
+        return Err(
+            stream.error("expected one standalone function. Additional items are unsupported")
+        );
+    }
     Ok(Function {
         name: id.to_string(),
         start_line,

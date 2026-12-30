@@ -76,8 +76,10 @@ impl Review {
 
 #[derive(Args)]
 pub(super) struct Inspect {
+    /// Manifest supplying the ordered bool or u64 parameters.
     #[arg(long)]
     spec: PathBuf,
+    /// One standalone pub fn returning u64, up to 16 KiB. No trait or impl context.
     #[arg(long)]
     source: PathBuf,
     /// Include exact source spans and branch conditions in inspection v2.

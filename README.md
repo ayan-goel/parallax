@@ -4,7 +4,7 @@
 
 When you change one rule, what else changes with it? Parallax checks that the new behavior matches an approved requirement where the change applies and preserves the old behavior everywhere else in scope.
 
-Supply two [restricted Rust functions](docs/decisions/0015-restricted-rust.md) or describe both calculations in a [typed model](docs/model-format.md). Parallax checks each claim with Z3, replays counterexamples in Rust and gives you a report you can inspect without an AI account.
+Supply two [standalone Rust functions](docs/decisions/0015-restricted-rust.md) in the [supported subset](docs/agents.md#inspect-the-implementation) or describe both calculations in a [typed model](docs/model-format.md). Parallax checks each claim with Z3, replays counterexamples in Rust and gives you a report you can inspect without an AI account.
 
 The first example is a merchant discount. An enterprise customer qualifies when prior monthly settlements **exceed** $1 million. Change `>` to `>=` and a $100 payment at exactly the threshold now costs $2.50 instead of $2.90. Parallax identifies the broken requirement, shows the inputs and checks the four remaining requirements independently.
 

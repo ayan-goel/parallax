@@ -8,6 +8,8 @@ Try these examples from the repository root with the release binary on PATH. The
 parallax inspect-rust --spec examples/fees/spec.json --source examples/fees/after.rs
 ```
 
+Supply a single standalone `pub fn` of at most 16 KiB with ordered `bool` or `u64` parameters and a `u64` return. The [input diagnostics](decisions/0106-rust-input-diagnostics.md) identify unsupported traits, implementation blocks, receivers, parameter types, return wrappers and additional items. Exit 2 leaves no inspection result. Removing a receiver or changing a type would describe a different program.
+
 Add [`--spans`](expression-spans.md) to locate each source expression and follow the conditions needed to evaluate it.
 
 Use [`--inputs JSON`](expression-spans.md#inspect-one-assignment) with the exact witness inputs for an interpreted path through the candidate. A null comparison was skipped.

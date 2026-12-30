@@ -76,6 +76,8 @@ For model verification, both observations come from a single typed calculation. 
 
 ### Restricted Rust
 
+[Unsupported source diagnostics](docs/decisions/0106-rust-input-diagnostics.md) identify the rejected item or signature at its original location. Never extract a nested method or substitute a different type automatically.
+
 Inspection v2 keeps the v1 diagnostic and adds source-order expression IDs, half-open byte ranges, one-based line and column positions, enclosing conditions and links to arithmetic observations. Inspect only functions that pass the restricted grammar. A recorded branch condition need not be feasible. Neither inspection mode provides proof evidence.
 
 [Inspection v3](docs/decisions/0073-inspection-inputs.md) keeps v2 expression ranges and adds a single interpreted assignment. Require exactly one string value for each declared input. Report the normalized inputs, output, selected scale index and one true, false or skipped result per physical comparison. Cross-check the selected result with the checked interpreter. No compiler, solver or release authority.
@@ -488,3 +490,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0103](docs/decisions/0103-committed-state-review.md) | Review the complete specification and system at both committed revisions. |
 | [0104](docs/decisions/0104-refund-review.md) | Reproduce the duplicate refund, verify the actual repair and replay its history. |
 | [0105](docs/decisions/0105-subscription-events.md) | Require unambiguous subscription status and one text-only direct Codex turn. |
+| [0106](docs/decisions/0106-rust-input-diagnostics.md) | Explain unsupported Rust items and signatures without changing the grammar. |
