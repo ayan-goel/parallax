@@ -31,8 +31,10 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `trace --spec FILE --model FILE --system FILE --history FILE` | Evaluate a finite history from reset, limited to 256 events and 32,768 observations. Exit 0 for a completed diagnostic, including any demonstrated violations, 2 for invalid or stopped traces. No universal proof or release authority. |
 | `discover --before FILE --after FILE` | Compare typed call dependencies with two fresh runs. Optional `--expected FILE` and `--timeout-ms`. |
 | `history archive --dir DIR --revision ID --spec FILE --model FILE --report FILE` | Audit and publish a no-clobber model snapshot. |
+| `history archive --dir DIR --revision ID --spec FILE --base FILE --candidate FILE --report FILE` | Audit and publish a no-clobber Rust comparison snapshot. Replay with `--include-source`. |
 | `history replay --dir DIR --revision ID` | Recheck up to 32 distinct explicit revision labels in supplied order. |
 | `graph --graph FILE` | Verify a [typed call graph](docs/decisions/0023-call-graphs.md) with fresh prerequisites. Supports `--refine`, `--cache-dir`, `--fresh`, `--timeout-ms` and `--format`. |
+| `assemble --wiring FILE --module FILE` | Resolve up to sixteen [modules](docs/assembly.md) into deterministic graph v1. Repeat `--module` or use `--identity` instead of wiring for one module. |
 | `compose --contract FILE --callee FILE --caller FILE` | Check a single modeled call. Reprove both prerequisites. Allow downstream `--cache-dir`, `--fresh`, optional `--refine`, `--format` and `--timeout-ms`. |
 | `revisions --base REV --candidate REV --spec PATH --path PATH` | [Git comparison](docs/revisions.md) using the base policy. JSON v1. Optional `--candidate-path`, `--repo`, `--timeout-ms` and [`--ci`](docs/ci.md). |
 | `compare --spec FILE --base FILE --candidate FILE` | Compare two restricted Rust functions, using fresh Z3 queries and compiled replay. Supports `--baseline-spec`, `--timeout-ms` and `--format`. |
@@ -42,11 +44,12 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `replay-evidence --report FILE --spec FILE --model FILE` | Audit conclusive model-only v1 or v2 JSON with a fresh local solver. Supports `--timeout-ms` (expected original budget, default 5000) and text or JSON output. |
 | `replay-evidence --report FILE --spec FILE --base FILE --candidate FILE` | Recheck [plain Rust comparisons](docs/source-replay.md) including the compiled observations. |
 | `replay-evidence --report FILE --contract FILE --callee FILE --caller FILE` | Recheck [single-call composition](docs/composition-replay.md) using the original refinement choice. Accept `--refine`. |
+| `replay-evidence --graph FILE --report FILE` | [Audit graph evidence](docs/graph-replay.md) in dependency order. Supply the expected `--refine` and `--timeout-ms` settings. |
 | `review-spec --baseline-spec FILE --spec FILE` | Compare against a separately trusted revision. Exit 0 for retained approval, 2 for invalid or changed requirements, 3 for execution failures. Text or JSON, same timeout option. |
 | `impact --spec FILE --before FILE --after FILE` | Compare two fresh runs, optionally using `--after-spec FILE`. Report dependency paths, predictions, actual outcomes and solver query counts. Text by default, `--format json` for diagnostic v1. |
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
 | `approval-identity --spec FILE --model FILE` | Compute exact digests for an independent review. No approval or solver call. Reject invalid pairs with exit 2. |
-| `inspect-rust --spec FILE --source FILE` | Inspect one restricted function, its arithmetic and comparison sites. Exit 2 for an unsupported function or invalid signature. |
+| `inspect-rust --spec FILE --source FILE` | Inspect one restricted function, its arithmetic and comparison sites. Add [`--spans`](docs/expression-spans.md) for v2 branch guards and exact expression ranges. Exit 2 for an unsupported function or invalid signature. |
 | `draft --context FILE` | Choose `--recorded FILE --critique FILE`, `--session DIR [--retain-ids PREVIOUS_PROPOSAL]` or explicit `--codex`. Validate an unapproved manifest and contrasting examples. Keep the critique separate. |
 | `advise --spec FILE --model FILE --id ID` | Choose `--recorded FILE`, `--session DIR` or explicit `--codex`. Freeze the original attempt, then check a proposed split or repair. |
 | `check-split --spec FILE --model FILE --plan FILE` | Prove coverage, each feasible case and the complete original manifest. |
@@ -60,6 +63,8 @@ The CLI limits each spec and model to 1 MiB. Read failures and size violations r
 For model verification, both observations come from a single typed calculation. Every invocation validates the full manifest. Dependency diagnostics compare two complete runs. The optional `verify --baseline-spec FILE` gate compares the trusted and proposed specifications before checking the model. A blocked proposal cannot produce a release decision. The optional `verify --cache-dir DIR` uses isolated queries and emits report v2. `--fresh` requires this flag and runs the solver even on a validated hit. Both modes still validate the entire input, run the solver version probe and enforce current approval policy.
 
 ### Restricted Rust
+
+Inspection v2 keeps the v1 diagnostic and adds source-order expression IDs, half-open byte ranges, one-based line and column positions, enclosing conditions and links to arithmetic observations. Inspect only functions that pass the restricted grammar. A recorded branch condition need not be feasible. Neither inspection mode provides proof evidence.
 
 [Decision 0015](docs/decisions/0015-restricted-rust.md) defines the supported grammar, lossless conversions and replay contract. Separate sources share the same typed inputs. Output order is baseline then candidate. Reject unsupported behavior before compiling. Require compiled agreement on conclusive assignments before crediting source results. A model result alone cannot establish source correspondence. Arbitrary crates, side effects, panics, lossy casts and unchecked overflow are outside this frontend.
 
@@ -154,7 +159,9 @@ Report integrity, assignment and witness reproduction, fresh query agreement and
 
 For plain `restricted_rust` v1, require the exact source pair (up to 16 KiB each) and original specification. Reconstruct the translated model, verify its v1 evidence, regenerate the harness from checked assignments and repeat compiled observations with matching compiler identity, flags and digest. For `single_call_contract` v1, regenerate the implementation and call-site obligations before any caller proof. Check the entire blocked list or replay the abstract caller with its original obligation identity. Require a concrete stage exactly when an abstract failure meets `--refine`. Recompute the outer decision and reject missing or extra stages. All replay modes require caller-supplied original settings. A successful diagnostic preserves any recorded violation.
 
-[Local history](docs/history.md) preserves exact model inputs and standalone v1/v2 reports after successful audit. Never replace an existing label. Recheck each entry with caller-supplied budgets. Compare adjacent revisions only under identical requirements and settings. Never bridge gaps or incomplete results. Exit 0 on published or fully replayed evidence including historical violations, 2 on invalid, missing or incomplete work and 3 on infrastructure failures or contradictions. Caller labels and checksums do not authenticate provenance.
+For `call_graph` v1, reconstruct typed edges, names, argument order, implementation and contract identities, and every concrete site including transitive dependencies. Require every prerequisite even when a site fails. Check the exact blocked list or the abstract and any required concrete stages. No proof store is needed for replay.
+
+[Local history](docs/history.md) preserves exact model inputs and standalone v1/v2 reports after successful audit. Also accept plain Rust comparisons in v2 snapshots. Only `--include-source` enables compiled history replay. Otherwise report a source entry as a gap. Compare source outcomes only under the same baseline function bytes, frontend, compiler and flags. Never compare across different target kinds. Never replace an existing label. Recheck each entry with caller-supplied budgets. Compare adjacent revisions only under identical requirements and settings. Never bridge gaps or incomplete results. Exit 0 on published or fully replayed evidence including historical violations, 2 on invalid, missing or incomplete work and 3 on infrastructure failures or contradictions. Caller labels and checksums do not authenticate provenance.
 
 ### Evidence across model revisions
 
@@ -206,6 +213,8 @@ The [recovery fixture](examples/recovery/README.md) separates durable intent and
 
 Enumerate words over explicit event assignments at fixed constants, in increasing length and input order. Start with reset. Return a replayable, shortest observed failure within the supplied alphabet. Report incomplete execution separately. Reject oversized searches before enumeration. Validate even unvisited event assignments. No bounded result may authorize release or discharge an induction obligation. Test a refuted induction step unreachable from reset, a reachable retry, malformed inputs and exhausted bounds.
 
+Compile the transition and invariant once per search and validate the complete alphabet before exploring any word. Start each word from reset. Preserve history identity, shortest witnesses, invalid inputs and incomplete outcomes with the [differential benchmark](docs/state-search-cost.md). Search limits remain unchanged.
+
 ### 5E · Shared reservations
 
 The [two-key fixture](examples/reservations/README.md) reserves settled funds before payment. Model one atomic delivery at a time. Preserve both commitments and provider receipts across crashes, clear only volatile acknowledgements and assume atomic provider deduplication. Require all 12 claims plus reset and step induction. Reproduce overbooking, a lost reservation and duplicate payment from reset. Compare every step with an independent journal at zero, exact capacity and maximum amounts. No concurrency or liveness guarantee.
@@ -224,6 +233,8 @@ The [graph regression suite](examples/graph/README.md#reuse-across-revisions) ch
 
 ### Multiple call dependency discovery
 
+Bind explicit v1 wiring to typed module contracts by ID, revision and contract digest. Resolve only caller-selected files. Require all modules to be used, reject duplicate identities and stale or missing references and validate the assembled graph before returning it. Limit the graph to 1–16 modules and 1–16 calls, 1 MiB per input and 1 MiB for the assembled graph. Identity mode only extracts the contract ID, revision and digest. Assembly validates the graph without proving claims. File renames preserve logical identities. Implementation edits under a pinned contract still require fresh checks.
+
 [Discover direct edges](docs/decisions/0032-discovery.md) from validated typed calls. Track additions, removals, changes to complete calls and downstream effects. Report extra and missing edges and affected sites against optional labels. Challenge predicted unchanged sites against fresh checks. Recheck the caller when prerequisites permit. Exit 0 on complete diagnostics including a correctly identified failure, 2 for invalid or unresolved selections, 3 for tool failures or missed regressions. No release authority.
 
 ### Financial evaluation
@@ -238,14 +249,14 @@ Serialize each read, publication, eviction and quarantine operation across coope
 
 Keep follow-ups here until each has a reproducible acceptance test. Limit changes to one independently verified checkpoint at a time.
 
-- **Stateful systems.** The combined example assumes atomic reservation. The two-worker fixture checks overlapping attempts with atomic commits. Model separate provider issuance and local persistence with crashes and conflicting retries before extending either guarantee to distributed delivery. Before increasing search limits, benchmark repeated compilation against a shared interpreter and require identical first witnesses and unresolved outcomes. Require explicit event assumptions and a reproducible trace for each reachable failure.
-- **Composition.** Measure the cost of rechecking all concrete predecessors before attempting finer-grained reuse. Require per-claim agreement with forced fresh checks across the graph suite. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
-- **Rust coverage.** Track spans per expression and test branch-local diagnostics against source edits. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
+- **Stateful systems.** The combined example assumes atomic reservation. The two-worker fixture checks overlapping attempts with atomic commits. Model separate provider issuance and local persistence with crashes and conflicting retries before extending either guarantee to distributed delivery. Before increasing search limits, measure peak memory and latency on the enlarged workloads. Require explicit event assumptions and a reproducible trace for each reachable failure.
+- **Composition.** The [graph benchmark](docs/graph-benchmark.md) measures all concrete predecessor costs. Require measurable savings before adopting finer-grained reuse. Require per-claim agreement with forced fresh checks across the graph suite. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
+- **Rust coverage.** Use the expression spans to evaluate branch-local diagnostics on larger supported functions. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
 - **Impact scaling.** Before adding parallel execution, repeat the [large graph workloads](docs/cache-benchmark.md) under controlled load. Measure peak aggregate memory across the process tree and p95 latency. Require stable explanations, unchanged outcomes and a measured improvement within the agreed memory budget.
 - **Cache investigations.** Investigate simultaneous cold disagreements and cross-store provenance. Require an explicit reconciliation protocol before sharing evidence across machines.
-- **Evidence replay.** Extend the [model diagnostic](docs/decisions/0025-evidence-replay.md) to graph reports and reviewed Git comparisons. Reconstruct all call dependencies, protected policy and revision identities before reporting agreement.
+- **Evidence replay.** Extend the [model diagnostic](docs/decisions/0025-evidence-replay.md) to reviewed Git comparisons. Reconstruct all call dependencies, protected policy and revision identities before reporting agreement.
 - **Agent integration.** Confirm subscription access on a compatible runtime with the synthetic fee example. Verify author and critic requests separately without API credentials. The session option binds tasks to inputs and can retain draft IDs. Existing raw recordings remain unbound. Compare changed semantics independently even when IDs match.
-- **Repository discovery.** Extend typed graph discovery to multiple files only with explicit interface identities, tests for missing or renamed modules, and per-claim fresh agreement on shared dependencies.
+- **Repository discovery.** Explicit module assembly supports multiple files. Require equivalent evidence for renamed, missing and shared modules before inferring dependencies directly from Rust repositories.
 - **Approval history.** Model receipts require trusted distribution. Before accepting remotely supplied approvals, define signer identity, revocation and replay rules. Test aliasing, tampering, expired authority and replaced records.
 
 ## 6. Change control
@@ -286,3 +297,9 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0037](docs/decisions/0037-interleaving.md) | Check conflicting refund reads with atomic commits. |
 | [0038](docs/decisions/0038-source-replay.md) | Rebuild source evidence and replay compiled samples. |
 | [0039](docs/decisions/0039-composition-replay.md) | Audit a single-call contract and refinement. |
+| [0040](docs/decisions/0040-graph-benchmark.md) | Measure prerequisite checks separately from downstream reuse. |
+| [0041](docs/decisions/0041-expression-spans.md) | Locate source expressions and their enclosing branches. |
+| [0042](docs/decisions/0042-graph-replay.md) | Replay every site and the caller from a typed graph. |
+| [0043](docs/decisions/0043-source-history.md) | Archive Rust pairs and explicitly enable compiled replay. |
+| [0044](docs/decisions/0044-search-compilation.md) | Share compiled programs within a bounded search. |
+| [0045](docs/decisions/0045-graph-assembly.md) | Resolve typed dependencies across explicit module files. |

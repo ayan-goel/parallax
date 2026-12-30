@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "scope": "One synthetic payment in whole cents. Cap at 10,000, split between merchant and reserve, then total the two allocations.",
+  "inputs": [
+    {
+      "name": "gross",
+      "type": "u64"
+    }
+  ],
+  "calls": [
+    {
+      "name": "combined",
+      "arguments": [
+        "merchant",
+        "reserve"
+      ],
+      "id": "SUM",
+      "revision": 1,
+      "contract_sha256": "8706be5bbf3c2df13b2d6cf73057f2c4275ef87fdc52a75408804075532d2da3"
+    },
+    {
+      "name": "reserve",
+      "arguments": [
+        "capped"
+      ],
+      "id": "RESERVE",
+      "revision": 1,
+      "contract_sha256": "f8b86208e6a66592ba6fe8dd55be849d2c15ae7a9726cd7e60405521cac24cb8"
+    },
+    {
+      "name": "merchant",
+      "arguments": [
+        "capped"
+      ],
+      "id": "MERCHANT",
+      "revision": 1,
+      "contract_sha256": "79e8b04b215c3c326a34a704d3aa26ad0f130437e1235fe2cf32ac30e08266ce"
+    },
+    {
+      "name": "capped",
+      "arguments": [
+        "gross"
+      ],
+      "id": "CAP",
+      "revision": 1,
+      "contract_sha256": "18787a99540403bf408448f26d99dc9bf3840aa6e265c6506b6d0d19f6b9f456"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "disbursed",
+      "type": "u64"
+    }
+  ],
+  "bindings": [
+    {
+      "name": "disbursed",
+      "value": {
+        "ref": "combined"
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "id": "PAY-01",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "The two allocations together account for exactly the capped payment.",
+      "assert": {
+        "eq": [
+          {
+            "ref": "disbursed"
+          },
+          {
+            "if": [
+              {
+                "le": [
+                  {
+                    "ref": "gross"
+                  },
+                  {
+                    "u64": 10000
+                  }
+                ]
+              },
+              {
+                "ref": "gross"
+              },
+              {
+                "u64": 10000
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "PAY-02",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "The total allocated never exceeds the original payment.",
+      "assert": {
+        "le": [
+          {
+            "ref": "disbursed"
+          },
+          {
+            "ref": "gross"
+          }
+        ]
+      }
+    }
+  ]
+}

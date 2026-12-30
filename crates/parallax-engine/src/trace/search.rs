@@ -1,8 +1,8 @@
 //! Enumerate concrete histories from reset, shortest first. No solver or release authority.
 use serde::Serialize;
-use serde_json::{json, Value};
+use serde_json::Value;
 
-use super::{digest, trace, History, Trace};
+use super::{digest, prepare, History, Trace, Values};
 
 const LIMIT: usize = 4096;
 const MAX_DEPTH: usize = 16;
@@ -62,6 +62,14 @@ fn classify(run: &Trace) -> Option<(&'static str, u8)> {
     None
 }
 
+// Serialize directly from the validated choices. Keep the compact JSON field
+// order used by trace so the digest identifies exactly the reported history.
+#[derive(Serialize)]
+struct Word<'a> {
+    constants: &'a Values,
+    events: Vec<&'a Values>,
+}
+
 /// The alphabet uses the trace input shape. Its events are alternatives with
 /// replacement. Input order breaks ties between equal-length witnesses.
 pub fn search(
@@ -78,10 +86,9 @@ pub fn search(
         serde_json::from_slice(alphabet).map_err(|e| format!("invalid search alphabet: {e}"))?;
     let width = choices.events.len();
     let histories_planned = count(width, depth)?;
-    // Use the same parser and prevalidation as ordinary replay. Validate even
-    // the last choice before returning an early witness. This validation run
-    // is outside the enumeration and its observations do not count.
-    trace(spec, model, system, alphabet)?;
+    // Count before compiling. Prepare every event, including unvisited choices.
+    let prepared = prepare(spec, model, system, || Ok(choices))?;
+    let choices = &prepared.history;
     let mut report = Search {
         version: 1,
         target: "bounded_search",
@@ -104,20 +111,23 @@ pub fn search(
         for ordinal in 0..words {
             // Decode a fixed-width base-N word. Never store a frontier of traces.
             let mut n = ordinal;
-            let mut events = Vec::with_capacity(length);
+            let mut positions = Vec::with_capacity(length);
             for _ in 0..length {
-                events.push(&choices.events[n % width].0);
+                positions.push(n % width);
                 n /= width;
             }
-            events.reverse();
-            let history = json!({"constants":choices.constants.0,"events":events});
+            positions.reverse();
+            let history = Word {
+                constants: &choices.constants.0,
+                events: positions.iter().map(|&i| &choices.events[i].0).collect(),
+            };
             let bytes = serde_json::to_vec(&history).map_err(|e| e.to_string())?;
-            let run = trace(spec, model, system, &bytes)?;
+            let run = prepared.run(&bytes, positions.into_iter())?;
             report.histories_checked += 1;
             if let Some((status, exit)) = classify(&run) {
                 report.status = status;
                 report.exit_code = exit;
-                report.history = Some(history);
+                report.history = Some(serde_json::to_value(history).map_err(|e| e.to_string())?);
                 report.trace = Some(run);
                 return Ok(report);
             }

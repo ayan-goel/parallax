@@ -17,15 +17,25 @@ pub(super) struct Inspect {
     spec: PathBuf,
     #[arg(long)]
     source: PathBuf,
+    /// Include exact source spans and branch conditions in inspection v2.
+    #[arg(long)]
+    spans: bool,
 }
 
 impl Inspect {
     pub async fn run(self) -> Result<u8> {
         let spec = read(&self.spec, MAX_BYTES).await?;
         let source = read(&self.source, MAX_BYTES).await?;
-        match parallax_rust::inspect::inspect(&spec, &source) {
+        let result = if self.spans {
+            parallax_rust::inspect::inspect_with_spans(&spec, &source)
+                .map(|report| serde_json::to_string_pretty(&report))
+        } else {
+            parallax_rust::inspect::inspect(&spec, &source)
+                .map(|report| serde_json::to_string_pretty(&report))
+        };
+        match result {
             Ok(report) => {
-                println!("{}", serde_json::to_string_pretty(&report)?);
+                println!("{}", report?);
                 Ok(0)
             }
             Err(e) => invalid(e),

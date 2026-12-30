@@ -21,3 +21,5 @@ The CLI uses existing workspace dependencies Serde and SHA-256, promotes tempfil
 ## Validation
 
 Run `cargo test --locked -p parallax-cli --test history`. The [integration tests](../../crates/parallax-cli/tests/history.rs) reproduce a regression and a fix after deleting the originals, replay reused v2 proofs without the cache, separate changed settings and requirements, reject an inconclusive attempt, and preserve gaps. They cover competing publication, duplicate labels, traversal attempts, unsupported versions, missing, truncated, renamed and edited snapshots, an unavailable solver and Unix symlinks. The [fee example](../history.md#replay-a-regression-and-a-fix) reproduces the threshold failure on the public CLI.
+
+[Decision 0043](0043-source-history.md) adds a separate source snapshot version and explicit opt-in for compiled replay. The model format remains unchanged.

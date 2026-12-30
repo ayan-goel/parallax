@@ -1,5 +1,8 @@
 //! Offline observations about one function in the restricted Rust grammar.
 
+mod spans;
+pub use spans::{inspect_with_spans, Expression, Guard, Position, SourceSpan, SpannedInspection};
+
 use std::collections::BTreeSet;
 
 use parallax_engine::ir::{Expr, Field, Specification, Type};

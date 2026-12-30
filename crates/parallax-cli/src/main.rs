@@ -9,6 +9,7 @@ use parallax_engine::eval::evaluate;
 use tokio::io::AsyncReadExt;
 
 mod agents;
+mod assemble;
 mod check;
 mod compose;
 mod display;
@@ -55,7 +56,7 @@ enum Format {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Archive and replay revision-labeled model evidence. JSON diagnostic.
+    /// Archive and replay revision-labeled model and source evidence. JSON diagnostic.
     History(history::History),
     /// Compare typed call dependencies and audit predictions with fresh runs. JSON diagnostic.
     Discover(graph::Discover),
@@ -81,13 +82,15 @@ enum Command {
     Search(search::Search),
     /// Check one call via an approved contract and prove the caller's guarantees.
     Compose(compose::Compose),
+    /// Assemble a typed graph from explicit modules and pinned interfaces.
+    Assemble(assemble::Assemble),
     /// Verify an acyclic graph of named calls and the caller's guarantees.
     Graph(graph::Graph),
     /// Verify two restricted Rust functions and compile validated replay samples.
     Compare(source::Compare),
     /// Reproduce one input on a restricted Rust pair without Z3.
     Replay(source::Replay),
-    /// Audit model, restricted Rust or single-call evidence with fresh checks. Diagnostic only.
+    /// Audit model, restricted Rust, single-call or graph evidence with fresh checks. Diagnostic only.
     ReplayEvidence(evidence::ReplayEvidence),
     /// Test local Z3 proof and witness handling without model providers.
     Doctor,
@@ -160,6 +163,7 @@ async fn run(command: Command) -> Result<u8> {
         Command::Trace(args) => return args.run().await,
         Command::Search(args) => return args.run().await,
         Command::Compose(args) => return args.run().await,
+        Command::Assemble(args) => return args.run().await,
         Command::Graph(args) => return args.run().await,
         Command::Compare(args) => return args.run().await,
         Command::Replay(args) => return args.run().await,

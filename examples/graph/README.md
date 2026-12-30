@@ -53,3 +53,8 @@ The [hand labels](expected.json) list the candidate's direct edges as ordered pr
 Read the `dependency_discovery` v1 report for additions, removals, direct changes, affected sites and differences from the labels. Inspect the full fresh `before` and `after` results. A caller-only edit can fail even when all site predictions agree. A missing edge in either file or mismatched labels require a broader check. Invalid graphs leave a diagnostic and a null result for that side. Repair the graph before using `graph` for release.
 
 Each input is limited to 1 MiB. Use `--timeout-ms` for the per-query budget, default 5,000. Exit 0 means the diagnostic completed, including when it found an expected regression. Exit 2 indicates invalid or incomplete work, including label discrepancies. Exit 3 indicates execution failure or a refuted reuse prediction. This operation discovers dependencies in explicit typed graph files. It cannot infer arbitrary calls in a Rust repository.
+
+
+## Audit saved results
+
+[Replay the entire graph](../../docs/graph-replay.md) to check each stored stage and all transitive dependencies. [Measure prerequisite work](../../docs/graph-benchmark.md) separately from downstream proof reuse.

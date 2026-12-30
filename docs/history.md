@@ -1,6 +1,6 @@
-# Track model evidence across revisions
+# Track model and source evidence across revisions
 
-Use `history archive` to keep a local copy of a standalone [model report](model-format.md), its manifest and the checked model. Use `history replay` to recheck a caller-ordered sequence. Both commands are diagnostics. They never authorize a release.
+Use `history archive` to keep a local copy of a standalone [model report](model-format.md), its manifest and the checked model. You can also archive a [restricted Rust comparison](source-replay.md) with both source files. Use `history replay` to recheck a caller-ordered sequence. Both commands are diagnostics. They never authorize a release.
 
 ## Replay a regression and a fix
 
@@ -29,12 +29,34 @@ parallax history replay --dir "$work/history" \
 
 The first failure is `bug` with ID `FEE-01`. Its saved verification is still a failure. The third row resolves that ID under the same manifest and settings. Successful replay exits 0. The output includes per-claim revisions, outcomes and approval flags, input identities, settings and replay diagnostics. Keep the history directory private. It contains the complete inputs, queries and any concrete witnesses.
 
+## Replay a restricted Rust comparison
+
+Run this Bash example from the repository root with the release binary, Z3, `rustc` and a native linker on PATH. The first candidate contains a threshold error. The next corrects it against the same baseline function. Keep the source archive private.
+
+```bash
+set -eu
+work=$(mktemp -d)
+for rev in threshold after; do
+  pair=(--spec examples/fees/spec.json --base examples/fees/before.rs
+        --candidate "examples/fees/$rev.rs")
+  code=0
+  parallax compare "${pair[@]}" --format json > "$work/report.json" || code=$?
+  if [ "$rev" = threshold ]; then test "$code" = 1; else test "$code" = 0; fi
+  parallax history archive --dir "$work/history" --revision "$rev" \
+    "${pair[@]}" --report "$work/report.json"
+done
+parallax history replay --dir "$work/history" --include-source \
+  --revision threshold --revision after
+```
+
+Expect `FEE-01` on the first row and `fix` on the second. Each source row records `base_sha256` and `candidate_sha256`, source settings and a [complete audit](source-replay.md#read-the-result), including compiled observations. The new `--include-source` flag permits compilation and execution of the restricted harness in a trusted archive. It also permits model entries. Without it a source snapshot is a gap and no compiler starts.
+
 ## Supply the order and expected budgets
 
 - Use 1–64 ASCII letters, digits, hyphens or underscores per revision label. A commit hash is a useful label. Parallax does not check the label against Git.
 - Supply 1–32 distinct labels to replay in chronological order. No labels are inferred from file timestamps or directory contents. A skipped label cannot be detected. Include missing and rejected runs explicitly to preserve gaps.
 - The default query budget is 5,000 ms. Provide `--timeout-ms` at archival and replay for another budget. On replay give one common budget or repeat the option once per label in the same order. For example, `--revision a --revision b --timeout-ms 5000 --timeout-ms 6000`. Saved reports cannot set the execution budget.
-- The archive accepts model-only v1 and v2 reports up to 16 MiB and inputs up to 1 MiB each. Supply the exact input bytes. A v2 report can contain reused proofs. Replay checks each claim afresh without opening the proof store. Source, review and composition wrappers are unsupported.
+- The archive accepts model-only v1 and v2 reports up to 16 MiB and inputs up to 1 MiB each. Supply the exact input bytes. A v2 report can contain reused proofs. Replay checks each claim afresh without opening the proof store. Plain `compare` v1 reports use the same report and manifest limits with a 16 KiB limit per Rust file. Reviewed, Git, CI and composition wrappers are unsupported.
 
 ## Interpret the timeline
 
@@ -43,8 +65,10 @@ The first failure is `bug` with ID `FEE-01`. Its saved verification is still a f
 | Change | Meaning |
 | --- | --- |
 | `baseline` | First revision, complete and replayed. |
+| `target_changed` | A model and a Rust comparison are different targets. |
+| `baseline_changed` | The original Rust function bytes changed. |
 | `requirements_changed` | The exact specification digest changed, even if only formatting changed. |
-| `settings_changed` | The report version, engine, solver, timeout or forced-fresh mode differs. Historical cache hits do not count as settings. |
+| `settings_changed` | The report version, engine, solver, timeout or forced-fresh mode differs. Source settings also include the frontend version, compiler identity and flags. Historical cache hits do not count as settings. |
 | `requirements_and_settings_changed` | Both comparisons differ. |
 | `regression`, `fix`, `mixed`, `unchanged` | Comparable adjacent revisions gained failures, resolved failures, did both, or kept the same set. A fix can leave unrelated failures. Inspect `new_failures`, `resolved` and `failures`. |
 | `incomplete` | All saved claim outcomes replayed, but release policy was incomplete, for example due to missing approval. |
@@ -55,6 +79,6 @@ A verifier timeout or an unsupported calculation cannot produce an auditable sna
 
 ## Storage and exits
 
-Use a dedicated directory under an existing trusted parent. On Unix, the directory and entries must be user-owned and private. Parallax creates a missing directory and publishes `revision-LABEL.json` only after a successful [evidence audit](decisions/0025-evidence-replay.md). Repeating a label cannot overwrite the first snapshot. A changed report, even an extra space inside the stored report string, fails the [snapshot checksum](decisions/0034-history.md) before any solver query. The checksum detects accidental corruption. A writer able to replace a snapshot can also recompute the checksum. Protect the storage and keep trusted receipts separately.
+Use a dedicated directory under an existing trusted parent. On Unix, the directory and entries must be user-owned and private. Parallax creates a missing directory and publishes `revision-LABEL.json` only after a successful [evidence audit](decisions/0025-evidence-replay.md). Repeating a label cannot overwrite the first snapshot. A changed report, even an extra space inside the stored report string, fails the [snapshot checksum](decisions/0034-history.md) before any solver query. The [source snapshot format](decisions/0043-source-history.md) binds the same label to both original functions. The checksum detects accidental corruption. A writer able to replace a snapshot can also recompute the checksum. Protect the storage and keep trusted receipts separately.
 
-Both commands emit v1 JSON with `release_authority: false`. Archival exits 0 when it publishes a replayable snapshot, including a saved failure or policy-incomplete result. Replay exits 0 when all listed snapshots replay with complete decisions. Invalid or unsupported evidence, duplicate labels, replay gaps and incomplete timeline entries exit 2. Execution failures and contradictory solver evidence exit 3 and take precedence. CLI parsing and file access errors can print a diagnostic before any JSON exists.
+Both commands emit v1 JSON diagnostics with `release_authority: false`. Archival exits 0 when it publishes a replayable snapshot, including a saved failure or policy-incomplete result. Replay exits 0 when all listed snapshots replay with complete decisions. Invalid or unsupported evidence, duplicate labels, replay gaps and incomplete timeline entries exit 2. Execution failures and contradictory solver evidence exit 3 and take precedence. CLI parsing and file access errors can print a diagnostic before any JSON exists.

@@ -4,7 +4,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::Result;
-use parallax_engine::verify::evidence::Audit;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -15,6 +14,36 @@ struct Settings {
     solver_version: String,
     timeout_ms: u64,
     cache: Option<CacheMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    source: Option<CompilerSettings>,
+}
+
+#[derive(Deserialize, Serialize, PartialEq)]
+struct CompilerSettings {
+    frontend_version: String,
+    compiler: Compiler,
+}
+
+#[derive(Deserialize, Serialize, PartialEq)]
+struct Compiler {
+    version: String,
+    flags: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct SourceFile {
+    sha256: String,
+}
+
+#[derive(Deserialize)]
+struct SourceReport {
+    base: SourceFile,
+    candidate: SourceFile,
+    frontend_version: String,
+    compiler: Compiler,
+    results: Vec<Claim>,
+    decision: String,
+    report: Checked,
 }
 
 #[derive(Deserialize, Serialize, PartialEq)]
@@ -44,6 +73,7 @@ struct Checked {
 }
 
 struct Baseline {
+    base_sha256: Option<String>,
     spec_sha256: String,
     settings: Settings,
     failures: BTreeSet<String>,
@@ -67,17 +97,24 @@ impl Timeline {
         self.entries.push(row);
     }
 
-    pub fn record(&mut self, mut row: Value, report: &str, audit: Audit) -> Result<()> {
-        row["audit"] = json!(audit);
-        if audit.exit_code != 0 {
-            self.gap(
-                row,
-                audit.exit_code,
-                "snapshot did not pass evidence replay",
-            );
-            return Ok(());
-        }
-        let current: Checked = serde_json::from_str(report)?;
+    pub fn record(&mut self, mut row: Value, report: &str, source: bool) -> Result<()> {
+        let (current, base_sha256) = if source {
+            // Project source outcomes only after checking the entire wrapper.
+            // Harness hashes can vary with witnesses, so they are not settings.
+            let pair: SourceReport = serde_json::from_str(report)?;
+            row["base_sha256"] = json!(pair.base.sha256);
+            row["candidate_sha256"] = json!(pair.candidate.sha256);
+            let mut checked = pair.report;
+            checked.settings.source = Some(CompilerSettings {
+                frontend_version: pair.frontend_version,
+                compiler: pair.compiler,
+            });
+            checked.results = pair.results;
+            checked.decision = pair.decision;
+            (checked, Some(pair.base.sha256))
+        } else {
+            (serde_json::from_str(report)?, None)
+        };
         let failures: BTreeSet<_> = current
             .results
             .iter()
@@ -111,6 +148,7 @@ impl Timeline {
             self.previous = None;
         } else {
             let now = Baseline {
+                base_sha256,
                 spec_sha256: current.spec_sha256,
                 settings: current.settings,
                 failures,
@@ -127,15 +165,21 @@ impl Timeline {
         Ok(())
     }
 
-    pub fn finish(self) -> Value {
+    pub fn finish(self, target: &str) -> Value {
         json!({
-            "target":"model_history","version":1,"release_authority":false,
+            "target":target,"version":1,"release_authority":false,
             "exit_code":self.exit,"first_failure":self.first_failure,"entries":self.entries
         })
     }
 }
 
 fn compare(before: &Baseline, after: &Baseline, row: &mut Value) -> &'static str {
+    if before.base_sha256.is_some() != after.base_sha256.is_some() {
+        return "target_changed";
+    }
+    if before.base_sha256 != after.base_sha256 {
+        return "baseline_changed";
+    }
     match (
         before.spec_sha256 != after.spec_sha256,
         before.settings != after.settings,

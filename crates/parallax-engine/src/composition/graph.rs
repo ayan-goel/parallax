@@ -1,5 +1,7 @@
 //! Contract composition over a finite DAG of unconditional, typed calls.
+pub mod assemble;
 pub mod discover;
+pub mod evidence;
 mod input;
 mod lower;
 
@@ -110,18 +112,7 @@ pub async fn check(
         };
         abstract_caller = Some(report);
     } else {
-        blocked = graph
-            .requirements
-            .into_iter()
-            .map(|req| BlockedClaim {
-                id: req.id,
-                revision: req.revision,
-                approved: req.approved,
-                required: req.required,
-                outcome: Outcome::NotRun,
-                reason: "Unproven implementation or call-site precondition",
-            })
-            .collect();
+        blocked = blocked_claims(graph);
     }
     Ok(GraphReport {
         version: 1,
@@ -135,4 +126,19 @@ pub async fn check(
         concrete_caller,
         blocked,
     })
+}
+
+fn blocked_claims(graph: Graph) -> Vec<BlockedClaim> {
+    graph
+        .requirements
+        .into_iter()
+        .map(|req| BlockedClaim {
+            id: req.id,
+            revision: req.revision,
+            approved: req.approved,
+            required: req.required,
+            outcome: Outcome::NotRun,
+            reason: "Unproven implementation or call-site precondition",
+        })
+        .collect()
 }

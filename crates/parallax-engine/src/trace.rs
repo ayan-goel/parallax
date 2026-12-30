@@ -14,7 +14,7 @@ use std::{
 use crate::{
     compile::compile,
     eval::{replay, Evaluation},
-    ir::{Expr, Model, Requirement, Specification, Type},
+    ir::{Expr, Model, Program, Requirement, Specification, Type},
     system::System,
 };
 
@@ -108,9 +108,52 @@ pub fn trace(
     system_bytes: &[u8],
     history_bytes: &[u8],
 ) -> Result<Trace, String> {
+    if history_bytes.len() > 1024 * 1024 {
+        return Err("trace inputs may not exceed 1 MiB each".into());
+    }
+    let prepared = prepare(spec_bytes, model_bytes, system_bytes, || {
+        serde_json::from_slice(history_bytes).map_err(|e| format!("invalid history: {e}"))
+    })?;
+    prepared.run(history_bytes, 0..prepared.history.events.len())
+}
+
+// A preparation lives for one trace or search. Only indices into the fully
+// validated event list are replayable. Each word starts from the same reset.
+struct Prepared {
+    history: History,
+    spec: Specification,
+    program: Program,
+    predicate: Specification,
+    checker: Program,
+    state_names: Vec<String>,
+    event_slots: Vec<usize>,
+    initial_inputs: Vec<String>,
+    initial_state: Values,
+    initial_invariant: Option<bool>,
+    system_revision: u32,
+    system_approved: bool,
+    spec_sha256: String,
+    model_sha256: String,
+    system_sha256: String,
+}
+
+fn check_observations(spec: &Specification, count: usize) -> Result<(), String> {
+    let width = spec.inputs.len() + spec.outputs.len() + spec.requirements.len();
+    if count > 256 || width.saturating_mul(count) > 32768 {
+        return Err("trace exceeds 256 events or 32768 input/output/check observations".into());
+    }
+    Ok(())
+}
+
+fn prepare(
+    spec_bytes: &[u8],
+    model_bytes: &[u8],
+    system_bytes: &[u8],
+    load_history: impl FnOnce() -> Result<History, String>,
+) -> Result<Prepared, String> {
     // Raw sizes limit parsing work. Observation count separately bounds
     // amplification from retaining a complete evaluation for every event.
-    if [spec_bytes, model_bytes, system_bytes, history_bytes]
+    if [spec_bytes, model_bytes, system_bytes]
         .iter()
         .any(|b| b.len() > 1024 * 1024)
     {
@@ -122,13 +165,8 @@ pub fn trace(
         serde_json::from_slice(model_bytes).map_err(|e| format!("invalid model: {e}"))?;
     let system: System =
         serde_json::from_slice(system_bytes).map_err(|e| format!("invalid system: {e}"))?;
-    let history: History =
-        serde_json::from_slice(history_bytes).map_err(|e| format!("invalid history: {e}"))?;
-    let count = history.events.len();
-    let width = spec.inputs.len() + spec.outputs.len() + spec.requirements.len();
-    if count > 256 || width.saturating_mul(count) > 32768 {
-        return Err("trace exceeds 256 events or 32768 input/output/check observations".into());
-    }
+    let history = load_history()?;
+    check_observations(&spec, history.events.len())?;
     let program = compile(&spec, &model)?;
     system.validate(&spec)?;
     let events: BTreeSet<_> = system.events.iter().cloned().collect();
@@ -175,7 +213,7 @@ pub fn trace(
         .iter()
         .enumerate()
         .filter(|(_, f)| events.contains(&f.name))
-        .map(|(i, f)| (i, &f.name))
+        .map(|(i, _)| i)
         .collect();
     for (index, event) in history.events.iter().enumerate() {
         if !events.iter().eq(event.0.keys()) {
@@ -185,8 +223,8 @@ pub fn trace(
             ));
         }
         let mut probe = inputs.clone();
-        for &(slot, name) in &event_slots {
-            probe[slot] = event.0[name].clone();
+        for &slot in &event_slots {
+            probe[slot] = event.0[&spec.inputs[slot].name].clone();
         }
         replay(&spec, &program, &probe).map_err(|e| format!("event {}: {e}", index + 1))?;
     }
@@ -205,66 +243,107 @@ pub fn trace(
         assert: Expr::Bool(true),
     }];
     let checker = compile(&predicate, &model)?;
-    let invariant = |args: &[String]| -> Result<Option<bool>, String> {
-        Ok(replay(&predicate, &checker, args)?.checks["trace_invariant"].when)
-    };
-    let mut result = Trace {
-        version: 1,
-        target: "finite_trace",
-        release_authority: false,
+    let initial_invariant = invariant(&predicate, &checker, &inputs)?;
+    Ok(Prepared {
+        history,
+        spec,
+        program,
+        predicate,
+        checker,
+        state_names: system.state,
+        event_slots,
+        initial_inputs: inputs,
+        initial_state,
+        initial_invariant,
         system_revision: system.revision,
         system_approved: system.approved,
         spec_sha256: digest(spec_bytes),
         model_sha256: digest(model_bytes),
         system_sha256: digest(system_bytes),
-        history_sha256: digest(history_bytes),
-        initial_state,
-        initial_invariant: invariant(&inputs)?,
-        events_requested: count,
-        stopped_reason: None,
-        required_violations: 0,
-        unresolved_required: 0,
-        steps: vec![],
-    };
-    for (i, event) in history.events.into_iter().enumerate() {
-        for &(slot, name) in &event_slots {
-            inputs[slot] = event.0[name].clone();
+    })
+}
+
+fn invariant(
+    predicate: &Specification,
+    checker: &Program,
+    args: &[String],
+) -> Result<Option<bool>, String> {
+    Ok(replay(predicate, checker, args)?.checks["trace_invariant"].when)
+}
+
+impl Prepared {
+    fn run(
+        &self,
+        history_bytes: &[u8],
+        positions: impl ExactSizeIterator<Item = usize>,
+    ) -> Result<Trace, String> {
+        // Repetition can make a generated history larger than its alphabet.
+        if history_bytes.len() > 1024 * 1024 {
+            return Err("trace inputs may not exceed 1 MiB each".into());
         }
-        let evaluation = replay(&spec, &program, &inputs)?;
-        let mut step = Step {
-            index: i + 1,
-            evaluation,
-            post_invariant: None,
-            violated: vec![],
-            unresolved: vec![],
+        check_observations(&self.spec, positions.len())?;
+        let mut inputs = self.initial_inputs.clone();
+        let mut result = Trace {
+            version: 1,
+            target: "finite_trace",
+            release_authority: false,
+            system_revision: self.system_revision,
+            system_approved: self.system_approved,
+            spec_sha256: self.spec_sha256.clone(),
+            model_sha256: self.model_sha256.clone(),
+            system_sha256: self.system_sha256.clone(),
+            history_sha256: digest(history_bytes),
+            initial_state: self.initial_state.clone(),
+            initial_invariant: self.initial_invariant,
+            events_requested: positions.len(),
+            stopped_reason: None,
+            required_violations: 0,
+            unresolved_required: 0,
+            steps: vec![],
         };
-        for r in spec.requirements.iter().filter(|r| r.required) {
-            let checked = &step.evaluation.checks[&r.id];
-            match checked.when {
-                None => step.unresolved.push(r.id.clone()),
-                Some(true) if checked.assertion != Some(true) => step.violated.push(r.id.clone()),
-                _ => {}
+        for (i, index) in positions.enumerate() {
+            let event = &self.history.events[index];
+            for &slot in &self.event_slots {
+                inputs[slot] = event.0[&self.spec.inputs[slot].name].clone();
             }
-        }
-        result.required_violations += step.violated.len();
-        result.unresolved_required += step.unresolved.len();
-        // State is driven only by the previous successor. Never replace an
-        // undefined successor with zero or let an event overwrite it.
-        match state(&system.state, &step.evaluation, "next") {
-            Ok(next) => {
-                for (slot, f) in spec.inputs.iter().enumerate() {
-                    if let Some(value) = next.get(&f.name) {
-                        inputs[slot] = value.clone();
+            let evaluation = replay(&self.spec, &self.program, &inputs)?;
+            let mut step = Step {
+                index: i + 1,
+                evaluation,
+                post_invariant: None,
+                violated: vec![],
+                unresolved: vec![],
+            };
+            for r in self.spec.requirements.iter().filter(|r| r.required) {
+                let checked = &step.evaluation.checks[&r.id];
+                match checked.when {
+                    None => step.unresolved.push(r.id.clone()),
+                    Some(true) if checked.assertion != Some(true) => {
+                        step.violated.push(r.id.clone())
                     }
+                    _ => {}
                 }
-                step.post_invariant = invariant(&inputs)?;
             }
-            Err(reason) => result.stopped_reason = Some(format!("event {}: {reason}", i + 1)),
+            result.required_violations += step.violated.len();
+            result.unresolved_required += step.unresolved.len();
+            // State is driven only by the previous successor. Never replace an
+            // undefined successor with zero or let an event overwrite it.
+            match state(&self.state_names, &step.evaluation, "next") {
+                Ok(next) => {
+                    for (slot, f) in self.spec.inputs.iter().enumerate() {
+                        if let Some(value) = next.get(&f.name) {
+                            inputs[slot] = value.clone();
+                        }
+                    }
+                    step.post_invariant = invariant(&self.predicate, &self.checker, &inputs)?;
+                }
+                Err(reason) => result.stopped_reason = Some(format!("event {}: {reason}", i + 1)),
+            }
+            result.steps.push(step);
+            if result.stopped_reason.is_some() {
+                break;
+            }
         }
-        result.steps.push(step);
-        if result.stopped_reason.is_some() {
-            break;
-        }
+        Ok(result)
     }
-    Ok(result)
 }

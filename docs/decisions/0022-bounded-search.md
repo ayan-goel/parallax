@@ -24,3 +24,5 @@ JSON v1 identifies the target as `bounded_search`. Record all four file digests,
 For a reported history, replay the nested `history` object with `trace`. Its digest uses the compact JSON bytes supplied to the interpreter. Reserializing with different whitespace can change the digest. Existing commands and schemas are unchanged.
 
 Run the [recovery example](../../examples/recovery/README.md) and the [engine](../../crates/parallax-engine/tests/search.rs) and [CLI](../../crates/parallax-cli/tests/search.rs) search tests. Check a shorter bound, a successful replay without Z3, an unreachable induction counterexample and unresolved evaluations.
+
+[Decision 0044](0044-search-compilation.md) shares compiled programs within a search. Alphabet, limits, order and first-witness rules remain unchanged.

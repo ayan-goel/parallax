@@ -16,21 +16,40 @@ use crate::MAX_BYTES;
 // whitespace are escaped. The remaining bytes hold the digest and metadata.
 const LIMIT: u64 = 2 * (16 + 1 + 1) * MAX_BYTES + 1024;
 
+/// Flatten the variants so existing v1 model snapshots remain byte-compatible.
+/// The variant rejects extra fields left after the common metadata is read.
 #[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(untagged, deny_unknown_fields)]
+pub(super) enum Inputs {
+    Model { model: String },
+    Source { base: String, candidate: String },
+}
+
+#[derive(Serialize, Deserialize)]
 pub(super) struct Snapshot {
     version: u32,
     revision: String,
     pub spec: String,
-    pub model: String,
+    #[serde(flatten)]
+    pub inputs: Inputs,
     pub report: String,
     pub sha256: String,
 }
 
 impl Snapshot {
     fn checksum(&self) -> String {
-        let mut hash = Sha256::new().chain_update(b"parallax-history-v1");
-        for value in [&self.revision, &self.spec, &self.model, &self.report] {
+        let mut hash = Sha256::new();
+        let fields = match &self.inputs {
+            Inputs::Model { model } => {
+                hash.update(b"parallax-history-v1");
+                vec![&self.revision, &self.spec, model, &self.report]
+            }
+            Inputs::Source { base, candidate } => {
+                hash.update(b"parallax-history-v2");
+                vec![&self.revision, &self.spec, base, candidate, &self.report]
+            }
+        };
+        for value in fields {
             hash.update((value.len() as u64).to_be_bytes());
             hash.update(value.as_bytes());
         }
@@ -43,7 +62,10 @@ impl Snapshot {
         }
         let saved: Self =
             serde_json::from_slice(bytes).map_err(|_| invalid("malformed history snapshot"))?;
-        if saved.version != 1 {
+        if !matches!(
+            (&saved.inputs, saved.version),
+            (Inputs::Model { .. }, 1) | (Inputs::Source { .. }, 2)
+        ) {
             return Err(invalid("unsupported history snapshot version"));
         }
         if saved.revision != revision || saved.sha256 != saved.checksum() {
@@ -140,17 +162,20 @@ pub(super) fn publish(
     dir: &Path,
     revision: String,
     spec: Vec<u8>,
-    model: Vec<u8>,
+    inputs: Inputs,
     report: Vec<u8>,
 ) -> io::Result<String> {
     let dir = root(dir, true)?;
     let destination = path(&dir, &revision)?;
     let text = |bytes| String::from_utf8(bytes).map_err(|_| invalid("snapshot must be UTF-8"));
     let mut snapshot = Snapshot {
-        version: 1,
+        version: match &inputs {
+            Inputs::Model { .. } => 1,
+            Inputs::Source { .. } => 2,
+        },
         revision,
         spec: text(spec)?,
-        model: text(model)?,
+        inputs,
         report: text(report)?,
         sha256: String::new(),
     };

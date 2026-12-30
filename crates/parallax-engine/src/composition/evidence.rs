@@ -28,7 +28,7 @@ pub struct Audit {
 /// The nested digest identifies the compact, reserialized model report.
 #[derive(Debug, Serialize)]
 pub struct Stage {
-    pub name: &'static str,
+    pub name: String,
     pub audit: model::Audit,
 }
 
@@ -165,6 +165,21 @@ impl Audit {
         spec: &[u8],
         model: &[u8],
     ) -> Result<Decision, String> {
+        let stage = Stage::check(saved, name, spec, model, self.timeout_ms).await?;
+        let result = stage.decision(&mut self.exit_code);
+        self.stages.push(stage);
+        result
+    }
+}
+
+impl Stage {
+    pub(super) async fn check(
+        saved: &mut Value,
+        name: &str,
+        spec: &[u8],
+        model: &[u8],
+        timeout_ms: u64,
+    ) -> Result<Self, String> {
         let report = saved
             .get_mut(name)
             .ok_or_else(|| format!("missing {name}"))?
@@ -173,27 +188,32 @@ impl Audit {
         if name != "abstract_caller" && report["version"] != 1 {
             return Err(format!("expected fresh v1 evidence for {name}"));
         }
-        let name_of_decision = decision_name(&report)?;
+        decision_name(&report)?;
         let bytes = serde_json::to_vec(&report).map_err(|e| e.to_string())?;
-        let audit = model::audit(&bytes, spec, model, self.timeout_ms).await;
-        let code = audit.exit_code;
-        self.stages.push(Stage { name, audit });
-        if code != 0 {
-            self.exit_code = code;
-            return Err(format!("{name} evidence did not replay"));
+        let audit = model::audit(&bytes, spec, model, timeout_ms).await;
+        Ok(Self {
+            name: name.into(),
+            audit,
+        })
+    }
+
+    pub(super) fn decision(&self, exit_code: &mut u8) -> Result<Decision, String> {
+        if self.audit.exit_code != 0 {
+            *exit_code = self.audit.exit_code;
+            return Err(format!("{} evidence did not replay", self.name));
         }
         // Only use a saved decision after the model audit has reconstructed
         // its policy from checked outcomes and the exact manifest.
-        match name_of_decision {
+        match self.audit.saved_decision.as_deref().unwrap_or_default() {
             "pass" => Ok(Decision::Pass),
             "fail" => Ok(Decision::Fail),
             "incomplete" => Ok(Decision::Incomplete),
-            _ => Err(format!("unsupported {name} decision")),
+            _ => Err(format!("unsupported {} decision", self.name)),
         }
     }
 }
 
-fn decision_name(report: &Value) -> Result<&str, String> {
+pub(super) fn decision_name(report: &Value) -> Result<&str, String> {
     match report["decision"].as_str() {
         Some(name @ ("pass" | "fail" | "incomplete" | "error")) => Ok(name),
         _ => Err("invalid saved decision".into()),

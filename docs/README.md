@@ -7,7 +7,12 @@
 - [Strategy checks](strategy.md) validate case splits and one-binding repairs.
 - [Rust replay](source-replay.md) reconstructs the model and repeats compiled observations.
 - [Contract replay](composition-replay.md) checks prerequisites, the abstract attempt and any refinement.
-- [Evidence history](history.md) archives and replays local model results.
+- [Inspection spans](expression-spans.md) locate arithmetic expressions and branch conditions.
+- [Graph assembly](assembly.md) connects separately supplied modules under pinned interfaces.
+- [Graph replay](graph-replay.md) checks the evidence at each dependency.
+- [Graph benchmark](graph-benchmark.md) measures the cost of checking concrete predecessors.
+- [State search measurements](state-search-cost.md) compare the same histories with shared preparation.
+- [Evidence history](history.md) archives and replays local model and Rust comparison results.
 - [Pull request reports](ci.md) explains summaries and revision-bound annotations.
 - [Financial evaluation](financial-evaluation.md) measures proof coverage and known regressions.
 - [Git revisions](revisions.md) compares committed functions against a base policy.
@@ -61,5 +66,11 @@
 | [0037 · Overlapping refund attempts](decisions/0037-interleaving.md) | Two workers recheck capacity and keys at commit |
 | [0038 · Rust replay](decisions/0038-source-replay.md) | Regenerate a restricted comparison and compiled witnesses |
 | [0039 · Contract replay](decisions/0039-composition-replay.md) | Rebuild a single-call proof chain |
+| [0040 · Graph benchmark](decisions/0040-graph-benchmark.md) | Measure prerequisite checks separately from downstream reuse |
+| [0041 · Expression spans](decisions/0041-expression-spans.md) | Locate source expressions and their enclosing branches |
+| [0042 · Graph replay](decisions/0042-graph-replay.md) | Replay every site and the caller from a typed graph |
+| [0043 · Source history](decisions/0043-source-history.md) | Archive Rust pairs and explicitly enable compiled replay |
+| [0044 · Search preparation](decisions/0044-search-compilation.md) | Share compiled programs within a bounded search |
+| [0045 · Graph assembly](decisions/0045-graph-assembly.md) | Resolve typed dependencies across explicit module files |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

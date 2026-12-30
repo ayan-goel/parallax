@@ -7,13 +7,14 @@ use parallax_engine::verify::evidence::{audit, Audit};
 use crate::{read, Format, MAX_BYTES};
 
 #[derive(Args)]
-#[command(group(ArgGroup::new("inputs").required(true).args(["model","base","contract"])))]
+#[command(group(ArgGroup::new("inputs").required(true).args(["model","base","contract","graph"])))]
+#[command(group(ArgGroup::new("composition").args(["contract","graph"])))]
 pub(super) struct ReplayEvidence {
     /// Original approved requirements for verify or compare.
     #[arg(
         long,
-        required_unless_present = "contract",
-        conflicts_with = "contract"
+        required_unless_present_any = ["contract","graph"],
+        conflicts_with_all = ["contract","graph"]
     )]
     spec: Option<PathBuf>,
     /// Model used with verify.
@@ -31,10 +32,13 @@ pub(super) struct ReplayEvidence {
     callee: Option<PathBuf>,
     #[arg(long, requires = "contract")]
     caller: Option<PathBuf>,
+    /// Typed call graph used with graph.
+    #[arg(long)]
+    graph: Option<PathBuf>,
     /// Expect refinement of an abstract violation.
-    #[arg(long, requires = "contract")]
+    #[arg(long, requires = "composition")]
     refine: bool,
-    /// Saved verify, plain compare or compose JSON, up to 16 MiB.
+    /// Saved verify, plain compare, compose or graph JSON, up to 16 MiB.
     #[arg(long)]
     report: PathBuf,
     /// Expected original time budget per solver query, also used for replay.
@@ -64,27 +68,31 @@ impl ReplayEvidence {
                 self.refine,
             )
             .await;
-            match self.format {
-                Format::Json => println!("{}", serde_json::to_string_pretty(&result)?),
-                Format::Text => {
-                    header(result.exit_code, result.saved_decision.as_deref());
-                    for stage in &result.stages {
-                        println!(
-                            "Stage  {} · saved decision {}",
-                            stage.name,
-                            stage
-                                .audit
-                                .saved_decision
-                                .as_deref()
-                                .unwrap_or("unavailable")
-                        );
-                        display(&stage.audit);
-                    }
-                    if let Some(reason) = &result.diagnostic {
-                        println!("{reason}");
-                    }
-                }
-            }
+            self.print_composition(
+                &result,
+                result.exit_code,
+                result.saved_decision.as_deref(),
+                &result.stages,
+                result.diagnostic.as_deref(),
+            )?;
+            return Ok(result.exit_code);
+        }
+        if let Some(path) = &self.graph {
+            let graph = read(path, MAX_BYTES).await?;
+            let result = parallax_engine::composition::graph::evidence::audit(
+                &report,
+                &graph,
+                self.timeout_ms,
+                self.refine,
+            )
+            .await;
+            self.print_composition(
+                &result,
+                result.exit_code,
+                result.saved_decision.as_deref(),
+                &result.stages,
+                result.diagnostic.as_deref(),
+            )?;
             return Ok(result.exit_code);
         }
         let spec = read(
@@ -136,6 +144,37 @@ impl ReplayEvidence {
             }
         }
         Ok(result.exit_code)
+    }
+    fn print_composition(
+        &self,
+        result: &impl serde::Serialize,
+        code: u8,
+        decision: Option<&str>,
+        stages: &[parallax_engine::composition::evidence::Stage],
+        diagnostic: Option<&str>,
+    ) -> Result<()> {
+        match self.format {
+            Format::Json => println!("{}", serde_json::to_string_pretty(result)?),
+            Format::Text => {
+                header(code, decision);
+                for stage in stages {
+                    println!(
+                        "Stage  {} · saved decision {}",
+                        stage.name,
+                        stage
+                            .audit
+                            .saved_decision
+                            .as_deref()
+                            .unwrap_or("unavailable")
+                    );
+                    display(&stage.audit);
+                }
+                if let Some(reason) = diagnostic {
+                    println!("{reason}");
+                }
+            }
+        }
+        Ok(())
     }
 }
 

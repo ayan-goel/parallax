@@ -8,6 +8,8 @@ Try these examples from the repository root with the release binary on PATH. The
 parallax inspect-rust --spec examples/fees/spec.json --source examples/fees/after.rs
 ```
 
+Add [`--spans`](expression-spans.md) to locate each source expression and follow the conditions needed to evaluate it.
+
 This reads one [restricted Rust](decisions/0015-restricted-rust.md) function and the manifest input signature. Look for a strict comparison at 100,000,000, its two nearest neighbors and two possible multipliers. The JSON includes source and spec digests, the function and its lines, inputs, output type, translated expression, syntactic dependencies, possible assumptions and mutations. This grammar cannot mutate state. Comparison and multiplication sites have one-based line and column numbers. Scale limits ignore branch reachability. This inspection checks neither claim semantics nor compiled behavior. Use `compare` for paired verification.
 
 ## Draft and critique

@@ -8,7 +8,7 @@ These criteria track delivered capabilities and proposed work. Keep the [current
 
 ## 2. Discover dependencies and review requirement changes
 
-[Implemented for explicit, typed graph files](../examples/graph/README.md#discover-affected-calls). Repository-wide inference from arbitrary Rust remains open. Compare discovered dependencies with hand-labeled chains, diamonds and disconnected components. Account for every expected changed dependency and report extra edges. Unknown edges must trigger broader checking. Compare every selected run with a fresh full run and block adoption on any missed regression.
+[Implemented for explicit, typed graph files](../examples/graph/README.md#discover-affected-calls). Use [assembly](assembly.md) to resolve explicit modules across files. Repository-wide inference from arbitrary Rust remains open. Compare discovered dependencies with hand-labeled chains, diamonds and disconnected components. Account for every expected changed dependency and report extra edges. Unknown edges must trigger broader checking. Compare every selected run with a fresh full run and block adoption on any missed regression.
 
 Use [baseline review](incremental-verification.md#2-review-the-requirements-themselves) and [exact model records](decisions/0028-approval-records.md). Show added, removed and changed claims separately from code edits. Exercise changes to guards, assertions, assumptions, scope, domains, observations, definitions and source identity individually. Each must invalidate stale approval. Reject copied flags and self-review. Retain the [independent review](decisions/0018-delegated-review.md), rationale and exact reviewed inputs.
 
@@ -18,7 +18,7 @@ Use [baseline review](incremental-verification.md#2-review-the-requirements-them
 
 ## 4. Track evidence and regressions
 
-[Implemented as local no-clobber model snapshots](history.md). Retain immutable reports by revision, input identities and run settings. Replay a passing revision, a regression and a fix. Identify the first failing revision and affected IDs. Distinguish changed requirements and incomplete runs from fixes. Reject missing, truncated or mismatched evidence. Label unsupported replay formats explicitly.
+[Implemented as local no-clobber model and source snapshots](history.md). Retain immutable reports by revision, input identities and run settings. Replay a passing revision, a regression and a fix. Identify the first failing revision and affected IDs. Distinguish changed requirements and incomplete runs from fixes. Reject missing, truncated or mismatched evidence. Label unsupported replay formats explicitly.
 
 ## 5. Evaluate larger financial changes
 

@@ -57,7 +57,9 @@ This command sends the selected text to Codex using your local ChatGPT login and
 
 **Check overlapping refunds.** The [two-worker example](examples/interleaving/README.md) finds a duplicate credit and an overpayment in four events each. The corrected model rechecks the key and available funds at commit.
 
-**Compare Rust revisions.** With `rustc` and a native linker installed, run the [source example](docs/fees.md#milestone-3--restricted-rust-comparison). This checks both functions using a restricted translator and confirms the solver's examples on compiled code. The subset includes [nested conditional returns](docs/decisions/0024-branch-returns.md) with lossless fixed scales.
+**Check a chain of calls.** [Assemble modules](docs/assembly.md) using their exact interface revisions. Run the graph verifier and [replay the evidence](docs/graph-replay.md) for every prerequisite and caller.
+
+**Compare Rust revisions.** With `rustc` and a native linker installed, run the [source example](docs/fees.md#milestone-3--restricted-rust-comparison). This checks both functions using a restricted translator and confirms the solver's examples on compiled code. The subset includes [nested conditional returns](docs/decisions/0024-branch-returns.md) with lossless fixed scales. Use [expression spans](docs/expression-spans.md) to see which branches evaluate a calculation.
 
 ```sh
 parallax compare --spec examples/fees/spec.json --base examples/fees/before.rs --candidate examples/fees/after.rs
@@ -65,7 +67,7 @@ parallax compare --spec examples/fees/spec.json --base examples/fees/before.rs -
 
 Use [`parallax revisions`](docs/revisions.md) to compare committed Rust functions without switching branches. Both the original function and the policy come from the selected base commit.
 
-Add [`--ci`](docs/ci.md) for a readable pull request summary and revision-bound annotations. [Archive and replay model evidence](docs/history.md) to identify the first observed failure and distinguish a fix from a change to the requirements.
+Add [`--ci`](docs/ci.md) for a readable pull request summary and revision-bound annotations. [Archive and replay model and Rust evidence](docs/history.md) to identify the first observed failure and distinguish a fix from a change to the requirements.
 
 **Try the agent workflow offline.** [Inspect a Rust function, review a draft or check a repair](docs/agents.md) using the recorded examples. Run this from the repository root to reproduce the threshold violation and check its proposed fix. The JSON includes both attempts and the concrete witness.
 

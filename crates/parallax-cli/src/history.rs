@@ -1,4 +1,4 @@
-//! Append-only snapshots of conclusive model evidence and ordered replay.
+//! Append-only snapshots of conclusive model and source evidence and ordered replay.
 
 mod storage;
 mod timeline;
@@ -6,12 +6,13 @@ mod timeline;
 use std::{collections::BTreeSet, io::ErrorKind, path::PathBuf};
 
 use anyhow::Result;
-use clap::{Args, Subcommand};
+use clap::{ArgGroup, Args, Subcommand};
 use parallax_engine::verify::evidence::audit;
 use serde_json::{json, Value};
 use tokio::task::spawn_blocking;
 
-use crate::{read, Files, MAX_BYTES};
+use crate::{read, MAX_BYTES};
+use storage::Inputs;
 
 #[derive(Args)]
 pub(super) struct History {
@@ -21,13 +22,14 @@ pub(super) struct History {
 
 #[derive(Subcommand)]
 enum Action {
-    /// Audit and retain one exact manifest, model and standalone report. Never overwrite.
+    /// Audit and retain a manifest, model or Rust pair and standalone report. Never overwrite.
     Archive(Archive),
     /// Replay the requested revisions in the exact order supplied. No release authority.
     Replay(Replay),
 }
 
 #[derive(Args)]
+#[command(group(ArgGroup::new("inputs").required(true).args(["model","base"])))]
 struct Archive {
     /// Dedicated private directory. Its parent must already exist.
     #[arg(long)]
@@ -35,9 +37,19 @@ struct Archive {
     /// Unique label of 1–64 ASCII letters, digits, hyphens or underscores.
     #[arg(long,value_parser=storage::label)]
     revision: String,
-    #[command(flatten)]
-    files: Files,
-    /// Original standalone verify JSON, version 1 or 2.
+    /// Original manifest.
+    #[arg(long)]
+    spec: PathBuf,
+    /// Model checked by verify.
+    #[arg(long)]
+    model: Option<PathBuf>,
+    /// Original restricted Rust function checked by compare.
+    #[arg(long, requires = "candidate")]
+    base: Option<PathBuf>,
+    /// Candidate restricted Rust function checked by compare.
+    #[arg(long, requires = "base")]
+    candidate: Option<PathBuf>,
+    /// Original standalone verify v1/v2 or plain compare v1 JSON.
     #[arg(long)]
     report: PathBuf,
     /// Expected per-query solver budget, independent of the report.
@@ -50,6 +62,9 @@ struct Replay {
     /// Dedicated private directory containing history snapshots.
     #[arg(long)]
     dir: PathBuf,
+    /// Also rebuild and execute restricted Rust harnesses from trusted snapshots.
+    #[arg(long)]
+    include_source: bool,
     /// Repeat for up to 32 distinct labels in chronological order.
     #[arg(long,required=true,value_parser=storage::label)]
     revision: Vec<String>,
@@ -70,20 +85,58 @@ impl History {
 }
 
 impl Archive {
+    fn receipt(&self, target: &str, code: u8, audit: &impl serde::Serialize) -> Value {
+        json!({
+            "version":1,"target":target,"release_authority":false,"revision":self.revision,
+            "published":false,"exit_code":code,"audit":audit
+        })
+    }
+
     async fn run(self) -> Result<Value> {
-        let ((spec, model), report) =
-            tokio::try_join!(self.files.read(), read(&self.report, 16 * MAX_BYTES))?;
-        let audit = audit(&report, &spec, &model, self.timeout_ms).await;
-        let mut result = json!({
-            "version":1,"target":"model_archive","release_authority":false,
-            "revision":self.revision,"published":false,"exit_code":audit.exit_code,"audit":audit
-        });
-        if audit.exit_code != 0 {
-            return Ok(result);
-        }
-        let published =
-            spawn_blocking(move || storage::publish(&self.dir, self.revision, spec, model, report))
-                .await?;
+        let (spec, report) = tokio::try_join!(
+            read(&self.spec, MAX_BYTES),
+            read(&self.report, 16 * MAX_BYTES)
+        )?;
+        let (target, inputs, check) = match (&self.model, &self.base, &self.candidate) {
+            (Some(path), None, None) => {
+                let model = read(path, MAX_BYTES).await?;
+                let check = audit(&report, &spec, &model, self.timeout_ms).await;
+                if check.exit_code != 0 {
+                    return Ok(self.receipt("model_archive", check.exit_code, &check));
+                }
+                (
+                    "model_archive",
+                    Inputs::Model {
+                        model: String::from_utf8(model)?,
+                    },
+                    json!(check),
+                )
+            }
+            (None, Some(base), Some(candidate)) => {
+                let (base, candidate) =
+                    tokio::try_join!(read(base, MAX_BYTES), read(candidate, MAX_BYTES))?;
+                let check =
+                    parallax_rust::audit_source(&report, &spec, &base, &candidate, self.timeout_ms)
+                        .await;
+                if check.exit_code != 0 {
+                    return Ok(self.receipt("source_archive", check.exit_code, &check));
+                }
+                (
+                    "source_archive",
+                    Inputs::Source {
+                        base: String::from_utf8(base)?,
+                        candidate: String::from_utf8(candidate)?,
+                    },
+                    json!(check),
+                )
+            }
+            _ => unreachable!("clap requires one model or a Rust pair"),
+        };
+        let mut result = self.receipt(target, 0, &check);
+        let published = spawn_blocking(move || {
+            storage::publish(&self.dir, self.revision, spec, inputs, report)
+        })
+        .await?;
         match published {
             Ok(digest) => {
                 result["published"] = json!(true);
@@ -106,12 +159,17 @@ impl Archive {
 impl Replay {
     async fn run(self) -> Result<Value> {
         let count = self.revision.len();
+        let target = if self.include_source {
+            "evidence_history"
+        } else {
+            "model_history"
+        };
         if count > 32
             || self.revision.iter().collect::<BTreeSet<_>>().len() != count
             || (self.timeout_ms.len() != 1 && self.timeout_ms.len() != count)
         {
             return Ok(json!({
-                "version":1,"target":"model_history","release_authority":false,"exit_code":2,
+                "version":1,"target":target,"release_authority":false,"exit_code":2,
                 "diagnostic":"supply 1–32 distinct revisions and one common timeout or one timeout per revision"
             }));
         }
@@ -129,14 +187,39 @@ impl Replay {
             match saved {
                 Ok(saved) => {
                     row["snapshot_sha256"] = json!(saved.sha256);
-                    let check = audit(
-                        saved.report.as_bytes(),
-                        saved.spec.as_bytes(),
-                        saved.model.as_bytes(),
-                        budget,
-                    )
-                    .await;
-                    timeline.record(row, &saved.report, check)?;
+                    let (code, check, source) = match &saved.inputs {
+                        Inputs::Model { model } => {
+                            let check = audit(
+                                saved.report.as_bytes(),
+                                saved.spec.as_bytes(),
+                                model.as_bytes(),
+                                budget,
+                            )
+                            .await;
+                            (check.exit_code, json!(check), false)
+                        }
+                        Inputs::Source { base, candidate } if self.include_source => {
+                            let check = parallax_rust::audit_source(
+                                saved.report.as_bytes(),
+                                saved.spec.as_bytes(),
+                                base.as_bytes(),
+                                candidate.as_bytes(),
+                                budget,
+                            )
+                            .await;
+                            (check.exit_code, json!(check), true)
+                        }
+                        Inputs::Source { .. } => {
+                            timeline.gap(row, 2, "source snapshot requires --include-source");
+                            continue;
+                        }
+                    };
+                    row["audit"] = check;
+                    if code != 0 {
+                        timeline.gap(row, code, "snapshot did not pass evidence replay");
+                    } else {
+                        timeline.record(row, &saved.report, source)?;
+                    }
                 }
                 Err(e) => {
                     let code = match e.kind() {
@@ -147,6 +230,6 @@ impl Replay {
                 }
             }
         }
-        Ok(timeline.finish())
+        Ok(timeline.finish(target))
     }
 }
