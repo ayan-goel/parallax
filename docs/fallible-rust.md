@@ -30,7 +30,7 @@ The [debit policy](../examples/fallible/debit.json) covers all unsigned balances
 
 ## Supply another pair
 
-Use the same public tuple struct and public method signature on each side. Each source must be complete and at most 16 KiB. The first field in the [specification](model-format.md) stands for the receiver. The remaining input names match parameters in declaration order. Supply 1–16 u64 inputs, using raw two’s-complement bits for signed values. Declare exactly these four outputs in order.
+Use the same public tuple struct and public method signature on each side. Each source must be complete and at most 16 KiB. The first field in the [specification](model-format.md) stands for the receiver. The remaining input names match parameters in declaration order. Supply 1–16 u64 inputs, using raw two’s-complement bits for signed values. For unit errors, declare these four outputs in order. [Custom errors](#distinguish-custom-errors) add two fields.
 
 | Output | Type | Meaning |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ The accepted file contains one public tuple wrapper around `i64` or `u64` with a
 - Return `Ok(self)` for an owned receiver, `Ok(other)`, `Ok(Self(value))` or `Err(())`. A value is a field projection or an in-range unsuffixed decimal integer.
 - Use `self.0.checked_add(other.0).map(Self).ok_or(())` or `Ok(Self(self.0.checked_sub(other.0).ok_or(())?))`. Both forms accept checked addition or subtraction on a field with a field or literal operand.
 - A complete `if` expression may compare a field against another field or literal with any of the six integer comparisons. Include both branches and use at most eight conditions per path. The parser checks every arm before running tools.
-- Other items, imports, derives, generic implementations, side effects, casts, unchecked arithmetic, custom errors and arbitrary method calls are unsupported. No project build or dependency resolution occurs.
+- Other items, imports, derives, generic implementations, side effects, casts, unchecked arithmetic, error payloads and arbitrary method calls are unsupported. No project build or dependency resolution occurs.
 
 ## Interpret the evidence
 
@@ -99,3 +99,27 @@ test "$code" -eq 1
 ```
 
 When either side calls a helper, the v2 report lists both call sequences in depth-first expansion order. Each entry names the caller and callee and binds the receiver and arguments to the original manifest inputs. These are syntactic expansions across both arms of each condition. They do not imply runtime reachability. Recursion, unknown calls, unvisited bodies, duplicate declarations, reused moves and more than 32 expanded calls per side are unsupported. The eight-condition budget spans the complete call path. Compilation uses the original checked method tokens. The audit reconstructs each call from source. See [decision 0115](decisions/0115-fallible-helpers.md).
+
+## Distinguish custom errors
+
+The [transfer policy](../examples/fallible/errors.json) rejects a zero request separately from an unaffordable one. Every successful transfer has code 0. A zero request has code 1, even when the balance is zero. A request above the available balance has code 2.
+
+```bash
+p=target/release/parallax
+f=examples/fallible
+work=$(mktemp -d)
+args=(compare-results --spec "$f/errors.json" --base "$f/transfer.rs")
+"$p" "${args[@]}" --candidate "$f/transfer-helper.rs" > "$work/transfer"
+jq -e '.version == 3 and .exit_code == 0 and .api.errors.codes.Insufficient == 2' "$work/transfer"
+code=0
+"$p" "${args[@]}" --candidate "$f/transfer-regression.rs" > "$work/wrong" || code=$?
+test "$code" -eq 1
+jq -e '[.verification.results[].outcome] == ["proven","proven","refuted"] and
+  [.samples[3].observed[].error] == [1,2]' "$work/wrong"
+"$p" "${args[@]}" --candidate "$f/transfer-regression.rs" --audit "$work/wrong" |
+  jq -e '.saved_exit_code == 1 and .verification.queries_replayed == 6'
+```
+
+Declare one public fieldless enum immediately after the wrapper. Assign each variant a unique decimal code from 1 to 255. Use the same type and mapping in both revisions. The parser accepts explicit `Err(DebitError::Zero)` and checked operations with `.ok_or(DebitError::Insufficient)`, including propagation through `?` and private helpers. Neither variant data nor implicit discriminants are supported.
+
+The six outputs in order are `base_ok`, `base_bits`, `base_error`, `candidate_ok`, `candidate_bits`, `candidate_error`. Both error fields are u64. The [v3 report](decisions/0116-custom-errors.md) binds the variant map, raw compiled codes and generated error expressions. A successful zero and both errors can have identical payloads. Check the code and tag in the approved requirements.

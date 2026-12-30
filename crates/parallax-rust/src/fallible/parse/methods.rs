@@ -1,6 +1,6 @@
 //! Resolve only consuming inherent calls. Arguments are existing wrapper
 //! values, so substitutions always refer to one original input bit pattern.
-use super::{end, ident, unit, word, wrapped, Field, Return, Scope};
+use super::{end, ident, word, wrapped, Errors, Field, Return, Scope};
 use parallax_engine::ir::{Expr, Type};
 use proc_macro2::TokenStream;
 use serde::Serialize;
@@ -31,7 +31,13 @@ pub(super) struct Methods {
 }
 
 impl Methods {
-    pub(super) fn read(&mut self, input: ParseStream, wrapper: &str, entry: &str) -> Result<()> {
+    pub(super) fn read(
+        &mut self,
+        input: ParseStream,
+        wrapper: &str,
+        entry: &str,
+        errors: Option<&Errors>,
+    ) -> Result<()> {
         while !input.is_empty() {
             // Limit distinct callees and total expansion separately. Even
             // acyclic diamonds can duplicate their tails exponentially.
@@ -74,7 +80,7 @@ impl Methods {
             input.parse::<Token![<]>()?;
             wrapped(input, wrapper)?;
             input.parse::<Token![,]>()?;
-            unit(input)?;
+            Errors::ty(errors, input)?;
             input.parse::<Token![>]>()?;
             let body;
             braced!(body in input);

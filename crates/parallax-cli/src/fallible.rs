@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 #[derive(Args)]
 pub(super) struct CompareResults {
-    /// Policy with ordered base_ok, base_bits, candidate_ok, candidate_bits outputs.
+    /// Policy with ordered ok, bits and optional error outputs for each side.
     #[arg(long)]
     spec: PathBuf,
     /// Original closed Rust tuple wrapper and method.

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "scope": "Unsigned transfer in minor units. Zero requests are rejected as DebitError::Zero (code 1), including on an empty balance. Requests greater than the available balance are DebitError::Insufficient (code 2). All other requests succeed with the remaining balance. For each revision, success carries error code zero. Errors have inactive value zero.",
+  "inputs": [{"name":"balance","type":"u64"},{"name":"amount","type":"u64"}],
+  "outputs": [
+    {"name":"base_ok","type":"bool"},{"name":"base_bits","type":"u64"},{"name":"base_error","type":"u64"},
+    {"name":"candidate_ok","type":"bool"},{"name":"candidate_bits","type":"u64"},{"name":"candidate_error","type":"u64"}
+  ],
+  "definitions": [
+    {"name":"zero","value":{"eq":[{"ref":"amount"},{"u64":0}]}},
+    {"name":"excess","value":{"lt":[{"ref":"balance"},{"ref":"amount"}]}},
+    {"name":"allowed","value":{"not":{"or":[{"ref":"zero"},{"ref":"excess"}]}}},
+    {"name":"remaining","value":{"if":[{"ref":"allowed"},{"sub":[{"ref":"balance"},{"ref":"amount"}]},{"u64":0}]}},
+    {"name":"code","value":{"if":[{"ref":"zero"},{"u64":1},{"if":[{"ref":"excess"},{"u64":2},{"u64":0}]}]}}
+  ],
+  "requirements": [
+    {"id":"SEND-01","revision":1,"approved":true,"required":true,
+     "description":"The original result includes the exact acceptance tag, remaining balance or inactive zero and the correct error code.",
+     "assert":{"and":[{"eq":[{"ref":"base_ok"},{"ref":"allowed"}]},{"and":[{"eq":[{"ref":"base_bits"},{"ref":"remaining"}]},{"eq":[{"ref":"base_error"},{"ref":"code"}]}]}]}},
+    {"id":"SEND-02","revision":1,"approved":true,"required":true,
+     "description":"The proposed result accepts exactly nonzero affordable debits and preserves the expected payload on every input.",
+     "assert":{"and":[{"eq":[{"ref":"candidate_ok"},{"ref":"allowed"}]},{"eq":[{"ref":"candidate_bits"},{"ref":"remaining"}]}]}},
+    {"id":"SEND-03","revision":1,"approved":true,"required":true,
+     "description":"The proposed result preserves the exact Zero and Insufficient codes and emits code zero on success.",
+     "assert":{"eq":[{"ref":"candidate_error"},{"ref":"code"}]}}
+  ]
+}

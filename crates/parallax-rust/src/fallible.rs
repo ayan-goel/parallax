@@ -21,6 +21,8 @@ use serde_json::json;
 struct Value {
     ok: bool,
     bits: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    error: Option<u64>,
 }
 
 #[derive(Serialize)]
@@ -60,12 +62,17 @@ impl Pair {
         let spec: Specification = serde_json::from_slice(spec).map_err(|e| e.to_string())?;
         // Fixed output roles keep a zero payload from standing for an error.
         // The first field supplies self. All other names match in source order.
-        let roles = [
+        let mut roles = vec![
             ("base_ok", Type::Bool),
             ("base_bits", Type::U64),
             ("candidate_ok", Type::Bool),
             ("candidate_bits", Type::U64),
         ];
+        let typed = spec.outputs.len() == 6;
+        if typed {
+            roles.insert(2, ("base_error", Type::U64));
+            roles.push(("candidate_error", Type::U64));
+        }
         if !(1..=16).contains(&spec.inputs.len())
             || spec.inputs.iter().any(|f| f.ty != Type::U64)
             || !spec
@@ -74,7 +81,7 @@ impl Pair {
                 .map(|f| (f.name.as_str(), f.ty))
                 .eq(roles)
         {
-            return Err("expected 1–16 u64 inputs and base_ok, base_bits, candidate_ok, candidate_bits outputs".into());
+            return Err("expected 1–16 u64 inputs and base then candidate ok, bits and optional error outputs".into());
         }
         let units = [
             parse::parse(base, &spec.inputs).map_err(|e| format!("base:{e}"))?,
@@ -83,8 +90,14 @@ impl Pair {
         if units[0].api != units[1].api {
             return Err("wrapper interfaces differ".into());
         }
+        if typed != units[0].api.errors.is_some() {
+            return Err("custom error types require both explicit error outputs".into());
+        }
         let mut bindings = Vec::new();
-        for (unit, fields) in units.iter().zip(spec.outputs.chunks_exact(2)) {
+        for (unit, fields) in units
+            .iter()
+            .zip(spec.outputs.chunks_exact(if typed { 3 } else { 2 }))
+        {
             bindings.push(Binding {
                 name: fields[0].name.clone(),
                 value: unit.result.ok.clone(),
@@ -93,6 +106,12 @@ impl Pair {
                 name: fields[1].name.clone(),
                 value: unit.result.bits.clone(),
             });
+            if typed {
+                bindings.push(Binding {
+                    name: fields[2].name.clone(),
+                    value: unit.result.error.clone(),
+                });
+            }
         }
         let model = Model {
             version: 1,
@@ -112,7 +131,13 @@ impl Pair {
         let calls = self.units.each_ref().map(|u| u.calls.as_slice());
         let multi = calls.iter().any(|c| !c.is_empty());
         Context {
-            version: if multi { 2 } else { 1 },
+            version: if self.units[0].api.errors.is_some() {
+                3
+            } else if multi {
+                2
+            } else {
+                1
+            },
             calls: multi.then_some(calls),
             target: "fallible_rust",
             release_authority: false,
@@ -129,8 +154,18 @@ impl Pair {
         let mut samples = vec![];
         for args in points {
             let point = eval.ordered(args)?;
-            let value = |tag: &str, bits: &str| -> Result<Value, String> {
+            let value = |tag: &str, bits: &str, error: &str| -> Result<Value, String> {
                 Ok(Value {
+                    error: if self.units[0].api.errors.is_some() {
+                        Some(
+                            point.outputs[error]
+                                .as_ref()
+                                .and_then(|s| s.parse().ok())
+                                .ok_or("undefined error code")?,
+                        )
+                    } else {
+                        None
+                    },
                     ok: point.outputs[tag]
                         .as_ref()
                         .and_then(|s| s.parse().ok())
@@ -146,8 +181,8 @@ impl Pair {
                 .map(|s| s.parse::<u64>().map_err(|e| e.to_string()))
                 .collect::<Result<Vec<_>, _>>()?;
             let expected = [
-                value("base_ok", "base_bits")?,
-                value("candidate_ok", "candidate_bits")?,
+                value("base_ok", "base_bits", "base_error")?,
+                value("candidate_ok", "candidate_bits", "candidate_error")?,
             ];
             samples.push(Sample {
                 inputs,

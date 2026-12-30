@@ -170,3 +170,37 @@ fn helper_edges_are_bound_to_both_compiled_outcomes_and_cannot_be_downgraded() {
         run(make().arg("--audit").arg(&path).env("PATH", ""), 2);
     }
 }
+
+#[test]
+fn wrong_error_code_is_visible_even_when_balance_and_tag_agree() {
+    for (candidate, code) in [("transfer-helper", 0), ("transfer-regression", 1)] {
+        let make = || command("errors", "transfer", candidate);
+        let mut report = run(&mut make(), code);
+        assert_eq!(report["version"], 3);
+        let rows = &report["verification"]["results"];
+        assert_eq!(rows[0]["outcome"], "proven");
+        assert_eq!(rows[1]["outcome"], "proven");
+        assert_eq!(
+            rows[2]["outcome"],
+            if code == 1 { "refuted" } else { "proven" }
+        );
+        if code == 1 {
+            assert_eq!(rows[2]["witness"]["inputs"]["amount"], "0");
+            assert_eq!(
+                report["samples"][3]["observed"],
+                serde_json::json!([
+                    {"ok":false,"bits":0,"error":1},{"ok":false,"bits":0,"error":2}
+                ])
+            );
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("report");
+        fs::write(&path, serde_json::to_vec(&report).unwrap()).unwrap();
+        let audit = run(make().arg("--audit").arg(&path), 0);
+        assert_eq!(audit["saved_exit_code"], code);
+        assert_eq!(audit["verification"]["queries_replayed"], 6);
+        report["api"]["errors"]["codes"]["Zero"] = Value::from(2);
+        fs::write(&path, serde_json::to_vec(&report).unwrap()).unwrap();
+        run(make().arg("--audit").arg(&path).env("PATH", ""), 2);
+    }
+}

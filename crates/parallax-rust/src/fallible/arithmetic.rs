@@ -23,18 +23,20 @@ pub(super) fn ordered(bits: Expr, signed: bool) -> Expr {
 
 pub(super) struct Return {
     pub ok: Expr,
+    pub error: Expr,
     pub bits: Expr,
 }
 
 impl Return {
     pub fn branch(test: Expr, yes: Self, no: Self) -> Self {
         Self {
+            error: If(test.clone().into(), yes.error.into(), no.error.into()),
             ok: If(test.clone().into(), yes.ok.into(), no.ok.into()),
             bits: If(test.into(), yes.bits.into(), no.bits.into()),
         }
     }
 
-    pub fn checked(left: Expr, right: Expr, signed: bool, subtract: bool) -> Self {
+    pub fn checked(left: Expr, right: Expr, signed: bool, subtract: bool, error: u64) -> Self {
         let start = ordered(left, signed);
         let op = |value: Expr, sub: bool| {
             if sub {
@@ -60,6 +62,7 @@ impl Return {
         };
         let ok = Defined(result.clone().into());
         Self {
+            error: If(ok.clone().into(), U64(0).into(), U64(error).into()),
             bits: If(
                 ok.clone().into(),
                 ordered(result, signed).into(),

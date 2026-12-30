@@ -65,6 +65,7 @@ fn resolve_exact_trait_signature_wrapper_and_argument_order() {
 fn result(value: Option<u64>) -> Value {
     Value {
         ok: value.is_some(),
+        error: None,
         bits: value.unwrap_or(0),
     }
 }
@@ -181,4 +182,61 @@ async fn explicitly_reordered_receivers_and_repeated_call_sites_use_distinct_bin
     assert_eq!(points[1].expected, [result(Some(3)), result(Some(3))]);
     assert_eq!(pair.units[1].calls.len(), 4);
     pair.compile(&mut points).await.unwrap();
+}
+
+const ERRORS: &[u8] = include_bytes!("../../../../examples/fallible/errors.json");
+const TRANSFER: &str = include_str!("../../../../examples/fallible/transfer.rs");
+
+#[test]
+fn custom_errors_require_explicit_stable_types_and_codes() {
+    for changed in [
+        TRANSFER.replace("Zero = 1", "Zero"),
+        TRANSFER.replace("Zero = 1", "Zero = 0"),
+        TRANSFER.replace("Zero = 1", "Zero = 2"),
+        TRANSFER.replace("Zero = 1", "Zero = 256"),
+        TRANSFER.replace("Zero = 1", "Zero(u64) = 1"),
+        TRANSFER.replace("Zero = 1", "Zero = 1 + 2"),
+        TRANSFER.replace("Zero = 1", "Missing = 1"),
+        TRANSFER.replace("Zero = 1", "Insufficient = 1"),
+        TRANSFER.replace("Err(DebitError::Zero)", "Err(())"),
+        TRANSFER.replace(
+            "ok_or(DebitError::Insufficient)",
+            "ok_or(Other::Insufficient)",
+        ),
+    ] {
+        assert!(
+            Pair::new(ERRORS, changed.as_bytes(), changed.as_bytes()).is_err(),
+            "{changed}"
+        );
+    }
+    let renumbered = TRANSFER.replace("Zero = 1", "Zero = 3");
+    assert!(Pair::new(ERRORS, TRANSFER.as_bytes(), renumbered.as_bytes()).is_err());
+    assert!(Pair::new(DEBIT, TRANSFER.as_bytes(), TRANSFER.as_bytes()).is_err());
+    assert!(Pair::new(ERRORS, HELPERS.as_bytes(), HELPERS.as_bytes()).is_err());
+}
+
+#[tokio::test]
+async fn native_error_codes_agree_on_zero_excess_and_depletion() {
+    let proposed = include_bytes!("../../../../examples/fallible/transfer-helper.rs");
+    let pair = Pair::new(ERRORS, TRANSFER.as_bytes(), proposed).unwrap();
+    let mut samples = pair
+        .expected(&[
+            vec!["0".into(), "0".into()],
+            vec!["1".into(), "2".into()],
+            vec!["2".into(), "2".into()],
+        ])
+        .unwrap();
+    pair.compile(&mut samples).await.unwrap();
+    for (sample, code) in samples.iter().zip([1, 2, 0]) {
+        assert_eq!(
+            sample.observed,
+            Some(
+                [Value {
+                    ok: code == 0,
+                    bits: 0,
+                    error: Some(code)
+                }; 2]
+            )
+        );
+    }
 }

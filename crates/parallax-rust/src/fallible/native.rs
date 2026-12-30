@@ -21,9 +21,14 @@ fn module(source: &mut String, side: &str, unit: &Unit, count: usize) {
     };
     // The bridge lives alongside the type so that a private field stays
     // private. The cast is a bijection between bits and the signed domain.
+    let result_type = if a.errors.is_some() {
+        "(bool,u64,u64)"
+    } else {
+        "(bool,u64)"
+    };
     writeln!(
         source,
-        "mod {side} {{ {}\npub fn __parallax_call(__parallax_args: [u64;{count}]) -> (bool,u64) {{",
+        "mod {side} {{ {}\npub fn __parallax_call(__parallax_args: [u64;{count}]) -> {result_type} {{",
         unit.tokens
     )
     .unwrap();
@@ -36,7 +41,11 @@ fn module(source: &mut String, side: &str, unit: &Unit, count: usize) {
         )
         .unwrap();
     }
-    source.push_str(") { Ok(__parallax_value) => (true,__parallax_value.0 as u64), Err(()) => (false,0) } } }\n");
+    if a.errors.is_some() {
+        source.push_str(") { Ok(__parallax_value) => (true,__parallax_value.0 as u64,0), Err(__parallax_error) => (false,0,__parallax_error as u64) } } }\n");
+    } else {
+        source.push_str(") { Ok(__parallax_value) => (true,__parallax_value.0 as u64), Err(()) => (false,0) } } }\n");
+    }
 }
 
 pub(super) async fn observe(
@@ -51,8 +60,13 @@ pub(super) async fn observe(
     // Only typed u64 arrays are interpolated. Neither paths, spec labels nor
     // strings recovered from a solver or report can become executable tokens.
     source.push_str("fn main() {\n");
+    let typed = units[0].api.errors.is_some();
     for input in inputs {
-        writeln!(source,"let a=base::__parallax_call({input:?}); let b=candidate::__parallax_call({input:?}); println!(\"{{}} {{}} {{}} {{}}\",a.0,a.1,b.0,b.1);").unwrap();
+        if typed {
+            writeln!(source,r#"let a=base::__parallax_call({input:?}); let b=candidate::__parallax_call({input:?}); println!("{{}} {{}} {{}} {{}} {{}} {{}}",a.0,a.1,a.2,b.0,b.1,b.2);"#).unwrap();
+        } else {
+            writeln!(source,"let a=base::__parallax_call({input:?}); let b=candidate::__parallax_call({input:?}); println!(\"{{}} {{}} {{}} {{}}\",a.0,a.1,b.0,b.1);").unwrap();
+        }
     }
     source.push_str("}\n");
     let (build, stdout) = observe_results(Harness(source)).await?;
@@ -68,7 +82,17 @@ pub(super) async fn observe(
                 .next()
                 .and_then(|s| s.parse().ok())
                 .ok_or("invalid compiled payload")?;
-            Ok(Value { ok, bits })
+            let error = if typed {
+                Some(
+                    fields
+                        .next()
+                        .and_then(|s| s.parse().ok())
+                        .ok_or("invalid compiled error code")?,
+                )
+            } else {
+                None
+            };
+            Ok(Value { ok, bits, error })
         };
         observations.push([value()?, value()?]);
         if fields.next().is_some() {

@@ -1,8 +1,12 @@
 //! Consume a whole, closed Rust unit. No imports, derives, coercions,
 //! user-defined operators or additional items can change name resolution.
+mod declarations;
+pub(super) use declarations::parse;
+mod errors;
 mod methods;
 use super::arithmetic::{ordered, Return};
-use crate::parse::{location, name, tokens};
+use crate::parse::name;
+use errors::Errors;
 pub(super) use methods::Call;
 use methods::Methods;
 use parallax_engine::ir::{
@@ -10,15 +14,13 @@ use parallax_engine::ir::{
     Field,
 };
 use serde::Serialize;
-use syn::{
-    braced, parenthesized,
-    parse::{ParseStream, Parser},
-    Error, LitInt, Result, Token,
-};
+use syn::{braced, parenthesized, parse::ParseStream, Error, LitInt, Result, Token};
 
 #[derive(Debug, Serialize, PartialEq)]
 pub(super) struct Interface {
     pub wrapper: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub errors: Option<Errors>,
     pub public_field: bool,
     pub signed: bool,
     pub interface: Option<String>,
@@ -53,6 +55,7 @@ fn ident(input: ParseStream) -> Result<String> {
             | "__parallax_call"
             | "__parallax_args"
             | "__parallax_value"
+            | "__parallax_error"
     ) {
         return Err(Error::new(id.span(), "reserved name"));
     }
@@ -83,46 +86,13 @@ struct Scope<'a> {
     wrapper: &'a str,
     fields: &'a [Field],
     methods: &'a Methods,
+    errors: Option<&'a Errors>,
     bindings: &'a [String],
     current: &'a str,
     signed: bool,
 }
 
 impl Scope<'_> {
-    fn signature(&self, input: ParseStream, declaration: bool) -> Result<(String, bool)> {
-        input.parse::<Token![fn]>()?;
-        let method = ident(input)?;
-        let args;
-        parenthesized!(args in input);
-        let borrowed = args.parse::<Option<Token![&]>>()?.is_some();
-        args.parse::<Token![self]>()?;
-        for field in &self.fields[1..] {
-            args.parse::<Token![,]>()?;
-            let id = ident(&args)?;
-            if id != field.name || id == self.wrapper {
-                return Err(args.error("expected named wrapper parameter in manifest order"));
-            }
-            args.parse::<Token![:]>()?;
-            wrapped(&args, self.wrapper)?;
-        }
-        args.parse::<Option<Token![,]>>()?;
-        end(&args)?;
-        input.parse::<Token![->]>()?;
-        word(input, "Result")?;
-        input.parse::<Token![<]>()?;
-        // Returning Result<Self, ()> requires a Sized bound on an open trait.
-        // This subset admits only concrete return types on declarations.
-        if declaration {
-            word(input, self.wrapper)?;
-        } else {
-            wrapped(input, self.wrapper)?;
-        }
-        input.parse::<Token![,]>()?;
-        unit(input)?;
-        input.parse::<Token![>]>()?;
-        Ok((method, borrowed))
-    }
-
     fn argument(&self, input: ParseStream, borrowed: bool, whole: bool) -> Result<Expr> {
         if input.peek(Token![self]) {
             if borrowed && whole {
@@ -214,12 +184,12 @@ impl Scope<'_> {
         word(input, "ok_or")?;
         let err;
         parenthesized!(err in input);
-        unit(&err)?;
+        let code = Errors::variant(self.errors, &err)?;
         end(&err)?;
         if !map {
             input.parse::<Token![?]>()?;
         }
-        Ok(Return::checked(left, right, self.signed, subtract))
+        Ok(Return::checked(left, right, self.signed, subtract, code))
     }
 
     fn block(&self, input: ParseStream, borrowed: bool, depth: u8) -> Result<Return> {
@@ -252,10 +222,11 @@ impl Scope<'_> {
             word(input, "Err")?;
             let arg;
             parenthesized!(arg in input);
-            unit(&arg)?;
+            let code = Errors::variant(self.errors, &arg)?;
             end(&arg)?;
             return Ok(Return {
                 ok: Bool(false),
+                error: U64(code),
                 bits: U64(0),
             });
         }
@@ -289,6 +260,7 @@ impl Scope<'_> {
             end(&arg)?;
             return Ok(Return {
                 ok: Bool(true),
+                error: U64(0),
                 bits,
             });
         }
@@ -298,102 +270,4 @@ impl Scope<'_> {
         let left = self.field(input)?;
         self.arithmetic(input, left, true)
     }
-}
-
-pub(super) fn parse(bytes: &[u8], fields: &[Field]) -> std::result::Result<Unit, String> {
-    let tokens = tokens(bytes)?;
-    let parser = |input: ParseStream| {
-        input.parse::<Token![pub]>()?;
-        input.parse::<Token![struct]>()?;
-        let wrapper = ident(input)?;
-        let field;
-        parenthesized!(field in input);
-        let public_field = field.parse::<Option<Token![pub]>>()?.is_some();
-        let signed = match name(&field)?.to_string().as_str() {
-            "u64" => false,
-            "i64" => true,
-            _ => return Err(field.error("expected u64 or i64")),
-        };
-        end(&field)?;
-        input.parse::<Token![;]>()?;
-        let mut methods = Methods::default();
-        let bindings: Vec<_> = fields.iter().map(|f| f.name.clone()).collect();
-        let scope = Scope {
-            methods: &methods,
-            bindings: &bindings,
-            current: "",
-            wrapper: &wrapper,
-            fields,
-            signed,
-        };
-        let mut interface = None;
-        let mut declared = None;
-        if input.peek(Token![pub]) {
-            input.parse::<Token![pub]>()?;
-            input.parse::<Token![trait]>()?;
-            let name = ident(input)?;
-            if name == wrapper {
-                return Err(input.error("trait name duplicates wrapper"));
-            }
-            let decl;
-            braced!(decl in input);
-            declared = Some(scope.signature(&decl, true)?);
-            decl.parse::<Token![;]>()?;
-            end(&decl)?;
-            interface = Some(name);
-        }
-        input.parse::<Token![impl]>()?;
-        if let Some(name) = &interface {
-            word(input, name)?;
-            input.parse::<Token![for]>()?;
-        }
-        word(input, &wrapper)?;
-        let body;
-        braced!(body in input);
-        if interface.is_none() {
-            body.parse::<Token![pub]>()?;
-        }
-        let (method, borrowed) = scope.signature(&body, false)?;
-        if declared.is_some_and(|(m, b)| m != method || b != borrowed) {
-            return Err(body.error("trait and implementation disagree"));
-        }
-        let entry;
-        braced!(entry in body);
-        if interface.is_none() {
-            methods.read(&body, &wrapper, &method)?;
-        }
-        end(&body)?;
-        let scope = Scope {
-            wrapper: &wrapper,
-            fields,
-            signed,
-            methods: &methods,
-            bindings: &bindings,
-            current: &method,
-        };
-        let result = scope.expression(&entry, borrowed, 0)?;
-        end(&entry)?;
-        let calls = methods.finish(input)?;
-        Ok((
-            Interface {
-                wrapper,
-                public_field,
-                signed,
-                interface,
-                method,
-                borrowed,
-            },
-            result,
-            calls,
-        ))
-    };
-    let (api, result, calls) = parser
-        .parse2(tokens.clone())
-        .map_err(|e| location(e.span(), e))?;
-    Ok(Unit {
-        api,
-        result,
-        tokens: tokens.to_string(),
-        calls,
-    })
 }
