@@ -3,6 +3,7 @@
 mod amounts;
 mod currency;
 mod identity;
+mod percentage;
 mod source;
 mod table;
 
@@ -108,6 +109,10 @@ fn translate(
     let mut source = Module::parse(&files[TYPES])?;
     let result = match contract {
         "identity" => identity::lower(&mut source)?,
+        "percentage" => percentage::lower(
+            &mut source,
+            &Module::parse(&files["crates/common_utils/src/errors.rs"])?,
+        )?,
         "amounts" => {
             let mut enums = Module::parse(&files["crates/common_enums/src/enums.rs"])?;
             let lowered = amounts::lower(&mut source, &mut enums)?;

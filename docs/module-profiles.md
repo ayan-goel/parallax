@@ -74,3 +74,18 @@ The [seven cases](../examples/module-contracts/amounts.json) use exactly 999,999
 The translator reads the currency match arms from the original enum module. It resolves trait delegates, wrapper constructors, projections, arithmetic directions, literal factors, success returns and supported formatting operations. It specializes the selected path for each input using the pinned decimal library and Rust floating-point and formatting primitives. The expected rows are separate from those calculations.
 
 The solver sees an indexed table of computed values, with one feasibility and one violation query per reviewed case. The table has no defined output for any other index. The result establishes agreement **only on this finite domain**. It cannot prove that arbitrary amounts round-trip or that other currencies use the right scale. No external library implementation or floating-point theorem is verified. The profile assumes the selected library primitives behave as in the reviewed build. See [decision 0108](decisions/0108-amount-specialization.md).
+
+## Published percentage constructor cases
+
+The [ten constructor calls](../examples/module-contracts/percentage.json) include exact bit checks for six successes and the `InvalidPercentageValue` context for four rejections. Run this after the native fixture.
+
+```bash
+"$p" check-module --root "$HS" --contract percentage --observations "$work/native.json" > "$work/percentage.json"
+jq -e '.exit_code == 0 and .observations_match and
+       (.verification.results | length == 10 and all(.[]; .outcome == "proven")) and
+       ([.observations[] | select(.ok == false)] | length == 4)' "$work/percentage.json"
+```
+
+The adapter checks the result alias and return arms, reads both inclusive floating-point bounds and examines the actual string operations used for decimal precision. It preserves the original text during validation, including trailing zeros. Parsing and precision operations use the local Rust standard library. Matching the accessor requires equal binary64 bits. Invalid input must produce the intended error context. Printable error attachments are outside the claim.
+
+This profile covers direct calls to the constructor only. The separate upstream tests also exercise JSON deserialization. Those tests and the finite solver claims have different scope. See [decision 0109](decisions/0109-percentage-examples.md).

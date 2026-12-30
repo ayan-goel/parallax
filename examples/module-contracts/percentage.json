@@ -1,0 +1,16 @@
+{
+  "version": 1, "revision": 1, "approved": true,
+  "scope": "Only the ten published direct Percentage::from_string calls in the common_utils percentage integration tests. Require the exact binary64 accessor value on success, or InvalidPercentageValue on error. Excludes Serde and arithmetic on a payment.",
+  "cases": [
+    {"id":"PCT-01","precision":2,"raw":"100.01","error":"InvalidPercentageValue"},
+    {"id":"PCT-02","precision":2,"raw":"-0.01","error":"InvalidPercentageValue"},
+    {"id":"PCT-03","precision":2,"raw":"-0.01ed","error":"InvalidPercentageValue"},
+    {"id":"PCT-04","precision":2,"raw":"2.22","float":2.22},
+    {"id":"PCT-05","precision":2,"raw":"0.05","float":0.05},
+    {"id":"PCT-06","precision":2,"raw":"100.0","float":100.0},
+    {"id":"PCT-07","precision":2,"raw":"2.2","float":2.2},
+    {"id":"PCT-08","precision":2,"raw":"2.20000","float":2.2},
+    {"id":"PCT-09","precision":0,"raw":"2.0","float":2.0},
+    {"id":"PCT-10","precision":2,"raw":"2.221","error":"InvalidPercentageValue"}
+  ]
+}
