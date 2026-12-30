@@ -2,6 +2,7 @@
 
 [The specification](../SPEC.md) owns the requirements, delivery order and acceptance criteria.
 
+- [Draft a first check](repository.md#draft-a-first-check) from a committed source without solver or provider access.
 - [Check your repository](repository.md) runs an ordered list of Rust checks under a protected base commit.
 - [Offline fee review](fee-review.md) follows one policy change and compiled regression through a verified fix.
 - [Architecture](architecture.md) explains component responsibilities and trust boundaries.
@@ -162,5 +163,6 @@
 | [0116 · Custom errors](decisions/0116-custom-errors.md) | Distinguish explicit fieldless errors in model and native replay |
 | [0117 · External trait declarations](decisions/0117-external-trait.md) | Compile a separately checked signature and bind both implementations to it |
 | [0118 · Repository checks](decisions/0118-repository-checks.md) | Run a protected check list and audit every selected Git comparison |
+| [0119 · Starter checks](decisions/0119-init-check.md) | Draft unapproved equivalence policies and validate the complete source grammar |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

@@ -1,5 +1,6 @@
 //! Run each protected check independently and keep uncovered changes visible.
 mod plan;
+pub(crate) mod starter;
 mod summary;
 
 use super::{audit, ci, fallible, Failure, Git, Revisions};

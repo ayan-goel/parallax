@@ -16,6 +16,8 @@ mod modules;
 mod policy;
 #[path = "revisions/repository.rs"]
 mod repository;
+#[path = "revisions/starter.rs"]
+mod starter;
 #[path = "revisions/state_policy.rs"]
 mod state_policy;
 

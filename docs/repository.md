@@ -21,6 +21,42 @@ jq -e '.exit_code == 0 and .saved_exit_code == 0 and (.checks | length == 3)' "$
 
 The [configuration](../examples/repository.json) checks a fee change, a debit with private helpers and a transfer implementing a shared trait. A comparison uses the requested files even when Git records no change between the two trees. This matters when an intentional change is required.
 
+## Draft a first check
+
+Start with one small deterministic function or method, committed in the repository. `init-check` reads only local Git objects. It needs no compiler, solver or model login. It prints a proposed configuration and policy to stdout. Neither file is installed or approved.
+
+Try the command on this repository from its root. The files below go into a new temporary directory for review.
+
+```bash
+set -eu
+p=target/release/parallax
+work=$(mktemp -d)
+"$p" init-check --path examples/fees/before.rs --id fees > "$work/draft.json"
+mkdir "$work/policy"
+jq -e '.config' "$work/draft.json" > "$work/.parallax.json"
+jq -e '.spec' "$work/draft.json" > "$work/policy/fees.json"
+jq -e '.requirements | length == 1 and all(.[]; .required and (.approved == false))' "$work/policy/fees.json"
+```
+
+For another project, pass `--repo "$repo"`, its repository-relative `--path`, and a stable `--id`. The default base is `HEAD`. Use `--base` for another full commit ID or full ref. Add `--trait-file` for a [separate trait crate](fallible-rust.md#use-a-separate-trait-crate).
+
+The proposal uses the same path for both revisions. Its configuration suggests `policy/<id>.json`. Keep the proposed check entry separate from any existing configuration until review. The draft has one required equality per output, including result tags and custom error codes when present. The method receiver is the first input. Signed inputs and outputs retain their exact bit patterns. Unused scalar parameters lose a single leading underscore so a proposed method can use them later.
+
+**Equality only covers a refactor.** Check whether the original behavior is correct. Review the input units, valid domain, rounding, overflow rules and which changes are permitted. An authorized discount needs a specific rule for the discount and a preservation rule elsewhere. The [fee policy](../examples/fees/spec.json) illustrates the difference. Do not approve a rule just because its solver query succeeds.
+
+You can see the mismatch before approving anything. The proposed discount changes behavior, so the generated equality is refuted. The overall decision remains incomplete because the rule is unapproved.
+
+```bash
+code=0
+"$p" compare --base examples/fees/before.rs --candidate examples/fees/after.rs \
+  --spec "$work/policy/fees.json" --format json > "$work/preview.json" || code=$?
+test "$code" -eq 2
+jq -e '.decision == "incomplete" and .results[0].outcome == "refuted" and
+       .results[0].approved == false' "$work/preview.json"
+```
+
+For a wrapper, use [compare-results](fallible-rust.md) with the proposed policy. Obtain independent review of the exact requirements before committing the approved policy and configuration to a trusted base. A draft's source digest records what was inspected. It confers no approval. See [decision 0119](decisions/0119-init-check.md).
+
 ## Set up a consumer repository
 
 Use the installed Parallax binary outside its source tree. Keep it and the Rust toolchain in a trusted workspace. In the consumer repo, add a `.parallax.json` file alongside your reviewed policies on the protected base branch. For example, a project with two rules could use the following.

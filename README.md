@@ -14,6 +14,8 @@ Use [committed method comparison](docs/fallible-rust.md#compare-commits-under-th
 
 ## Check your own repository
 
+Start with `parallax init-check --id fees --path src/fee.rs` to [draft an unapproved equivalence policy](docs/repository.md#draft-a-first-check) from a supported committed file. Review the rules before adopting them.
+
 [Configure your repository once](docs/repository.md) with a protected list of functions and Result methods. Run `parallax check-repo --base refs/heads/main --candidate HEAD` from the repository root. The report shows each rule and any changed Rust files outside the list. Use `--format json` for replayable evidence.
 
 ## Try the fee comparison

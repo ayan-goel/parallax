@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Config {
+pub(super) struct Config {
     version: u32,
     checks: Vec<Entry>,
 }
@@ -66,7 +66,7 @@ fn invalid(reason: &str) -> Failure {
 }
 
 impl Config {
-    fn parse(bytes: &[u8]) -> Result<Self, Failure> {
+    pub(super) fn parse(bytes: &[u8]) -> Result<Self, Failure> {
         let config: Self = serde_json::from_slice(bytes)
             .map_err(|e| Failure::Input(format!("invalid repository config: {e}")))?;
         // Serial comparison bounds solver work per invocation. Reject an

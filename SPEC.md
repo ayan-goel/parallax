@@ -41,6 +41,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `assemble --wiring FILE --module FILE` | Resolve up to sixteen [modules](docs/assembly.md) into deterministic graph v1. Repeat `--module` or use `--identity` instead of wiring for one module. |
 | `compose --contract FILE --callee FILE --caller FILE` | Check a single modeled call. Reprove both prerequisites. Allow downstream `--cache-dir`, `--fresh`, optional `--refine`, `--format` and `--timeout-ms`. |
 | `revisions --fallible --base REV --candidate REV --spec PATH --path PATH` | [Committed Result methods](docs/fallible-rust.md#compare-commits-under-the-base-policy). Optional `--trait-file PATH`, `--candidate-path`, `--repo`, `--timeout-ms` and `--audit FILE`. Excludes `--ci`. |
+| `init-check --path PATH --id ID` | [Unapproved equivalence draft](docs/repository.md#draft-a-first-check). Optional `--repo DIR`, `--base REV` (default HEAD) and `--trait-file PATH`. JSON to stdout. Exit 0 for a valid draft, 2 for invalid inputs or unsupported source and 3 for tool failures. |
 | `check-repo --base REV --candidate REV` | [Repository checks](docs/repository.md). Base `.parallax.json` or `--config PATH`. Optional `--repo DIR`, `--format text` or `--format json`, `--timeout-ms` and `--audit FILE`. |
 | `revisions --base REV --candidate REV --spec PATH --path PATH` | [Git comparison](docs/revisions.md) using the base policy. JSON v1. Optional `--candidate-path`, `--repo`, `--timeout-ms`, [`--ci`](docs/ci.md) and [`--audit FILE`](docs/git-audit.md). |
 | `compare --spec FILE --base FILE --candidate FILE` | Compare two restricted Rust functions, using fresh Z3 queries and compiled replay. Supports `--baseline-spec`, `--timeout-ms` and `--format`. |
@@ -89,6 +90,8 @@ For model verification, both observations come from a single typed calculation. 
 [External trait declarations](docs/decisions/0117-external-trait.md) use an optional --trait-file in compare-results or revisions --fallible. Require one Sized trait with one associated Error and one Result method. Compile the declaration independently as the contract library. Bind the file and compiler inputs in v4 source evidence and the base-owned declaration in Git v2. Rebuild and replay with caller-selected inputs.
 
 [Repository checks](docs/decisions/0118-repository-checks.md) read a trusted base configuration and run every listed scalar and fallible Git comparison. Report uncovered changed Rust paths and edits to protected inputs. Require full ordered coverage and valid nested evidence to replay. The aggregate is diagnostic only.
+
+[Starter checks](docs/decisions/0119-init-check.md) infer the ordered signature of a selected committed Rust source, validate the full comparison grammar and propose an unapproved equality for each output. Print repository_draft v1 JSON only. No file edits, solver execution or provider requests.
 
 [Reviewed module translation](docs/decisions/0107-module-identity.md) is separate from executable Rust. Check the fixed source inventory, typed wrapper, selected inherent and trait methods, associated result and return arms before translating. Require three independent identity claims over all signed 64-bit patterns and agreement with the selected native sample. The 1 MiB per-file limit applies only to this pinned input path. Do not execute modules or generalize these claims to unreviewed code. Version 1 reports have no release authority.
 
@@ -531,3 +534,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0116](docs/decisions/0116-custom-errors.md) | Distinguish explicit fieldless errors in model and native replay. |
 | [0117](docs/decisions/0117-external-trait.md) | Compile a separately checked signature and bind both implementations to it. |
 | [0118](docs/decisions/0118-repository-checks.md) | Run a protected check list and audit every selected Git comparison. |
+| [0119](docs/decisions/0119-init-check.md) | Draft unapproved equivalence policies and validate the complete source grammar. |

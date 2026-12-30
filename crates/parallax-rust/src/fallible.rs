@@ -6,7 +6,9 @@ pub use audit::{audit, audit_with_trait, Audit};
 mod native;
 pub(crate) use native::Harness;
 mod parse;
+mod starter;
 pub(crate) use parse::Contract;
+pub use starter::{starter, Starter};
 
 use crate::{compiler::ResultBuild, digest};
 use parallax_engine::{
