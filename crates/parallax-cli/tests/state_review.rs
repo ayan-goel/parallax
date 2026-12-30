@@ -172,9 +172,16 @@ fn require_both_systems_and_never_mix_local_and_committed_policies() {
             "new",
             "--base",
             "HEAD",
+        ][..],
+        &[
+            "--baseline-system",
+            "old",
+            "--system",
+            "new",
             "--candidate",
             "HEAD",
         ][..],
+        &["--baseline-system", "old", "--system", "new", "--repo", "."][..],
     ] {
         let out = Command::new(env!("CARGO_BIN_EXE_parallax"))
             .args([

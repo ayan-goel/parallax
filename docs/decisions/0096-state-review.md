@@ -15,3 +15,5 @@ Retain the original file identities for [audit](0081-policy-replay.md). A format
 ## Validation
 
 Run the guide and `cargo test --locked -p parallax-cli --test state_review --test review --test policy_audit --test reviewed_replay`. Exercise a weakened invariant, a changed partition with identical obligations, a copied approval, a changed business claim, invalid event fields, unpaired flags, tampered reports, changed files, a missing solver and an exhausted budget.
+
+[Decision 0103](0103-committed-state-review.md) permits a complete four-path selection at two Git revisions.

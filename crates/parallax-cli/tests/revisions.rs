@@ -12,6 +12,8 @@ mod impact;
 mod modules;
 #[path = "revisions/policy.rs"]
 mod policy;
+#[path = "revisions/state_policy.rs"]
+mod state_policy;
 
 use serde_json::{json, Value};
 use std::{fs, path::Path, process::Command};

@@ -11,11 +11,11 @@ use crate::{read, Format, MAX_BYTES};
 pub(super) struct ReviewSpec {
     #[command(flatten)]
     revisions: crate::revisions::policy::Selection,
-    /// Independently reviewed local system defining state, events and invariant.
-    #[arg(long,requires="system",conflicts_with_all=["base","candidate","repo"])]
+    /// Trusted system defining state, events and invariant. With --base use its path in the base commit.
+    #[arg(long, requires = "system")]
     baseline_system: Option<PathBuf>,
-    /// Proposed local system. Compare generated goals alongside ordinary claims.
-    #[arg(long,requires="baseline_system",conflicts_with_all=["base","candidate","repo"])]
+    /// Proposed system. With --candidate use its path in the candidate commit.
+    #[arg(long, requires = "baseline_system")]
     system: Option<PathBuf>,
     /// Independently trusted manifest. With --base use a repository-relative path.
     #[arg(long)]
@@ -35,6 +35,29 @@ pub(super) struct ReviewSpec {
 impl ReviewSpec {
     pub async fn run(self) -> Result<u8> {
         if let (Some(old), Some(new)) = (&self.baseline_system, &self.system) {
+            if self.revisions.requested() {
+                use crate::revisions::policy::state::Paths;
+                let saved = match &self.audit {
+                    Some(path) => Some(read(path, 16 * MAX_BYTES).await?),
+                    None => None,
+                };
+                return self
+                    .revisions
+                    .state(
+                        Paths {
+                            spec: &self.baseline_spec,
+                            system: old,
+                        },
+                        Paths {
+                            spec: &self.spec,
+                            system: new,
+                        },
+                        saved.as_deref(),
+                        self.timeout_ms,
+                        self.format,
+                    )
+                    .await;
+            }
             return self.state(old, new).await;
         }
         if let Some(path) = &self.audit {

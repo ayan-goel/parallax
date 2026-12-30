@@ -1,4 +1,5 @@
 //! Compare two committed manifests without applying the proposal to the code.
+pub(crate) mod state;
 use std::path::{Path, PathBuf};
 
 use clap::Args;
