@@ -55,7 +55,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
 | `approval-message --spec FILE --model FILE --approval-record FILE --approval-policy FILE` | Validate inputs and emit exact signing bytes. No keys or solver required beyond the public policy. |
 | `approval-identity --spec FILE --model FILE` | Compute exact digests for an independent review. No approval or solver call. Reject invalid pairs with exit 2. |
-| `check-graph-sources --graph FILE --caller FILE --helper ID=PATH ...` | [Check the graph, caller and all selected functions](docs/graph-sources.md). Optional `--timeout-ms` and `--audit FILE`. JSON v1 diagnostic. |
+| `check-graph-sources --graph FILE --caller FILE --helper ID=PATH ...` | [Check the graph, caller and all selected functions](docs/graph-sources.md). Optional `--timeout-ms` and `--audit FILE`. Local v1 or Git v2 with `--base REF --candidate REF [--repo DIR]`. |
 | `check-helper --graph FILE --site NAME --source FILE` | [Compare a restricted helper](docs/rust-helper.md) to its modeled graph body. Optional `--timeout-ms` and `--audit FILE`. JSON v1 diagnostic. |
 | `inspect-calls --source FILE --graph FILE` | [Compare a straight-line Rust caller](docs/rust-calls.md) to explicit graph wiring. Exit 0 on a match, 2 for differences or unsupported inputs, 3 for file errors. |
 | `inspect-rust --spec FILE --source FILE` | Inspect one restricted function, its arithmetic and comparison sites. Use `--inputs JSON` for v3 path results. Add [`--spans`](docs/expression-spans.md) for v2 branch guards and exact expression ranges. Exit 2 for an unsupported function or invalid signature. |
@@ -324,6 +324,8 @@ Bind explicit v1 wiring to typed module contracts by ID, revision and contract d
 
 [Combined replay](docs/decisions/0088-graph-sources-replay.md) validates a complete v1 source check up to 16 MiB against independently supplied inputs. Rebuild the entire caller inspection, site inventory and aggregate outcome. Replay the fresh graph with refinement and all distinct helper checks. Emit a v1 diagnostic with the saved exit only on successful reproduction (exit 0), including reproduced failures or wiring mismatches. Invalid or incomplete evidence returns 2. File or execution errors and fresh contradictions return 3. No release authority.
 
+[Committed source checks](docs/decisions/0089-committed-graph-sources.md) use only the selected base graph and the selected candidate's caller and helper blobs. Use literal repository-relative paths and explicit rename selection. Bind each resolved commit, path, blob and digest in v2 check and replay records. Require the same identities and source mode before solver access. No fallback to local paths. Invalid selectors or missing objects return 2, tool errors return 3. Local v1 is unchanged.
+
 ### Financial evaluation
 
 The [frozen financial corpus](docs/financial-evaluation.md) v1 includes six default cases and four separately selected shared-reservation cases. Preserve case denominators and explicit unresolved results. Reject any accepted known fault, missing result or discrepancy with forced fresh verification. The public holdout measures a separate workload.
@@ -436,3 +438,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0086](docs/decisions/0086-helper-methods.md) | Admit total ceiling division and saturating addition in standalone helpers. |
 | [0087](docs/decisions/0087-graph-sources.md) | Check an explicit set of Rust sources against the complete modeled graph. |
 | [0088](docs/decisions/0088-graph-sources-replay.md) | Replay caller inspection, the complete graph and every supplied Rust helper together. |
+| [0089](docs/decisions/0089-committed-graph-sources.md) | Pin source selection and replay to the base graph and the candidate Rust blobs. |

@@ -5,6 +5,7 @@ mod ci;
 mod git;
 pub(super) mod modules;
 pub(super) mod policy;
+pub(super) mod sources;
 
 use std::path::PathBuf;
 

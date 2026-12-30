@@ -4,6 +4,8 @@
 mod audit;
 #[path = "revisions/ci.rs"]
 mod ci;
+#[path = "revisions/graph_sources.rs"]
+mod graph_sources;
 #[path = "revisions/modules.rs"]
 mod modules;
 #[path = "revisions/policy.rs"]

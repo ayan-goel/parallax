@@ -15,3 +15,5 @@ Keep the existing v1 source report and introduce a separate v1 replay diagnostic
 ## Validation
 
 Run the guide and `cargo test --locked -p parallax-cli --test graph_sources --test helper`. Check a clean result, a caller mismatch, a compiled source discrepancy and substitutions of fields, files, site inventories, compiled samples and nested checks. Distinguish unavailable tools from invalid evidence and reject duplicated keys.
+
+[Decision 0089](0089-committed-graph-sources.md) adds committed input selection and a v2 replay with Git identities.

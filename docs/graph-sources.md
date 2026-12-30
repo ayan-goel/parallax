@@ -57,3 +57,31 @@ jq -e '.target == "rust_graph_sources_replay" and .exit_code == 0 and .saved_exi
 A successful replay reproduces the check, including its original failure. The original outcome is available in `saved_exit_code` only after all checks succeed. A wiring mismatch or pending approval can likewise reproduce with a saved exit of 2. Missing source evidence, a timeout or an unsupported helper cannot count as a complete audit.
 
 The [v1 replay](decisions/0088-graph-sources-replay.md) compares the entire caller inspection and the exact contract-to-site lists. It then checks every [graph stage](graph-replay.md) and every [helper observation](rust-helper.md#audit-a-saved-helper-check) with fresh execution. It stops at the first unsuccessful audit and retains prior results. The outer digest identifies the supplied report bytes. Nested digests cover reserialized records. Keep reports within the 16 MiB replay limit. An invalid or incomplete record returns 2. File or tool errors and contradictions with fresh execution return 3. No proof store, provider or external source lookup is involved.
+
+## Check a candidate commit under a protected graph
+
+Select `--base` for the graph and `--candidate` for every Rust file. Use full commit IDs, HEAD or exact `refs/...` names. Pass repository-relative paths. For renamed functions supply their new candidate paths. The optional `--repo` names the local repository root and defaults to the current directory. A saved report for `--audit` stays a local file.
+
+Run the following from the repository root with Bash, Git, jq and the release tools on PATH. The example uses the same commit for both roles so it works on a clean clone of this revision.
+
+```bash
+set -eu
+d=examples/graph
+work=$(mktemp -d)
+commit=$(git rev-parse HEAD)
+git_args=(check-graph-sources --repo . --base "$commit" --candidate "$commit"
+          --graph "$d/payment.json" --caller "$d/caller.rs"
+          --helper "CAP=$d/helpers/cap.rs" --helper "MERCHANT=$d/helpers/merchant.rs"
+          --helper "RESERVE=$d/helpers/reserve.rs" --helper "SUM=$d/helpers/sum.rs")
+parallax "${git_args[@]}" > "$work/git.json"
+jq -e --arg id "$commit" '.version == 2 and .git.graph.commit == $id and
+       .git.caller.commit == $id and (.git.helpers | all(.[]; .commit == $id)) and
+       .git.helpers.CAP.sha256 == .helpers.CAP.check.source_sha256' "$work/git.json"
+parallax "${git_args[@]}" --audit "$work/git.json" > "$work/git-audit.json"
+jq -e '.version == 2 and .exit_code == 0 and .saved_exit_code == 0 and
+       (.helper_audits | length == 4)' "$work/git-audit.json"
+```
+
+The v2 report includes `git.graph`, `git.caller` and `git.helpers`. Each identity records the resolved commit, literal path, blob ID and content digest. Use the recorded commit IDs for replay after a branch moves. Even byte-identical files at different paths or commits have distinct identities. Both check and replay ignore working-tree edits and the candidate's graph. The caller still supplies the trusted base, source mapping and local repository.
+
+Git mode reads regular files through the [local revision reader](revisions.md). Missing commits, paths, symlinks or invalid selections return 2. Git and file errors return 3. Neither falls back to the working tree. Omit all Git flags to keep v1 local checks. Each audit requires the corresponding mode. See [decision 0089](decisions/0089-committed-graph-sources.md).

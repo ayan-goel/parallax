@@ -1,6 +1,6 @@
 //! Audit nested records independently, with all execution inputs supplied by
 //! the current invocation. The recorded source inventory never selects files.
-use super::{combined_exit, contradictions, Sources};
+use super::{combined_exit, contradictions, Inputs};
 use parallax_engine::{
     composition::graph::evidence as graph, policy::Outcome, verify::evidence::parse_document,
 };
@@ -15,6 +15,8 @@ pub(super) struct Audit {
     target: &'static str,
     version: u32,
     release_authority: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    git: Option<Value>,
     report_sha256: String,
     saved_exit_code: Option<u8>,
     pub(super) exit_code: u8,
@@ -27,16 +29,11 @@ fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
 
-pub(super) async fn audit(
-    bytes: &[u8],
-    graph: &[u8],
-    caller: &Value,
-    sources: &Sources,
-    timeout: u64,
-) -> Audit {
+pub(super) async fn audit(bytes: &[u8], inputs: &Inputs, caller: &Value, timeout: u64) -> Audit {
     let mut audit = Audit {
         target: "rust_graph_sources_replay",
-        version: 1,
+        version: if inputs.git.is_some() { 2 } else { 1 },
+        git: inputs.git.clone(),
         release_authority: false,
         report_sha256: digest(bytes),
         saved_exit_code: None,
@@ -45,7 +42,7 @@ pub(super) async fn audit(
         helper_audits: BTreeMap::new(),
         diagnostic: None,
     };
-    match audit.run(bytes, graph, caller, sources, timeout).await {
+    match audit.run(bytes, inputs, caller, timeout).await {
         Ok(()) => audit.exit_code = 0,
         Err(reason) => audit.diagnostic = Some(reason),
     }
@@ -78,9 +75,8 @@ struct Records {
 
 fn validate(
     bytes: &[u8],
-    graph: &[u8],
+    inputs: &Inputs,
     caller: &Value,
-    sources: &Sources,
     timeout: u64,
 ) -> Result<Records, String> {
     let mut saved = parse_document(bytes)?;
@@ -90,7 +86,8 @@ fn validate(
         .and_then(Value::as_object_mut)
         .map(std::mem::take)
         .ok_or("missing helpers")?;
-    let hash = digest(graph);
+    let sources = &inputs.sources;
+    let hash = digest(&inputs.graph);
     if model["graph_sha256"] != hash || entries.len() != sources.len() {
         return Err("graph or helper inventory differs".into());
     }
@@ -138,9 +135,14 @@ fn validate(
     );
     // Compare the entire remaining envelope. Each removed record must also
     // pass its dedicated auditor before this reconstructed exit is trusted.
-    let expected = json!({"version":1,"target":"rust_graph_sources","release_authority":false,
+    let mut expected = json!({"version":1,"target":"rust_graph_sources","release_authority":false,
         "caller_executed":false,"timeout_ms":timeout,"caller":caller,"graph":null,
         "helpers":{},"conflicts":[],"exit_code":code});
+    // Keep the Git identities mandatory even for equal bytes at a new path.
+    if let Some(git) = &inputs.git {
+        expected["version"] = 2.into();
+        expected["git"] = git.clone();
+    }
     if saved != expected {
         return Err("changed caller, budget, summary or diagnostic fields".into());
     }
@@ -155,23 +157,22 @@ impl Audit {
     async fn run(
         &mut self,
         bytes: &[u8],
-        graph: &[u8],
+        inputs: &Inputs,
         caller: &Value,
-        sources: &Sources,
         timeout: u64,
     ) -> Result<(), String> {
-        let records = validate(bytes, graph, caller, sources, timeout)?;
+        let records = validate(bytes, inputs, caller, timeout)?;
         let nested = serde_json::to_vec(&records.graph).map_err(|e| e.to_string())?;
-        let result = graph::audit(&nested, graph, timeout, true).await;
+        let result = graph::audit(&nested, &inputs.graph, timeout, true).await;
         let code = result.exit_code;
         self.graph_audit = Some(result);
         if code != 0 {
             self.exit_code = code;
             return Err("graph replay failed".into());
         }
-        for (id, (sites, source)) in sources {
+        for (id, (sites, source)) in &inputs.sources {
             let nested = serde_json::to_vec(&records.helpers[id]).map_err(|e| e.to_string())?;
-            let result = helper::audit(&nested, graph, &sites[0], source, timeout).await;
+            let result = helper::audit(&nested, &inputs.graph, &sites[0], source, timeout).await;
             let code = result.exit_code;
             self.helper_audits.insert(id.clone(), result);
             if code != 0 {

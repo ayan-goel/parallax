@@ -16,16 +16,18 @@ use parallax_rust::{calls::inspect_calls, helper};
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::{read, MAX_BYTES};
+use crate::{read, revisions::sources as committed, MAX_BYTES};
 
 #[derive(Args)]
 pub(super) struct GraphSources {
+    #[command(flatten)]
+    revisions: committed::Selection,
     /// Reviewed graph with one direct return binding.
     #[arg(long)]
-    graph: PathBuf,
+    pub(crate) graph: PathBuf,
     /// Straight-line Rust caller. Inspected without execution.
     #[arg(long)]
-    caller: PathBuf,
+    pub(crate) caller: PathBuf,
     /// Supply exactly one restricted Rust function per distinct graph contract ID.
     #[arg(long, required = true, value_name = "ID=PATH")]
     helper: Vec<String>,
@@ -39,9 +41,16 @@ pub(super) struct GraphSources {
 
 type Sources = BTreeMap<String, (Vec<String>, Vec<u8>)>;
 
-struct Selection {
-    path: PathBuf,
-    sites: Vec<String>,
+pub(crate) struct Inputs {
+    pub(crate) graph: Vec<u8>,
+    pub(crate) caller: Vec<u8>,
+    pub(crate) sources: Sources,
+    pub(crate) git: Option<Value>,
+}
+
+pub(crate) struct Selection {
+    pub(crate) path: PathBuf,
+    pub(crate) sites: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -57,6 +66,8 @@ struct Report {
     release_authority: bool,
     caller_executed: bool,
     timeout_ms: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    git: Option<Value>,
     caller: Value,
     graph: GraphReport,
     helpers: BTreeMap<String, HelperReport>,
@@ -65,7 +76,7 @@ struct Report {
 }
 
 impl GraphSources {
-    fn select(&self, bytes: &[u8]) -> Result<BTreeMap<String, Selection>, String> {
+    pub(crate) fn select(&self, bytes: &[u8]) -> Result<BTreeMap<String, Selection>, String> {
         let wiring = interface::wiring(bytes)?;
         let mut sources = BTreeMap::new();
         // Never infer file paths from graph names. Require a bijection before
@@ -95,13 +106,13 @@ impl GraphSources {
         Ok(sources)
     }
 
-    pub async fn run(self) -> Result<u8> {
+    async fn local(&self) -> Result<Option<Inputs>> {
         let bytes = read(&self.graph, MAX_BYTES).await?;
         let selected = match self.select(&bytes) {
             Ok(selected) => selected,
             Err(reason) => {
                 eprintln!("parallax: {reason}");
-                return Ok(2);
+                return Ok(None);
             }
         };
         let caller = read(&self.caller, MAX_BYTES).await?;
@@ -109,14 +120,42 @@ impl GraphSources {
         for (id, entry) in selected {
             sources.insert(id, (entry.sites, read(&entry.path, MAX_BYTES).await?));
         }
-        let inspection = inspect_calls(&bytes, &caller);
+        Ok(Some(Inputs {
+            graph: bytes,
+            caller,
+            sources,
+            git: None,
+        }))
+    }
+
+    pub async fn run(self) -> Result<u8> {
+        let inputs = if self.revisions.requested() {
+            match self.revisions.load(&self).await {
+                Ok(inputs) => inputs,
+                Err((code, reason)) => {
+                    eprintln!("parallax: {reason}");
+                    return Ok(code);
+                }
+            }
+        } else {
+            let Some(files) = self.local().await? else {
+                return Ok(2);
+            };
+            files
+        };
+        let inspection = inspect_calls(&inputs.graph, &inputs.caller);
         if let Some(path) = self.audit {
             let saved = read(&path, 16 * MAX_BYTES).await?;
-            let result =
-                replay::audit(&saved, &bytes, &inspection, &sources, self.timeout_ms).await;
-            println!("{}", serde_json::to_string_pretty(&result)?);
+            let result = replay::audit(&saved, &inputs, &inspection, self.timeout_ms).await;
+            println!("{}", self.revisions.render(&result)?);
             return Ok(result.exit_code);
         }
+        let Inputs {
+            graph: bytes,
+            sources,
+            git,
+            ..
+        } = inputs;
         // Check all modeled sites afresh even for a caller mismatch. Refinement
         // preserves an abstract failure and its exact follow-up separately.
         let graph = match graph::check(&bytes, self.timeout_ms, None, true).await {
@@ -147,7 +186,8 @@ impl GraphSources {
             helpers.values().map(|h| h.check.exit_code),
         );
         let report = Report {
-            version: 1,
+            version: if git.is_some() { 2 } else { 1 },
+            git,
             target: "rust_graph_sources",
             release_authority: false,
             caller_executed: false,
@@ -158,7 +198,7 @@ impl GraphSources {
             conflicts,
             exit_code: code,
         };
-        println!("{}", serde_json::to_string_pretty(&report)?);
+        println!("{}", self.revisions.render(&report)?);
         Ok(code)
     }
 }
