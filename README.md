@@ -113,7 +113,7 @@ Use [`review-spec`](docs/incremental-verification.md#2-review-the-requirements-t
 
 The [capacity example](examples/capacity/) checks a scheduler policy through the same Rust frontend. [Checked contracts](docs/decisions/0016-composition.md) let Parallax reuse a caller proof across a helper refactor after rechecking the helper and its arguments. Use `parallax compose --help` for options. The [payment split](examples/graph/README.md) uses `parallax graph` to check four calls with a shared dependency.
 
-**Check stateful behavior.** [Refunds](examples/refunds/README.md) shows a retry that credits money twice while preserving the balance equation. Use `parallax induct` to prove initialization and preservation for a supplied invariant. Use [state replay](docs/state-replay.md) to audit a saved proof and `parallax trace` to reproduce the two events from reset.
+**Check stateful behavior.** [Refunds](examples/refunds/README.md) shows a retry that credits money twice while preserving the balance equation. Use `parallax induct` to prove initialization and preservation for a supplied invariant. Use [state replay](docs/state-replay.md) to audit a saved proof, [history](docs/history.md#replay-an-induction-history) to track a regression across revisions and `parallax trace` to reproduce the two events from reset.
 
 The [two-key ledger](examples/ledger/README.md) checks two independent refund keys against one balance. Replay a conflicting retry and an over-budget request followed by a corrected amount. The [settlement example](examples/settlement/README.md) adds early refunds, delayed funding and duplicate notifications.
 

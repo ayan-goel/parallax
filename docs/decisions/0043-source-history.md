@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#model-evidence-replay)
 
+[Decision 0066](0066-state-history.md) adds v3 snapshots for complete induction proofs.
+
 ## Decision
 
 Extend the [local archive](0034-history.md) to retain a plain [restricted Rust comparison](0038-source-replay.md) together with the two original source files. Saving the translated model alone would lose the compiler identity, executable observations and evidence connecting a claim to a specific source pair.

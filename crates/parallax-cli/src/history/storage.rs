@@ -14,13 +14,16 @@ use crate::MAX_BYTES;
 
 // The nested JSON texts can double in size when quotes, backslashes and
 // whitespace are escaped. The remaining bytes hold the digest and metadata.
-const LIMIT: u64 = 2 * (16 + 1 + 1) * MAX_BYTES + 1024;
+const LEGACY_LIMIT: u64 = 2 * (16 + 1 + 1) * MAX_BYTES + 1024;
+// State snapshots add one escaped system document. Keep the older formats bounded as before.
+const LIMIT: u64 = LEGACY_LIMIT + 2 * MAX_BYTES;
 
 /// Flatten the variants so existing v1 model snapshots remain byte-compatible.
 /// The variant rejects extra fields left after the common metadata is read.
 #[derive(Serialize, Deserialize)]
 #[serde(untagged, deny_unknown_fields)]
 pub(super) enum Inputs {
+    State { model: String, system: String },
     Model { model: String },
     Source { base: String, candidate: String },
 }
@@ -37,9 +40,20 @@ pub(super) struct Snapshot {
 }
 
 impl Snapshot {
+    fn limit(&self) -> u64 {
+        match self.inputs {
+            Inputs::State { .. } => LIMIT,
+            _ => LEGACY_LIMIT,
+        }
+    }
+
     fn checksum(&self) -> String {
         let mut hash = Sha256::new();
         let fields = match &self.inputs {
+            Inputs::State { model, system } => {
+                hash.update(b"parallax-history-v3");
+                vec![&self.revision, &self.spec, model, system, &self.report]
+            }
             Inputs::Model { model } => {
                 hash.update(b"parallax-history-v1");
                 vec![&self.revision, &self.spec, model, &self.report]
@@ -62,9 +76,12 @@ impl Snapshot {
         }
         let saved: Self =
             serde_json::from_slice(bytes).map_err(|_| invalid("malformed history snapshot"))?;
+        if bytes.len() as u64 > saved.limit() {
+            return Err(invalid("oversized history snapshot"));
+        }
         if !matches!(
             (&saved.inputs, saved.version),
-            (Inputs::Model { .. }, 1) | (Inputs::Source { .. }, 2)
+            (Inputs::Model { .. }, 1) | (Inputs::Source { .. }, 2) | (Inputs::State { .. }, 3)
         ) {
             return Err(invalid("unsupported history snapshot version"));
         }
@@ -172,6 +189,7 @@ pub(super) fn publish(
         version: match &inputs {
             Inputs::Model { .. } => 1,
             Inputs::Source { .. } => 2,
+            Inputs::State { .. } => 3,
         },
         revision,
         spec: text(spec)?,
@@ -181,7 +199,7 @@ pub(super) fn publish(
     };
     snapshot.sha256 = snapshot.checksum();
     let bytes = serde_json::to_vec(&snapshot)?;
-    if bytes.len() as u64 > LIMIT {
+    if bytes.len() as u64 > snapshot.limit() {
         return Err(invalid("history snapshot exceeds size limit"));
     }
 

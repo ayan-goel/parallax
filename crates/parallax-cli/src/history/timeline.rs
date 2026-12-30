@@ -3,6 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use super::storage::Inputs;
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -72,7 +73,15 @@ struct Checked {
     results: Vec<Claim>,
 }
 
+#[derive(Deserialize)]
+struct StateReport {
+    original_spec_sha256: String,
+    system_sha256: String,
+    report: Checked,
+}
+
 struct Baseline {
+    system_sha256: Option<String>,
     base_sha256: Option<String>,
     spec_sha256: String,
     settings: Settings,
@@ -97,23 +106,38 @@ impl Timeline {
         self.entries.push(row);
     }
 
-    pub fn record(&mut self, mut row: Value, report: &str, source: bool) -> Result<()> {
-        let (current, base_sha256) = if source {
-            // Project source outcomes only after checking the entire wrapper.
-            // Harness hashes can vary with witnesses, so they are not settings.
-            let pair: SourceReport = serde_json::from_str(report)?;
-            row["base_sha256"] = json!(pair.base.sha256);
-            row["candidate_sha256"] = json!(pair.candidate.sha256);
-            let mut checked = pair.report;
-            checked.settings.source = Some(CompilerSettings {
-                frontend_version: pair.frontend_version,
-                compiler: pair.compiler,
-            });
-            checked.results = pair.results;
-            checked.decision = pair.decision;
-            (checked, Some(pair.base.sha256))
-        } else {
-            (serde_json::from_str(report)?, None)
+    pub fn record(&mut self, mut row: Value, report: &str, inputs: &Inputs) -> Result<()> {
+        let mut base_sha256 = None;
+        let mut system_sha256 = None;
+        let mut original_spec = None;
+        let current: Checked = match inputs {
+            Inputs::Model { .. } => serde_json::from_str(report)?,
+            Inputs::State { .. } => {
+                let state: StateReport = serde_json::from_str(report)?;
+                // Compare exact documents across revisions. The expanded digest
+                // still identifies the actual queries for contradiction detection.
+                row["expanded_spec_sha256"] = json!(state.report.spec_sha256);
+                row["system_sha256"] = json!(state.system_sha256);
+                system_sha256 = Some(state.system_sha256);
+                original_spec = Some(state.original_spec_sha256);
+                state.report
+            }
+            Inputs::Source { .. } => {
+                // Project source outcomes only after checking the entire wrapper.
+                // Harness hashes can vary with witnesses, so they are not settings.
+                let pair: SourceReport = serde_json::from_str(report)?;
+                row["base_sha256"] = json!(pair.base.sha256);
+                row["candidate_sha256"] = json!(pair.candidate.sha256);
+                let mut checked = pair.report;
+                checked.settings.source = Some(CompilerSettings {
+                    frontend_version: pair.frontend_version,
+                    compiler: pair.compiler,
+                });
+                checked.results = pair.results;
+                checked.decision = pair.decision;
+                base_sha256 = Some(pair.base.sha256);
+                checked
+            }
         };
         let failures: BTreeSet<_> = current
             .results
@@ -121,7 +145,8 @@ impl Timeline {
             .filter(|c| c.required && c.approved && c.outcome == "refuted")
             .map(|c| c.id.clone())
             .collect();
-        row["spec_sha256"] = json!(current.spec_sha256);
+        let spec_sha256 = original_spec.unwrap_or_else(|| current.spec_sha256.clone());
+        row["spec_sha256"] = json!(spec_sha256);
         row["model_sha256"] = json!(current.model_sha256);
         row["settings"] = json!(current.settings);
         row["claims"] = json!(current.results);
@@ -129,7 +154,7 @@ impl Timeline {
 
         // Changing the query budget or isolation mode cannot change a
         // definitive verdict about exactly the same typed inputs.
-        let identity = (current.spec_sha256.clone(), current.model_sha256);
+        let identity = (current.spec_sha256, current.model_sha256);
         if self
             .seen
             .get(&identity)
@@ -149,7 +174,8 @@ impl Timeline {
         } else {
             let now = Baseline {
                 base_sha256,
-                spec_sha256: current.spec_sha256,
+                spec_sha256,
+                system_sha256,
                 settings: current.settings,
                 failures,
             };
@@ -174,8 +200,13 @@ impl Timeline {
 }
 
 fn compare(before: &Baseline, after: &Baseline, row: &mut Value) -> &'static str {
-    if before.base_sha256.is_some() != after.base_sha256.is_some() {
+    if before.base_sha256.is_some() != after.base_sha256.is_some()
+        || before.system_sha256.is_some() != after.system_sha256.is_some()
+    {
         return "target_changed";
+    }
+    if before.system_sha256 != after.system_sha256 {
+        return "system_changed";
     }
     if before.base_sha256 != after.base_sha256 {
         return "baseline_changed";

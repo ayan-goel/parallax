@@ -20,7 +20,7 @@ Use [baseline review](incremental-verification.md#2-review-the-requirements-them
 
 ## 4. Track evidence and regressions
 
-[Implemented as local no-clobber model and source snapshots](history.md). Retain immutable reports by revision, input identities and run settings. Replay a passing revision, a regression and a fix. Identify the first failing revision and affected IDs. Distinguish changed requirements and incomplete runs from fixes. Reject missing, truncated or mismatched evidence. Label unsupported replay formats explicitly.
+[Implemented as local no-clobber model, induction and source snapshots](history.md). Retain immutable reports by revision, input identities and run settings. Replay a passing revision, a regression and a fix. Identify the first failing revision and affected IDs. Distinguish changed requirements and incomplete runs from fixes. Reject missing, truncated or mismatched evidence. Label unsupported replay formats explicitly.
 
 ## 5. Evaluate larger financial changes
 

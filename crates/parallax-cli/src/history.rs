@@ -1,4 +1,4 @@
-//! Append-only snapshots of conclusive model and source evidence and ordered replay.
+//! Append-only snapshots of conclusive model, state and source evidence and ordered replay.
 
 mod storage;
 mod timeline;
@@ -22,7 +22,7 @@ pub(super) struct History {
 
 #[derive(Subcommand)]
 enum Action {
-    /// Audit and retain a manifest, model or Rust pair and standalone report. Never overwrite.
+    /// Audit and retain a model, induction proof or Rust comparison and its inputs. Never overwrite.
     Archive(Archive),
     /// Replay the requested revisions in the exact order supplied. No release authority.
     Replay(Replay),
@@ -40,16 +40,19 @@ struct Archive {
     /// Original manifest.
     #[arg(long)]
     spec: PathBuf,
-    /// Model checked by verify.
+    /// Model checked by verify or induct.
     #[arg(long)]
     model: Option<PathBuf>,
+    /// Original system for a state invariant proof. Requires the transition model.
+    #[arg(long, requires = "model", conflicts_with_all = ["base", "candidate"])]
+    system: Option<PathBuf>,
     /// Original restricted Rust function checked by compare.
     #[arg(long, requires = "candidate")]
     base: Option<PathBuf>,
     /// Candidate restricted Rust function checked by compare.
     #[arg(long, requires = "base", conflicts_with = "model")]
     candidate: Option<PathBuf>,
-    /// Original standalone verify v1/v2 or plain compare v1 JSON.
+    /// Original standalone verify v1/v2, induct v1 or plain compare v1 JSON.
     #[arg(long)]
     report: PathBuf,
     /// Expected per-query solver budget, independent of the report.
@@ -65,6 +68,9 @@ struct Replay {
     /// Also rebuild and execute restricted Rust harnesses from trusted snapshots.
     #[arg(long)]
     include_source: bool,
+    /// Also rebuild state invariants and replay every generated obligation.
+    #[arg(long)]
+    include_state: bool,
     /// Repeat for up to 32 distinct labels in chronological order.
     #[arg(long,required=true,value_parser=storage::label)]
     revision: Vec<String>,
@@ -97,8 +103,32 @@ impl Archive {
             read(&self.spec, MAX_BYTES),
             read(&self.report, 16 * MAX_BYTES)
         )?;
-        let (target, inputs, check) = match (&self.model, &self.base, &self.candidate) {
-            (Some(path), None, None) => {
+        let (target, inputs, check) = match (&self.model, &self.base, &self.candidate, &self.system)
+        {
+            (Some(path), None, None, Some(system)) => {
+                let (model, system) =
+                    tokio::try_join!(read(path, MAX_BYTES), read(system, MAX_BYTES))?;
+                let check = parallax_engine::system::evidence::audit(
+                    &report,
+                    &spec,
+                    &model,
+                    &system,
+                    self.timeout_ms,
+                )
+                .await;
+                if check.exit_code != 0 {
+                    return Ok(self.receipt("state_archive", check.exit_code, &check));
+                }
+                (
+                    "state_archive",
+                    Inputs::State {
+                        model: String::from_utf8(model)?,
+                        system: String::from_utf8(system)?,
+                    },
+                    json!(check),
+                )
+            }
+            (Some(path), None, None, None) => {
                 let model = read(path, MAX_BYTES).await?;
                 let check = audit(&report, &spec, &model, self.timeout_ms).await;
                 if check.exit_code != 0 {
@@ -112,7 +142,7 @@ impl Archive {
                     json!(check),
                 )
             }
-            (None, Some(base), Some(candidate)) => {
+            (None, Some(base), Some(candidate), None) => {
                 let (base, candidate) =
                     tokio::try_join!(read(base, MAX_BYTES), read(candidate, MAX_BYTES))?;
                 let check =
@@ -159,7 +189,7 @@ impl Archive {
 impl Replay {
     async fn run(self) -> Result<Value> {
         let count = self.revision.len();
-        let target = if self.include_source {
+        let target = if self.include_source || self.include_state {
             "evidence_history"
         } else {
             "model_history"
@@ -187,7 +217,22 @@ impl Replay {
             match saved {
                 Ok(saved) => {
                     row["snapshot_sha256"] = json!(saved.sha256);
-                    let (code, check, source) = match &saved.inputs {
+                    let (code, check) = match &saved.inputs {
+                        Inputs::State { model, system } if self.include_state => {
+                            let check = parallax_engine::system::evidence::audit(
+                                saved.report.as_bytes(),
+                                saved.spec.as_bytes(),
+                                model.as_bytes(),
+                                system.as_bytes(),
+                                budget,
+                            )
+                            .await;
+                            (check.exit_code, json!(check))
+                        }
+                        Inputs::State { .. } => {
+                            timeline.gap(row, 2, "state snapshot requires --include-state");
+                            continue;
+                        }
                         Inputs::Model { model } => {
                             let check = audit(
                                 saved.report.as_bytes(),
@@ -196,7 +241,7 @@ impl Replay {
                                 budget,
                             )
                             .await;
-                            (check.exit_code, json!(check), false)
+                            (check.exit_code, json!(check))
                         }
                         Inputs::Source { base, candidate } if self.include_source => {
                             let check = parallax_rust::audit_source(
@@ -207,7 +252,7 @@ impl Replay {
                                 budget,
                             )
                             .await;
-                            (check.exit_code, json!(check), true)
+                            (check.exit_code, json!(check))
                         }
                         Inputs::Source { .. } => {
                             timeline.gap(row, 2, "source snapshot requires --include-source");
@@ -218,7 +263,7 @@ impl Replay {
                     if code != 0 {
                         timeline.gap(row, code, "snapshot did not pass evidence replay");
                     } else {
-                        timeline.record(row, &saved.report, source)?;
+                        timeline.record(row, &saved.report, &saved.inputs)?;
                     }
                 }
                 Err(e) => {

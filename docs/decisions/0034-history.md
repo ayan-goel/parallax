@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#model-evidence-replay)
 
+[Decision 0066](0066-state-history.md) adds v3 snapshots for complete induction proofs.
+
 ## Decision
 
 A cache can evict a proof, skip a failed obligation and change after a fresh check. Keep a separate [append-only archive](../history.md) of explicit revision labels, exact input bytes and complete standalone model reports. Use the [existing evidence audit](0025-evidence-replay.md) both before publication and on every replay. Reconstruct all queries and rerun them locally, including every reused v2 proof. Neither command changes the original evidence formats or release policy.

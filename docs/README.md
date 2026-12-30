@@ -18,7 +18,7 @@
 - [Graph replay](graph-replay.md) checks the evidence at each dependency.
 - [Graph benchmark](graph-benchmark.md) measures the cost of checking concrete predecessors.
 - [State search measurements](state-search-cost.md) compare the same histories with shared preparation.
-- [Evidence history](history.md) archives and replays local model and Rust comparison results.
+- [Evidence history](history.md) archives and replays local model, induction and Rust comparison results.
 - [Pull request reports](ci.md) explains summaries and revision-bound annotations.
 - [Financial evaluation](financial-evaluation.md) measures proof coverage and known regressions.
 - [Git evidence replay](git-audit.md) verifies saved comparisons and their CI summaries.
@@ -99,5 +99,6 @@
 | [0063 · Committed modules](decisions/0063-git-modules.md) | Verify implementation changes under a fixed caller across local Git revisions |
 | [0064 · Two in-flight keys](decisions/0064-inflight.md) | Distinguish equal refunds by key through delivery, crash and completion |
 | [0065 · Implementation sharing](decisions/0065-shared-callees.md) | Share passing proofs within one graph and replay each independently |
+| [0066 · Induction history](decisions/0066-state-history.md) | Replay original system documents across revisions and preserve changed invariants |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

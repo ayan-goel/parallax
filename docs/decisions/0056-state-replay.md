@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#model-evidence-replay)
 
+[Decision 0066](0066-state-history.md) adds v3 snapshots for complete induction proofs.
+
 The [induction wrapper](0017-induction.md) carries the supplied system and a proof over an expanded specification. Replaying that proof alone could overlook an edited invariant, invalid state-to-output mapping or missing original claim. Comparing raw bytes against a new proof would reject legitimate alternate solver assignments.
 
 Add `--system FILE` to model replay. Reuse the same typed expansion function as `induct`. Check the three input digests, complete system, version and outer verdict. Require exactly the emitted fresh v1 model report. Use the [model auditor](0025-evidence-replay.md) to check every original and generated claim, feasibility example, violation witness and solver query. Refuse review flags and other target types in this mode.

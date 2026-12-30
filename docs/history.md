@@ -1,8 +1,8 @@
-# Track model and source evidence across revisions
+# Track model, state and source evidence across revisions
 
-Use `history archive` to keep a local copy of a standalone [model report](model-format.md), its manifest and the checked model. You can also archive a [restricted Rust comparison](source-replay.md) with both source files. Use `history replay` to recheck a caller-ordered sequence. Both commands are diagnostics. They never authorize a release.
+Use `history archive` to keep a local copy of a standalone [model report](model-format.md), its manifest and the checked model. You can also archive an [induction proof](#replay-an-induction-history) with its system or a [restricted Rust comparison](source-replay.md) with both source files. Use `history replay` to recheck a caller-ordered sequence. Both commands are diagnostics. They never authorize a release.
 
-Choose `--model FILE` or the pair `--base FILE --candidate FILE`. [Mixed options](decisions/0054-input-modes.md) exit 2 before any file access.
+Choose `--model FILE` for standalone verification, add `--system FILE` for induction, or choose the pair `--base FILE --candidate FILE`. [Mixed options](decisions/0054-input-modes.md) exit 2 before any file access.
 
 ## Replay a regression and a fix
 
@@ -67,7 +67,8 @@ Expect `FEE-01` on the first row and `fix` on the second. Each source row record
 | Change | Meaning |
 | --- | --- |
 | `baseline` | First revision, complete and replayed. |
-| `target_changed` | A model and a Rust comparison are different targets. |
+| `target_changed` | The adjacent snapshots have different targets (model, state or Rust). |
+| `system_changed` | The original system bytes changed, including invariant edits. This takes precedence over changes in settings and requirements. |
 | `baseline_changed` | The original Rust function bytes changed. |
 | `requirements_changed` | The exact specification digest changed, even if only formatting changed. |
 | `settings_changed` | The report version, engine, solver, timeout or forced-fresh mode differs. Source settings also include the frontend version, compiler identity and flags. Historical cache hits do not count as settings. |
@@ -84,3 +85,30 @@ A verifier timeout or an unsupported calculation cannot produce an auditable sna
 Use a dedicated directory under an existing trusted parent. On Unix, the directory and entries must be user-owned and private. Parallax creates a missing directory and publishes `revision-LABEL.json` only after a successful [evidence audit](decisions/0025-evidence-replay.md). Repeating a label cannot overwrite the first snapshot. A changed report, even an extra space inside the stored report string, fails the [snapshot checksum](decisions/0034-history.md) before any solver query. The [source snapshot format](decisions/0043-source-history.md) binds the same label to both original functions. The checksum detects accidental corruption. A writer able to replace a snapshot can also recompute the checksum. Protect the storage and keep trusted receipts separately.
 
 Both commands emit v1 JSON diagnostics with `release_authority: false`. Archival exits 0 when it publishes a replayable snapshot, including a saved failure or policy-incomplete result. Replay exits 0 when all listed snapshots replay with complete decisions. Invalid or unsupported evidence, duplicate labels, replay gaps and incomplete timeline entries exit 2. Execution failures and contradictory solver evidence exit 3 and take precedence. CLI parsing and file access errors can print a diagnostic before any JSON exists.
+
+## Replay an induction history
+
+Run in Bash with Z3, jq and the release binary on PATH. The second revision deliberately permits a duplicate credit. The third restores the original transition model.
+
+```bash
+set -eu
+work=$(mktemp -d)
+d=examples/refunds
+inputs=(--spec "$d/spec.json" --system "$d/system.json")
+for label in original duplicate restored; do
+  model="$d/correct.json"
+  if [ "$label" = duplicate ]; then model="$d/double.json"; fi
+  status=0
+  parallax induct "${inputs[@]}" --model "$model" --format json > "$work/proof" || status=$?
+  if [ "$label" = duplicate ]; then test "$status" = 1; else test "$status" = 0; fi
+  parallax history archive --dir "$work/store" --revision "$label" \
+    "${inputs[@]}" --model "$model" --report "$work/proof" > "$work/$label.json"
+done
+parallax history replay --dir "$work/store" --include-state \
+  --revision original --revision duplicate --revision restored > "$work/timeline.json"
+jq '.first_failure, [.entries[].change]' "$work/timeline.json"
+```
+
+Expect REF-05 at `duplicate` and the sequence `baseline`, `regression`, `fix`. Every replay reconstructs the seven ordinary requirements plus IND-BASE and IND-STEP. Inspect `system_sha256`, the original `spec_sha256` and the generated `expanded_spec_sha256`. The [state audit](state-replay.md) checks all three identities and replays each obligation. Replay success preserves the historical failure. A failed induction step alone cannot establish reachability from reset.
+
+Use `--include-state` for state snapshots. Without it the entry is a gap. Use `--include-source` separately if the timeline also contains trusted Rust pairs. The same private directory, label and timeout rules apply. Limit each original document and the regenerated manifest to 1 MiB and the complete report to 16 MiB. See [decision 0066](decisions/0066-state-history.md).
