@@ -53,6 +53,18 @@ fn ensure(condition: bool, message: &str) -> Result<(), String> {
 /// Audit model-only evidence. The caller controls the expected query timeout.
 /// Do not take an execution budget or a solver command from the saved document.
 pub async fn audit(report: &[u8], spec: &[u8], model: &[u8], timeout_ms: u64) -> Audit {
+    audit_scoped(report, spec, model, timeout_ms, None).await
+}
+
+// Only the induction adapter supplies the digest of the independently
+// selected system. Never recover this namespace from a saved cache key.
+pub(crate) async fn audit_scoped(
+    report: &[u8],
+    spec: &[u8],
+    model: &[u8],
+    timeout_ms: u64,
+    system_sha256: Option<&str>,
+) -> Audit {
     let mut audit = Audit {
         version: 1,
         target: "evidence_replay",
@@ -69,7 +81,10 @@ pub async fn audit(report: &[u8], spec: &[u8], model: &[u8], timeout_ms: u64) ->
         diagnostic: None,
         queries_replayed: 0,
     };
-    match audit.run(report, spec, model, timeout_ms).await {
+    match audit
+        .run(report, spec, model, timeout_ms, system_sha256)
+        .await
+    {
         Ok(()) => audit.exit_code = 0,
         Err(reason) => audit.diagnostic = Some(reason),
     }
@@ -83,6 +98,7 @@ impl Audit {
         spec: &[u8],
         model: &[u8],
         timeout_ms: u64,
+        system_sha256: Option<&str>,
     ) -> Result<(), String> {
         ensure(
             report.len() <= 16 * 1024 * 1024
@@ -115,6 +131,7 @@ impl Audit {
             String::new()
         };
         let session = Session {
+            system_sha256,
             spec: &spec,
             program: &program,
             prefix: &prefix,

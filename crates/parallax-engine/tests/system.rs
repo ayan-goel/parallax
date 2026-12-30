@@ -76,3 +76,28 @@ async fn reject_unstable_domains_and_require_review() {
     let empty = edit(SPEC, "/requirements", json!([]));
     assert!(induct(&empty, MODEL, SYSTEM, 5000).await.is_err());
 }
+
+#[tokio::test]
+async fn oversize_inputs_never_get_a_state_store_entry() {
+    use parallax_engine::{system::induct_cached, verify::CacheOptions};
+    let temp = tempfile::tempdir().unwrap();
+    let dir = temp.path().join("cache");
+    let large = vec![b' '; 1024 * 1024 + 1];
+    for i in 0..3 {
+        let mut inputs = [&b"{}"[..]; 3];
+        inputs[i] = &large;
+        let outcome = induct_cached(
+            inputs[0],
+            inputs[1],
+            inputs[2],
+            5000,
+            CacheOptions {
+                dir: &dir,
+                fresh: false,
+            },
+        )
+        .await;
+        assert!(outcome.unwrap_err().contains("1 MiB"));
+        assert!(!dir.exists());
+    }
+}

@@ -153,7 +153,14 @@ pub(super) fn identity(
         session.prefix,
         obligations(goal),
     );
-    let bytes = serde_json::to_vec(&identity).expect("serializable typed obligation");
+    // A state/event partition can change without changing the generated
+    // formulas. Separate these proofs from ordinary model keys and from
+    // every other system, while preserving existing model store identities.
+    let bytes = match session.system_sha256 {
+        Some(system) => serde_json::to_vec(&("parallax-state-v2", system, identity)),
+        None => serde_json::to_vec(&identity),
+    }
+    .expect("serializable typed obligation");
     format!("{:x}", Sha256::digest(bytes))
 }
 

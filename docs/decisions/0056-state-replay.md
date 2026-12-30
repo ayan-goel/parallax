@@ -11,3 +11,5 @@ Add `--system FILE` to model replay. Reuse the same typed expansion function as 
 The `state_evidence_replay` v1 diagnostic separates the saved decision from consistency. It cannot establish reachability, independently certify the translation or authorize release. The ordinary replay size bound applies to the regenerated specification, so expansion can put a near-limit manifest beyond replay support. No new dependencies, migration or change to induction semantics or saved reports.
 
 Run the [refund example](../state-replay.md), `cargo test --locked -p parallax-cli --test induction_replay` and `cargo test --locked -p parallax-engine --test system`. Check a correct transition, duplicate credit, invalid reset, modified system with a matching updated digest, removed obligations, duplicate fields, missing solver and wrong target options.
+
+[Decision 0095](0095-state-cache.md) adds replay of system-bound isolated proofs without consulting the store.

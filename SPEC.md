@@ -26,7 +26,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 
 | Command | Contract |
 | --- | --- |
-| `induct --spec FILE --model FILE --system FILE` | Check the reviewed claims and a supplied invariant at initialization and across every modeled step. Supports `--format` and `--timeout-ms`. |
+| `induct --spec FILE --model FILE --system FILE` | Check the reviewed claims and a supplied invariant at initialization and across every modeled step. Supports `--format`, `--timeout-ms` and [opt-in v2](docs/state-replay.md#reuse-proofs-under-one-fixed-system) with `--cache-dir` and optional `--fresh`. |
 | `search --spec FILE --model FILE --system FILE --alphabet FILE --depth N` | [Bounded diagnostic](docs/decisions/0022-bounded-search.md) over 1–16 event assignments and depth 0–16, up to 4,096 histories. Exit 0 on discovery or exhaustion, 2 for incomplete or invalid searches. |
 | `trace --replacement FILE --spec FILE --model FILE --system FILE --history FILE` | [Compare two complete traces](docs/trace-comparison.md) from independent resets. Cannot combine with `--reduce`. |
 | `trace --reduce --spec FILE --model FILE --system FILE --history FILE` | [Remove loops](docs/trace-reduction.md) from an observed failure. Exit 0 for reproduction or no failure, 2 for invalid or incomplete traces and 3 for file errors or replay disagreement. |
@@ -46,7 +46,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `doctor` | Exercise real Z3 satisfiable and unsatisfiable queries and witness retrieval. |
 | `verify --spec FILE --model FILE` | Check every requirement under the strict exit policy. Default text or `--format json`. Each query has `--timeout-ms 5000` by default. Zero exhausts the budget. The Z3 version probe has a separate five-second deadline. |
 | `replay-evidence --report FILE --spec FILE --model FILE` | Audit conclusive model-only v1 or v2 JSON with a fresh local solver. Supports `--timeout-ms` (expected original budget, default 5000) and text or JSON output. |
-| `replay-evidence --report FILE --spec FILE --model FILE --system FILE` | Rebuild the [induction obligations](docs/state-replay.md) from the original inputs. Require the expected timeout and a conclusive fresh report. |
+| `replay-evidence --report FILE --spec FILE --model FILE --system FILE` | Rebuild the [induction obligations](docs/state-replay.md) from the original inputs. Require the expected timeout and conclusive v1 or v2 evidence. |
 | `replay-evidence --report FILE --spec FILE --base FILE --candidate FILE` | Recheck [plain Rust comparisons](docs/source-replay.md) including the compiled observations. |
 | `replay-evidence` with review flags | [Reviewed replay](docs/reviewed-replay.md) accepts `--baseline-spec FILE` for models and Rust pairs. Models also accept `--approval-record FILE` and the optional pair `--approval-policy FILE --approval-signature FILE`. |
 | `replay-evidence --report FILE --contract FILE --callee FILE --caller FILE` | Recheck [single-call composition](docs/composition-replay.md) using the original refinement choice. Accept `--refine`. |
@@ -191,7 +191,9 @@ For reviewed model and source reports, reconstruct the exact successful baseline
 
 For plain `restricted_rust` v1, require the exact source pair (up to 16 KiB each) and original specification. Reconstruct the translated model, verify its v1 evidence, regenerate the harness from checked assignments and repeat compiled observations with matching compiler identity, flags and digest. For `single_call_contract` v1, regenerate the implementation and call-site obligations before any caller proof. Check the entire blocked list or replay the abstract caller with its original obligation identity. Require a concrete stage exactly when an abstract failure meets `--refine`. Recompute the outer decision and reject missing or extra stages. All replay modes require caller-supplied original settings. A successful diagnostic preserves any recorded violation.
 
-For `state_invariant` v1 reconstruct the expanded specification with `IND-BASE` and `IND-STEP` from the caller's exact specification and system. Check the model identity, embedded system, top-level exit and complete fresh v1 evidence including the generated claims. Reject cached or reviewed wrappers, changed settings, mismatches or an expanded manifest over the replay limit. Emit `state_evidence_replay` v1 with the saved decision separate from the diagnostic. A failing step need not be reachable from reset.
+For `state_invariant` v1 reconstruct the expanded specification with `IND-BASE` and `IND-STEP` from the caller's exact specification and system. Check the model identity, embedded system, top-level exit and complete fresh v1 evidence including the generated claims. Reject mixed versions, reviewed wrappers, changed settings, mismatches or an expanded manifest over the replay limit. Emit `state_evidence_replay` v1 with the saved decision separate from the diagnostic. A failing step need not be reachable from reset.
+
+[Cached induction](docs/decisions/0095-state-cache.md) emits `state_invariant` v2 with a v2 isolated report only on explicit store selection. Include the exact system digest in every key, keep ordinary model keys separate and apply the existing proof validation and conflict rules. The expanded specification and original inputs must each fit 1 MiB. Reconstruct all isolated keys and recheck every claim without cache access on audit and history replay. Preserve v1 by default.
 
 For Git comparisons, require selectors, paths and budget from the caller and re-resolve the protected base policy and both sources. Verify exact commit, path, blob and byte identities and require a complete source replay. In CI mode reconstruct the summary, annotations and replay arguments. Never use saved commands to select or execute inputs. Preserve the saved decision separately from the diagnostic.
 
@@ -457,3 +459,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0092](docs/decisions/0092-state-advice.md) | Bind a model advisor to the original state guarantees and generated obligations. |
 | [0093](docs/decisions/0093-trace-comparison.md) | Compare two transitions over one full history with independent resets. |
 | [0094](docs/decisions/0094-state-impact.md) | Explain expired induction evidence under a fixed system and validate every prediction. |
+| [0095](docs/decisions/0095-state-cache.md) | Bind isolated proof reuse and replay to the exact state system. |

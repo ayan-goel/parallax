@@ -60,3 +60,5 @@ Each of the 17 faulty state cases reproduced its expected first failure on every
 | Trace and reduction | 75 | 22.01 | 134.46 | 29,824 |
 
 These aggregate times mix different models and modes. They do not predict one case's latency. A separate v2 regression repetition matched all 23 cases. A single default v1 repetition retained its six cases and 136 queries. At 1 ms all 282 v2 regression claim observations were unknown and the driver correctly exited 2 despite successful history execution.
+
+For the state entries alone, [measure state proof reuse](state-cache.md) against both ordinary and forced fresh induction. This separate comparison leaves the finance v2 trial counts unchanged.

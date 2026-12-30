@@ -10,7 +10,7 @@ use sha2::{Digest, Sha256};
 
 use crate::{
     ir::{Expr, Requirement, Specification},
-    verify::{verify, Report},
+    verify::{verify, verify_state_cached, CacheOptions, Report},
 };
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -146,13 +146,49 @@ pub async fn induct(
     system_bytes: &[u8],
     timeout_ms: u64,
 ) -> Result<Induction, String> {
+    run(spec_bytes, model, system_bytes, timeout_ms, None).await
+}
+
+/// Opt in to isolated v2 queries with a caller-trusted local proof store.
+/// The full state definition is part of every key, even for business rules.
+pub async fn induct_cached(
+    spec: &[u8],
+    model: &[u8],
+    system: &[u8],
+    timeout_ms: u64,
+    options: CacheOptions<'_>,
+) -> Result<Induction, String> {
+    // Direct library users share the input ceiling enforced on replay.
+    if [spec, model, system].iter().any(|b| b.len() > 1024 * 1024) {
+        return Err("cached induction input exceeds 1 MiB".into());
+    }
+    run(spec, model, system, timeout_ms, Some(options)).await
+}
+
+async fn run(
+    spec_bytes: &[u8],
+    model: &[u8],
+    system_bytes: &[u8],
+    timeout_ms: u64,
+    options: Option<CacheOptions<'_>>,
+) -> Result<Induction, String> {
     let (system, bytes) = expand(spec_bytes, system_bytes)?;
-    let report = verify(&bytes, model, timeout_ms).await?;
+    let system_sha256 = format!("{:x}", Sha256::digest(system_bytes));
+    let report = match options {
+        Some(options) => {
+            // Cached attempts must stay within the replayable input domain.
+            if bytes.len() > 1024 * 1024 {
+                return Err("expanded state manifest exceeds 1 MiB".into());
+            }
+            verify_state_cached(&bytes, model, timeout_ms, options, &system_sha256).await?
+        }
+        None => verify(&bytes, model, timeout_ms).await?,
+    };
     Ok(Induction {
-        version: 1,
+        version: report.version,
         target: "state_invariant",
         exit_code: report.exit_code,
-        system_sha256: format!("{:x}", Sha256::digest(system_bytes)),
+        system_sha256,
         original_spec_sha256: format!("{:x}", Sha256::digest(spec_bytes)),
         system,
         report,

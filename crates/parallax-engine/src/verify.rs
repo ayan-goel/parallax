@@ -64,6 +64,7 @@ pub struct Query {
 }
 
 struct Session<'a> {
+    system_sha256: Option<&'a str>,
     spec: &'a Specification,
     program: &'a Program,
     prefix: &'a str,
@@ -195,7 +196,7 @@ pub async fn verify(
     model_bytes: &[u8],
     timeout_ms: u64,
 ) -> Result<Report, String> {
-    run(spec_bytes, model_bytes, timeout_ms, None).await
+    run(spec_bytes, model_bytes, timeout_ms, None, None).await
 }
 
 /// Opt-in report v2 uses isolated obligations. A regular verify run stays v1.
@@ -205,7 +206,17 @@ pub async fn verify_cached(
     timeout_ms: u64,
     options: CacheOptions<'_>,
 ) -> Result<Report, String> {
-    run(spec_bytes, model_bytes, timeout_ms, Some(options)).await
+    run(spec_bytes, model_bytes, timeout_ms, Some(options), None).await
+}
+
+pub(crate) async fn verify_state_cached(
+    spec: &[u8],
+    model: &[u8],
+    timeout_ms: u64,
+    options: CacheOptions<'_>,
+    system_sha256: &str,
+) -> Result<Report, String> {
+    run(spec, model, timeout_ms, Some(options), Some(system_sha256)).await
 }
 
 async fn run(
@@ -213,6 +224,7 @@ async fn run(
     model_bytes: &[u8],
     timeout_ms: u64,
     options: Option<CacheOptions<'_>>,
+    system_sha256: Option<&str>,
 ) -> Result<Report, String> {
     let started = Instant::now();
     let spec_sha256 = format!("{:x}", Sha256::digest(spec_bytes));
@@ -252,6 +264,7 @@ async fn run(
                 prefix = smt::encode(program);
             }
             let session = Session {
+                system_sha256,
                 spec: &spec,
                 program,
                 prefix: &prefix,

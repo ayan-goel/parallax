@@ -52,7 +52,7 @@ struct Archive {
     /// Candidate restricted Rust function checked by compare.
     #[arg(long, requires = "base", conflicts_with = "model")]
     candidate: Option<PathBuf>,
-    /// Original standalone verify v1/v2, induct v1 or plain compare v1 JSON.
+    /// Original standalone verify v1/v2, induct v1/v2 or plain compare v1 JSON.
     #[arg(long)]
     report: PathBuf,
     /// Expected per-query solver budget, independent of the report.

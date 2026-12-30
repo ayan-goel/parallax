@@ -44,7 +44,10 @@ pub async fn audit(
     match result.reconstruct(report, spec, model, system) {
         Err(reason) => result.diagnostic = Some(reason),
         Ok((nested, expanded)) => {
-            let check = evidence::audit(&nested, &expanded, model, timeout_ms).await;
+            let system_digest = hash(system);
+            let check =
+                evidence::audit_scoped(&nested, &expanded, model, timeout_ms, Some(&system_digest))
+                    .await;
             result.exit_code = check.exit_code;
             result.saved_decision = check
                 .saved_decision
@@ -85,17 +88,21 @@ impl Audit {
             return Err("induction input digest mismatch".into());
         }
         let (description, expanded) = super::expand(spec, system)?;
-        // Only a fresh model v1 report can come from induct. The inner audit
-        // independently checks the decision, manifest and solver settings.
+        // V2 stores isolated proofs. A v1 wrapper cannot relabel them as a
+        // fresh run, even if the resulting decisions would match.
+        let version = match nested["version"].as_u64() {
+            Some(v @ (1 | 2)) => v,
+            _ => return Err("unknown induction report version".into()),
+        };
         let expected = json!({
-            "version": 1,
+            "version": version,
             "target": "state_invariant",
             "exit_code": nested["exit_code"],
             "original_spec_sha256": spec_digest,
             "system_sha256": system_digest,
             "system": description,
         });
-        if nested["version"] != 1 || saved != expected {
+        if saved != expected {
             return Err("invalid induction wrapper or nested report version".into());
         }
         Ok((

@@ -2,7 +2,10 @@ use std::path::PathBuf;
 
 use anyhow::Result;
 use clap::Args;
-use parallax_engine::system::induct;
+use parallax_engine::{
+    system::{induct, induct_cached},
+    verify::CacheOptions,
+};
 
 use crate::{read, Files, Format, MAX_BYTES};
 
@@ -13,6 +16,12 @@ pub(super) struct Induct {
     /// Reviewed state fields, event inputs and invariant.
     #[arg(long)]
     system: PathBuf,
+    /// Private local proof directory. Scope keys to the exact system. Report v2.
+    #[arg(long)]
+    cache_dir: Option<PathBuf>,
+    /// Check every claim afresh in the selected private store.
+    #[arg(long, requires = "cache_dir")]
+    fresh: bool,
     #[arg(long, default_value_t = 5000)]
     timeout_ms: u64,
     #[arg(long, value_enum, default_value = "text")]
@@ -23,7 +32,23 @@ impl Induct {
     pub async fn run(self) -> Result<u8> {
         let ((spec, model), system) =
             tokio::try_join!(self.files.read(), read(&self.system, MAX_BYTES))?;
-        let data = match induct(&spec, &model, &system, self.timeout_ms).await {
+        let verification = match self.cache_dir.as_deref() {
+            Some(dir) => {
+                induct_cached(
+                    &spec,
+                    &model,
+                    &system,
+                    self.timeout_ms,
+                    CacheOptions {
+                        dir,
+                        fresh: self.fresh,
+                    },
+                )
+                .await
+            }
+            None => induct(&spec, &model, &system, self.timeout_ms).await,
+        };
+        let data = match verification {
             Ok(report) => report,
             Err(e) => {
                 eprintln!("parallax: {e}");
@@ -38,6 +63,12 @@ impl Induct {
                     data.report.decision, data.exit_code
                 );
                 println!("{}", data.report.scope);
+                if let Some(cache) = &data.report.cache {
+                    println!(
+                        "{} reused · {} fresh · {} solver calls",
+                        cache.reused, cache.fresh, cache.solver_calls
+                    );
+                }
                 if let Some(message) = &data.report.diagnostic {
                     println!("{message}");
                 }

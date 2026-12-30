@@ -19,3 +19,5 @@ New `state_archive` v1 receipt. Replay uses `evidence_history` v1 when either op
 ## Validation
 
 Run the guide and `cargo test --locked -p parallax-cli --test state_history --test induction_replay --test history --test source_history`. Check a known duplicate payment, a fix, changed system and manifest bytes, ordinary model transitions, substituted systems with recomputed checksums, missing opt-in, timeout mismatch, conflicting input modes and publication without replacement.
+
+[Decision 0095](0095-state-cache.md) also permits v2 induction reports inside v3 state snapshots.
