@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "scope": "One preauthorized operation in whole cents, a single exclusive worker and a final external posting lookup by stable key. No late settlement or other writer. Transfer and local receipt are separate atomic events. Safety only.",
+  "inputs": [
+    {"name": "amount", "type": "u64"},
+    {"name": "prepared", "type": "bool"},
+    {"name": "fresh", "type": "bool"},
+    {"name": "posted", "type": "bool"},
+    {"name": "ack", "type": "bool"},
+    {"name": "receipt", "type": "bool"},
+    {"name": "action", "type": "u64"}
+  ],
+  "outputs": [
+    {"name": "initial_prepared", "type": "bool"},
+    {"name": "initial_fresh", "type": "bool"},
+    {"name": "initial_posted", "type": "bool"},
+    {"name": "initial_ack", "type": "bool"},
+    {"name": "initial_receipt", "type": "bool"},
+    {"name": "next_prepared", "type": "bool"},
+    {"name": "next_fresh", "type": "bool"},
+    {"name": "next_posted", "type": "bool"},
+    {"name": "next_ack", "type": "bool"},
+    {"name": "next_receipt", "type": "bool"},
+    {"name": "credit", "type": "u64"}
+  ],
+  "definitions": [
+    {
+      "name": "valid",
+      "value": {"and": [
+        {"and": [
+          {"or": [{"not": {"ref": "prepared"}}, {"lt": [{"u64": 0}, {"ref": "amount"}]}]},
+          {"or": [{"not": {"ref": "posted"}}, {"ref": "prepared"}]}
+        ]},
+        {"and": [
+          {"or": [{"not": {"ref": "fresh"}}, {"and": [{"ref": "prepared"}, {"not": {"ref": "posted"}}]}]},
+          {"and": [
+            {"or": [{"not": {"ref": "ack"}}, {"and": [{"ref": "posted"}, {"not": {"ref": "receipt"}}]}]},
+            {"or": [{"not": {"ref": "receipt"}}, {"ref": "posted"}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "name": "prepare",
+      "value": {"and": [
+        {"eq": [{"ref": "action"}, {"u64": 0}]},
+        {"and": [{"not": {"ref": "prepared"}}, {"lt": [{"u64": 0}, {"ref": "amount"}]}]}
+      ]}
+    },
+    {
+      "name": "attempt",
+      "value": {"and": [
+        {"and": [{"eq": [{"ref": "action"}, {"u64": 1}]}, {"ref": "prepared"}]},
+        {"and": [{"not": {"ref": "ack"}}, {"not": {"ref": "receipt"}}]}
+      ]}
+    },
+    {"name": "record", "value": {"and": [{"eq": [{"ref": "action"}, {"u64": 2}]}, {"ref": "ack"}]}},
+    {"name": "crash", "value": {"eq": [{"ref": "action"}, {"u64": 3}]}}
+  ],
+  "requirements": [
+    {
+      "id": "GAP-01",
+      "revision": 1,
+      "description": "Reset all local flags and the external posting.",
+      "required": true,
+      "approved": true,
+      "when": {"bool": true},
+      "assert": {"and": [
+        {"and": [{"not": {"ref": "initial_prepared"}}, {"not": {"ref": "initial_fresh"}}]},
+        {"and": [
+          {"not": {"ref": "initial_posted"}},
+          {"and": [{"not": {"ref": "initial_ack"}}, {"not": {"ref": "initial_receipt"}}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "GAP-02",
+      "revision": 1,
+      "description": "Prepare once and grant fresh permission without credit.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "valid"}, {"ref": "prepare"}]},
+      "assert": {"and": [
+        {"and": [
+          {"eq": [{"ref": "credit"}, {"u64": 0}]},
+          {"and": [{"eq": [{"ref": "next_prepared"}, {"bool": true}]}, {"eq": [{"ref": "next_fresh"}, {"bool": true}]}]}
+        ]},
+        {"and": [
+          {"eq": [{"ref": "next_posted"}, {"ref": "posted"}]},
+          {"and": [{"eq": [{"ref": "next_ack"}, {"ref": "ack"}]}, {"eq": [{"ref": "next_receipt"}, {"ref": "receipt"}]}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "GAP-03",
+      "revision": 1,
+      "description": "The first attempt on an unpaid refund issues the full amount, even after a crash.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "valid"}, {"and": [{"ref": "attempt"}, {"not": {"ref": "posted"}}]}]},
+      "assert": {"and": [
+        {"and": [
+          {"eq": [{"ref": "credit"}, {"ref": "amount"}]},
+          {"and": [
+            {"eq": [{"ref": "next_prepared"}, {"ref": "prepared"}]},
+            {"eq": [{"ref": "next_fresh"}, {"bool": false}]}
+          ]}
+        ]},
+        {"and": [
+          {"eq": [{"ref": "next_posted"}, {"bool": true}]},
+          {"and": [{"eq": [{"ref": "next_ack"}, {"bool": true}]}, {"eq": [{"ref": "next_receipt"}, {"ref": "receipt"}]}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "GAP-04",
+      "revision": 1,
+      "description": "Recover a posted transfer without issuing another credit.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "valid"}, {"and": [{"ref": "attempt"}, {"ref": "posted"}]}]},
+      "assert": {"and": [
+        {"and": [
+          {"eq": [{"ref": "credit"}, {"u64": 0}]},
+          {"and": [
+            {"eq": [{"ref": "next_prepared"}, {"ref": "prepared"}]},
+            {"eq": [{"ref": "next_fresh"}, {"bool": false}]}
+          ]}
+        ]},
+        {"and": [
+          {"eq": [{"ref": "next_posted"}, {"ref": "posted"}]},
+          {"and": [{"eq": [{"ref": "next_ack"}, {"bool": true}]}, {"eq": [{"ref": "next_receipt"}, {"ref": "receipt"}]}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "GAP-05",
+      "revision": 1,
+      "description": "Only an acknowledged posting produces a receipt.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "valid"}, {"ref": "record"}]},
+      "assert": {"and": [
+        {"and": [
+          {"eq": [{"ref": "credit"}, {"u64": 0}]},
+          {"and": [
+            {"eq": [{"ref": "next_prepared"}, {"ref": "prepared"}]},
+            {"eq": [{"ref": "next_fresh"}, {"ref": "fresh"}]}
+          ]}
+        ]},
+        {"and": [
+          {"eq": [{"ref": "next_posted"}, {"ref": "posted"}]},
+          {"and": [{"eq": [{"ref": "next_ack"}, {"bool": false}]}, {"eq": [{"ref": "next_receipt"}, {"bool": true}]}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "GAP-06",
+      "revision": 1,
+      "description": "A crash loses both volatile flags and preserves each durable fact.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [{"ref": "valid"}, {"ref": "crash"}]},
+      "assert": {"and": [
+        {"and": [
+          {"eq": [{"ref": "credit"}, {"u64": 0}]},
+          {"and": [
+            {"eq": [{"ref": "next_prepared"}, {"ref": "prepared"}]},
+            {"eq": [{"ref": "next_fresh"}, {"bool": false}]}
+          ]}
+        ]},
+        {"and": [
+          {"eq": [{"ref": "next_posted"}, {"ref": "posted"}]},
+          {"and": [{"eq": [{"ref": "next_ack"}, {"bool": false}]}, {"eq": [{"ref": "next_receipt"}, {"ref": "receipt"}]}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "GAP-07",
+      "revision": 1,
+      "description": "Disabled or unknown events preserve all fields without a credit.",
+      "required": true,
+      "approved": true,
+      "when": {"and": [
+        {"ref": "valid"},
+        {"not": {"or": [{"or": [{"ref": "prepare"}, {"ref": "attempt"}]}, {"or": [{"ref": "record"}, {"ref": "crash"}]}]}}
+      ]},
+      "assert": {"and": [
+        {"and": [
+          {"eq": [{"ref": "credit"}, {"u64": 0}]},
+          {"and": [
+            {"eq": [{"ref": "next_prepared"}, {"ref": "prepared"}]},
+            {"eq": [{"ref": "next_fresh"}, {"ref": "fresh"}]}
+          ]}
+        ]},
+        {"and": [
+          {"eq": [{"ref": "next_posted"}, {"ref": "posted"}]},
+          {"and": [{"eq": [{"ref": "next_ack"}, {"ref": "ack"}]}, {"eq": [{"ref": "next_receipt"}, {"ref": "receipt"}]}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "GAP-08",
+      "revision": 1,
+      "description": "All observed values are defined.",
+      "required": true,
+      "approved": true,
+      "when": {"ref": "valid"},
+      "assert": {"and": [
+        {"and": [
+          {"and": [{"defined": {"ref": "initial_prepared"}}, {"defined": {"ref": "initial_fresh"}}]},
+          {"and": [
+            {"defined": {"ref": "initial_posted"}},
+            {"and": [{"defined": {"ref": "initial_ack"}}, {"defined": {"ref": "initial_receipt"}}]}
+          ]}
+        ]},
+        {"and": [
+          {"and": [
+            {"defined": {"ref": "next_prepared"}},
+            {"and": [{"defined": {"ref": "next_fresh"}}, {"defined": {"ref": "next_posted"}}]}
+          ]},
+          {"and": [
+            {"defined": {"ref": "next_ack"}},
+            {"and": [{"defined": {"ref": "next_receipt"}}, {"defined": {"ref": "credit"}}]}
+          ]}
+        ]}
+      ]}
+    }
+  ]
+}

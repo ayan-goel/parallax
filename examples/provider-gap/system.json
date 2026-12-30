@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "revision": 1,
+  "approved": true,
+  "state": ["prepared", "fresh", "posted", "ack", "receipt"],
+  "events": ["action"],
+  "invariant": {"and": [
+    {"and": [
+      {"or": [{"not": {"ref": "prepared"}}, {"lt": [{"u64": 0}, {"ref": "amount"}]}]},
+      {"or": [{"not": {"ref": "posted"}}, {"ref": "prepared"}]}
+    ]},
+    {"and": [
+      {"or": [{"not": {"ref": "fresh"}}, {"and": [{"ref": "prepared"}, {"not": {"ref": "posted"}}]}]},
+      {"and": [
+        {"or": [{"not": {"ref": "ack"}}, {"and": [{"ref": "posted"}, {"not": {"ref": "receipt"}}]}]},
+        {"or": [{"not": {"ref": "receipt"}}, {"ref": "posted"}]}
+      ]}
+    ]}
+  ]}
+}

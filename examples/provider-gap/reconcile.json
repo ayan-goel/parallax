@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "bindings": [
+    {"name": "initial_prepared", "value": {"bool": false}},
+    {"name": "initial_fresh", "value": {"bool": false}},
+    {"name": "initial_posted", "value": {"bool": false}},
+    {"name": "initial_ack", "value": {"bool": false}},
+    {"name": "initial_receipt", "value": {"bool": false}},
+    {
+      "name": "prepare",
+      "value": {"and": [
+        {"eq": [{"ref": "action"}, {"u64": 0}]},
+        {"and": [{"lt": [{"u64": 0}, {"ref": "amount"}]}, {"not": {"ref": "prepared"}}]}
+      ]}
+    },
+    {"name": "unfinished", "value": {"and": [{"ref": "prepared"}, {"not": {"ref": "receipt"}}]}},
+    {
+      "name": "attempt",
+      "value": {"and": [{"eq": [{"ref": "action"}, {"u64": 1}]}, {"and": [{"ref": "unfinished"}, {"not": {"ref": "ack"}}]}]}
+    },
+    {"name": "recover_unpaid", "value": {"not": {"ref": "posted"}}},
+    {
+      "name": "post",
+      "value": {"and": [{"ref": "attempt"}, {"if": [{"ref": "fresh"}, {"bool": true}, {"ref": "recover_unpaid"}]}]}
+    },
+    {"name": "commit", "value": {"and": [{"eq": [{"ref": "action"}, {"u64": 2}]}, {"ref": "ack"}]}},
+    {"name": "crash", "value": {"eq": [{"ref": "action"}, {"u64": 3}]}},
+    {"name": "credit", "value": {"if": [{"ref": "post"}, {"ref": "amount"}, {"u64": 0}]}},
+    {"name": "next_prepared", "value": {"or": [{"ref": "prepared"}, {"ref": "prepare"}]}},
+    {
+      "name": "next_fresh",
+      "value": {"if": [
+        {"or": [{"ref": "attempt"}, {"ref": "crash"}]},
+        {"bool": false},
+        {"or": [{"ref": "fresh"}, {"ref": "prepare"}]}
+      ]}
+    },
+    {"name": "next_posted", "value": {"or": [{"ref": "posted"}, {"ref": "post"}]}},
+    {
+      "name": "next_ack",
+      "value": {"if": [
+        {"or": [{"ref": "commit"}, {"ref": "crash"}]},
+        {"bool": false},
+        {"or": [{"ref": "attempt"}, {"ref": "ack"}]}
+      ]}
+    },
+    {"name": "next_receipt", "value": {"or": [{"ref": "receipt"}, {"ref": "commit"}]}}
+  ]
+}

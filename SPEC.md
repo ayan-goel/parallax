@@ -276,6 +276,10 @@ The [delivery model](examples/delivery/README.md) has one stable key and one set
 
 The [two-slot fixture](examples/inflight/README.md) checks two reservations on one settled payment. Queue atomically with reservation. Match authenticated replies by key and amount, consume only the selected message and preserve both slots through local crashes. Require FLT-01 through FLT-13 and both induction obligations. Reproduce wrong-key acknowledgement, cross-key delivery, a late second credit and excess commitments from reset. Keep atomic provider issuance and durable per-key receipts explicit. No claim about liveness or unbounded transport.
 
+### 5I · A transfer without a local receipt
+
+The [separate receipt fixture](examples/provider-gap/README.md) distinguishes the external transfer from a local durable receipt. Keep the same fixed amount and operation key across crashes. Check GAP-01 through GAP-08 and both induction obligations under exclusive execution, final posting lookup and no late settlement. Reproduce missing and duplicate payment from reset when the worker ignores external status. Require identical local restart fields in the two histories. No provider deduplication or liveness assumption.
+
 ### 4B · Multiple unconditional calls
 
 Accept a typed acyclic graph of named model calls. Require deterministic dependency order and report every transitive dependency. Prove each implementation independently and every concrete call site's preconditions over all top-level inputs. Only then check the caller for every joint result allowed by the contracts. Preserve blocked claims, retain abstract failures as incomplete unless refined with the actual computations, and reject cycles, shadowing and ill-typed wiring. Exercise shared dependencies in a split-payment example.
@@ -308,7 +312,7 @@ Serialize each read, publication, eviction and quarantine operation across coope
 
 Keep follow-ups here until each has a reproducible acceptance test. Limit changes to one independently verified checkpoint at a time.
 
-- **Stateful systems.** The combined example assumes atomic reservation. The two-worker fixture checks overlapping attempts with atomic commits. The single-key delivery example now separates provider issuance from local confirmation. The two-key fixture admits distinct in-flight messages, one per key. Multiple queued retries for one key and non-atomic provider transactions require additional assumptions. Before increasing search limits, measure peak memory and latency on the enlarged workloads. Require explicit event assumptions and a reproducible trace for each reachable failure.
+- **Stateful systems.** The combined example assumes atomic reservation. The two-worker fixture checks overlapping attempts with atomic commits. The single-key delivery example now separates provider issuance from local confirmation. The two-key fixture admits distinct in-flight messages, one per key. The separate receipt example assumes a final lookup and one exclusive worker. Multiple queued retries for one key, ambiguous posting status and late settlement remain open. Before increasing search limits, measure peak memory and latency on the enlarged workloads. Require explicit event assumptions and a reproducible trace for each reachable failure.
 - **Composition.** The [graph benchmark](docs/graph-benchmark.md) measures all concrete predecessor costs and compares within-run implementation sharing against ordinary and forced runs. Require measurable savings before adopting finer-grained reuse. Require per-claim agreement with forced fresh checks across the graph suite. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
 - **Rust coverage.** The [differential suite](docs/decisions/0050-branch-coverage.md) checks localized branch edits and unsafe forms. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
 - **Impact scaling.** The [serial impact profile](docs/cache-benchmark.md#process-tree-memory-and-tail-latency) samples process-tree RSS and measures p95 latency. Repeat on dedicated hardware with an explicit memory budget before adding parallel execution. Require stable explanations, unchanged outcomes and a measured improvement within the agreed memory budget.
@@ -391,3 +395,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0073](docs/decisions/0073-inspection-inputs.md) | Trace source comparisons at one concrete input. |
 | [0074](docs/decisions/0074-focused-advice.md) | Limit Rust advice requests to options that can resolve one compiled violation. |
 | [0075](docs/decisions/0075-fee-review.md) | Exercise the protected fee review from a lost boundary through the corrected file. |
+| [0076](docs/decisions/0076-provider-gap.md) | Reconcile external credits across a crash before a separate receipt write. |

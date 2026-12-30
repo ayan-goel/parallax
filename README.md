@@ -75,6 +75,8 @@ This command sends the selected text to Codex using your local ChatGPT login and
 
 **Check a misdirected reply.** [Two in-flight refunds](examples/inflight/README.md) have the same amount. A reply for A reaches B. Check why B must verify the key even when its own receipt exists.
 
+**Separate a transfer from its receipt.** [Two crashes](examples/provider-gap/README.md) leave identical local records. A blind retry pays twice in one history and assuming success leaves the other customer unpaid.
+
 **Check retries across crashes.** The [delivery example](examples/delivery/README.md) demonstrates a late duplicate after local completion. It explicitly separates the provider payment from the reply.
 
 **Check overlapping refunds.** The [two-worker example](examples/interleaving/README.md) finds a duplicate credit and an overpayment in four events each. The corrected model rechecks the key and available funds at commit.
