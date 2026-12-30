@@ -59,3 +59,5 @@ jq -e '.version == 2 and .base_caller.inspection.matches and
 In `git_dependency_discovery` v2, inspect `base_caller` and `candidate_caller`. Each source entry includes the selected commit, path, blob and digest plus a local wiring inspection. Missing or unsupported source and changed arguments produce exit 2. A tool error takes priority with exit 3. A missing module prevents assembly and leaves the two inspections null. Once both graphs have been checked, a missing caller cannot erase those reports. The other side remains visible.
 
 A graph can pass under protected wiring even when the candidate Rust code uses different arguments. Check the outer exit, both inspections and both model decisions. As with v1, a complete diagnostic may show a failing model. The v2 outer `full_check_required` flag always stays true. No helper bodies or Rust name resolution have been verified. Omitting the caller options preserves v1. See [decision 0083](decisions/0083-committed-callers.md).
+
+To investigate a selected implementation, [check its Rust helper](rust-helper.md) against that site’s declared model and contract.

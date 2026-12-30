@@ -181,3 +181,34 @@ async fn execute(program: String) -> Result<(Build, String), String> {
     let stdout = String::from_utf8(result.stdout).map_err(|_| "invalid compiled output")?;
     Ok((build, stdout))
 }
+
+pub(crate) async fn observe_helper(
+    helper: &Unit,
+    samples: &[Vec<String>],
+) -> Result<(Build, Vec<u64>), String> {
+    // Only the existing restricted parser supplies this unit. The graph never
+    // supplies code and all argument literals come from typed interpretation.
+    let mut program = format!("mod subject {{ {} }}\nfn main() {{\n", helper.tokens);
+    for sample in samples {
+        writeln!(
+            program,
+            "println!(\"{{}}\", subject::{}({}));",
+            helper.name,
+            sample.join(",")
+        )
+        .unwrap();
+    }
+    program.push_str("}\n");
+    let (build, stdout) = execute(program).await?;
+    let values = stdout
+        .lines()
+        .map(|line| {
+            line.parse::<u64>()
+                .map_err(|_| "invalid compiled helper output")
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    if values.len() != samples.len() {
+        return Err("unexpected helper observation count".into());
+    }
+    Ok((build, values))
+}

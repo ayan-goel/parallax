@@ -1,0 +1,33 @@
+# Check a Rust helper against a graph
+
+[Caller inspection](rust-calls.md) can confirm that a call uses the name CAP and has the expected argument. It cannot tell whether CAP actually implements the modeled cap. Select one graph site and supply the restricted function separately. The same check applies to all formal inputs allowed by that helper's precondition, independent of which arguments a particular caller supplies.
+
+Use Bash with the release binary, Rust, a native linker, jq and Z3 on PATH. Run from the repository root.
+
+```bash
+set -eu
+d=examples/graph
+work=$(mktemp -d)
+args=(check-helper --graph "$d/payment.json" --site capped)
+parallax "${args[@]}" --source "$d/helpers/cap.rs" > "$work/cap.json"
+parallax check-helper --graph "$d/payment.json" --site merchant \
+  --source "$d/helpers/merchant.rs" > "$work/merchant.json"
+sed 's/{ 10_000 }/{ 9_999 }/' "$d/helpers/cap.rs" > "$work/wrong.rs"
+status=0
+parallax "${args[@]}" --source "$work/wrong.rs" > "$work/failure.json" || status=$?
+test "$status" = 1
+jq '.report.results[] | {id, outcome, approved}' "$work/failure.json"
+jq '.observations[] | select(.purpose == "violation")' "$work/failure.json"
+```
+
+The reference CAP rule still passes. The edited Rust result is 9,999 cents on a payment above the cap, where the model returns 10,000. Check that the interpreted and compiled Rust values agree on this witness. Both unedited examples pass. The merchant share uses floor division over admitted inputs no greater than 10,000.
+
+## Read the two claims
+
+In `rust_helper` v1 the original implementation obligation checks that the modeled body returns a defined value satisfying its contract on all admitted inputs. The generated `__pg_correspondence` obligation checks equality with the translated Rust return under the same guard. A model and function can agree and still both be incorrect. Inspect both results.
+
+The generated equality is always unapproved. On two proofs the nested release decision stays incomplete. The outer diagnostic can exit 0 after checking an approved original contract, both proofs and the compiled observations. It never authorizes release. A failing conclusive check under an approved contract returns 1. Missing approval, invalid site, unsupported syntax or incomplete verification returns 2. File, solver, compiler or execution errors and translation disagreements return 3.
+
+The graph must validate as a whole. Use the exact case-sensitive contract ID for the function name and the contract's formal input names in order, subject to the [restricted grammar](decisions/0015-restricted-rust.md). The existing 16 KiB source limit, 1–16 Boolean or u64 inputs, u64 result, 1 MiB graph and generated input limits and `--timeout-ms 5000` per query apply. Both identity digests match the graph's typed contract and implementation serialization. Every confirming observation includes the original inputs, the modeled value or null if undefined, and the interpreted and compiled Rust values.
+
+The test covers one helper, under its precondition. Run the full graph separately to check the site arguments and caller. The example's plain addition in SUM and subtraction in RESERVE are outside the executable Rust grammar. Matching the two supplied functions says nothing about the remaining helpers, actual module resolution or the correctness of arbitrary compiled code. See [decision 0084](decisions/0084-rust-helper.md).

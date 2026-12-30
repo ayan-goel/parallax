@@ -63,3 +63,31 @@ pub fn wiring(bytes: &[u8]) -> Result<Wiring, String> {
         calls,
     })
 }
+
+/// Model and ordinary implementation obligation for one validated graph site.
+/// The source adapter may add a comparison, never replace the contract.
+pub struct Helper {
+    pub specification: crate::ir::Specification,
+    pub implementation: crate::ir::Model,
+    pub contract_sha256: String,
+    pub implementation_sha256: String,
+}
+
+/// Validate the entire graph before exposing the selected helper. This
+/// protects the reserved name prefix and prevents conflicting shared bodies.
+pub fn helper(bytes: &[u8], site: &str) -> Result<Helper, String> {
+    let graph = Graph::parse(bytes)?;
+    let call = graph
+        .calls
+        .into_iter()
+        .find(|call| call.name == site)
+        .ok_or("unknown graph site")?;
+    let specification =
+        serde_json::from_slice(&call.contract.spec()?).map_err(|e| e.to_string())?;
+    Ok(Helper {
+        specification,
+        contract_sha256: super::digest(&super::encode(&call.contract)?),
+        implementation_sha256: super::digest(&super::encode(&call.implementation)?),
+        implementation: call.implementation,
+    })
+}

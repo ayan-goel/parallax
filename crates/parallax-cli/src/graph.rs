@@ -162,3 +162,29 @@ impl InspectCalls {
         Ok(serde_json::from_value(report["exit_code"].clone())?)
     }
 }
+
+#[derive(Args)]
+pub(super) struct CheckHelper {
+    /// Reviewed graph containing the expected helper body and contract.
+    #[arg(long)]
+    graph: PathBuf,
+    /// Named graph call site.
+    #[arg(long)]
+    site: String,
+    /// Single restricted Rust function named for the helper contract.
+    #[arg(long)]
+    source: PathBuf,
+    #[arg(long, default_value_t = 5000)]
+    timeout_ms: u64,
+}
+
+impl CheckHelper {
+    pub async fn run(self) -> Result<u8> {
+        let (graph, source) =
+            tokio::try_join!(read(&self.graph, MAX_BYTES), read(&self.source, MAX_BYTES))?;
+        let report =
+            parallax_rust::helper::check(&graph, &self.site, &source, self.timeout_ms).await;
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        Ok(report.exit_code)
+    }
+}

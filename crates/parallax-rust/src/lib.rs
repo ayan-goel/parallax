@@ -3,6 +3,7 @@
 
 pub mod calls;
 mod compiler;
+pub mod helper;
 pub mod inspect;
 mod parse;
 mod point;

@@ -80,6 +80,8 @@ enum Command {
     InspectRust(agents::Inspect),
     /// Compare straight-line Rust helper calls with typed graph wiring. No compiler or release decision.
     InspectCalls(graph::InspectCalls),
+    /// Check a restricted Rust helper against its modeled graph body and contract. Diagnostic only.
+    CheckHelper(graph::CheckHelper),
     /// Validate a formal draft and preserve a separate critique. No approval.
     Draft(agents::Draft),
     /// Compare two unapproved proposals and their examples locally. Exit 2 on changes or unresolved checks.
@@ -174,6 +176,7 @@ async fn run(command: Command) -> Result<u8> {
         }
         Command::InspectRust(args) => return args.run().await,
         Command::InspectCalls(args) => return args.run().await,
+        Command::CheckHelper(args) => return args.run().await,
         Command::Draft(args) => return args.run().await,
         Command::CompareDrafts(args) => return args.run().await,
         Command::CheckSplit(args) => return args.run().await,
