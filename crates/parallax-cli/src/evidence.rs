@@ -1,16 +1,40 @@
 use std::path::PathBuf;
 
 use anyhow::Result;
-use clap::Args;
+use clap::{ArgGroup, Args};
 use parallax_engine::verify::evidence::{audit, Audit};
 
-use crate::{read, Files, Format, MAX_BYTES};
+use crate::{read, Format, MAX_BYTES};
 
 #[derive(Args)]
+#[command(group(ArgGroup::new("inputs").required(true).args(["model","base","contract"])))]
 pub(super) struct ReplayEvidence {
-    #[command(flatten)]
-    files: Files,
-    /// Model-only JSON from verify --format json (v1 or v2, up to 16 MiB).
+    /// Original approved requirements for verify or compare.
+    #[arg(
+        long,
+        required_unless_present = "contract",
+        conflicts_with = "contract"
+    )]
+    spec: Option<PathBuf>,
+    /// Model used with verify.
+    #[arg(long)]
+    model: Option<PathBuf>,
+    /// Baseline and candidate Rust files used with compare.
+    #[arg(long, requires = "candidate")]
+    base: Option<PathBuf>,
+    #[arg(long, requires = "base")]
+    candidate: Option<PathBuf>,
+    /// Single-call contract and its two models from compose.
+    #[arg(long, requires_all=["callee","caller"])]
+    contract: Option<PathBuf>,
+    #[arg(long, requires = "contract")]
+    callee: Option<PathBuf>,
+    #[arg(long, requires = "contract")]
+    caller: Option<PathBuf>,
+    /// Expect refinement of an abstract violation.
+    #[arg(long, requires = "contract")]
+    refine: bool,
+    /// Saved verify, plain compare or compose JSON, up to 16 MiB.
     #[arg(long)]
     report: PathBuf,
     /// Expected original time budget per solver query, also used for replay.
@@ -22,31 +46,113 @@ pub(super) struct ReplayEvidence {
 
 impl ReplayEvidence {
     pub async fn run(self) -> Result<u8> {
-        let ((spec, model), report) =
-            tokio::try_join!(self.files.read(), read(&self.report, 16 * MAX_BYTES))?;
+        let report = read(&self.report, 16 * MAX_BYTES).await?;
+        if let (Some(contract), Some(callee), Some(caller)) =
+            (&self.contract, &self.callee, &self.caller)
+        {
+            let (contract, callee, caller) = tokio::try_join!(
+                read(contract, MAX_BYTES),
+                read(callee, MAX_BYTES),
+                read(caller, MAX_BYTES)
+            )?;
+            let result = parallax_engine::composition::evidence::audit(
+                &report,
+                &contract,
+                &callee,
+                &caller,
+                self.timeout_ms,
+                self.refine,
+            )
+            .await;
+            match self.format {
+                Format::Json => println!("{}", serde_json::to_string_pretty(&result)?),
+                Format::Text => {
+                    header(result.exit_code, result.saved_decision.as_deref());
+                    for stage in &result.stages {
+                        println!(
+                            "Stage  {} · saved decision {}",
+                            stage.name,
+                            stage
+                                .audit
+                                .saved_decision
+                                .as_deref()
+                                .unwrap_or("unavailable")
+                        );
+                        display(&stage.audit);
+                    }
+                    if let Some(reason) = &result.diagnostic {
+                        println!("{reason}");
+                    }
+                }
+            }
+            return Ok(result.exit_code);
+        }
+        let spec = read(
+            self.spec
+                .as_deref()
+                .expect("clap requires a specification outside composition"),
+            MAX_BYTES,
+        )
+        .await?;
+        if let (Some(base), Some(candidate)) = (&self.base, &self.candidate) {
+            let (base, candidate) =
+                tokio::try_join!(read(base, MAX_BYTES), read(candidate, MAX_BYTES))?;
+            let result =
+                parallax_rust::audit_source(&report, &spec, &base, &candidate, self.timeout_ms)
+                    .await;
+            match self.format {
+                Format::Json => println!("{}", serde_json::to_string_pretty(&result)?),
+                Format::Text => {
+                    header(result.exit_code, result.saved_decision.as_deref());
+                    println!("Source inputs match  {}", result.inputs_match);
+                    println!("Source evidence integrity  {}", result.integrity);
+                    if let Some(model) = &result.model_audit {
+                        display(model);
+                    }
+                    println!(
+                        "Compiler agreement  {} · {} compiled replays",
+                        result.compiler_agreement, result.compiled_replays
+                    );
+                    if let Some(reason) = &result.diagnostic {
+                        println!("{reason}");
+                    }
+                }
+            }
+            return Ok(result.exit_code);
+        }
+        let model = read(
+            self.model
+                .as_deref()
+                .expect("clap requires a model or source pair"),
+            MAX_BYTES,
+        )
+        .await?;
         let result = audit(&report, &spec, &model, self.timeout_ms).await;
         match self.format {
             Format::Json => println!("{}", serde_json::to_string_pretty(&result)?),
-            Format::Text => display(&result),
+            Format::Text => {
+                header(result.exit_code, result.saved_decision.as_deref());
+                display(&result);
+            }
         }
         Ok(result.exit_code)
     }
 }
 
-fn display(result: &Audit) {
-    let status = match result.exit_code {
+fn header(exit_code: u8, saved_decision: Option<&str>) {
+    let status = match exit_code {
         0 => "consistent",
         2 => "invalid or inconclusive",
         _ => "error",
     };
-    println!(
-        "Evidence replay · {status} (exit {}) · no release authority",
-        result.exit_code
-    );
+    println!("Evidence replay · {status} (exit {exit_code}) · no release authority");
     println!(
         "Saved decision  {}",
-        result.saved_decision.as_deref().unwrap_or("unavailable")
+        saved_decision.unwrap_or("unavailable")
     );
+}
+
+fn display(result: &Audit) {
     println!("Spec digest matches  {}", result.spec_matches);
     println!("Model digest matches  {}", result.model_matches);
     println!("Evidence integrity  {}", result.integrity);

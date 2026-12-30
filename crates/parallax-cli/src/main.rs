@@ -87,7 +87,7 @@ enum Command {
     Compare(source::Compare),
     /// Reproduce one input on a restricted Rust pair without Z3.
     Replay(source::Replay),
-    /// Audit a saved model verification report with fresh Z3 queries. Diagnostic only.
+    /// Audit model, restricted Rust or single-call evidence with fresh checks. Diagnostic only.
     ReplayEvidence(evidence::ReplayEvidence),
     /// Test local Z3 proof and witness handling without model providers.
     Doctor,

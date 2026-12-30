@@ -1,6 +1,7 @@
 //! Check one total call against an approved contract, then reason about all
 //! return values permitted by that contract. Only caller proofs may be reused.
 
+pub mod evidence;
 pub mod graph;
 mod lowering;
 
@@ -105,33 +106,32 @@ pub async fn check_with(
     } else {
         None
     };
-    let (decision, diagnostic) = match &concrete_caller {
-        Some(actual) => (
-            actual.decision,
-            Some("Contract alone was insufficient. Decision uses the inlined implementation."),
-        ),
-        None => classify(&callee, &precondition, abstract_caller.as_ref()),
-    };
+    let (decision, diagnostic) = classify(
+        callee.decision,
+        precondition.decision,
+        abstract_caller.as_ref().map(|r| r.decision),
+        concrete_caller.as_ref().map(|r| r.decision),
+    );
     let caller_obligation_sha256 = abstract_caller
         .as_ref()
-        .filter(|report| report.solver_version.is_some())
-        .map(|report| obligation(report, &contract_sha256, &caller_sha256))
+        .and_then(|report| {
+            report.solver_version.as_deref().map(|solver| {
+                obligation(
+                    &contract_sha256,
+                    &caller_sha256,
+                    &report.spec_sha256,
+                    &report.model_sha256,
+                    report.engine_version,
+                    solver,
+                    report.timeout_ms,
+                )
+            })
+        })
         .transpose()?;
     // Keep the complete caller manifest visible even when no downstream
     // query is legal. Otherwise prerequisite failures could hide missing work.
     let blocked = if abstract_caller.is_none() {
-        caller
-            .requirements
-            .into_iter()
-            .map(|claim| BlockedClaim {
-                id: claim.id,
-                revision: claim.revision,
-                approved: claim.approved,
-                required: claim.required,
-                outcome: Outcome::NotRun,
-                reason: "Unproven callee guarantee or call-site precondition",
-            })
-            .collect()
+        blocked(caller)
     } else {
         Vec::new()
     };
@@ -153,14 +153,36 @@ pub async fn check_with(
     })
 }
 
+fn blocked(caller: Caller) -> Vec<BlockedClaim> {
+    caller
+        .requirements
+        .into_iter()
+        .map(|claim| BlockedClaim {
+            id: claim.id,
+            revision: claim.revision,
+            approved: claim.approved,
+            required: claim.required,
+            outcome: Outcome::NotRun,
+            reason: "Unproven callee guarantee or call-site precondition",
+        })
+        .collect()
+}
+
 fn classify(
-    callee: &Report,
-    site: &Report,
-    caller: Option<&Report>,
+    callee: Decision,
+    site: Decision,
+    caller: Option<Decision>,
+    concrete: Option<Decision>,
 ) -> (Decision, Option<&'static str>) {
     use Decision::*;
-    if let Some(report) = caller {
-        return match report.decision {
+    if let Some(actual) = concrete {
+        return (
+            actual,
+            Some("Contract alone was insufficient. Decision uses the inlined implementation."),
+        );
+    }
+    if let Some(abstract_decision) = caller {
+        return match abstract_decision {
             Fail => (
                 Incomplete,
                 Some("The contract permits an abstract counterexample. Concrete reachability has not been established."),
@@ -170,7 +192,7 @@ fn classify(
     }
     // Preserve the strict ordering even if one prerequisite times out
     // while the other produces a confirmed counterexample.
-    let decision = match (callee.decision, site.decision) {
+    let decision = match (callee, site) {
         (Error, _) | (_, Error) => Error,
         (Fail, _) | (_, Fail) => Fail,
         _ => Incomplete,
@@ -185,18 +207,26 @@ fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
 
-fn obligation(report: &Report, contract: &str, caller: &str) -> Result<String, String> {
+fn obligation(
+    contract: &str,
+    caller: &str,
+    spec: &str,
+    model: &str,
+    engine: &str,
+    solver: &str,
+    timeout_ms: u64,
+) -> Result<String, String> {
     // The caller can rely only on the checked contract. An implementation-only
     // edit therefore changes the callee identity but not this downstream key.
     let bytes = serde_json::to_vec(&(
         "single_call_contract/v1",
         contract,
         caller,
-        &report.spec_sha256,
-        &report.model_sha256,
-        report.engine_version,
-        &report.solver_version,
-        report.timeout_ms,
+        spec,
+        model,
+        engine,
+        solver,
+        timeout_ms,
         // The logical obligation is independent of shared versus sliced encoding.
     ))
     .map_err(|e| e.to_string())?;

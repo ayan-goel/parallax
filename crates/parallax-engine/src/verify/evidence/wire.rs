@@ -102,6 +102,17 @@ fn witness<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Value>, 
         .map_err(D::Error::custom)
 }
 
+/// Decode a bounded evidence document with distinct object keys at every level.
+/// Wrapper auditors must still validate the exact shape and semantics.
+pub fn parse_document(bytes: &[u8]) -> Result<Value, String> {
+    if bytes.len() > 16 * 1024 * 1024 {
+        return Err("evidence report exceeds 16 MiB".into());
+    }
+    serde_json::from_slice::<Unique>(bytes)
+        .map(|v| v.0)
+        .map_err(|e| e.to_string())
+}
+
 pub(super) fn parse(bytes: &[u8]) -> Result<Saved, String> {
     if bytes.len() > 16 * 1024 * 1024 {
         return Err("evidence report exceeds 16 MiB".into());
@@ -122,10 +133,10 @@ pub(super) fn parse(bytes: &[u8]) -> Result<Saved, String> {
     // arrays for structs. Require the exact emitted object shape, allowing
     // only changes in whitespace and key order. Parse typed u128 times from
     // the original bytes, never through a generic JSON number.
-    let original = serde_json::from_slice::<Unique>(bytes).map_err(|e| e.to_string())?;
+    let original = parse_document(bytes)?;
     let encoded = serde_json::to_vec(&saved).map_err(|e| e.to_string())?;
     let canonical: Value = serde_json::from_slice(&encoded).map_err(|e| e.to_string())?;
-    if original.0 != canonical {
+    if original != canonical {
         return Err("missing or unexpected evidence fields".into());
     }
     Ok(saved)

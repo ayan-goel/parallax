@@ -5,6 +5,8 @@
 - [Architecture](architecture.md) explains component responsibilities and trust boundaries.
 - [Agent workflow](agents.md) covers offline inspection, typed drafts, critique and optional Codex access.
 - [Strategy checks](strategy.md) validate case splits and one-binding repairs.
+- [Rust replay](source-replay.md) reconstructs the model and repeats compiled observations.
+- [Contract replay](composition-replay.md) checks prerequisites, the abstract attempt and any refinement.
 - [Evidence history](history.md) archives and replays local model results.
 - [Pull request reports](ci.md) explains summaries and revision-bound annotations.
 - [Financial evaluation](financial-evaluation.md) measures proof coverage and known regressions.
@@ -57,5 +59,7 @@
 | [0035 · Finance corpus](decisions/0035-finance-corpus.md) | Frozen cases, coverage and performance |
 | [0036 · Agent sessions](decisions/0036-agent-session.md) | Private requests for an existing agent session |
 | [0037 · Overlapping refund attempts](decisions/0037-interleaving.md) | Two workers recheck capacity and keys at commit |
+| [0038 · Rust replay](decisions/0038-source-replay.md) | Regenerate a restricted comparison and compiled witnesses |
+| [0039 · Contract replay](decisions/0039-composition-replay.md) | Rebuild a single-call proof chain |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

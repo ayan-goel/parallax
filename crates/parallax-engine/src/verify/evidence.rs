@@ -1,6 +1,7 @@
 //! Reconstruct a model report's obligations before running any saved query.
 //! A matching solver answer is not an independently checked certificate.
 mod wire;
+pub use wire::parse_document;
 
 use std::time::Duration;
 

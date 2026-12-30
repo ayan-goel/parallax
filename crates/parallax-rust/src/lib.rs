@@ -5,7 +5,9 @@ mod compiler;
 pub mod inspect;
 mod parse;
 mod point;
+mod replay_evidence;
 pub use point::{replay, Point};
+pub use replay_evidence::{audit_source, SourceAudit};
 
 use std::collections::BTreeMap;
 
@@ -209,6 +211,47 @@ struct Sample {
     expected: [u64; 2],
 }
 
+impl Sample {
+    fn new(
+        spec: &Specification,
+        model: &Model,
+        id: &str,
+        purpose: &'static str,
+        assignment: &[String],
+    ) -> Result<Self, String> {
+        if assignment.len() != spec.inputs.len() {
+            return Err("source assignment has wrong arity".into());
+        }
+        let point = spec
+            .inputs
+            .iter()
+            .map(|f| f.name.clone())
+            .zip(assignment.iter().cloned())
+            .collect();
+        let evaluated = evaluate(spec, model, &point)?;
+        let args = spec
+            .inputs
+            .iter()
+            .map(|f| evaluated.inputs[&f.name].clone())
+            .collect();
+        let mut expected = [0; 2];
+        for (i, f) in spec.outputs.iter().enumerate() {
+            expected[i] = evaluated.outputs[&f.name]
+                .as_deref()
+                .ok_or("unexpected undefined source output")?
+                .parse()
+                .map_err(|_| "unexpected non-u64 output")?;
+        }
+        Ok(Self {
+            id: id.to_owned(),
+            purpose,
+            inputs: evaluated.inputs,
+            args,
+            expected,
+        })
+    }
+}
+
 fn samples(spec: &Specification, model: &Model, report: &Report) -> Result<Vec<Sample>, String> {
     let mut samples = vec![];
     for finding in &report.results {
@@ -221,33 +264,13 @@ fn samples(spec: &Specification, model: &Model, report: &Report) -> Result<Vec<S
             if finding.outcome == Outcome::Unknown {
                 continue;
             }
-            let point = spec
-                .inputs
-                .iter()
-                .map(|f| f.name.clone())
-                .zip(assignment.iter().cloned())
-                .collect();
-            let evaluated = evaluate(spec, model, &point)?;
-            let args = spec
-                .inputs
-                .iter()
-                .map(|f| evaluated.inputs[&f.name].clone())
-                .collect();
-            let mut expected = [0; 2];
-            for (i, f) in spec.outputs.iter().enumerate() {
-                expected[i] = evaluated.outputs[&f.name]
-                    .as_deref()
-                    .ok_or("unexpected undefined source output")?
-                    .parse()
-                    .map_err(|_| "unexpected non-u64 output")?;
-            }
-            samples.push(Sample {
-                id: finding.requirement.id.clone(),
-                purpose: query.purpose,
-                inputs: evaluated.inputs,
-                args,
-                expected,
-            });
+            samples.push(Sample::new(
+                spec,
+                model,
+                &finding.requirement.id,
+                query.purpose,
+                assignment,
+            )?);
         }
     }
     Ok(samples)
