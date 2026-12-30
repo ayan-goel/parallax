@@ -60,7 +60,7 @@ enum Command {
     History(history::History),
     /// Compare typed call dependencies and audit predictions with fresh runs. JSON diagnostic.
     Discover(graph::Discover),
-    /// Compare two committed Rust files under a specification from the base revision.
+    /// Compare two committed Rust files under the base policy or audit a saved Git check.
     Revisions(revisions::Revisions),
     /// Propose and check a case split or repair against a fresh model result.
     Advise(agents::Advise),
@@ -108,8 +108,8 @@ enum Command {
         #[arg(long)]
         inputs: String,
     },
-    /// Send a rule to the signed-in Codex CLI for draft feedback. Consumes ChatGPT usage.
-    Review { rule: PathBuf },
+    /// Review a rule through signed-in Codex (uses ChatGPT) or an existing session.
+    Review(agents::Review),
 }
 
 #[tokio::main]
@@ -187,11 +187,7 @@ async fn run(command: Command) -> Result<u8> {
             .map_err(anyhow::Error::msg)?;
             println!("{}", serde_json::to_string_pretty(&point)?);
         }
-        Command::Review { rule } => {
-            let text = String::from_utf8(read(&rule, 16 * 1024).await?)?;
-            let review = parallax_agents::review(&text).await?;
-            println!("{}", serde_json::to_string_pretty(&review)?);
-        }
+        Command::Review(args) => return args.run().await,
     }
     Ok(0)
 }

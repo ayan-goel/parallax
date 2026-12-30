@@ -8,8 +8,65 @@ use anyhow::Result;
 use clap::Args;
 use parallax_agents::workflow::{draft, Provider};
 use parallax_engine::strategy;
+use serde::Serialize;
+use sha2::{Digest, Sha256};
 
 use crate::{read, Files, MAX_BYTES};
+
+#[derive(Args)]
+pub(super) struct Review {
+    /// UTF-8 rule text, up to 16 KiB.
+    rule: PathBuf,
+    /// Read a reply in this private directory or print the reviewer request. No Codex subprocess.
+    #[arg(long)]
+    session: Option<PathBuf>,
+}
+
+#[derive(Serialize)]
+struct SessionReview {
+    version: u32,
+    target: &'static str,
+    provider: &'static str,
+    rule_sha256: String,
+    release_authority: bool,
+    exit_code: u8,
+    #[serde(flatten)]
+    review: parallax_agents::Review,
+}
+
+impl Review {
+    pub async fn run(self) -> Result<u8> {
+        let text = String::from_utf8(read(&self.rule, 16 * 1024).await?)?;
+        let Some(dir) = self.session else {
+            let review = parallax_agents::review(&text).await?;
+            println!("{}", serde_json::to_string_pretty(&review)?);
+            return Ok(0);
+        };
+        let prompt = match parallax_agents::session_review_prompt(&text) {
+            Ok(prompt) => prompt,
+            Err(error) => return invalid(error),
+        };
+        let Some(bytes) = session::response(&dir, "reviewer", prompt, &[text.as_bytes()]).await?
+        else {
+            return Ok(2);
+        };
+        let review = match parallax_agents::parse_review(&bytes) {
+            Ok(review) => review,
+            Err(error) => return invalid(error),
+        };
+        let report = SessionReview {
+            version: 1,
+            target: "rule_review",
+            provider: "session",
+            rule_sha256: format!("{:x}", Sha256::digest(text.as_bytes())),
+            release_authority: false,
+            exit_code: 0,
+            review,
+        };
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        Ok(0)
+    }
+}
 
 #[derive(Args)]
 pub(super) struct Inspect {

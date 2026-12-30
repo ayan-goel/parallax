@@ -1,4 +1,4 @@
-//! Render only a report built in this process. Candidate text can appear in
+//! Render only a report built or fully audited in this process. Candidate text can appear in
 //! evidence, never in a workflow command or unquoted shell argument.
 
 use std::{collections::BTreeSet, fmt::Write};
@@ -200,11 +200,7 @@ fn claims(summary: &mut String, comparison: &Value) {
 
 /// A separate output mode leaves the original Git report schema untouched.
 /// Escape workflow command tokens on the wire while preserving parsed JSON.
-pub(super) fn render(
-    report: Value,
-    scope: Option<&str>,
-    timeout_ms: u64,
-) -> anyhow::Result<String> {
+pub(super) fn envelope(report: Value, scope: Option<&str>, timeout_ms: u64) -> Value {
     let mut summary = format!(
         "## Parallax · {} (exit {})\n\n",
         text(&report["decision"]),
@@ -246,7 +242,11 @@ pub(super) fn render(
         "annotations":annotations(&report),"summary_markdown":summary,"replay_argv":argv
     });
     ci["report"] = report;
-    Ok(serde_json::to_string_pretty(&ci)?
+    ci
+}
+
+pub(super) fn encode(value: &impl serde::Serialize) -> anyhow::Result<String> {
+    Ok(serde_json::to_string_pretty(value)?
         .replace("::", r"\u003a\u003a")
         .replace("##[", r"\u0023\u0023["))
 }

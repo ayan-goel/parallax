@@ -44,7 +44,7 @@ Add `--format json` for [replayable evidence](docs/model-format.md#evidence). Us
 
 ## Optional Codex review
 
-Already working in Codex? Use the [session workflow](docs/agents.md#work-in-an-existing-codex-session) for independent drafting and critique, proof splits or repairs. Parallax checks the replies locally. For a direct subscription request, run the following commands.
+Already working in Codex? Use the [session workflow](docs/agents.md#work-in-an-existing-codex-session) for rule reviews, independent drafting and critique, proof splits or repairs. Parallax checks the replies locally. For a direct subscription request, run the following commands.
 
 ```sh
 codex login status
@@ -67,7 +67,7 @@ parallax compare --spec examples/fees/spec.json --base examples/fees/before.rs -
 
 Use [`parallax revisions`](docs/revisions.md) to compare committed Rust functions without switching branches. Both the original function and the policy come from the selected base commit.
 
-Add [`--ci`](docs/ci.md) for a readable pull request summary and revision-bound annotations. [Archive and replay model and Rust evidence](docs/history.md) to identify the first observed failure and distinguish a fix from a change to the requirements.
+Add [`--ci`](docs/ci.md) for a readable pull request summary and revision-bound annotations. [Replay a saved check](docs/git-audit.md) against the exact Git objects with `--audit FILE`. [Archive and replay model and Rust evidence](docs/history.md) to identify the first observed failure and distinguish a fix from a change to the requirements.
 
 **Try the agent workflow offline.** [Inspect a Rust function, review a draft or check a repair](docs/agents.md) using the recorded examples. Run this from the repository root to reproduce the threshold violation and check its proposed fix. The JSON includes both attempts and the concrete witness.
 

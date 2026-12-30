@@ -169,50 +169,81 @@ async fn access<T: Send + 'static>(
 /// Return only intact, key-bound bytes. Missing or unusable evidence must trigger fresh work.
 pub(crate) async fn read(dir: &Path, key: &str) -> Result<Option<Vec<u8>>, String> {
     access(dir, key, Operation::Read, |_, path, key| {
-        let mut options = OpenOptions::new();
-        #[cfg(unix)]
-        {
-            use rustix::fs::OFlags;
-            use std::os::unix::fs::OpenOptionsExt;
-            // Refuse a leaf switched to a link or FIFO since the metadata check.
-            options.custom_flags((OFlags::NOFOLLOW | OFlags::NONBLOCK).bits() as i32);
-        }
-        let file = options.read(true).open(path).map_err(|e| e.to_string())?;
-        let info = file.metadata().map_err(|e| e.to_string())?;
-        if !info.is_file() || info.len() > MAX_ENVELOPE as u64 {
-            return Err("invalid or oversized cache file".into());
-        }
-        private(&info)?;
-        // Recheck actual data length so a concurrent extension cannot turn an
-        // oversized file into an apparently valid prefix.
-        let mut bytes = Vec::new();
-        file.take(MAX_ENVELOPE as u64 + 1)
-            .read_to_end(&mut bytes)
-            .map_err(|e| e.to_string())?;
-        if bytes.len() > MAX_ENVELOPE {
-            return Err("oversized cache file".into());
-        }
-        let entry: Envelope =
-            serde_json::from_slice(&bytes).map_err(|_| "invalid cache envelope")?;
-        if entry.version != VERSION
-            || entry.key != key
-            || entry.payload.len() > MAX_PAYLOAD
-            || entry.checksum != checksum(key, entry.payload.as_bytes())
-        {
-            return Err("cache version, key, size or checksum mismatch".into());
-        }
-        Ok(entry.payload.into_bytes())
+        decode(&read_file(path)?, key)
     })
     .await
 }
 
-/// Atomically replace an entry containing UTF-8 evidence, preserving the original payload bytes.
-pub(crate) async fn write(dir: &Path, key: &str, data: &[u8]) -> Result<(), String> {
-    if data.len() > MAX_PAYLOAD {
-        return Err("cache payload exceeds 4 MiB".into());
+fn read_file(path: &Path) -> Result<Vec<u8>, String> {
+    let mut options = OpenOptions::new();
+    #[cfg(unix)]
+    {
+        use rustix::fs::OFlags;
+        use std::os::unix::fs::OpenOptionsExt;
+        // Refuse a leaf switched to a link or FIFO since the metadata check.
+        options.custom_flags((OFlags::NOFOLLOW | OFlags::NONBLOCK).bits() as i32);
     }
-    let data = data.to_owned();
+    let file = options.read(true).open(path).map_err(|e| e.to_string())?;
+    let info = file.metadata().map_err(|e| e.to_string())?;
+    if !info.is_file() || info.len() > MAX_ENVELOPE as u64 {
+        return Err("invalid or oversized cache file".into());
+    }
+    private(&info)?;
+    // Recheck actual data length so a concurrent extension cannot turn an
+    // oversized file into an apparently valid prefix.
+    let mut bytes = Vec::new();
+    file.take(MAX_ENVELOPE as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| e.to_string())?;
+    if bytes.len() > MAX_ENVELOPE {
+        return Err("oversized cache file".into());
+    }
+    Ok(bytes)
+}
+
+fn decode(bytes: &[u8], key: &str) -> Result<Vec<u8>, String> {
+    let entry: Envelope = serde_json::from_slice(bytes).map_err(|_| "invalid cache envelope")?;
+    if entry.version != VERSION
+        || entry.key != key
+        || entry.payload.len() > MAX_PAYLOAD
+        || entry.checksum != checksum(key, entry.payload.as_bytes())
+    {
+        return Err("cache version, key, size or checksum mismatch".into());
+    }
+    Ok(entry.payload.into_bytes())
+}
+
+#[cfg(test)]
+pub(crate) async fn write(dir: &Path, key: &str, data: &[u8]) -> Result<(), String> {
+    publish(dir, key, data, |_| true).await.map(|_| ())
+}
+
+pub(crate) enum Publication {
+    Written,
+    Recheck(Vec<u8>),
+}
+
+/// Reconcile a cold result with the latest intact entry under the same
+/// directory lock as publication. No solver runs under this lock.
+pub(crate) async fn publish(
+    dir: &Path,
+    key: &str,
+    data: &[u8],
+    replace: impl FnOnce(&[u8]) -> bool + Send + 'static,
+) -> Result<Publication, String> {
+    let data = (data.len() <= MAX_PAYLOAD).then(|| data.to_owned());
     access(dir, key, Operation::Write, move |root, path, key| {
+        // Invalid envelopes are safe to replace. Preserve any unreadable
+        // entry that could still contain a valid, contradictory result.
+        if metadata(path)?.is_some_and(|m| m.len() <= MAX_ENVELOPE as u64) {
+            let bytes = read_file(path)?;
+            if let Ok(current) = decode(&bytes, key) {
+                if !replace(&current) {
+                    return Ok(Publication::Recheck(current));
+                }
+            }
+        }
+        let data = data.ok_or("cache payload exceeds 4 MiB")?;
         let entry = Envelope {
             version: VERSION,
             key: key.to_owned(),
@@ -238,10 +269,11 @@ pub(crate) async fn write(dir: &Path, key: &str, data: &[u8]) -> Result<(), Stri
             .and_then(|_| temp.as_file().sync_all())
             .map_err(|e| e.to_string())?;
         temp.persist(path).map_err(|e| e.error.to_string())?;
-        sync_directory(root)
+        sync_directory(root)?;
+        Ok(Publication::Written)
     })
-    .await
-    .map(|_| ())
+    .await?
+    .ok_or_else(|| "missing cache publication".into())
 }
 
 /// A marker takes precedence over proof bytes, even if a crash interrupted
@@ -249,30 +281,34 @@ pub(crate) async fn write(dir: &Path, key: &str, data: &[u8]) -> Result<(), Stri
 pub(crate) async fn quarantine(dir: &Path, key: &str, details: &str) -> Result<(), String> {
     let details = details.to_owned();
     access(dir, key, Operation::Quarantine, move |root, path, key| {
-        let marker = root.join(format!("{key}.quarantine"));
-        let mut options = OpenOptions::new();
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            options.mode(0o600);
-        }
-        match options.write(true).create_new(true).open(&marker) {
-            Ok(mut file) => file
-                .write_all(details.as_bytes())
-                .and_then(|_| file.sync_all())
-                .map_err(|e| e.to_string())?,
-            Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
-            Err(e) => return Err(e.to_string()),
-        }
-        sync_directory(root)?;
-        match fs::remove_file(path) {
-            Ok(()) => sync_directory(root),
-            Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
-            Err(e) => Err(e.to_string()),
-        }
+        quarantine_locked(root, path, key, &details)
     })
     .await
     .map(|_| ())
+}
+
+fn quarantine_locked(root: &Path, path: &Path, key: &str, details: &str) -> Result<(), String> {
+    let marker = root.join(format!("{key}.quarantine"));
+    let mut options = OpenOptions::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    match options.write(true).create_new(true).open(&marker) {
+        Ok(mut file) => file
+            .write_all(details.as_bytes())
+            .and_then(|_| file.sync_all())
+            .map_err(|e| e.to_string())?,
+        Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
+        Err(e) => return Err(e.to_string()),
+    }
+    sync_directory(root)?;
+    match fs::remove_file(path) {
+        Ok(()) => sync_directory(root),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e.to_string()),
+    }
 }
 
 /// Test ordinary entry removal separately from durable quarantine.

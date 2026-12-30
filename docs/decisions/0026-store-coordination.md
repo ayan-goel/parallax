@@ -10,7 +10,7 @@ On Unix take an exclusive advisory lock on the private directory inode during ea
 
 When fresh definitive evidence contradicts an existing validated proof, record the key, requirement, solver and both old and current input digests in a private `<key>.quarantine` file. Sync the marker and directory before removing the old proof. Even an interrupted marker prevents reuse. Report an infrastructure error for the conflict and subsequent attempts with that quarantined key, including forced refreshes. Preserve the original conflict report for investigation. If sealing fails, retire the directory. Do not clear markers to obtain a passing decision.
 
-The guarantee is scoped to operations on that store. A previously returned proof cannot be recalled. Two simultaneous cold computations have no observed prior proof to compare. Multiple stores, untrusted writers and uncooperative clients remain outside the trust boundary.
+The guarantee is scoped to operations on that store. A previously returned proof cannot be recalled. [Decision 0046](0046-cold-conflicts.md) extends this protocol to simultaneous cold computations that observe each other at publication. Multiple stores, untrusted writers and uncooperative clients remain outside the trust boundary.
 
 ## Capacity and interruption
 

@@ -1,5 +1,6 @@
 //! Compare one restricted Rust function across commits with the base policy.
 
+mod audit;
 mod ci;
 mod git;
 
@@ -8,6 +9,7 @@ use std::path::PathBuf;
 use clap::Args;
 use git::{Blob, Failure, Git};
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 
 #[derive(Args)]
 pub(super) struct Revisions {
@@ -35,9 +37,21 @@ pub(super) struct Revisions {
     /// Wrap the JSON report with a Markdown summary and revision-bound annotations.
     #[arg(long)]
     ci: bool,
+    /// Audit a saved Git report against these inputs. Add --ci for a saved CI envelope.
+    #[arg(long)]
+    audit: Option<PathBuf>,
 }
 
-fn identity(commit: &str, path: &str, blob: &Blob, digest: &str) -> Value {
+struct Inputs {
+    base: String,
+    candidate: String,
+    spec: Blob,
+    before: Blob,
+    after: Blob,
+}
+
+fn identity(commit: &str, path: &str, blob: &Blob) -> Value {
+    let digest = format!("{:x}", Sha256::digest(&blob.bytes));
     json!({"commit":commit,"path":path,"blob":blob.id,"sha256":digest})
 }
 
@@ -51,7 +65,7 @@ impl Failure {
 }
 
 impl Revisions {
-    async fn compare(&self) -> Result<(u8, Value, Option<String>), Failure> {
+    async fn resolve(&self) -> Result<Inputs, Failure> {
         let git = Git(&self.repo);
         git.root().await?;
         let base = git.commit(&self.base).await.map_err(|e| e.at("base"))?;
@@ -77,34 +91,57 @@ impl Revisions {
             .blob(&candidate, path)
             .await
             .map_err(|e| e.at("candidate"))?;
-        let comparison =
-            parallax_rust::compare(&spec.bytes, &before.bytes, &after.bytes, self.timeout_ms)
-                .await
-                .map_err(Failure::Input)?;
+        Ok(Inputs {
+            base,
+            candidate,
+            spec,
+            before,
+            after,
+        })
+    }
+
+    fn wrapper(&self, inputs: &Inputs, comparison: &Value) -> Value {
+        let path = self.candidate_path.as_ref().unwrap_or(&self.path);
+        json!({
+            "target":"git_revisions", "version":1, "decision":comparison["decision"],
+            "exit_code":comparison["exit_code"],
+            "base":identity(&inputs.base,&self.path,&inputs.before),
+            "candidate":identity(&inputs.candidate,path,&inputs.after),
+            "spec":identity(&inputs.base,&self.spec,&inputs.spec),
+            "comparison":null,
+        })
+    }
+
+    async fn compare(&self) -> Result<(u8, Value, Option<String>), Failure> {
+        let inputs = self.resolve().await?;
+        let comparison = parallax_rust::compare(
+            &inputs.spec.bytes,
+            &inputs.before.bytes,
+            &inputs.after.bytes,
+            self.timeout_ms,
+        )
+        .await
+        .map_err(Failure::Input)?;
         // Early source rejection has no nested model report. Use the
         // same bytes as comparison to describe the protected scope.
         let scope = if self.ci && comparison.report.is_none() {
-            serde_json::from_slice::<parallax_engine::ir::Specification>(&spec.bytes)
+            serde_json::from_slice::<parallax_engine::ir::Specification>(&inputs.spec.bytes)
                 .ok()
                 .map(|s| s.scope)
         } else {
             None
         };
-        Ok((
-            comparison.exit_code,
-            json!({
-                "target":"git_revisions","version":1,"decision":comparison.decision,
-                "exit_code":comparison.exit_code,
-                "base":identity(&base,&self.path,&before,&comparison.base.sha256),
-                "candidate":identity(&candidate,path,&after,&comparison.candidate.sha256),
-                "spec":identity(&base,&self.spec,&spec,&comparison.spec_sha256),
-                "comparison":comparison,
-            }),
-            scope,
-        ))
+        let exit = comparison.exit_code;
+        let comparison = json!(comparison);
+        let mut report = self.wrapper(&inputs, &comparison);
+        report["comparison"] = comparison;
+        Ok((exit, report, scope))
     }
 
     pub async fn run(self) -> anyhow::Result<u8> {
+        if let Some(path) = &self.audit {
+            return audit::run(&self, path).await;
+        }
         let (exit, report, scope) = match self.compare().await {
             Ok(result) => result,
             Err(error) => {
@@ -125,7 +162,10 @@ impl Revisions {
             }
         };
         if self.ci {
-            println!("{}", ci::render(report, scope.as_deref(), self.timeout_ms)?);
+            println!(
+                "{}",
+                ci::encode(&ci::envelope(report, scope.as_deref(), self.timeout_ms))?
+            );
         } else {
             println!("{}", serde_json::to_string_pretty(&report)?);
         }

@@ -15,6 +15,7 @@
 - [Evidence history](history.md) archives and replays local model and Rust comparison results.
 - [Pull request reports](ci.md) explains summaries and revision-bound annotations.
 - [Financial evaluation](financial-evaluation.md) measures proof coverage and known regressions.
+- [Git evidence replay](git-audit.md) verifies saved comparisons and their CI summaries.
 - [Git revisions](revisions.md) compares committed functions against a base policy.
 - [Overlapping refunds](../examples/interleaving/README.md) tests stale reads and conflicting retries.
 - [Shared reservations](../examples/reservations/README.md) covers two pending refunds across a crash.
@@ -72,5 +73,8 @@
 | [0043 · Source history](decisions/0043-source-history.md) | Archive Rust pairs and explicitly enable compiled replay |
 | [0044 · Search preparation](decisions/0044-search-compilation.md) | Share compiled programs within a bounded search |
 | [0045 · Graph assembly](decisions/0045-graph-assembly.md) | Resolve typed dependencies across explicit module files |
+| [0046 · Cold conflicts](decisions/0046-cold-conflicts.md) | Reconcile competing solver results before cache publication |
+| [0047 · Git evidence replay](decisions/0047-git-audit.md) | Reconstruct protected Git inputs and CI output |
+| [0048 · Session review](decisions/0048-review-session.md) | Review prose rules in an existing agent session |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

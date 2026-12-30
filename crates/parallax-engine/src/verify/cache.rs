@@ -1,4 +1,6 @@
 //! Local opt-in evidence reuse. Only the checked single-goal encoder can supply keys.
+mod reconcile;
+use reconcile::{Entry, Observation, PublishError};
 use std::{path::Path, time::Instant};
 
 use serde::{Deserialize, Serialize};
@@ -179,7 +181,7 @@ impl<'a> Context<'a> {
         req: &Requirement,
         goal: Goal,
         key: &str,
-    ) -> Result<Option<Proof>, String> {
+    ) -> Result<Option<Entry>, String> {
         if session.timeout.is_zero() {
             return Err("zero query budget".into());
         }
@@ -189,9 +191,7 @@ impl<'a> Context<'a> {
         let Some(bytes) = store::read(self.options.dir, key).await? else {
             return Ok(None);
         };
-        let proof: Proof = serde_json::from_slice(&bytes).map_err(|_| "malformed proof record")?;
-        proof.validate(session, &req.id, goal)?;
-        Ok(Some(proof))
+        Entry::validated(&bytes, session, &req.id, goal).map(Some)
     }
 
     pub(super) async fn check(
@@ -218,15 +218,18 @@ impl<'a> Context<'a> {
         };
         let prior = self.lookup(&session, req, goal, &record.key).await;
         let previous = match &prior {
-            Ok(Some(proof)) => Some((proof.spec_sha256.clone(), proof.model_sha256.clone())),
+            Ok(Some(entry)) => Some(entry.origin()),
             _ => None,
         };
         match prior {
-            Ok(Some(proof)) if !self.options.fresh => {
+            Ok(Some(Entry::Proof(proof))) if !self.options.fresh => {
                 proof.restore(&mut record, evidence);
                 record.smt_prefix = prefix;
                 evidence.cache = Some(record);
                 return Ok(Outcome::Proven);
+            }
+            Ok(Some(Entry::Observation(_))) => {
+                record.reason = "prior counterevidence requires fresh queries".into()
             }
             Ok(Some(_)) => record.reason = "forced fresh check".into(),
             Ok(None) => record.reason = "no matching proof".into(),
@@ -242,46 +245,30 @@ impl<'a> Context<'a> {
         if !session.timeout.is_zero() {
             record.solver_calls = evidence.queries.len();
         }
-        let conflicts = evidence.queries.iter().any(|q| {
-            matches!(
-                (q.purpose, q.status),
-                ("feasibility", "unsat") | ("violation", "sat")
-            )
-        }) || evidence.witness.is_some();
-        if let Some((old_spec, old_model)) = previous.filter(|_| conflicts) {
-            // A forced rerun can reveal a contradictory definitive result.
-            // Quarantine the old proof and retain the new witness for investigation.
-            let mut reason = "fresh evidence contradicts cached proof".to_owned();
-            let details = serde_json::json!({
-                "version":1, "key":record.key,
-                "prior_spec_sha256":old_spec, "prior_model_sha256":old_model,
-                "spec_sha256":self.spec_hash, "model_sha256":self.model_hash,
-                "requirement":req.id, "solver":self.solver
+        let proven = matches!(outcome, Ok(Outcome::Proven));
+        if let Some(answer) = Observation::answer(self, evidence, proven).filter(|_| req.approved) {
+            let proof = proven.then(|| {
+                let queries = &evidence.queries;
+                Proof {
+                    spec_sha256: self.spec_hash.into(),
+                    model_sha256: self.model_hash.into(),
+                    prefix: prefix.clone(),
+                    suffixes: obligations(goal),
+                    assignment: queries[0].assignment.clone().expect("replayed feasibility"),
+                    times_ms: [queries[0].elapsed_ms, queries[1].elapsed_ms],
+                }
             });
-            if let Err(e) =
-                store::quarantine(self.options.dir, &record.key, &details.to_string()).await
+            match answer
+                .publish(self, &record, &req.id, previous, proof, (&session, goal))
+                .await
             {
-                reason.push_str(&format!(
-                    "; failed to quarantine, retire this directory: {e}"
-                ));
-            }
-            record.reason = reason.clone();
-            outcome = Err((Outcome::InfrastructureError, reason));
-        } else if req.approved && matches!(outcome, Ok(Outcome::Proven)) {
-            let queries = &evidence.queries;
-            let proof = Proof {
-                spec_sha256: self.spec_hash.into(),
-                model_sha256: self.model_hash.into(),
-                prefix: prefix.clone(),
-                suffixes: obligations(goal),
-                assignment: queries[0].assignment.clone().expect("replayed feasibility"),
-                times_ms: [queries[0].elapsed_ms, queries[1].elapsed_ms],
-            };
-            let payload = serde_json::to_vec(&proof).expect("serializable proof");
-            if let Err(e) = store::write(self.options.dir, &record.key, &payload).await {
-                record.reason.push_str(&format!("; storage skipped: {e}"));
-                if e == store::QUARANTINED {
-                    outcome = Err((Outcome::InfrastructureError, e));
+                Ok(()) => {}
+                Err(PublishError::Inconsistent(reason)) => {
+                    record.reason = reason.clone();
+                    outcome = Err((Outcome::InfrastructureError, reason));
+                }
+                Err(PublishError::Skipped(e)) => {
+                    record.reason.push_str(&format!("; storage skipped: {e}"))
                 }
             }
         }

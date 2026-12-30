@@ -78,3 +78,5 @@ jobs:
 This template assumes the public merge object can be fetched without credentials, including for fork proposals. It requires no repository secrets or write permissions. A failed fetch must stop the job. For private repositories, provide the objects through an independently trusted read-only checkout. Keep the compiler and solver in the trusted workspace. Pin third-party actions to reviewed revisions under your policy.
 
 Only render outputs produced by this trusted process in the current job. Never execute a command from a downloaded report, print untrusted fields as runner commands, or interpolate candidate data into shell source. Emit annotations only on the revision being checked. GitHub imposes step summary and annotation limits and can omit annotations outside the visible diff. Keep the complete report under your evidence retention policy. It may contain sensitive policy details and witness values.
+
+Use [`revisions --audit FILE --ci`](git-audit.md) to check saved summaries, annotations and replay arguments against the original Git comparison. Never run commands from an untrusted report.

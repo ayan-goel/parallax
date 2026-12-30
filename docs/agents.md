@@ -1,6 +1,6 @@
 # Drafting, critique and repair
 
-Try these examples from the repository root with the release binary on PATH. The recorded examples are synthetic. They run without credentials. Only `review` and commands explicitly given `--codex` can contact a provider. The deterministic checks run locally. Neither provider output nor a successful diagnostic approves requirements.
+Try these examples from the repository root with the release binary on PATH. The recorded examples are synthetic. They run without credentials. Only `review` without `--session` and commands explicitly given `--codex` can contact a provider. The deterministic checks run locally. Neither provider output nor a successful diagnostic approves requirements.
 
 ## Inspect the implementation
 
@@ -51,6 +51,8 @@ parallax draft --context examples/agents/context.txt \
 ```
 
 An absent response returns exit 2 with a v1 `agent_request` whose status is `awaiting_response`. Give only its `prompt` to the author. Save the returned JSON object directly under the given `response_file` basename inside `$work`. Rerun the same command. Once the proposal passes the local checks, give the new request to a separate critic. Save its object and rerun to get the complete draft. Only the explicit waiting status is a request for work. Malformed proposals exit 2 without a new request. File errors and oversized replies exit 3.
+
+For a single rule, use `parallax review examples/fees/rule.txt --session "$work"`. Give the one request to a reviewer. Save the raw JSON object containing `findings`, `ambiguities` and `boundary_cases` arrays. Rerun the command for a [validated draft](decisions/0048-review-session.md) bound to the selected text. Omitting `--session` starts the direct Codex client.
 
 For an advisor, use the same procedure with one agent and a fresh model check on each invocation.
 

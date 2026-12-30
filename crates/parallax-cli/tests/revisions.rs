@@ -1,5 +1,7 @@
 //! Tests use disposable repositories. Neither the working tree nor a proposed
 //! manifest is trusted as the source of the comparison.
+#[path = "revisions/audit.rs"]
+mod audit;
 #[path = "revisions/ci.rs"]
 mod ci;
 
