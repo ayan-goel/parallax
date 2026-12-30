@@ -13,6 +13,17 @@ const MODEL: &str = include_str!("../../../examples/fees/threshold.json");
 const REPAIR: &str = include_str!("../../../examples/agents/repair-advice.json");
 
 fn advise(spec: &str, model: &str, id: &str, response: Option<&str>, exit: i32) -> Value {
+    advise_with_system(spec, model, id, response, exit, None)
+}
+
+fn advise_with_system(
+    spec: &str,
+    model: &str,
+    id: &str,
+    response: Option<&str>,
+    exit: i32,
+    system: Option<&str>,
+) -> Value {
     let temp = tempfile::tempdir().unwrap();
     let dir = temp.path();
     fs::write(dir.join("spec.json"), spec).unwrap();
@@ -49,7 +60,11 @@ printf '%s\n' "$@" > "$0.args"
         let end = json!({"type":"turn.completed"});
         fs::write(dir.join("codex.reply"), format!("{item}\n{end}\n")).unwrap();
     }
-    let output = Command::new(env!("CARGO_BIN_EXE_parallax"))
+    let mut command = Command::new(env!("CARGO_BIN_EXE_parallax"));
+    if let Some(system) = system {
+        fs::write(dir.join("system.json"), system).unwrap();
+    }
+    let output = command
         .current_dir(dir)
         .env("PATH", dir)
         .args([
@@ -62,6 +77,7 @@ printf '%s\n' "$@" > "$0.args"
             id,
             "--codex",
         ])
+        .args(system.into_iter().flat_map(|_| ["--system", "system.json"]))
         .output()
         .unwrap();
     let calls = dir.join("codex.calls");
@@ -78,8 +94,14 @@ printf '%s\n' "$@" > "$0.args"
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["provider"], "codex");
     assert_eq!(report["release_authority"], false);
-    assert_eq!(report["original"]["results"].as_array().unwrap().len(), 5);
-    assert_eq!(report["original"]["results"][0]["outcome"], "refuted");
+    if system.is_some() {
+        assert_eq!(report["original"]["results"].as_array().unwrap().len(), 11);
+        assert_eq!(report["original"]["results"][10]["outcome"], "refuted");
+        assert_eq!(report["version"], 2);
+    } else {
+        assert_eq!(report["original"]["results"].as_array().unwrap().len(), 5);
+        assert_eq!(report["original"]["results"][0]["outcome"], "refuted");
+    }
     assert_eq!(output.status.code(), Some(exit), "{}", report["diagnostic"]);
     assert_eq!(report["exit_code"], exit);
     if exit >= 2 {
@@ -136,4 +158,26 @@ fn malformed_provider_reply_is_a_redacted_execution_failure() {
     let report = advise(SPEC, MODEL, "FEE-01", Some("private invalid reply"), 3);
     assert_eq!(report["original"]["decision"], "fail");
     assert!(!report.to_string().contains("private invalid reply"));
+}
+
+#[test]
+fn direct_induction_request_uses_the_expanded_manifest_and_checks_both_claims() {
+    let spec = include_str!("../../../examples/receipt-retirement/spec.json");
+    let system = include_str!("../../../examples/receipt-retirement/system.json");
+    let model = include_str!("../../../examples/receipt-retirement/closed-only.json");
+    let replacement: Value = serde_json::from_str(include_str!(
+        "../../../examples/receipt-retirement/safe.json"
+    ))
+    .unwrap();
+    let reply=json!({"explanation":"Require an empty queue.","hints":[],"plan":null,"replacement":replacement}).to_string();
+    let report = advise_with_system(spec, model, "IND-STEP", Some(&reply), 0, Some(system));
+    assert_eq!(report["check"]["diagnoses"][1]["id"], "IND-STEP");
+    assert_eq!(report["check"]["replacement"]["decision"], "pass");
+    assert_eq!(
+        report["state"]["expanded_spec_sha256"],
+        report["check"]["replacement"]["spec_sha256"]
+    );
+    let mut draft: Value = serde_json::from_str(system).unwrap();
+    draft["approved"] = json!(false);
+    advise_with_system(spec, model, "IND-STEP", None, 2, Some(&draft.to_string()));
 }

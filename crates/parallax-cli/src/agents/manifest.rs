@@ -44,11 +44,25 @@ impl Manifest {
         }))
     }
 
-    pub fn print(&self, report: &impl Serialize) -> anyhow::Result<()> {
+    pub fn stamp(&self, value: &mut Value) {
         if let Some(state) = &self.state {
-            let mut value = serde_json::to_value(report)?;
             value["version"] = 2.into();
             value["state"] = state.clone();
+        }
+    }
+
+    // The prompt uses the expanded manifest. Include the two raw identities
+    // locally so distinct files with the same expansion never share a reply.
+    pub fn session_binding(&self) -> Option<Vec<u8>> {
+        self.state
+            .as_ref()
+            .map(|state| state.to_string().into_bytes())
+    }
+
+    pub fn print(&self, report: &impl Serialize) -> anyhow::Result<()> {
+        if self.state.is_some() {
+            let mut value = serde_json::to_value(report)?;
+            self.stamp(&mut value);
             println!("{}", serde_json::to_string_pretty(&value)?);
         } else {
             println!("{}", serde_json::to_string_pretty(report)?);

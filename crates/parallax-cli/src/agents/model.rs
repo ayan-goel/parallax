@@ -1,5 +1,5 @@
 //! Bind one suggestion to the original attempt before checking any follow-up.
-use super::{audit, invalid, session};
+use super::{audit, invalid, manifest::Manifest, session};
 use crate::{read, Files};
 use anyhow::Result;
 use clap::Args;
@@ -11,7 +11,10 @@ use std::path::PathBuf;
 pub(crate) struct Advise {
     #[command(flatten)]
     files: Files,
-    /// Approved required claim to target.
+    /// Include the original system's reset and transition claims in advice and verification. JSON v2.
+    #[arg(long)]
+    system: Option<PathBuf>,
+    /// Approved required claim to target, including IND-BASE or IND-STEP with --system.
     #[arg(long)]
     id: String,
     /// Read task-specific replies from an existing private directory. Print missing requests.
@@ -33,13 +36,18 @@ pub(crate) struct Advise {
 impl Advise {
     pub async fn run(self) -> Result<u8> {
         let (spec, model) = self.files.read().await?;
+        let manifest = match Manifest::prepare(spec, self.system.as_deref()).await? {
+            Ok(manifest) => manifest,
+            Err(reason) => return invalid(reason),
+        };
+        let spec = manifest.bytes.as_slice();
         if let Some(path) = &self.audit {
             let Some(reply) = &self.recorded else {
                 return invalid("model advice audit requires --recorded");
             };
-            return audit::advice(path, reply, &self.id, &spec, &model, self.timeout_ms).await;
+            return audit::advice(path, reply, &self.id, &manifest, &model, self.timeout_ms).await;
         }
-        let baseline = match strategy::Baseline::check(&spec, &model, self.timeout_ms).await {
+        let baseline = match strategy::Baseline::check(spec, &model, self.timeout_ms).await {
             Ok(r) => r,
             Err(e) => return invalid(e),
         };
@@ -49,6 +57,7 @@ impl Advise {
             "provider":if self.codex{"codex"}else if self.session.is_some(){"session"}else{"recorded"},
             "id":self.id,"original":original,"advice":null,"check":null,
         });
+        manifest.stamp(&mut report);
         // Capture the verification evidence before any provider I/O. Only an
         // explicit --codex may pass None to propose and start a live request.
         let recording = if original.exit_code == 3 {
@@ -60,18 +69,15 @@ impl Advise {
             }
         } else if let Some(dir) = self.session {
             let prompt =
-                match parallax_agents::advice::session_prompt(&spec, &model, original, &self.id) {
+                match parallax_agents::advice::session_prompt(spec, &model, original, &self.id) {
                     Ok(p) => p,
                     Err(e) => return advice_error(report, 2, e),
                 };
-            match session::response(
-                &dir,
-                "advisor",
-                prompt,
-                &[&spec, &model, &self.timeout_ms.to_be_bytes()],
-            )
-            .await
-            {
+            let timeout = self.timeout_ms.to_be_bytes();
+            let binding = manifest.session_binding();
+            let mut parts = vec![spec, &model, &timeout];
+            parts.extend(binding.as_deref());
+            match session::response(&dir, "advisor", prompt, &parts).await {
                 Ok(Some(bytes)) => Some(bytes),
                 Ok(None) => return Ok(2),
                 Err(e) => return advice_error(report, 3, format!("{e:#}")),
@@ -81,7 +87,7 @@ impl Advise {
         } else {
             return invalid("select a recording, session or Codex");
         };
-        let advice = match advice::propose(&spec, &model, original, &self.id, recording.as_deref())
+        let advice = match advice::propose(spec, &model, original, &self.id, recording.as_deref())
             .await
         {
             Err(e) if self.codex && !e.is::<InvalidRequest>() => return advice_error(report, 3, e),

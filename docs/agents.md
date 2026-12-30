@@ -130,3 +130,26 @@ Expect `changed`, edits to both examples and an enterprise customer at exactly 1
 The `annotations` list matches IDs across drafts. It flags moved line ranges, changed text at a fixed range (`citation`), assumptions and examples. `context_changed` compares all bytes, including uncited edits. Keep reports private. They contain both annotations and the specifications. Each context is limited to 16 KiB and each raw proposal to 64 KiB. `--timeout-ms` defaults to 5,000 per query.
 
 Exit 0 means unchanged drafts, including identical context bytes. JSON formatting and claim or annotation order can differ. The nested review still exits 2 because drafts are unapproved. Exit 2 means changed, unresolved or invalid input. Exit 3 means a file or tool failure. Invalid inputs and read errors can stop before JSON output. No result grants approval. See [decision 0061](decisions/0061-draft-comparison.md).
+
+## Ask for advice on a state transition
+
+Add `--system FILE` to `advise` to freeze the [stateful manifest](strategy.md#include-state-invariants-in-a-proposed-edit-or-split). A required, approved business claim, IND-BASE or IND-STEP can be the target. The advisor sees the expanded requirements, including both generated claims. Distinguish a failed inductive step from a concrete history beginning at reset.
+
+This example constructs a synthetic recording from a known fix. Use Bash with the release binary, Z3 and jq on PATH.
+
+```bash
+set -eu
+work=$(mktemp -d)
+d=examples/receipt-retirement
+args=(advise --spec "$d/spec.json" --model "$d/closed-only.json" --system "$d/system.json" --id IND-STEP)
+printf '{"explanation":"Require both closure and drainage.","hints":[],"plan":null,"replacement":%s}\n' \
+  "$(cat "$d/safe.json")" > "$work/reply.json"
+parallax "${args[@]}" --recorded "$work/reply.json" > "$work/result.json"
+jq -e '.version == 2 and .original.decision == "fail" and .check.replacement.decision == "pass"
+       and [.check.diagnoses[].id] == ["RET-05","IND-STEP"] and all(.check.diagnoses[]; .repaired)' "$work/result.json"
+parallax "${args[@]}" --recorded "$work/reply.json" --audit "$work/result.json" |
+  jq -e '.version == 2 and .exit_code == 0 and .check.original.queries_replayed == 22
+         and .check.follow_up.queries_replayed == 22'
+```
+
+For a real [Codex session](#work-in-an-existing-codex-session), replace the recording flag with `--session DIR` on the initial request. Keep the raw reply private for a later local audit. A new system or specification, including a change in whitespace, invalidates the task filename even when the expanded requirements remain identical. The v1 waiting request and ordinary v1 diagnostics are unchanged. Stateful advice and its audit use v2. A missing reply or a provider error cannot authorize an edit. Direct `--codex` still requires explicit selection and sends the expanded specification. The 16 KiB advice input cap includes the generated claims. See [decision 0092](decisions/0092-state-advice.md).

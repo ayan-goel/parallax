@@ -75,7 +75,7 @@ This command sends the selected text to Codex using your local ChatGPT login and
 
 **Check a misdirected reply.** [Two in-flight refunds](examples/inflight/README.md) have the same amount. A reply for A reaches B. Check why B must verify the key even when its own receipt exists.
 
-**Check a stateful repair.** [Recheck reset and transitions](docs/strategy.md#include-state-invariants-in-a-proposed-edit-or-split) along with the business rules after changing one binding.
+**Check a stateful repair.** [Recheck reset and transitions](docs/strategy.md#include-state-invariants-in-a-proposed-edit-or-split) along with the business rules after changing one binding. [Ask the model advisor](docs/agents.md#ask-for-advice-on-a-state-transition) about a failed transition.
 
 **Retire a receipt safely.** [Queued retries](examples/receipt-retirement/README.md) show how an old duplicate or a later send can pay the same key twice after cleanup.
 

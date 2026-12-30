@@ -49,11 +49,15 @@ pub(super) async fn advice(
     path: &Path,
     recording: &Path,
     id: &str,
-    spec: &[u8],
+    manifest: &Manifest,
     model: &[u8],
     timeout: u64,
 ) -> Result<u8> {
     let (saved, reply) = tokio::try_join!(read(path, 16 * MAX_BYTES), read(recording, 65536))?;
+    let inner = match manifest.unwrap(&saved) {
+        Ok(inner) => inner,
+        Err(reason) => return manifest.reject_audit("model_advice_replay", &saved, reason),
+    };
     let mut result = AdviceAudit {
         version: 1,
         target: "model_advice_replay",
@@ -65,11 +69,14 @@ pub(super) async fn advice(
         check: None,
         diagnostic: None,
     };
-    match result.run(&saved, &reply, id, spec, model, timeout).await {
+    match result
+        .run(&inner, &reply, id, &manifest.bytes, model, timeout)
+        .await
+    {
         Ok(()) => result.exit_code = 0,
         Err(reason) => result.diagnostic = Some(reason),
     }
-    println!("{}", serde_json::to_string_pretty(&result)?);
+    manifest.print(&result)?;
     Ok(result.exit_code)
 }
 

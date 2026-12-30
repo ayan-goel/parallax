@@ -133,5 +133,6 @@
 | [0089 · Committed graph sources](decisions/0089-committed-graph-sources.md) | Pin a base graph and every proposed Rust file to immutable Git objects |
 | [0090 · Receipt retirement](decisions/0090-receipt-retirement.md) | Expose a second payment from an old duplicate or a new send after cleanup |
 | [0091 · State strategies](decisions/0091-state-strategy.md) | Freeze reset and transition guarantees across a model edit or case split |
+| [0092 · State advice](decisions/0092-state-advice.md) | Check an advisor’s edit against every business rule and both state obligations |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.
