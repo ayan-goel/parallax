@@ -6,6 +6,8 @@ mod audit;
 mod ci;
 #[path = "revisions/modules.rs"]
 mod modules;
+#[path = "revisions/policy.rs"]
+mod policy;
 
 use serde_json::{json, Value};
 use std::{fs, path::Path, process::Command};

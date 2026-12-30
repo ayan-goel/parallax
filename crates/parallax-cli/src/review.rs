@@ -9,10 +9,12 @@ use crate::{read, Format, MAX_BYTES};
 
 #[derive(Args)]
 pub(super) struct ReviewSpec {
-    /// Independently trusted, reviewed manifest.
+    #[command(flatten)]
+    revisions: crate::revisions::policy::Selection,
+    /// Independently trusted manifest. With --base use a repository-relative path.
     #[arg(long)]
     baseline_spec: PathBuf,
-    /// Proposed manifest.
+    /// Proposed manifest. With --candidate use a repository-relative path.
     #[arg(long)]
     spec: PathBuf,
     #[arg(long, default_value_t = 5000)]
@@ -23,6 +25,17 @@ pub(super) struct ReviewSpec {
 
 impl ReviewSpec {
     pub async fn run(self) -> Result<u8> {
+        if self.revisions.requested() {
+            return self
+                .revisions
+                .run(
+                    &self.baseline_spec,
+                    &self.spec,
+                    self.timeout_ms,
+                    self.format,
+                )
+                .await;
+        }
         let proposal = read(&self.spec, MAX_BYTES).await?;
         let comparison = check(&self.baseline_spec, &proposal, self.timeout_ms).await?;
         let Some(report) = comparison else {

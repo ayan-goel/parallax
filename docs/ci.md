@@ -79,4 +79,6 @@ This template assumes the public merge object can be fetched without credentials
 
 Only render outputs produced by this trusted process in the current job. Never execute a command from a downloaded report, print untrusted fields as runner commands, or interpolate candidate data into shell source. Emit annotations only on the revision being checked. GitHub imposes step summary and annotation limits and can omit annotations outside the visible diff. Keep the complete report under your evidence retention policy. It may contain sensitive policy details and witness values.
 
+To inspect proposed policy changes as a separate check, run [Git policy review](revisions.md#review-committed-requirements-separately) with the same exact base and candidate IDs. Keep both results. A policy review cannot authorize a source change.
+
 Use [`revisions --audit FILE --ci`](git-audit.md) to check saved summaries, annotations and replay arguments against the original Git comparison. Never run commands from an untrusted report.

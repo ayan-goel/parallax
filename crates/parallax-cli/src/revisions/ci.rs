@@ -11,7 +11,7 @@ fn text(value: &Value) -> &str {
 
 // Keep every field on one line in an indented Markdown code block. Escape
 // bidirectional controls, raw HTML and workflow delimiters even inside it.
-fn literal(s: &str) -> String {
+pub(super) fn literal(s: &str) -> String {
     let mut line = String::new();
     for c in s.chars() {
         match c {

@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-30** · [Specification](../../SPEC.md#restricted-rust)
 
+[Decision 0072](0072-git-policy.md) supports separate policy review between committed manifests.
+
 ## Decision
 
 Extend [restricted source comparison](0015-restricted-rust.md) with [a local Git input adapter](../revisions.md). A review needs the exact approved policy and both implementations even if the working tree contains other changes. Resolve the requested commits and select explicit paths from their trees. Read the policy only from the trusted base. A new JSON wrapper records the three input identities and the complete source report. Preserve the original source release policy and every nested outcome.

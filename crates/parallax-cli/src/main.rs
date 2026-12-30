@@ -108,7 +108,7 @@ enum Command {
     Doctor,
     /// Check a typed model with Z3. Exit 0 pass, 1 fail, 2 incomplete, 3 error.
     Verify(check::Verify),
-    /// Check a proposed specification against a trusted revision, offline.
+    /// Compare local or committed specifications against an independently trusted baseline.
     ReviewSpec(review::ReviewSpec),
     /// Explain affected claims using two fresh runs. Diagnostic only.
     Impact(impact::Impact),

@@ -31,3 +31,25 @@ The JSON target `git_revisions` v1 includes the decision, exit code and full `co
 The command returns the original source verification exit code. A comparison that could not start has `comparison` set to null, the requested selectors and a diagnostic. Missing commits or paths, invalid selections and invalid manifests exit 2. Git failures, process deadlines and oversized blobs exit 3. No missing input is replaced with a working-tree file. The decision covers the selected function and policy only. Neither repository-wide coverage nor trustworthy authorship follows from these identities.
 
 Use [Git evidence replay](git-audit.md) to audit a saved comparison with independently selected commits and paths. Keep the exact source objects and the original query budget.
+
+## Review committed requirements separately
+
+Use the same two immutable commit IDs as the code check. Run from the repository root or add `--repo DIR`. The example compares two files at one commit because the fee fixtures contain both the approved manifest and a proposed weaker one.
+
+```bash
+set -eu
+commit=$(git rev-parse HEAD)
+work=$(mktemp -d)
+status=0
+parallax review-spec --base "$commit" --candidate "$commit" \
+  --baseline-spec examples/fees/spec.json --spec examples/fees/weakened.json \
+  --format json > "$work/policy.json" || status=$?
+test "$status" = 2
+jq '.review.claims[] | select(.id == "FEE-01") |
+    {changes, approval_retained, lost: [.checks[] |
+     select(.purpose == "lost_coverage") | .witness.inputs]}' "$work/policy.json"
+```
+
+Expect lost coverage for an enterprise merchant at exactly 100,000,000 cents. A copied approval flag cannot cover the change. Use the same path twice when the manifest did not move. Supply both revision selectors or neither. Without them the existing `review-spec` command compares local files.
+
+The `git_spec_review` v1 envelope preserves the [full review](incremental-verification.md#2-review-the-requirements-themselves) and records the commit ID, path, blob ID and exact digest for each available file. Exit 0 means the approved claims retained approval. Exit 2 includes changed, invalid, incomplete or missing policy. Exit 3 covers tool errors and oversized blobs. If the review could not start, `review` is null. Protect the invocation and filenames. Never use a proposed policy to replace the base in the separate source check. See [decision 0072](decisions/0072-git-policy.md).
