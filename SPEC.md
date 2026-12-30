@@ -29,6 +29,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `induct --spec FILE --model FILE --system FILE` | Check the reviewed claims and a supplied invariant at initialization and across every modeled step. Supports `--format` and `--timeout-ms`. |
 | `search --spec FILE --model FILE --system FILE --alphabet FILE --depth N` | [Bounded diagnostic](docs/decisions/0022-bounded-search.md) over 1–16 event assignments and depth 0–16, up to 4,096 histories. Exit 0 on discovery or exhaustion, 2 for incomplete or invalid searches. |
 | `trace --spec FILE --model FILE --system FILE --history FILE` | Evaluate a finite history from reset, limited to 256 events and 32,768 observations. Exit 0 for a completed diagnostic, including any demonstrated violations, 2 for invalid or stopped traces. No universal proof or release authority. |
+| `discover-revisions --base REV --candidate REV --wiring PATH --module PATH` | [Compare committed modules](docs/assembly.md#compare-committed-modules) using base wiring. Repeat `--module`. Optional `--repo`, `--candidate-module` list and `--timeout-ms`. |
 | `discover --before FILE --after FILE` | Compare typed call dependencies with two fresh runs. Optional `--expected FILE` and `--timeout-ms`. |
 | `history archive --dir DIR --revision ID --spec FILE --model FILE --report FILE` | Audit and publish a no-clobber model snapshot. Reject any Rust source flag in model mode before file access. |
 | `history archive --dir DIR --revision ID --spec FILE --base FILE --candidate FILE --report FILE` | Audit and publish a no-clobber Rust comparison snapshot. Replay with `--include-source`. |
@@ -266,6 +267,8 @@ Bind explicit v1 wiring to typed module contracts by ID, revision and contract d
 
 [Discover direct edges](docs/decisions/0032-discovery.md) from validated typed calls. Track additions, removals, changes to complete calls and downstream effects. Report extra and missing edges and affected sites against optional labels. Challenge predicted unchanged sites against fresh checks. Recheck the caller when prerequisites permit. Exit 0 on complete diagnostics including a correctly identified failure, 2 for invalid or unresolved selections, 3 for tool failures or missed regressions. No release authority.
 
+[Committed module discovery](docs/decisions/0063-git-modules.md) uses exact local Git selections and one base wiring file for both revisions. Require 1–16 explicit module paths per side. Default to the same paths unless a full candidate list is supplied. Bind each file to commit, path, blob and digest, and each module to its typed contract. Require both assemblies to succeed before running fresh dependency discovery. Preserve its exit codes, including 0 on a completed diagnostic with a failing candidate. Missing selections or stale contracts exit 2 without a partial graph. Git tool and blob size failures exit 3. No release authority or coverage of candidate wiring edits.
+
 ### Financial evaluation
 
 The [frozen financial corpus](docs/financial-evaluation.md) v1 includes six default cases and four separately selected shared-reservation cases. Preserve case denominators and explicit unresolved results. Reject any accepted known fault, missing result or discrepancy with forced fresh verification. The public holdout measures a separate workload.
@@ -286,7 +289,7 @@ Keep follow-ups here until each has a reproducible acceptance test. Limit change
 - **Impact scaling.** The [serial impact profile](docs/cache-benchmark.md#process-tree-memory-and-tail-latency) samples process-tree RSS and measures p95 latency. Repeat on dedicated hardware with an explicit memory budget before adding parallel execution. Require stable explanations, unchanged outcomes and a measured improvement within the agreed memory budget.
 - **Cache investigations.** Before sharing evidence across machines, define authenticated origins, per-key reconciliation and quarantine propagation. The local benchmark compares independent runs and leaves every store isolated.
 - **Agent integration.** Separate Codex author and critic requests have completed on the synthetic fee example using an existing subscription session without API credentials. Direct client transport still needs confirmation on a compatible signed-in runtime. In-session rule review, drafting, critique, proof splitting, model repair and Rust comparison repair have exercised the session interface with synthetic inputs. The session option binds tasks to inputs and can retain draft IDs. Existing raw recordings remain unbound. Use draft comparison for changed semantics even when IDs match. An independent reviewer must assess the intent.
-- **Repository discovery.** Explicit module assembly supports multiple files. Require equivalent evidence for renamed, missing and shared modules before inferring dependencies directly from Rust repositories.
+- **Repository discovery.** Explicit module assembly and Git comparisons cover renamed, missing and shared modules under fixed wiring. Inferring dependencies from Rust repositories still needs a supported source grammar and comparison against explicit typed edges.
 - **Approval history.** Signed records still depend on a protected policy. A hosted installation must establish independent role owners, current revision distribution, key rotation and rollback protection before relying on that policy.
 
 ## 6. Change control
@@ -350,3 +353,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0060](docs/decisions/0060-advice-input-errors.md) | Return exit 2 for invalid model advice requests before Codex login. |
 | [0061](docs/decisions/0061-draft-comparison.md) | Check successive unapproved proposals for changed semantics, assumptions and examples. |
 | [0062](docs/decisions/0062-draft-revision.md) | Keep the observation interface fixed across session revisions. |
+| [0063](docs/decisions/0063-git-modules.md) | Compare committed module implementations under protected base wiring. |

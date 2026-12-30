@@ -61,6 +61,8 @@ enum Command {
     History(history::History),
     /// Compare typed call dependencies and audit predictions with fresh runs. JSON diagnostic.
     Discover(graph::Discover),
+    /// Compare committed modules under the base wiring with two fresh graph checks. Diagnostic only.
+    DiscoverRevisions(revisions::modules::DiscoverRevisions),
     /// Compare two committed Rust files under the base policy or audit a saved Git check.
     Revisions(revisions::Revisions),
     /// Propose and check a case split or repair against a fresh model result.
@@ -153,6 +155,7 @@ async fn run(command: Command) -> Result<u8> {
     match command {
         Command::History(args) => return args.run().await,
         Command::Discover(args) => return args.run().await,
+        Command::DiscoverRevisions(args) => return args.run().await,
         Command::Revisions(args) => return args.run().await,
         Command::Advise(args) => return args.run().await,
         Command::AdviseRust(args) => return args.run().await,

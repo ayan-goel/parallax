@@ -49,3 +49,25 @@ An implementation edit under an unchanged contract keeps the interface digest. R
 - Supply every path explicitly. A document cannot request more files. No scanning of source trees, network lookup, conditional calls or inference from arbitrary Rust is supported. The output preserves the typed calculation, while original filenames and source formatting stay outside the graph. Keep the complete input set alongside the reviewed wiring.
 
 See [decision 0045](decisions/0045-graph-assembly.md) for validation and compatibility.
+
+## Compare committed modules
+
+Use `discover-revisions` to check a set of changed module bodies against one protected caller. Build the release binary, put it and Z3 on PATH and run from the repository root. This example uses the same immutable commit twice to establish an unchanged baseline.
+
+```bash
+set -eu
+d=examples/assembly
+work=$(mktemp -d)
+commit=$(git rev-parse HEAD)
+parallax discover-revisions --base "$commit" --candidate "$commit" \
+  --wiring "$d/wiring.json" --module "$d/cap.json" \
+  --module "$d/merchant.json" --module "$d/reserve.json" \
+  --module "$d/sum.json" > "$work/report.json"
+jq '.discovery | {validated, affected, candidate: .after.decision}' "$work/report.json"
+```
+
+Expect four validated sites, no affected calls and a passing candidate. For a real comparison supply two trusted commit IDs. The [Git input rules](revisions.md#compare-two-commits) apply, including `--repo DIR`, literal repository-relative paths and regular files. Select each module once even when several calls use it. After a rename supply the **complete** new set of paths with repeated `--candidate-module`. Order does not matter. Each side accepts 1–16 modules. The 1 MiB input and assembled graph limits still apply. Each Git operation has ten seconds. The solver budget defaults to `--timeout-ms 5000` per query.
+
+Look up each site’s `contract_sha256` in `base_modules` and `candidate_modules` under `contract`. The surrounding entry identifies the actual path, commit, blob and file digest. Both assemblies use the base wiring. This comparison covers changes to the named implementations under that caller and its protected requirements. Review any changes to caller bindings, wiring or contracts separately.
+
+**Exit 0 means discovery completed.** Inspect `discovery.after.decision` and `blocked` even on exit 0. A broken shared implementation can refute its contract at multiple sites, affect every consumer and block the caller. Exit 2 covers missing, invalid or incomplete selections and unresolved checks. A missing module leaves `discovery` null. Exit 3 covers tool errors, oversized Git blobs and contradicted predictions. On either error check `full_check_required` and diagnostics. [This diagnostic](decisions/0063-git-modules.md) has no release authority.
