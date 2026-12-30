@@ -1,10 +1,10 @@
-# Proposed product integration
+# Product integration
 
-These are acceptance criteria for future work. Keep the [current CLI and evidence contracts](../SPEC.md#2-current-implementation) as the reference. Start with local fixtures and saved reports. Defer hosted storage and a web interface until the workflow below is reproducible.
+These criteria track delivered capabilities and proposed work. Keep the [current CLI and evidence contracts](../SPEC.md#2-current-implementation) as the reference. Start with local fixtures and saved reports. Defer hosted storage and a web interface until the workflow below is reproducible.
 
 ## 1. Compare Git revisions locally
 
-Resolve the selected base and candidate to commit IDs. Record both paths, blob IDs, content digests and the protected specification revision. Test an unchanged file, an equivalent rewrite, the [fee threshold regression](fees.md), a rename, a deletion and a missing commit. Require identical per-claim outcomes to a direct comparison of the same bytes. Report unresolved inputs explicitly. Leave a dirty checkout unchanged.
+[Implemented for one restricted Rust pair](revisions.md). Resolve the selected base and candidate to commit IDs. Record both paths, blob IDs, content digests and the protected specification revision. Test an unchanged file, an equivalent rewrite, the [fee threshold regression](fees.md), a rename, a deletion and a missing commit. Require identical per-claim outcomes to a direct comparison of the same bytes. Report unresolved inputs explicitly. Leave a dirty checkout unchanged.
 
 ## 2. Discover dependencies and review requirement changes
 
@@ -22,6 +22,6 @@ Retain immutable reports by revision, input identities and run settings. Replay 
 
 ## 5. Evaluate larger financial changes
 
-Combine [settlement ordering](../examples/settlement/README.md) and [recovery](../examples/recovery/README.md) with competing refund keys. Reproduce duplicate credit, lost reservation and excess refund from reset. Compare with an independent ledger interpreter at zero, exact balance and maximum amounts.
+[Implemented for serial events](../examples/reservations/README.md). Combine [settlement ordering](../examples/settlement/README.md) and [recovery](../examples/recovery/README.md) with competing refund keys. Reproduce duplicate credit, lost reservation and excess refund from reset. Compare with an independent ledger interpreter at zero, exact balance and maximum amounts.
 
 Freeze a versioned corpus with held-out cases. Follow the [evaluation guide](evaluation.md) and [cache benchmark](cache-benchmark.md). Report denominators, seeds, versions, timeouts, median and p95 latency, peak memory, solver calls and reuse. Require complete ID accounting, zero accepted known violations and zero disagreements with definitive fresh results before claiming improvement.

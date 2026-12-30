@@ -5,6 +5,8 @@
 - [Architecture](architecture.md) explains component responsibilities and trust boundaries.
 - [Agent workflow](agents.md) covers offline inspection, typed drafts, critique and optional Codex access.
 - [Strategy checks](strategy.md) validate case splits and one-binding repairs.
+- [Git revisions](revisions.md) compares committed functions against a base policy.
+- [Shared reservations](../examples/reservations/README.md) covers two pending refunds across a crash.
 - [Product roadmap](roadmap.md) defines proposed acceptance tests for Git and CI integration.
 - [Development](development.md) covers tools, tests and documentation.
 - [Model and report v1](model-format.md) specifies operators, checks and evidence.
@@ -42,5 +44,8 @@
 | [0026 · Store coordination](decisions/0026-store-coordination.md) | Durable quarantine, eviction and process coordination |
 | [0027 · Agent workflow](decisions/0027-agent-workflow.md) | Draft and critique proposals, check case coverage and replay repairs |
 | [0028 · Approval records](decisions/0028-approval-records.md) | Optional exact-file review gate with independent roles |
+| [0029 · Subscription transport](decisions/0029-codex-transport.md) | Proxy settings and bounded Codex event processing |
+| [0030 · Git revisions](decisions/0030-git-revisions.md) | Immutable local Git inputs and protected policy |
+| [0031 · Shared reservations](decisions/0031-reservations.md) | Two commitments and durable issuance across crashes |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

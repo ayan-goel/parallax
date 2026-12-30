@@ -38,7 +38,9 @@ Read the full `original`, proposed `advice` and deterministic `check` in the v1 
 
 ## Live subscription use
 
-Install a Codex CLI compatible with [the adapter](../crates/parallax-agents/src/codex.rs). Use `codex login` to sign in through ChatGPT if needed. Check `codex login status` for `Logged in using ChatGPT`. The cloud installation of codex-cli 0.172.0-alpha.2 reported a ChatGPT login. The synthetic live review timed out. A successful end-to-end request remains unverified on this runtime.
+Install a Codex CLI compatible with [the adapter](../crates/parallax-agents/src/codex.rs). Use `codex login` to sign in through ChatGPT if needed. Check `codex login status` for `Logged in using ChatGPT`. Use a writable Codex runtime directory for this signed-in account. The read-only sandbox applies to the agent's work. Codex still needs to initialize local state. Do not copy authentication files into the project.
+
+The adapter requires JSON events from Codex. It preserves the configured HTTP and HTTPS proxy, no-proxy and certificate settings. If a managed proxy rejects CONNECT with 403, check whether the running environment allows `chatgpt.com`. Apply the change to the active chat and start a fresh request. Login status alone cannot establish connectivity. With codex-cli 0.172.0-alpha.2 the blocked cloud probe now reports the denial during reconnection. A [transport error](decisions/0029-codex-transport.md) cannot become a proof or an accepted proposal.
 
 Only send text authorized for the provider. Live calls can consume ChatGPT allowance.
 

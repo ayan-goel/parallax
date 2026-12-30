@@ -31,6 +31,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `trace --spec FILE --model FILE --system FILE --history FILE` | Evaluate a finite history from reset, limited to 256 events and 32,768 observations. Exit 0 for a completed diagnostic, including any demonstrated violations, 2 for invalid or stopped traces. No universal proof or release authority. |
 | `graph --graph FILE` | Verify a [typed call graph](docs/decisions/0023-call-graphs.md) with fresh prerequisites. Supports `--refine`, `--cache-dir`, `--fresh`, `--timeout-ms` and `--format`. |
 | `compose --contract FILE --callee FILE --caller FILE` | Check a single modeled call. Reprove both prerequisites. Allow downstream `--cache-dir`, `--fresh`, optional `--refine`, `--format` and `--timeout-ms`. |
+| `revisions --base REV --candidate REV --spec PATH --path PATH` | [Git comparison](docs/revisions.md) using the base policy. JSON v1. Optional `--candidate-path`, `--repo` and `--timeout-ms`. |
 | `compare --spec FILE --base FILE --candidate FILE` | Compare two restricted Rust functions, using fresh Z3 queries and compiled replay. Supports `--baseline-spec`, `--timeout-ms` and `--format`. |
 | `replay --spec FILE --base FILE --candidate FILE --inputs JSON` | Compile and evaluate one assignment on both functions, without a solver. |
 | `doctor` | Exercise real Z3 satisfiable and unsatisfiable queries and witness retrieval. |
@@ -56,6 +57,8 @@ For model verification, both observations come from a single typed calculation. 
 ### Restricted Rust
 
 [Decision 0015](docs/decisions/0015-restricted-rust.md) defines the supported grammar, lossless conversions and replay contract. Separate sources share the same typed inputs. Output order is baseline then candidate. Reject unsupported behavior before compiling. Require compiled agreement on conclusive assignments before crediting source results. A model result alone cannot establish source correspondence. Arbitrary crates, side effects, panics, lossy casts and unchecked overflow are outside this frontend.
+
+[Git revisions](docs/decisions/0030-git-revisions.md) resolve exact refs or full commit IDs using trusted local Git metadata. Read only regular blobs from the resolved commits. Read policy exclusively from the base and run the same restricted source comparison without a checkout. Preserve decisions and nested evidence. Report unresolved inputs with exit 2 and tool failures with exit 3.
 
 [Conditional returns](docs/decisions/0024-branch-returns.md) may branch on the original conditions or direct unsigned comparisons with a literal using `>` or `>=`, with at most eight `if` expressions per path, including `else if`. Require total leaves (decimal literals, u64 parameters or lossless fixed scales) and complete branches. Preserve the existing top-level factor local. Reject unsupported arithmetic, trailing tokens and new locals in every branch, including dead code. Check lowered behavior against compiled boundary and seeded examples and replay a threshold regression.
 
@@ -152,6 +155,8 @@ Validate the entire model first. Record feasibility and violation dependencies s
 
 [Agent diagnostics](docs/agents.md) are JSON v1 with no release authority. Validate citations, nonempty assumptions and exactly one pair of complete, guard-active examples with opposite defined assertion values per draft ID. Reject copied approval. A separate critic reviews coverage, vacuity, boundaries and deviations from intent. Its judgment remains advisory. Recorded inputs are synthetic by default. ChatGPT access is opt-in, with 120 seconds and 64 KiB per response. Limit context and serialized advice input to 16 KiB. The critic also receives the proposal. Use two separate sessions for live drafting and critique, one for advice. Invalid recordings exit 2, provider failures exit 3.
 
+The [subscription adapter](docs/decisions/0029-codex-transport.md) preserves host proxy and certificate settings, never API keys or service overrides. Cap Codex event and diagnostic streams at 512 KiB each, reject incomplete or failed turns and report proxy denial without returning provider logs. An active network grant and a writable signed-in runtime are separate from local login status.
+
 Use fresh model checks and retain every original outcome for [strategy diagnostics](docs/strategy.md). Require 2–16 cases, defined and exhaustive under the original guard, with feasible subgoals that keep the original assertion. A repair needs an approved required violation, replay of each counterexample and a fresh proof of every replacement claim against the same specification bytes. Restrict edits to one binding value. Exit 0 for a checked diagnostic, 1 for a required violation remaining in scope, 2 for invalid or incomplete work and 3 for execution failures or contradictory evidence. Accept `--timeout-ms` on all three solver-backed diagnostics. No provider can set a proof result.
 
 ## 5. Roadmap
@@ -188,6 +193,10 @@ The [recovery fixture](examples/recovery/README.md) separates durable intent and
 
 Enumerate words over explicit event assignments at fixed constants, in increasing length and input order. Start with reset. Return a replayable, shortest observed failure within the supplied alphabet. Report incomplete execution separately. Reject oversized searches before enumeration. Validate even unvisited event assignments. No bounded result may authorize release or discharge an induction obligation. Test a refuted induction step unreachable from reset, a reachable retry, malformed inputs and exhausted bounds.
 
+### 5E · Shared reservations
+
+The [two-key fixture](examples/reservations/README.md) reserves settled funds before payment. Model one atomic delivery at a time. Preserve both commitments and provider receipts across crashes, clear only volatile acknowledgements and assume atomic provider deduplication. Require all 12 claims plus reset and step induction. Reproduce overbooking, a lost reservation and duplicate payment from reset. Compare every step with an independent journal at zero, exact capacity and maximum amounts. No concurrency or liveness guarantee.
+
 ### 4B · Multiple unconditional calls
 
 Accept a typed acyclic graph of named model calls. Require deterministic dependency order and report every transitive dependency. Prove each implementation independently and every concrete call site's preconditions over all top-level inputs. Only then check the caller for every joint result allowed by the contracts. Preserve blocked claims, retain abstract failures as incomplete unless refined with the actual computations, and reject cycles, shadowing and ill-typed wiring. Exercise shared dependencies in a split-payment example.
@@ -204,7 +213,7 @@ Serialize each read, publication, eviction and quarantine operation across coope
 
 Keep follow-ups here until each has a reproducible acceptance test. Limit changes to one independently verified checkpoint at a time.
 
-- **Stateful systems.** Combine recovery and shared balance reservations under overlapping keys. Require histories covering conflicting retries before claiming safe concurrency. Before increasing search limits, benchmark repeated compilation against a shared interpreter and require identical first witnesses and unresolved outcomes. Require explicit event assumptions and a reproducible trace for each reachable failure.
+- **Stateful systems.** The combined example assumes atomic reservation. Model overlapping reads and writes explicitly before relaxing that assumption. Require histories covering conflicting retries before claiming safe concurrency. Before increasing search limits, benchmark repeated compilation against a shared interpreter and require identical first witnesses and unresolved outcomes. Require explicit event assumptions and a reproducible trace for each reachable failure.
 - **Composition.** Measure the cost of rechecking all concrete predecessors before attempting finer-grained reuse. Require per-claim agreement with forced fresh checks across the graph suite. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
 - **Rust coverage.** Track spans per expression and test branch-local diagnostics against source edits. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
 - **Impact scaling.** Before adding parallel execution, repeat the [large graph workloads](docs/cache-benchmark.md) under controlled load. Measure peak aggregate memory across the process tree and p95 latency. Require stable explanations, unchanged outcomes and a measured improvement within the agreed memory budget.
@@ -240,3 +249,6 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0026](docs/decisions/0026-store-coordination.md) | Coordinate Unix proof storage, eviction and quarantine. |
 | [0027](docs/decisions/0027-agent-workflow.md) | Check structured drafts, splits and proposed single-binding repairs. |
 | [0028](docs/decisions/0028-approval-records.md) | Pin independent review to exact manifest and model bytes. |
+| [0029](docs/decisions/0029-codex-transport.md) | Preserve proxy settings and handle subscription failures. |
+| [0030](docs/decisions/0030-git-revisions.md) | Read exact committed Rust sources under the base policy. |
+| [0031](docs/decisions/0031-reservations.md) | Check competing commitments and dispatch across crashes. |

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "revision": 1,
+  "approved": true,
+  "state": ["settled", "amount_a", "amount_b", "issued_a", "issued_b", "ack_a", "ack_b", "done_a", "done_b", "refunded"],
+  "events": ["action", "key_b", "requested"],
+  "invariant": {"and": [
+    {"and": [
+      {"or": [{"not": {"ref": "settled"}}, {"lt": [{"u64": 0}, {"ref": "paid"}]}]},
+      {"le": [
+        {"add": [{"wide": {"ref": "amount_a"}}, {"wide": {"ref": "amount_b"}}]},
+        {"wide": {"if": [{"ref": "settled"}, {"ref": "paid"}, {"u64": 0}]}}
+      ]}
+    ]},
+    {"and": [
+      {"eq": [
+        {"ref": "refunded"},
+        {"add": [
+          {"wide": {"if": [{"ref": "issued_a"}, {"ref": "amount_a"}, {"u64": 0}]}},
+          {"wide": {"if": [{"ref": "issued_b"}, {"ref": "amount_b"}, {"u64": 0}]}}
+        ]}
+      ]},
+      {"and": [
+        {"and": [
+          {"or": [{"not": {"ref": "issued_a"}}, {"lt": [{"u64": 0}, {"ref": "amount_a"}]}]},
+          {"and": [
+            {"or": [{"not": {"ref": "done_a"}}, {"ref": "issued_a"}]},
+            {"or": [{"not": {"ref": "ack_a"}}, {"and": [{"ref": "issued_a"}, {"not": {"ref": "done_a"}}]}]}
+          ]}
+        ]},
+        {"and": [
+          {"or": [{"not": {"ref": "issued_b"}}, {"lt": [{"u64": 0}, {"ref": "amount_b"}]}]},
+          {"and": [
+            {"or": [{"not": {"ref": "done_b"}}, {"ref": "issued_b"}]},
+            {"or": [{"not": {"ref": "ack_b"}}, {"and": [{"ref": "issued_b"}, {"not": {"ref": "done_b"}}]}]}
+          ]}
+        ]}
+      ]}
+    ]}
+  ]}
+}

@@ -1,3 +1,5 @@
+mod events;
+
 use std::{env, path::Path, process::Stdio};
 
 use anyhow::{ensure, Context, Result};
@@ -22,7 +24,25 @@ fn command(binary: &Path, directory: &Path) -> Command {
     // An inherited API key or a remote endpoint could silently switch billing.
     // Let Codex manage its own credentials without reading them into Parallax.
     cmd.env_clear();
-    for name in ["PATH", "HOME", "USER", "CODEX_HOME", "TMPDIR", "SystemRoot"] {
+    // Keep the host's managed transport and certificate trust. Never inherit
+    // API credentials, provider selection or a replacement service URL.
+    for name in [
+        "PATH",
+        "HOME",
+        "USER",
+        "CODEX_HOME",
+        "TMPDIR",
+        "SystemRoot",
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "NO_PROXY",
+        "http_proxy",
+        "https_proxy",
+        "no_proxy",
+        "SSL_CERT_FILE",
+        "CODEX_CA_CERTIFICATE",
+        "CODEX_PROXY_CERT",
+    ] {
         if let Some(value) = env::var_os(name) {
             cmd.env(name, value);
         }
@@ -73,6 +93,7 @@ pub(super) async fn run(binary: &Path, prompt: &str, schema_text: &str) -> Resul
         "never",
         "exec",
         "--ephemeral",
+        "--json",
         "--ignore-user-config",
         "--skip-git-repo-check",
         "--sandbox",
@@ -107,23 +128,29 @@ pub(super) async fn run(binary: &Path, prompt: &str, schema_text: &str) -> Resul
         .arg(schema)
         .arg("-")
         .stdin(Stdio::piped())
-        .stderr(Stdio::null())
         .spawn()
         .context("start codex exec")?;
     let mut stdin = child.stdin.take().context("Codex stdin unavailable")?;
     let stdout = child.stdout.take().context("Codex stdout unavailable")?;
+    let stderr = child.stderr.take().context("Codex stderr unavailable")?;
     let send = async move {
         stdin.write_all(prompt.as_bytes()).await?;
         stdin.shutdown().await?;
         Ok::<_, anyhow::Error>(())
     };
-    let (_, response) = tokio::try_join!(send, read_response(stdout))?;
+    let (sent, response, read_only) = tokio::try_join!(
+        async { Ok::<_, anyhow::Error>(send.await) },
+        events::read(stdout),
+        events::read_only(stderr),
+    )?;
     let exit = child.wait().await?;
+    ensure!(exit.success() || !read_only, "Codex could not write its runtime state. Run with a writable Codex home using the signed-in account");
     ensure!(
         exit.success(),
         "codex exec failed ({exit}). Check login, CLI version, connectivity and usage limits"
     );
-    Ok(response)
+    sent?;
+    response.context("Codex exited without a completed message")
 }
 
 async fn read_response(stream: impl AsyncRead + Unpin) -> Result<Vec<u8>> {
@@ -134,4 +161,35 @@ async fn read_response(stream: impl AsyncRead + Unpin) -> Result<Vec<u8>> {
     stream.take(LIMIT + 1).read_to_end(&mut data).await?;
     ensure!(data.len() as u64 <= LIMIT, "Codex response exceeds 64 KiB");
     Ok(data)
+}
+
+#[test]
+fn preserve_host_transport_without_copying_credentials_or_service_overrides() {
+    let cmd = command(Path::new("codex"), Path::new("."));
+    let vars: std::collections::BTreeMap<_, _> = cmd.as_std().get_envs().collect();
+    for name in [
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "NO_PROXY",
+        "http_proxy",
+        "https_proxy",
+        "no_proxy",
+        "SSL_CERT_FILE",
+        "CODEX_CA_CERTIFICATE",
+        "CODEX_PROXY_CERT",
+    ] {
+        let key = std::ffi::OsStr::new(name);
+        assert!(
+            vars.get(key).copied().flatten() == env::var_os(key).as_deref(),
+            "transport setting {name} differed"
+        );
+    }
+    for name in [
+        "OPENAI_API_KEY",
+        "CODEX_API_KEY",
+        "OPENAI_BASE_URL",
+        "CODEX_THREAD_ID",
+    ] {
+        assert!(!vars.contains_key(std::ffi::OsStr::new(name)));
+    }
 }

@@ -5,6 +5,15 @@ const RULE: &str = "Apply 250 bps for enterprise volume above $1 million.";
 const VALID: &str = r#"{"findings":[],"ambiguities":["prior volume?"],"boundary_cases":["equal"]}"#;
 const LOGIN: &str = "echo 'Logged in using ChatGPT' >&2";
 
+fn events(response: &str) -> String {
+    let event = serde_json::json!({"type":"item.completed","item":{"type":"agent_message","text":response}});
+    format!("{event}\n{}", serde_json::json!({"type":"turn.completed"}))
+}
+
+fn reply(response: &str) -> String {
+    format!("cat <<'EVENTS'\n{}\nEVENTS", events(response))
+}
+
 struct FakeCodex {
     dir: tempfile::TempDir,
     binary: PathBuf,
@@ -51,7 +60,7 @@ cat > "$0.input"
 
 #[tokio::test]
 async fn private_stdin_isolated_workspace_and_draft_only_result() {
-    let mock = FakeCodex::new(LOGIN, &format!("echo '{VALID}'"));
+    let mock = FakeCodex::new(LOGIN, &reply(VALID));
     let review = serde_json::to_value(mock.run().await.unwrap()).unwrap();
     assert_eq!(review["status"], "draft");
     assert_eq!(review["boundary_cases"][0], "equal");
@@ -62,6 +71,7 @@ async fn private_stdin_isolated_workspace_and_draft_only_result() {
         "--sandbox\nread-only",
         "--ignore-user-config",
         "--ephemeral",
+        "--json",
         "--disable\nmulti_agent",
         "--disable\nmulti_agent_v2",
         "--disable\nmemories",
@@ -105,14 +115,14 @@ async fn malformed_or_unexpected_results_are_rejected() {
         r#"{"findings":[],"ambiguities":false,"boundary_cases":[]}"#,
         r#"{"findings":[],"ambiguities":[],"boundary_cases":["x"],"approved":true}"#,
     ] {
-        let mock = FakeCodex::new(LOGIN, &format!("echo '{response}'"));
+        let mock = FakeCodex::new(LOGIN, &reply(response));
         assert!(mock.run().await.is_err(), "accepted {response}");
     }
 }
 
 #[tokio::test]
 async fn malformed_provider_fields_never_leak_into_error_chains() {
-    let mock = FakeCodex::new(LOGIN, &format!("echo '{{\"{RULE}\":false}}'"));
+    let mock = FakeCodex::new(LOGIN, &reply(&format!("{{\"{RULE}\":false}}")));
     let err = format!("{:#}", mock.run().await.unwrap_err());
     assert!(err.contains("invalid Codex review JSON"));
     assert!(!err.contains(RULE));
@@ -120,7 +130,10 @@ async fn malformed_provider_fields_never_leak_into_error_chains() {
 
 #[tokio::test]
 async fn nonzero_status_invalidates_even_valid_output_and_redacts_stderr() {
-    let mock = FakeCodex::new(LOGIN, &format!("echo '{VALID}'; echo '{RULE}' >&2; exit 1"));
+    let mock = FakeCodex::new(
+        LOGIN,
+        &format!("{}\necho '{RULE}' >&2; exit 1", reply(VALID)),
+    );
     let err = format!("{:#}", mock.run().await.unwrap_err());
     assert!(err.contains("codex exec failed"));
     assert!(!err.contains(RULE));
@@ -142,7 +155,7 @@ async fn invalid_input_fails_before_invoking_cli() {
 
 #[tokio::test]
 async fn response_limit_stops_stream() {
-    let mock = FakeCodex::new(LOGIN, "head -c 65537 /dev/zero");
+    let mock = FakeCodex::new(LOGIN, &reply(&"x".repeat(65537)));
     assert!(mock.run().await.unwrap_err().to_string().contains("64 KiB"));
 }
 
@@ -167,14 +180,19 @@ async fn separate_author_and_critic_sessions_do_not_confer_approval() {
 if grep -q 'Independently critique' "$0.input"; then
     grep -q 'FEE-02' "$0.input"
     test "$(cat "$0.author")" != "$PWD"
-    echo '{VALID}'
+    {}
 else
     pwd > "$0.author"
     cat "$0.reply"
-fi"#
+fi"#,
+            reply(VALID)
         ),
     );
-    fs::write(mock.binary.with_extension("reply"), response.to_string()).unwrap();
+    fs::write(
+        mock.binary.with_extension("reply"),
+        events(&response.to_string()),
+    )
+    .unwrap();
     let result = workflow::run(context, workflow::Provider::Codex, &mock.binary)
         .await
         .unwrap();
@@ -184,7 +202,7 @@ fi"#
 
 #[tokio::test]
 async fn rejected_author_response_stops_before_second_request() {
-    let mock = FakeCodex::new(LOGIN, r#"echo '{"document":"{}"}'"#);
+    let mock = FakeCodex::new(LOGIN, &reply(r#"{"document":"{}"}"#));
     assert!(
         workflow::run("line", workflow::Provider::Codex, &mock.binary)
             .await
@@ -192,4 +210,68 @@ async fn rejected_author_response_stops_before_second_request() {
     );
     assert!(mock.capture("input").contains("Never approve"));
     assert!(!mock.capture("input").contains("Independently critique"));
+}
+
+#[tokio::test]
+async fn proxy_denial_stops_reconnects_without_echoing_the_message() {
+    let mock = FakeCodex::new(
+        LOGIN,
+        &format!(
+            r#"
+echo '{{"type":"error","message":"Reconnecting... Proxy connect failed: CONNECT failed status 403 {RULE}"}}'
+exec sleep 60"#
+        ),
+    );
+    let error = review_with(&mock.binary, RULE, Duration::from_secs(2))
+        .await
+        .unwrap_err();
+    assert!(error.to_string().contains("403"), "{error}");
+    assert!(!format!("{error:#}").contains(RULE));
+}
+
+#[tokio::test]
+async fn missing_completion_and_failed_turns_cannot_emit_a_review() {
+    let valid = events(VALID);
+    let message = valid.lines().next().unwrap();
+    for stream in [
+        message.to_string(),
+        format!("{message}\n{{\"type\":\"turn.failed\",\"error\":{{\"message\":\"{RULE}\"}}}}"),
+        format!("{valid}\n{valid}"),
+        format!("{valid}\n{message}"),
+        format!("{valid}\n{RULE}"),
+    ] {
+        let mock = FakeCodex::new(LOGIN, &format!("cat <<'DATA'\n{stream}\nDATA"));
+        let error = mock.run().await.unwrap_err();
+        assert!(!format!("{error:#}").contains(RULE));
+    }
+}
+
+#[tokio::test]
+async fn transient_event_and_commentary_before_final_message_are_not_the_answer() {
+    let mock = FakeCodex::new(
+        LOGIN,
+        &format!(
+            r#"
+echo '{{"type":"error","message":"reconnecting"}}'
+echo '{{"type":"item.completed","item":{{"type":"agent_message","text":"working"}}}}'
+{}"#,
+            reply(VALID)
+        ),
+    );
+    assert_eq!(
+        mock.run().await.unwrap().suggestions.boundary_cases,
+        ["equal"]
+    );
+}
+
+#[tokio::test]
+async fn startup_and_oversized_output_are_bounded_and_redacted() {
+    for (script, expected) in [
+        ("echo 'Read-only file system' >&2; exit 1", "runtime state"),
+        ("head -c 524289 /dev/zero >&2", "diagnostics exceed"),
+        ("head -c 524289 /dev/zero", "stream exceeds"),
+    ] {
+        let mock = FakeCodex::new(LOGIN, script);
+        assert!(mock.run().await.unwrap_err().to_string().contains(expected));
+    }
 }

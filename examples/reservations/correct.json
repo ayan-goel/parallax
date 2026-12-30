@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "bindings": [
+    {"name": "initial_settled", "value": {"bool": false}},
+    {"name": "initial_amount_a", "value": {"u64": 0}},
+    {"name": "initial_amount_b", "value": {"u64": 0}},
+    {"name": "initial_issued_a", "value": {"bool": false}},
+    {"name": "initial_issued_b", "value": {"bool": false}},
+    {"name": "initial_ack_a", "value": {"bool": false}},
+    {"name": "initial_ack_b", "value": {"bool": false}},
+    {"name": "initial_done_a", "value": {"bool": false}},
+    {"name": "initial_done_b", "value": {"bool": false}},
+    {"name": "initial_refunded", "value": {"wide": {"u64": 0}}},
+    {
+      "name": "matches",
+      "value": {"and": [
+        {"eq": [{"ref": "action"}, {"u64": 0}]},
+        {"and": [{"eq": [{"ref": "paid"}, {"ref": "requested"}]}, {"lt": [{"u64": 0}, {"ref": "requested"}]}]}
+      ]}
+    },
+    {"name": "next_settled", "value": {"or": [{"ref": "settled"}, {"ref": "matches"}]}},
+    {"name": "committed", "value": {"add": [{"wide": {"ref": "amount_a"}}, {"wide": {"ref": "amount_b"}}]}},
+    {
+      "name": "fits",
+      "value": {"le": [{"add": [{"wide": {"ref": "requested"}}, {"ref": "committed"}]}, {"wide": {"ref": "paid"}}]}
+    },
+    {"name": "amount", "value": {"if": [{"ref": "key_b"}, {"ref": "amount_b"}, {"ref": "amount_a"}]}},
+    {
+      "name": "accept",
+      "value": {"and": [
+        {"and": [{"eq": [{"ref": "action"}, {"u64": 1}]}, {"ref": "settled"}]},
+        {"and": [
+          {"ref": "fits"},
+          {"and": [{"lt": [{"u64": 0}, {"ref": "requested"}]}, {"eq": [{"ref": "amount"}, {"u64": 0}]}]}
+        ]}
+      ]}
+    },
+    {
+      "name": "send",
+      "value": {"and": [
+        {"eq": [{"ref": "action"}, {"u64": 2}]},
+        {"and": [
+          {"not": {"if": [{"ref": "key_b"}, {"ref": "done_b"}, {"ref": "done_a"}]}},
+          {"lt": [{"u64": 0}, {"ref": "amount"}]}
+        ]}
+      ]}
+    },
+    {
+      "name": "complete",
+      "value": {"and": [{"eq": [{"ref": "action"}, {"u64": 3}]}, {"if": [{"ref": "key_b"}, {"ref": "ack_b"}, {"ref": "ack_a"}]}]}
+    },
+    {"name": "crash", "value": {"eq": [{"ref": "action"}, {"u64": 4}]}},
+    {"name": "already_paid", "value": {"if": [{"ref": "key_b"}, {"ref": "issued_b"}, {"ref": "issued_a"}]}},
+    {
+      "name": "credit",
+      "value": {"if": [{"and": [{"ref": "send"}, {"not": {"ref": "already_paid"}}]}, {"ref": "amount"}, {"u64": 0}]}
+    },
+    {"name": "next_refunded", "value": {"add": [{"ref": "refunded"}, {"wide": {"ref": "credit"}}]}},
+    {
+      "name": "record_a",
+      "value": {"if": [{"and": [{"not": {"ref": "key_b"}}, {"ref": "accept"}]}, {"ref": "requested"}, {"ref": "amount_a"}]}
+    },
+    {"name": "next_amount_a", "value": {"ref": "record_a"}},
+    {"name": "sent_a", "value": {"and": [{"ref": "send"}, {"not": {"ref": "key_b"}}]}},
+    {"name": "finished_a", "value": {"and": [{"ref": "complete"}, {"not": {"ref": "key_b"}}]}},
+    {"name": "next_issued_a", "value": {"or": [{"ref": "issued_a"}, {"ref": "sent_a"}]}},
+    {"name": "next_done_a", "value": {"or": [{"ref": "done_a"}, {"ref": "finished_a"}]}},
+    {
+      "name": "next_ack_a",
+      "value": {"if": [
+        {"or": [{"ref": "crash"}, {"ref": "finished_a"}]},
+        {"bool": false},
+        {"or": [{"ref": "ack_a"}, {"ref": "sent_a"}]}
+      ]}
+    },
+    {
+      "name": "record_b",
+      "value": {"if": [{"and": [{"ref": "key_b"}, {"ref": "accept"}]}, {"ref": "requested"}, {"ref": "amount_b"}]}
+    },
+    {"name": "next_amount_b", "value": {"ref": "record_b"}},
+    {"name": "sent_b", "value": {"and": [{"ref": "send"}, {"ref": "key_b"}]}},
+    {"name": "finished_b", "value": {"and": [{"ref": "complete"}, {"ref": "key_b"}]}},
+    {"name": "next_issued_b", "value": {"or": [{"ref": "issued_b"}, {"ref": "sent_b"}]}},
+    {"name": "next_done_b", "value": {"or": [{"ref": "done_b"}, {"ref": "finished_b"}]}},
+    {
+      "name": "next_ack_b",
+      "value": {"if": [
+        {"or": [{"ref": "crash"}, {"ref": "finished_b"}]},
+        {"bool": false},
+        {"or": [{"ref": "ack_b"}, {"ref": "sent_b"}]}
+      ]}
+    }
+  ]
+}

@@ -59,6 +59,8 @@ This command sends the selected text to Codex using your local ChatGPT login and
 parallax compare --spec examples/fees/spec.json --base examples/fees/before.rs --candidate examples/fees/after.rs
 ```
 
+Use [`parallax revisions`](docs/revisions.md) to compare committed Rust functions without switching branches. Both the original function and the policy come from the selected base commit.
+
 **Try the agent workflow offline.** [Inspect a Rust function, review a draft or check a repair](docs/agents.md) using the recorded examples. Run this from the repository root to reproduce the threshold violation and check its proposed fix. The JSON includes both attempts and the concrete witness.
 
 ```sh
@@ -90,6 +92,8 @@ The [capacity example](examples/capacity/) checks a scheduler policy through the
 **Check stateful behavior.** [Refunds](examples/refunds/README.md) shows a retry that credits money twice while preserving the balance equation. Use `parallax induct` to prove initialization and preservation for a supplied invariant. Use `parallax trace` to reproduce the two events from reset.
 
 The [two-key ledger](examples/ledger/README.md) checks two independent refund keys against one balance. Replay a conflicting retry and an over-budget request followed by a corrected amount. The [settlement example](examples/settlement/README.md) adds early refunds, delayed funding and duplicate notifications.
+
+The [shared reservations example](examples/reservations/README.md) combines settlement and recovery for two refunds in flight. It reproduces overbooking, a lost reservation and a second payment after a crash.
 
 The [recovery example](examples/recovery/README.md) interrupts processing after a credit. It shows how retrying can pay twice when the provider lacks durable deduplication. Use [search](examples/recovery/README.md#find-a-shorter-failure) to find a shortest failing history over a supplied event list.
 

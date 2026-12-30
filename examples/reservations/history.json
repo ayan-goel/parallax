@@ -1,0 +1,24 @@
+{
+  "constants": {"paid": "100"},
+  "events": [
+    {"action": "1", "key_b": "false", "requested": "60"},
+    {"action": "0", "key_b": "true", "requested": "99"},
+    {"action": "0", "key_b": "false", "requested": "100"},
+    {"action": "1", "key_b": "false", "requested": "60"},
+    {"action": "0", "key_b": "true", "requested": "100"},
+    {"action": "1", "key_b": "true", "requested": "50"},
+    {"action": "1", "key_b": "true", "requested": "40"},
+    {"action": "1", "key_b": "false", "requested": "30"},
+    {"action": "4", "key_b": "false", "requested": "0"},
+    {"action": "2", "key_b": "false", "requested": "1"},
+    {"action": "2", "key_b": "true", "requested": "0"},
+    {"action": "4", "key_b": "true", "requested": "0"},
+    {"action": "2", "key_b": "false", "requested": "50"},
+    {"action": "3", "key_b": "false", "requested": "0"},
+    {"action": "2", "key_b": "true", "requested": "0"},
+    {"action": "3", "key_b": "true", "requested": "0"},
+    {"action": "1", "key_b": "false", "requested": "10"},
+    {"action": "2", "key_b": "true", "requested": "0"},
+    {"action": "0", "key_b": "false", "requested": "99"}
+  ]
+}

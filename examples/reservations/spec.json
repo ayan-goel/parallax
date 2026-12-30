@@ -1,0 +1,474 @@
+{
+  "version": 1,
+  "scope": "One expected payment paid in whole cents. Serial atomic deliveries. Reservations and completion are durable per key. A provider atomically records issuance and pays once per key. Only acknowledgements are volatile. No eventual delivery or completion assumption.",
+  "inputs": [
+    {"name": "paid", "type": "u64"},
+    {"name": "settled", "type": "bool"},
+    {"name": "amount_a", "type": "u64"},
+    {"name": "amount_b", "type": "u64"},
+    {"name": "issued_a", "type": "bool"},
+    {"name": "issued_b", "type": "bool"},
+    {"name": "ack_a", "type": "bool"},
+    {"name": "ack_b", "type": "bool"},
+    {"name": "done_a", "type": "bool"},
+    {"name": "done_b", "type": "bool"},
+    {"name": "refunded", "type": "u128"},
+    {"name": "action", "type": "u64"},
+    {"name": "key_b", "type": "bool"},
+    {"name": "requested", "type": "u64"}
+  ],
+  "outputs": [
+    {"name": "initial_settled", "type": "bool"},
+    {"name": "initial_amount_a", "type": "u64"},
+    {"name": "initial_amount_b", "type": "u64"},
+    {"name": "initial_issued_a", "type": "bool"},
+    {"name": "initial_issued_b", "type": "bool"},
+    {"name": "initial_ack_a", "type": "bool"},
+    {"name": "initial_ack_b", "type": "bool"},
+    {"name": "initial_done_a", "type": "bool"},
+    {"name": "initial_done_b", "type": "bool"},
+    {"name": "initial_refunded", "type": "u128"},
+    {"name": "credit", "type": "u64"},
+    {"name": "next_settled", "type": "bool"},
+    {"name": "next_amount_a", "type": "u64"},
+    {"name": "next_amount_b", "type": "u64"},
+    {"name": "next_issued_a", "type": "bool"},
+    {"name": "next_issued_b", "type": "bool"},
+    {"name": "next_ack_a", "type": "bool"},
+    {"name": "next_ack_b", "type": "bool"},
+    {"name": "next_done_a", "type": "bool"},
+    {"name": "next_done_b", "type": "bool"},
+    {"name": "next_refunded", "type": "u128"}
+  ],
+  "definitions": [
+    {
+      "name": "invariant",
+      "value": {"and": [
+        {"and": [
+          {"or": [{"not": {"ref": "settled"}}, {"lt": [{"u64": 0}, {"ref": "paid"}]}]},
+          {"le": [
+            {"add": [{"wide": {"ref": "amount_a"}}, {"wide": {"ref": "amount_b"}}]},
+            {"wide": {"if": [{"ref": "settled"}, {"ref": "paid"}, {"u64": 0}]}}
+          ]}
+        ]},
+        {"and": [
+          {"eq": [
+            {"ref": "refunded"},
+            {"add": [
+              {"wide": {"if": [{"ref": "issued_a"}, {"ref": "amount_a"}, {"u64": 0}]}},
+              {"wide": {"if": [{"ref": "issued_b"}, {"ref": "amount_b"}, {"u64": 0}]}}
+            ]}
+          ]},
+          {"and": [
+            {"and": [
+              {"or": [{"not": {"ref": "issued_a"}}, {"lt": [{"u64": 0}, {"ref": "amount_a"}]}]},
+              {"and": [
+                {"or": [{"not": {"ref": "done_a"}}, {"ref": "issued_a"}]},
+                {"or": [{"not": {"ref": "ack_a"}}, {"and": [{"ref": "issued_a"}, {"not": {"ref": "done_a"}}]}]}
+              ]}
+            ]},
+            {"and": [
+              {"or": [{"not": {"ref": "issued_b"}}, {"lt": [{"u64": 0}, {"ref": "amount_b"}]}]},
+              {"and": [
+                {"or": [{"not": {"ref": "done_b"}}, {"ref": "issued_b"}]},
+                {"or": [{"not": {"ref": "ack_b"}}, {"and": [{"ref": "issued_b"}, {"not": {"ref": "done_b"}}]}]}
+              ]}
+            ]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "name": "fund",
+      "value": {"and": [
+        {"and": [{"eq": [{"ref": "action"}, {"u64": 0}]}, {"not": {"ref": "settled"}}]},
+        {"and": [{"lt": [{"u64": 0}, {"ref": "paid"}]}, {"eq": [{"ref": "requested"}, {"ref": "paid"}]}]}
+      ]}
+    },
+    {"name": "selected_amount", "value": {"if": [{"ref": "key_b"}, {"ref": "amount_b"}, {"ref": "amount_a"}]}},
+    {
+      "name": "reserve",
+      "value": {"and": [
+        {"and": [{"eq": [{"ref": "action"}, {"u64": 1}]}, {"ref": "settled"}]},
+        {"and": [
+          {"eq": [{"ref": "selected_amount"}, {"u64": 0}]},
+          {"and": [
+            {"lt": [{"u64": 0}, {"ref": "requested"}]},
+            {"le": [
+              {"add": [
+                {"add": [{"wide": {"ref": "amount_a"}}, {"wide": {"ref": "amount_b"}}]},
+                {"wide": {"ref": "requested"}}
+              ]},
+              {"wide": {"ref": "paid"}}
+            ]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "name": "dispatch",
+      "value": {"and": [
+        {"eq": [{"ref": "action"}, {"u64": 2}]},
+        {"and": [
+          {"lt": [{"u64": 0}, {"ref": "selected_amount"}]},
+          {"not": {"if": [{"ref": "key_b"}, {"ref": "done_b"}, {"ref": "done_a"}]}}
+        ]}
+      ]}
+    },
+    {
+      "name": "finish",
+      "value": {"and": [{"eq": [{"ref": "action"}, {"u64": 3}]}, {"if": [{"ref": "key_b"}, {"ref": "ack_b"}, {"ref": "ack_a"}]}]}
+    },
+    {"name": "interrupt", "value": {"eq": [{"ref": "action"}, {"u64": 4}]}},
+    {
+      "name": "enabled",
+      "value": {"or": [
+        {"or": [{"ref": "fund"}, {"ref": "reserve"}]},
+        {"or": [{"ref": "dispatch"}, {"or": [{"ref": "finish"}, {"ref": "interrupt"}]}]}
+      ]}
+    }
+  ],
+  "requirements": [
+    {
+      "id": "RSV-01",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Reset is unsettled with no reservations, receipts, acknowledgements, completions or payments.",
+      "assert": {"and": [
+        {"and": [
+          {"and": [
+            {"eq": [{"ref": "initial_settled"}, {"bool": false}]},
+            {"eq": [{"ref": "initial_amount_a"}, {"u64": 0}]}
+          ]},
+          {"and": [
+            {"eq": [{"ref": "initial_amount_b"}, {"u64": 0}]},
+            {"and": [
+              {"eq": [{"ref": "initial_issued_a"}, {"bool": false}]},
+              {"eq": [{"ref": "initial_issued_b"}, {"bool": false}]}
+            ]}
+          ]}
+        ]},
+        {"and": [
+          {"and": [
+            {"eq": [{"ref": "initial_ack_a"}, {"bool": false}]},
+            {"eq": [{"ref": "initial_ack_b"}, {"bool": false}]}
+          ]},
+          {"and": [
+            {"eq": [{"ref": "initial_done_a"}, {"bool": false}]},
+            {"and": [
+              {"eq": [{"ref": "initial_done_b"}, {"bool": false}]},
+              {"eq": [{"ref": "initial_refunded"}, {"wide": {"u64": 0}}]}
+            ]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "RSV-02",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "A first matching positive notification settles this payment without other changes or a credit.",
+      "when": {"and": [{"ref": "invariant"}, {"ref": "fund"}]},
+      "assert": {"and": [
+        {"ref": "next_settled"},
+        {"and": [
+          {"eq": [{"ref": "credit"}, {"u64": 0}]},
+          {"and": [
+            {"and": [
+              {"and": [
+                {"eq": [{"ref": "next_amount_a"}, {"ref": "amount_a"}]},
+                {"eq": [{"ref": "next_amount_b"}, {"ref": "amount_b"}]}
+              ]},
+              {"and": [
+                {"eq": [{"ref": "next_issued_a"}, {"ref": "issued_a"}]},
+                {"eq": [{"ref": "next_issued_b"}, {"ref": "issued_b"}]}
+              ]}
+            ]},
+            {"and": [
+              {"and": [
+                {"eq": [{"ref": "next_ack_a"}, {"ref": "ack_a"}]},
+                {"eq": [{"ref": "next_ack_b"}, {"ref": "ack_b"}]}
+              ]},
+              {"and": [
+                {"eq": [{"ref": "next_done_a"}, {"ref": "done_a"}]},
+                {"and": [
+                  {"eq": [{"ref": "next_done_b"}, {"ref": "done_b"}]},
+                  {"eq": [{"ref": "next_refunded"}, {"ref": "refunded"}]}
+                ]}
+              ]}
+            ]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "RSV-03",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "An affordable positive request on a free key persists exactly that amount without paying or advancing the key.",
+      "when": {"and": [{"ref": "invariant"}, {"ref": "reserve"}]},
+      "assert": {"and": [
+        {"and": [
+          {"eq": [{"if": [{"ref": "key_b"}, {"ref": "next_amount_b"}, {"ref": "next_amount_a"}]}, {"ref": "requested"}]},
+          {"not": {"if": [{"ref": "key_b"}, {"ref": "next_issued_b"}, {"ref": "next_issued_a"}]}}
+        ]},
+        {"and": [
+          {"not": {"if": [{"ref": "key_b"}, {"ref": "next_done_b"}, {"ref": "next_done_a"}]}},
+          {"and": [
+            {"not": {"if": [{"ref": "key_b"}, {"ref": "next_ack_b"}, {"ref": "next_ack_a"}]}},
+            {"eq": [{"ref": "credit"}, {"u64": 0}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "RSV-04",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "First dispatch pays the reserved amount once, records a receipt and acknowledges the pending reservation.",
+      "when": {"and": [
+        {"ref": "invariant"},
+        {"and": [{"ref": "dispatch"}, {"not": {"if": [{"ref": "key_b"}, {"ref": "issued_b"}, {"ref": "issued_a"}]}}]}
+      ]},
+      "assert": {"and": [
+        {"and": [
+          {"eq": [
+            {"if": [{"ref": "key_b"}, {"ref": "next_amount_b"}, {"ref": "next_amount_a"}]},
+            {"ref": "selected_amount"}
+          ]},
+          {"if": [{"ref": "key_b"}, {"ref": "next_issued_b"}, {"ref": "next_issued_a"}]}
+        ]},
+        {"and": [
+          {"if": [{"ref": "key_b"}, {"ref": "next_ack_b"}, {"ref": "next_ack_a"}]},
+          {"and": [
+            {"not": {"if": [{"ref": "key_b"}, {"ref": "next_done_b"}, {"ref": "next_done_a"}]}},
+            {"eq": [{"ref": "credit"}, {"ref": "selected_amount"}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "RSV-05",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "A repeated dispatch restores the acknowledgement without paying again.",
+      "when": {"and": [
+        {"ref": "invariant"},
+        {"and": [{"ref": "dispatch"}, {"if": [{"ref": "key_b"}, {"ref": "issued_b"}, {"ref": "issued_a"}]}]}
+      ]},
+      "assert": {"and": [
+        {"and": [
+          {"eq": [
+            {"if": [{"ref": "key_b"}, {"ref": "next_amount_b"}, {"ref": "next_amount_a"}]},
+            {"ref": "selected_amount"}
+          ]},
+          {"if": [{"ref": "key_b"}, {"ref": "next_issued_b"}, {"ref": "next_issued_a"}]}
+        ]},
+        {"and": [
+          {"if": [{"ref": "key_b"}, {"ref": "next_ack_b"}, {"ref": "next_ack_a"}]},
+          {"and": [
+            {"not": {"if": [{"ref": "key_b"}, {"ref": "next_done_b"}, {"ref": "next_done_a"}]}},
+            {"eq": [{"ref": "credit"}, {"u64": 0}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "RSV-06",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Only acknowledged work can complete. Completion consumes that acknowledgement without another payment.",
+      "when": {"and": [{"ref": "invariant"}, {"ref": "finish"}]},
+      "assert": {"and": [
+        {"and": [
+          {"eq": [
+            {"if": [{"ref": "key_b"}, {"ref": "next_amount_b"}, {"ref": "next_amount_a"}]},
+            {"ref": "selected_amount"}
+          ]},
+          {"if": [{"ref": "key_b"}, {"ref": "next_issued_b"}, {"ref": "next_issued_a"}]}
+        ]},
+        {"and": [
+          {"not": {"if": [{"ref": "key_b"}, {"ref": "next_ack_b"}, {"ref": "next_ack_a"}]}},
+          {"and": [
+            {"if": [{"ref": "key_b"}, {"ref": "next_done_b"}, {"ref": "next_done_a"}]},
+            {"eq": [{"ref": "credit"}, {"u64": 0}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "RSV-07",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "A crash clears both volatile acknowledgements and preserves all durable records without paying.",
+      "when": {"and": [{"ref": "invariant"}, {"ref": "interrupt"}]},
+      "assert": {"and": [
+        {"and": [{"not": {"ref": "next_ack_a"}}, {"not": {"ref": "next_ack_b"}}]},
+        {"and": [
+          {"eq": [{"ref": "credit"}, {"u64": 0}]},
+          {"and": [
+            {"and": [
+              {"and": [
+                {"eq": [{"ref": "next_settled"}, {"ref": "settled"}]},
+                {"eq": [{"ref": "next_amount_a"}, {"ref": "amount_a"}]}
+              ]},
+              {"and": [
+                {"eq": [{"ref": "next_amount_b"}, {"ref": "amount_b"}]},
+                {"eq": [{"ref": "next_issued_a"}, {"ref": "issued_a"}]}
+              ]}
+            ]},
+            {"and": [
+              {"and": [
+                {"eq": [{"ref": "next_issued_b"}, {"ref": "issued_b"}]},
+                {"eq": [{"ref": "next_done_a"}, {"ref": "done_a"}]}
+              ]},
+              {"and": [
+                {"eq": [{"ref": "next_done_b"}, {"ref": "done_b"}]},
+                {"eq": [{"ref": "next_refunded"}, {"ref": "refunded"}]}
+              ]}
+            ]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "RSV-08",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Disabled, conflicting, excessive, premature or unknown requests leave every field unchanged and pay nothing.",
+      "when": {"and": [{"ref": "invariant"}, {"not": {"ref": "enabled"}}]},
+      "assert": {"and": [
+        {"eq": [{"ref": "credit"}, {"u64": 0}]},
+        {"and": [
+          {"and": [
+            {"and": [
+              {"eq": [{"ref": "next_settled"}, {"ref": "settled"}]},
+              {"eq": [{"ref": "next_amount_a"}, {"ref": "amount_a"}]}
+            ]},
+            {"and": [
+              {"eq": [{"ref": "next_amount_b"}, {"ref": "amount_b"}]},
+              {"and": [
+                {"eq": [{"ref": "next_issued_a"}, {"ref": "issued_a"}]},
+                {"eq": [{"ref": "next_issued_b"}, {"ref": "issued_b"}]}
+              ]}
+            ]}
+          ]},
+          {"and": [
+            {"and": [
+              {"eq": [{"ref": "next_ack_a"}, {"ref": "ack_a"}]},
+              {"eq": [{"ref": "next_ack_b"}, {"ref": "ack_b"}]}
+            ]},
+            {"and": [
+              {"eq": [{"ref": "next_done_a"}, {"ref": "done_a"}]},
+              {"and": [
+                {"eq": [{"ref": "next_done_b"}, {"ref": "done_b"}]},
+                {"eq": [{"ref": "next_refunded"}, {"ref": "refunded"}]}
+              ]}
+            ]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "RSV-09",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Any reservation, dispatch or completion preserves settlement and every field on the other key.",
+      "when": {"and": [
+        {"ref": "invariant"},
+        {"or": [
+          {"eq": [{"ref": "action"}, {"u64": 1}]},
+          {"or": [{"eq": [{"ref": "action"}, {"u64": 2}]}, {"eq": [{"ref": "action"}, {"u64": 3}]}]}
+        ]}
+      ]},
+      "assert": {"and": [
+        {"and": [
+          {"eq": [{"ref": "next_settled"}, {"ref": "settled"}]},
+          {"eq": [
+            {"if": [{"ref": "key_b"}, {"ref": "next_amount_a"}, {"ref": "next_amount_b"}]},
+            {"if": [{"ref": "key_b"}, {"ref": "amount_a"}, {"ref": "amount_b"}]}
+          ]}
+        ]},
+        {"and": [
+          {"eq": [
+            {"if": [{"ref": "key_b"}, {"ref": "next_issued_a"}, {"ref": "next_issued_b"}]},
+            {"if": [{"ref": "key_b"}, {"ref": "issued_a"}, {"ref": "issued_b"}]}
+          ]},
+          {"and": [
+            {"eq": [
+              {"if": [{"ref": "key_b"}, {"ref": "next_done_a"}, {"ref": "next_done_b"}]},
+              {"if": [{"ref": "key_b"}, {"ref": "done_a"}, {"ref": "done_b"}]}
+            ]},
+            {"eq": [
+              {"if": [{"ref": "key_b"}, {"ref": "next_ack_a"}, {"ref": "next_ack_b"}]},
+              {"if": [{"ref": "key_b"}, {"ref": "ack_a"}, {"ref": "ack_b"}]}
+            ]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "RSV-10",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Cumulative refunds always increase by exactly the emitted credit.",
+      "when": {"ref": "invariant"},
+      "assert": {"eq": [{"ref": "next_refunded"}, {"add": [{"ref": "refunded"}, {"wide": {"ref": "credit"}}]}]}
+    },
+    {
+      "id": "RSV-11",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Total refunds cannot exceed the two commitments, which cannot exceed settled funds.",
+      "when": {"ref": "invariant"},
+      "assert": {"and": [
+        {"le": [
+          {"ref": "next_refunded"},
+          {"add": [{"wide": {"ref": "next_amount_a"}}, {"wide": {"ref": "next_amount_b"}}]}
+        ]},
+        {"le": [
+          {"add": [{"wide": {"ref": "next_amount_a"}}, {"wide": {"ref": "next_amount_b"}}]},
+          {"wide": {"if": [{"ref": "next_settled"}, {"ref": "paid"}, {"u64": 0}]}}
+        ]}
+      ]}
+    },
+    {
+      "id": "RSV-12",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "The emitted credit and every successor field are defined.",
+      "when": {"ref": "invariant"},
+      "assert": {"and": [
+        {"and": [
+          {"and": [{"defined": {"ref": "credit"}}, {"defined": {"ref": "next_settled"}}]},
+          {"and": [
+            {"defined": {"ref": "next_amount_a"}},
+            {"and": [{"defined": {"ref": "next_amount_b"}}, {"defined": {"ref": "next_issued_a"}}]}
+          ]}
+        ]},
+        {"and": [
+          {"and": [
+            {"defined": {"ref": "next_issued_b"}},
+            {"and": [{"defined": {"ref": "next_ack_a"}}, {"defined": {"ref": "next_ack_b"}}]}
+          ]},
+          {"and": [
+            {"defined": {"ref": "next_done_a"}},
+            {"and": [{"defined": {"ref": "next_done_b"}}, {"defined": {"ref": "next_refunded"}}]}
+          ]}
+        ]}
+      ]}
+    }
+  ]
+}

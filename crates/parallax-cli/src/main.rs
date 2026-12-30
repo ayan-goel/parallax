@@ -16,6 +16,7 @@ mod evidence;
 mod graph;
 mod impact;
 mod review;
+mod revisions;
 mod search;
 mod source;
 mod state;
@@ -53,6 +54,8 @@ enum Format {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Compare two committed Rust files under a specification from the base revision.
+    Revisions(revisions::Revisions),
     /// Propose and check a case split or repair against a fresh model result.
     Advise(agents::Advise),
     /// Compute exact identities for independent review. No approval is granted.
@@ -130,6 +133,7 @@ async fn read(path: &Path, limit: u64) -> Result<Vec<u8>> {
 
 async fn run(command: Command) -> Result<u8> {
     match command {
+        Command::Revisions(args) => return args.run().await,
         Command::Advise(args) => return args.run().await,
         Command::ApprovalIdentity(files) => {
             let (spec, model) = files.read().await?;
