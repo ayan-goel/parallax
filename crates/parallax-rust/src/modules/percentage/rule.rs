@@ -22,7 +22,7 @@ fn bind(name: &str, value: Expr) -> Binding {
 }
 
 impl Parser {
-    fn symbolic(&self) -> Result<Model, String> {
+    pub(super) fn symbolic(&self) -> Result<Model, String> {
         require(
             self.min.to_bits() == 0
                 && self.max.is_finite()

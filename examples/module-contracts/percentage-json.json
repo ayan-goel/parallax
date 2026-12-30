@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "scope": "PercentageVisitor on one well-formed map entry with a finite JSON number and string key, assuming ordinary Serde map operations, deterministic Value::to_string and deterministic Rust parsing. present means the key is percentage. The other inputs summarize the serialized value as for the direct constructor. precision is u8. Error categories only. No duplicates, arbitrary objects, error formatting or percentage arithmetic.",
+  "inputs": [
+    {"name": "parsed", "type": "bool"},
+    {"name": "bits", "type": "u64"},
+    {"name": "dotted", "type": "bool"},
+    {"name": "length", "type": "u64"},
+    {"name": "precision", "type": "u64"},
+    {"name": "present", "type": "bool"}
+  ],
+  "outputs": [
+    {"name": "ok", "type": "bool"},
+    {"name": "value_bits", "type": "u64"},
+    {"name": "invalid", "type": "bool"},
+    {"name": "missing", "type": "bool"}
+  ],
+  "definitions": [
+    {"name": "admitted", "value": {"le": [{"ref": "precision"}, {"u64": 255}]}},
+    {
+      "name": "in_range",
+      "value": {
+        "or": [
+          {"lt": [{"ref": "bits"}, {"u64": 4636737291354636289}]},
+          {"eq": [{"ref": "bits"}, {"u64": 9223372036854775808}]}
+        ]
+      }
+    },
+    {
+      "name": "precision_ok",
+      "value": {"not": {"and": [{"ref": "dotted"}, {"lt": [{"ref": "precision"}, {"ref": "length"}]}]}}
+    },
+    {
+      "name": "accepted",
+      "value": {"and": [{"ref": "parsed"}, {"and": [{"ref": "in_range"}, {"ref": "precision_ok"}]}]}
+    }
+  ],
+  "requirements": [
+    {
+      "id": "MAP-01",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Success requires the percentage key and an accepted constructor input, and is guaranteed when both hold.",
+      "when": {"ref": "admitted"},
+      "assert": {"eq": [{"ref": "ok"}, {"and": [{"ref": "present"}, {"ref": "accepted"}]}]}
+    },
+    {
+      "id": "MAP-02",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "On success the accessor preserves the parsed binary64 value bits.",
+      "when": {"and": [{"ref": "admitted"}, {"and": [{"ref": "present"}, {"ref": "accepted"}]}]},
+      "assert": {"eq": [{"ref": "value_bits"}, {"ref": "bits"}]}
+    },
+    {
+      "id": "MAP-03",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "The visitor reports invalid value precisely for a matching key and a rejected constructor input.",
+      "when": {"ref": "admitted"},
+      "assert": {"eq": [{"ref": "invalid"}, {"and": [{"ref": "present"}, {"not": {"ref": "accepted"}}]}]}
+    },
+    {
+      "id": "MAP-04",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Missing field corresponds exactly to a nonmatching key.",
+      "when": {"ref": "admitted"},
+      "assert": {"eq": [{"ref": "missing"}, {"not": {"ref": "present"}}]}
+    }
+  ]
+}

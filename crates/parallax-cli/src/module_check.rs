@@ -14,7 +14,7 @@ pub(super) struct CheckModule {
     #[arg(long)]
     observations: PathBuf,
     /// Select the reviewed proof domain.
-    #[arg(long,value_parser=["identity","amounts","percentage","percentage-rule"])]
+    #[arg(long,value_parser=["identity","amounts","percentage","percentage-rule","percentage-json"])]
     contract: String,
     /// Recompute source selection and observations and replay a saved module report.
     #[arg(long)]

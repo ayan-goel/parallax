@@ -153,5 +153,6 @@
 | [0109 · Percentage examples](decisions/0109-percentage-examples.md) | Preserve binary64 values and error contexts for the direct constructor cases |
 | [0110 · Percentage rule](decisions/0110-percentage-rule.md) | Prove the post-parse decision over all binary64 encodings and u8 precisions |
 | [0111 · Module replay](decisions/0111-module-replay.md) | Reconstruct the complete module report and replay the exact proof |
+| [0112 · Percentage JSON](decisions/0112-percentage-json.md) | Distinguish value and field errors and compare the original JSON test sequence |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

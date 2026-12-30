@@ -118,3 +118,29 @@ jq -e '.exit_code == 0 and .context_matches and .saved_exit_code == 0 and
 The [complete audit](decisions/0111-module-replay.md) re-reads the pinned files, translates the selected methods again, compares the original observations and checks every report field. It reissues queries generated locally from the recovered model. The saved report supplies neither executable source nor the query budget. The 16 MiB report limit applies.
 
 The `rust_module_replay` v1 record reports the supplied report digest, context match, nested proof audit and saved exit after a successful reproduction. Exit 2 covers invalid or inconclusive evidence and an incorrect selection. File or solver failures and contradictory solver answers return 3. A successful audit cannot authenticate the native report or establish compiler semantics. Regenerate the observations independently to repeat that part of the experiment.
+
+## Single-entry percentage JSON
+
+The [visitor contract](../examples/module-contracts/percentage-json.json) covers one string key with a finite numeric JSON value. A matching key passes the normalized number through the percentage constructor. A rejected value must yield an invalid-value error. A nonmatching key must yield a missing-field error. The getter preserves the accepted bits. This assumes successful Serde map operations and deterministic value formatting and parsing. No claim covers duplicate keys, additional fields, arbitrary JSON, raw spelling or exact diagnostic text.
+
+Continue with the separate upstream build from the first example. The [second native control](../tools/module_json_observations.rs) uses the original library and the SHA-256 implementation from its dependency directory.
+
+```bash
+args=()
+for name in common_utils serde_json sha2; do
+  libs=("$deps"/lib"$name"-*.rlib)
+  test "${#libs[@]}" = 1
+  args+=(--extern "$name=${libs[0]}")
+done
+rustc +1.94.1 --edition=2021 -L dependency="$deps" "${args[@]}" \
+  tools/module_json_observations.rs -o "$work/observe-json"
+"$work/observe-json" > "$work/native-json.json"
+map_args=(check-module --contract percentage-json --root "$HS" --observations "$work/native-json.json")
+"$p" "${map_args[@]}" > "$work/map.json"
+jq -e '.observations_match and .exit_code == 0 and .observations.count == 10006 and
+       (.verification.results | length == 4 and all(.[]; .outcome == "proven"))' "$work/map.json"
+"$p" "${map_args[@]}" --audit "$work/map.json" |
+  jq -e '.exit_code == 0 and .context_matches and .verification.queries_replayed == 8'
+```
+
+The native control repeats the 10,001 loop iterations, two additional successes and three expected errors in the original test order. The loop formats fractional components without padding, so some values repeat. The result covers **10,006 calls**, including 10,003 successes, two invalid values and one missing key. The two paths compare a digest of the ordered result tags and binary64 payloads. This compact comparison is separate from the four symbolic claims. See [decision 0112](decisions/0112-percentage-json.md).

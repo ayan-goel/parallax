@@ -115,6 +115,10 @@ fn translate(
     let mut source = Module::parse(&files[TYPES])?;
     let result = match contract {
         "identity" => identity::lower(&mut source)?,
+        "percentage-json" => percentage::map::lower(
+            &mut source,
+            &Module::parse(&files["crates/common_utils/src/errors.rs"])?,
+        )?,
         "percentage-rule" => percentage::rule::lower(
             &mut source,
             &Module::parse(&files["crates/common_utils/src/errors.rs"])?,
