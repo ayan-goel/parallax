@@ -1,0 +1,34 @@
+# Review a state policy change
+
+A proposed transition system may still say `approved: true` after someone removes its invariant. Compare the full proposal with independently trusted requirements and a trusted system before considering its implementation. No transition model is needed.
+
+Run from the repository root in Bash with the release binary, jq and Z3 on PATH. Keep the business specification unchanged and replace the refund invariant with a constant.
+
+```bash
+set -eu
+work=$(mktemp -d)
+d=examples/refunds
+jq '.invariant = {"bool":true}' "$d/system.json" > "$work/weaker.json"
+args=(review-spec --baseline-spec "$d/spec.json" --spec "$d/spec.json"
+      --baseline-system "$d/system.json" --system "$work/weaker.json" --format json)
+status=0
+parallax "${args[@]}" > "$work/review.json" || status=$?
+test "$status" = 2
+jq -e '.system_changes == ["invariant"] and .approval_retained == false and
+       [.review.claims[] | select(.approval_retained == false) | .id] == ["IND-BASE","IND-STEP"]' "$work/review.json"
+parallax "${args[@]}" --audit "$work/review.json" |
+  jq -e '.exit_code == 0 and .saved_exit_code == 2 and
+         .review.queries_replayed == 6 and .review.witnesses_checked >= 2'
+```
+
+Review each claim's `checks`. The [symbolic comparison](incremental-verification.md#2-review-the-requirements-themselves) can exhibit an invalid reset or a successor that the new obligation would accept. These are arbitrary shared observations. They need not occur in the program. The obligations still require defined state fields even when the invariant is true.
+
+## Read both layers
+
+The `state_review` v1 report retains both original specification and system digests and both typed systems. The nested `review` compares the expanded manifests, including all ordinary claims plus IND-BASE and IND-STEP. It can retain every individual approval even if an input previously held constant across a history becomes an event input.
+
+Use the outer `approval_retained` field. It requires all individual approvals and unchanged system version, revision, approval, ordered state and event fields, and invariant. Whitespace and JSON key order do not change that judgment. The [replay](policy-replay.md) still requires the original bytes.
+
+Supply both system options or neither. State mode accepts local inputs. Each input and each expanded specification must fit 1 MiB. The per-query timeout defaults to 5,000 ms. A report for `--audit` must fit 16 MiB. The audit independently reconstructs both systems and the changed field list, checks every recorded witness and repeats the semantic queries. A structural review can complete without Z3.
+
+A live review exits 0 for retained approval, 2 for required review or invalid input and 3 for file or execution errors. The `state_review_replay` v1 audit exits 0 on consistent reproduction, 2 on invalid or inconclusive evidence and 3 for execution errors or contradictory answers. Inspect `saved_exit_code` after successful replay. Neither command grants approval or authorizes release. See [decision 0096](decisions/0096-state-review.md).

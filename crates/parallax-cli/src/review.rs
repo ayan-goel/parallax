@@ -11,6 +11,12 @@ use crate::{read, Format, MAX_BYTES};
 pub(super) struct ReviewSpec {
     #[command(flatten)]
     revisions: crate::revisions::policy::Selection,
+    /// Independently reviewed local system defining state, events and invariant.
+    #[arg(long,requires="system",conflicts_with_all=["base","candidate","repo"])]
+    baseline_system: Option<PathBuf>,
+    /// Proposed local system. Compare generated goals alongside ordinary claims.
+    #[arg(long,requires="baseline_system",conflicts_with_all=["base","candidate","repo"])]
+    system: Option<PathBuf>,
     /// Independently trusted manifest. With --base use a repository-relative path.
     #[arg(long)]
     baseline_spec: PathBuf,
@@ -28,6 +34,9 @@ pub(super) struct ReviewSpec {
 
 impl ReviewSpec {
     pub async fn run(self) -> Result<u8> {
+        if let (Some(old), Some(new)) = (&self.baseline_system, &self.system) {
+            return self.state(old, new).await;
+        }
         if let Some(path) = &self.audit {
             let saved = read(path, 16 * MAX_BYTES).await?;
             if self.revisions.requested() {
@@ -77,6 +86,71 @@ impl ReviewSpec {
         }
         Ok(report.exit_code)
     }
+    async fn state(&self, old: &Path, new: &Path) -> Result<u8> {
+        let (base, before, proposal, after) = tokio::try_join!(
+            read(&self.baseline_spec, MAX_BYTES),
+            read(old, MAX_BYTES),
+            read(&self.spec, MAX_BYTES),
+            read(new, MAX_BYTES)
+        )?;
+        let pair =
+            match parallax_engine::system::review::Pair::new(&base, &before, &proposal, &after) {
+                Ok(pair) => pair,
+                Err(e) => {
+                    eprintln!("parallax: {e}");
+                    return Ok(2);
+                }
+            };
+        if let Some(path) = &self.audit {
+            let saved = read(path, 16 * MAX_BYTES).await?;
+            let audit = pair.audit(&saved, self.timeout_ms).await;
+            match self.format {
+                Format::Json => println!("{}", serde_json::to_string_pretty(&audit)?),
+                Format::Text => {
+                    println!(
+                        "State review replay · exit {} · no approval or release authority",
+                        audit.exit_code
+                    );
+                    if let Some(code) = audit.saved_exit_code {
+                        println!("Saved state review exit  {code}");
+                    }
+                    if let Some(msg) = audit.diagnostic {
+                        println!("{msg}");
+                    }
+                    if let Some(inner) = audit.review {
+                        println!("Symbolic queries replayed  {}", inner.queries_replayed);
+                    }
+                }
+            }
+            return Ok(audit.exit_code);
+        }
+        let result = match pair.compare(self.timeout_ms).await {
+            Ok(report) => report,
+            Err(reason) => {
+                eprintln!("parallax: {reason}");
+                return Ok(2);
+            }
+        };
+        match self.format {
+            Format::Json => println!("{}", serde_json::to_string_pretty(&result)?),
+            Format::Text => {
+                let status = match result.exit_code {
+                    0 => "Approval retained",
+                    2 => "Review required",
+                    _ => "Review error",
+                };
+                println!("{status} · state policy · exit {}", result.exit_code);
+                if !result.system_changes.is_empty() {
+                    println!(
+                        "Changed system fields  {}",
+                        result.system_changes.join(", ")
+                    );
+                }
+                details(&result.review)?;
+            }
+        }
+        Ok(result.exit_code)
+    }
 }
 
 pub(super) async fn check(
@@ -101,6 +175,10 @@ pub(super) fn summary(report: &ReviewReport) -> Result<()> {
         _ => "Review error",
     };
     println!("{status} · specification only · exit {}", report.exit_code);
+    details(report)
+}
+
+fn details(report: &ReviewReport) -> Result<()> {
     if let Some(message) = &report.diagnostic {
         println!("{message}");
     }

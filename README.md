@@ -130,6 +130,8 @@ parallax impact --spec examples/fees/spec.json \
   --before examples/fees/correct.json --after examples/fees/threshold.json
 ```
 
+**Review changes to state guarantees.** [Compare a proposed invariant](docs/state-review.md) with the trusted one and check for changes to the event inputs.
+
 **Review a proposed rule.** A copied approval flag can mask a weaker guarantee. Keep a trusted baseline from a protected revision and use `--baseline-spec` in CI. This example exits 2 before checking the model because the proposal removes protection at equality.
 
 ```sh

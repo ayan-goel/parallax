@@ -1,6 +1,7 @@
 //! Generate the two state invariant obligations from one reviewed expression.
 
 pub mod evidence;
+pub mod review;
 
 use std::collections::BTreeSet;
 
