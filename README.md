@@ -91,6 +91,8 @@ Add [`--ci`](docs/ci.md) for a readable pull request summary and revision-bound 
 parallax advise --spec examples/fees/spec.json --model examples/fees/threshold.json --id FEE-01 --recorded examples/agents/repair-advice.json
 ```
 
+[Replay a saved model suggestion](docs/strategy.md#audit-a-saved-strategy) with the same ID, input files and separately retained reply. This also works for standalone splits and repairs.
+
 With `advise --codex`, an invalid target or oversized request returns exit 2 before the CLI starts Codex. Provider failures return exit 3.
 
 For independently reviewed model changes, add [`--approval-record FILE`](docs/decisions/0028-approval-records.md) to `verify`. The record must come from a trusted source. See the [proposed integration roadmap](docs/roadmap.md) for Git and CI acceptance criteria.

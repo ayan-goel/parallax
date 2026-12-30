@@ -11,9 +11,9 @@ use crate::{
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Plan {
+pub(super) struct Plan {
     version: u32,
-    id: String,
+    pub(super) id: String,
     cases: Vec<Expr>,
 }
 
@@ -39,7 +39,7 @@ fn union(cases: &[Expr]) -> Value {
 }
 
 impl Plan {
-    fn expand(&self, spec_bytes: &[u8]) -> Result<Vec<u8>, String> {
+    pub(super) fn expand(&self, spec_bytes: &[u8]) -> Result<Vec<u8>, String> {
         if self.version != 1 || !(2..=16).contains(&self.cases.len()) {
             return Err("split plan v1 requires 2 to 16 cases".into());
         }

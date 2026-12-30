@@ -42,6 +42,8 @@ A fresh verification fixes the original inputs, outcomes and witness. For a prov
 
 Read the full `original`, proposed `advice` and deterministic `check` in the v1 output. See [strategy checks](strategy.md) for both stand-alone commands, eligibility rules and exit codes. No command writes a patch. Use [approval records](decisions/0028-approval-records.md) to bind an independent review to a particular model.
 
+To check a saved model suggestion, retain the reply separately and use [`advise --recorded FILE --audit REPORT`](strategy.md#audit-a-saved-strategy) with the same target and inputs. The audit validates both copies of the original attempt, the complete suggestion and all strategy evidence locally.
+
 When `advise --codex` exits 2, inspect the diagnostic before changing your login or retrying. An unknown ID, an ineligible target or a serialized request larger than 16 KiB stops before login. A login failure, connection error or malformed direct reply exits 3. The `provider` field records the selected mode even if no request was sent. See [decision 0060](decisions/0060-advice-input-errors.md).
 
 If the recording is missing, the session directory is invalid or a reply exceeds 64 KiB, Parallax [preserves the original verification](decisions/0059-advisor-evidence.md). Expect exit 3, a diagnostic, the complete `original` report and null `advice` and `check`. A missing reply in a valid session directory still produces the pending request with exit 2.

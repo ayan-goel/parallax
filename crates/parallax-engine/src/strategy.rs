@@ -2,6 +2,7 @@
 //! These diagnostics never change the original verification decision.
 
 mod assessment;
+pub mod evidence;
 mod repair;
 mod split;
 

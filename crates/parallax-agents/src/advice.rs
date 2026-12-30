@@ -72,13 +72,19 @@ pub async fn propose(
         raw = document(Path::new("codex"), &prompt).await?;
         raw.as_bytes()
     };
+    parse(bytes, id, claim.outcome)
+}
+
+/// Validate a raw suggestion for the selected goal and task. The caller must
+/// independently check the target, approval and claimed outcome.
+pub fn parse(bytes: &[u8], id: &str, outcome: Outcome) -> Result<Advice> {
     ensure!(bytes.len() <= 65536, "advice exceeds 64 KiB");
     let advice: Advice = crate::response::decode(bytes, "advice")?;
     ensure!(
         !advice.explanation.trim().is_empty() && advice.hints.iter().all(|s| !s.trim().is_empty()),
         "empty advice"
     );
-    match (&advice.plan, &advice.replacement, claim.outcome) {
+    match (&advice.plan, &advice.replacement, outcome) {
         (None, Some(_), Outcome::Refuted) => {}
         (Some(plan), None, Outcome::Proven | Outcome::Unknown)
             if plan.id == id && plan.version == 1 && (2..=16).contains(&plan.cases.len()) => {}

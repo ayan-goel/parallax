@@ -2,7 +2,7 @@
 
 Both commands check [typed models](model-format.md) locally with Z3. They read the supplied files without editing them or contacting an AI provider. An exit code of 0 confirms the diagnostic succeeded. Neither command approves a requirement or authorizes a release.
 
-Run the examples from the repository root with `parallax` and `z3` on your path. Each file is limited to 1 MiB. Both commands emit JSON and accept `--timeout-ms` with a default of 5,000 ms **per solver query**. Each run starts fresh without cached proofs.
+Run the examples from the repository root with `parallax` and `z3` on your path. Each specification, model, plan and replacement is limited to 1 MiB. Both commands emit JSON and accept `--timeout-ms` with a default of 5,000 ms **per solver query**. Each run starts fresh without cached proofs.
 
 ## Split a claim into cases
 
@@ -72,3 +72,32 @@ cargo test --locked -p parallax-cli --test agents
 ```
 
 The [engine tests](../crates/parallax-engine/src/strategy/tests.rs) cover missing equality, partial predicates, vacuous cases, hidden outputs, witness replay, regressions in other claims and overbroad edits. The [CLI tests](../crates/parallax-cli/tests/agents.rs) check both examples and their JSON results.
+
+## Audit a saved strategy
+
+Use the exact original inputs, original timeout and a separately supplied plan or replacement. For a saved `advise` report give the original target ID and raw reply with `--recorded`. Keep that reply separately from the report. This does not start Codex or accept `--session` or `--codex` during an audit.
+
+Run the following in Bash from the repository root with Z3, jq and the release binary on PATH.
+
+```bash
+set -eu
+work=$(mktemp -d)
+spec=examples/fees/spec.json
+split=(check-split --spec "$spec" --model examples/fees/correct.json --plan examples/agents/split.json)
+parallax "${split[@]}" > "$work/split.json"
+parallax "${split[@]}" --audit "$work/split.json" > "$work/split-audit.json"
+repair=(check-repair --spec "$spec" --model examples/fees/threshold.json --replacement examples/fees/correct.json)
+parallax "${repair[@]}" > "$work/repair.json"
+parallax "${repair[@]}" --audit "$work/repair.json" > "$work/repair-audit.json"
+advice=(advise --spec "$spec" --model examples/fees/threshold.json --id FEE-01 --recorded examples/agents/repair-advice.json)
+parallax "${advice[@]}" > "$work/advice.json"
+parallax "${advice[@]}" --audit "$work/advice.json" > "$work/advice-audit.json"
+jq '(.check // .) | {exit_code, saved_exit_code, original: .original.queries_replayed,
+    follow_up: .follow_up.queries_replayed}' "$work/"*-audit.json
+```
+
+Expect ten original queries each. The split audit replays six additional queries for coverage and two cases. The two repair audits each replay ten more queries and reconstruct the original counterexample on the replacement. They also check the changed binding, location and dependency list. For advice, both copies of the original attempt must agree and the operator-supplied reply must match the typed suggestion. The provider label is descriptive.
+
+A `strategy_replay` v1 result contains the original and follow-up model audits. The `model_advice_replay` v1 result includes that diagnostic under `check`. Read `exit_code` first. Zero establishes consistency and leaves `saved_exit_code` unchanged, including 1 for a remaining violation or 2 for a failed coverage check with conclusive evidence. Inconclusive attempts cannot be replayed successfully. Audit exit 2 indicates invalid or incomplete evidence and 3 indicates a file or tool failure or contradiction. A file error can precede JSON output.
+
+Limit saved reports to 16 MiB. Original files and regenerated manifests must each fit within 1 MiB. Recorded replies are limited to 64 KiB. Standalone plans and replacements require exact bytes. Advice uses the typed serialization of the reply's plan or model. [Decision 0070](decisions/0070-strategy-replay.md) gives the trust and compatibility boundaries.

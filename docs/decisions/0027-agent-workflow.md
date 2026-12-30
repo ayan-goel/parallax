@@ -2,6 +2,8 @@
 
 **Accepted · 2026-12-29** · [Specification](../../SPEC.md#agent-workflow)
 
+[Decision 0070](0070-strategy-replay.md) adds a separate offline audit of splits, repairs and checked model suggestions.
+
 [Decision 0059](0059-advisor-evidence.md) clarifies evidence retention on provider file errors and pending approvals.
 
 [Decision 0058](0058-rust-advice.md) adds a separate advisor for restricted Rust comparison edits.

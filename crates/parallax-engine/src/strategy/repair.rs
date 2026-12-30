@@ -42,7 +42,7 @@ pub struct RepairReport {
 // Compare typed expressions. Whitespace and JSON object order are not edits.
 // A renamed, reordered, added or removed binding changes the interface of the
 // proposed patch and falls outside the one-expression repair protocol.
-fn edit(old: &Model, new: &Model) -> Option<(String, String)> {
+pub(super) fn edit(old: &Model, new: &Model) -> Option<(String, String)> {
     if old.version != new.version || old.bindings.len() != new.bindings.len() {
         return None;
     }
@@ -61,7 +61,7 @@ fn edit(old: &Model, new: &Model) -> Option<(String, String)> {
     changed
 }
 
-fn diagnose<'a>(
+pub(super) fn diagnose<'a>(
     spec: &Specification,
     failures: impl IntoIterator<Item = (&'a Requirement, &'a Evaluation)>,
     old: &Model,
@@ -93,7 +93,7 @@ fn diagnose<'a>(
     Ok(diagnoses)
 }
 
-fn classify(
+pub(super) fn classify(
     original: &Assessment,
     replacement: &Assessment,
     diagnoses: &[Diagnosis],

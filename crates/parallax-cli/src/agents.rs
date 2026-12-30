@@ -1,5 +1,6 @@
 //! Explicitly selected provider inputs and offline, JSON-only diagnostics.
 
+mod audit;
 pub(super) mod comparison;
 pub(super) mod rust;
 mod session;
@@ -181,6 +182,9 @@ pub(super) struct Split {
     /// Proposed Boolean case predicates for a required ID.
     #[arg(long)]
     plan: PathBuf,
+    /// Replay an existing strategy diagnostic using the same original inputs.
+    #[arg(long)]
+    audit: Option<PathBuf>,
     #[arg(long, default_value_t = 5000)]
     timeout_ms: u64,
 }
@@ -189,6 +193,16 @@ impl Split {
     pub async fn run(self) -> Result<u8> {
         let (spec, model) = self.files.read().await?;
         let plan = read(&self.plan, MAX_BYTES).await?;
+        if let Some(path) = self.audit {
+            return audit::strategy(
+                &path,
+                &spec,
+                &model,
+                strategy::evidence::Proposal::Split(&plan),
+                self.timeout_ms,
+            )
+            .await;
+        }
         match strategy::split(&spec, &model, &plan, self.timeout_ms).await {
             Ok(report) => {
                 println!("{}", serde_json::to_string_pretty(&report)?);
@@ -206,6 +220,9 @@ pub(super) struct Repair {
     /// Candidate model containing one changed binding value.
     #[arg(long)]
     replacement: PathBuf,
+    /// Replay an existing strategy diagnostic using the same original inputs.
+    #[arg(long)]
+    audit: Option<PathBuf>,
     #[arg(long, default_value_t = 5000)]
     timeout_ms: u64,
 }
@@ -214,6 +231,16 @@ impl Repair {
     pub async fn run(self) -> Result<u8> {
         let (spec, model) = self.files.read().await?;
         let replacement = read(&self.replacement, MAX_BYTES).await?;
+        if let Some(path) = self.audit {
+            return audit::strategy(
+                &path,
+                &spec,
+                &model,
+                strategy::evidence::Proposal::Repair(&replacement),
+                self.timeout_ms,
+            )
+            .await;
+        }
         match strategy::repair(&spec, &model, &replacement, self.timeout_ms).await {
             Ok(report) => {
                 println!("{}", serde_json::to_string_pretty(&report)?);
@@ -237,6 +264,9 @@ pub(super) struct Advise {
     /// Recorded hints and a proposed case split or single-binding edit.
     #[arg(long, required_unless_present_any = ["codex", "session"])]
     recorded: Option<PathBuf>,
+    /// Audit a saved advice report against a separate --recorded reply. No provider access.
+    #[arg(long,requires="recorded",conflicts_with_all=["session","codex"])]
+    audit: Option<PathBuf>,
     /// Send the model, manifest, target outcome and witness to Codex. Consumes ChatGPT usage.
     #[arg(long, conflicts_with = "recorded")]
     codex: bool,
@@ -247,6 +277,12 @@ pub(super) struct Advise {
 impl Advise {
     pub async fn run(self) -> Result<u8> {
         let (spec, model) = self.files.read().await?;
+        if let Some(path) = &self.audit {
+            let Some(reply) = &self.recorded else {
+                return invalid("model advice audit requires --recorded");
+            };
+            return audit::advice(path, reply, &self.id, &spec, &model, self.timeout_ms).await;
+        }
         let baseline = match strategy::Baseline::check(&spec, &model, self.timeout_ms).await {
             Ok(r) => r,
             Err(e) => return invalid(e),
