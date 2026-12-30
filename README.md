@@ -137,6 +137,8 @@ The [two-key ledger](examples/ledger/README.md) checks two independent refund ke
 
 Use [dependency discovery](examples/graph/README.md#discover-affected-calls) to compare two typed graphs, or run the [financial benchmark](docs/financial-evaluation.md) to measure known faults and proof reuse.
 
+The [extended financial benchmark](docs/finance-v2.md) checks all 27 cases with the holdout enabled. It separately reproduces each state fault from reset.
+
 The [shared reservations example](examples/reservations/README.md) combines settlement and recovery for two refunds in flight. It reproduces overbooking, a lost reservation and a second payment after a crash.
 
 The [recovery example](examples/recovery/README.md) interrupts processing after a credit. It shows how retrying can pay twice when the provider lacks durable deduplication. Use [search](examples/recovery/README.md#find-a-shorter-failure) to find a shortest failing history over a supplied event list.

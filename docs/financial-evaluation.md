@@ -1,5 +1,7 @@
 # Synthetic finance evaluation v1
 
+Use [version 2](finance-v2.md) for additional state models and concrete histories. Version 1 remains the default.
+
 The [Linux driver](../tools/benchmark_finance.py) measures local model verification, induction and proof reuse. It requires Python 3.9 or newer, the Rust [development toolchain](development.md) and Z3 on PATH. It uses only the Python standard library. There are no provider requests or network dependencies during evaluation.
 
 Run from the repository root. Use the first command after the build for development and the second for a separately labeled full evaluation.

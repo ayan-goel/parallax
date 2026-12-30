@@ -32,6 +32,8 @@ Use [committed policy comparison](revisions.md#review-committed-requirements-sep
 
 [Implemented for a public synthetic v1 inventory](financial-evaluation.md). Freeze a versioned corpus with held-out cases. Follow the [evaluation guide](evaluation.md) and [cache benchmark](cache-benchmark.md). Report denominators, seeds, versions, timeouts, median and p95 latency, peak memory, solver calls and reuse. Require complete ID accounting, zero accepted known violations and zero disagreements with definitive fresh results before claiming improvement.
 
+[Financial evaluation v2](finance-v2.md) adds reachability checks to all stateful cases. Preserve the original public holdout and v1 measurements.
+
 ## 6. Review and delivery checks
 
 [Signed approval records](signed-approvals.md) bind exact files to an independent reviewer under a current protected policy. Test policy rotation, expiry, tampering and role separation. A deployment still needs its own key custody, clock and rollback protection.

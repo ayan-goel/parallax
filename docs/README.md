@@ -24,6 +24,7 @@
 - [State search measurements](state-search-cost.md) compare the same histories with shared preparation.
 - [Evidence history](history.md) archives and replays local model, induction and Rust comparison results.
 - [Pull request reports](ci.md) explains summaries and revision-bound annotations.
+- [Financial evaluation v2](finance-v2.md) adds five state families and a concrete history per state case.
 - [Financial evaluation](financial-evaluation.md) measures proof coverage and known regressions.
 - [Git evidence replay](git-audit.md) verifies saved comparisons and their CI summaries.
 - [Git revisions](revisions.md) compares committed functions against a base policy.
@@ -117,5 +118,6 @@
 | [0077 · Bounded search prefixes](decisions/0077-search-prefixes.md) | Reuse only identical event positions from the previous successful history |
 | [0078 · Trace reduction](decisions/0078-trace-reduction.md) | Shorten a history while preserving every retained transition and the first failure |
 | [0079 · Late settlement](decisions/0079-late-settlement.md) | Prevent two outstanding attempts while permitting retry after final decline |
+| [0080 · Financial reachability](decisions/0080-finance-reachability.md) | Check first failing histories separately from the proof corpus |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check and time the synthetic finance v1 corpus with a local release CLI."""
+"""Check and time the synthetic finance corpus with a local release CLI."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -15,6 +15,8 @@ import sys
 import tempfile
 from time import perf_counter_ns
 
+from finance_trace import measure_trace
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "target/release/parallax"
@@ -28,6 +30,19 @@ def emit(kind, **data):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def load_corpus(version):
+    files = {
+        1: (CORPUS, CORPUS_SHA256),
+        2: (ROOT / "tools/finance-v2.json",
+            "0538b1070dbea5c71e66bfdf4bce55cf14494c1798a7c49b88f974266b23ea1d"),
+    }
+    path, expected = files[version]
+    raw = path.read_bytes()
+    if digest(raw) != expected:
+        sys.exit("corpus drift: issue a new benchmark version")
+    return json.loads(raw), expected
 
 
 def freeze(family, suite, directory):
@@ -137,6 +152,11 @@ def measure(case, mode, cache, timeout, repetition):
         witnesses=witnesses, reused=hits, eligible=eligible, issues=issues,
         reasons={f["id"]: f["reason"] for f in results if f.get("reason")},
     )
+    if "trace" in case:
+        # Proof timing and query counts exclude the separate, solver-free run.
+        row["trace"] = measure_trace(case, CLI, launch)
+        if row["trace"]["issues"]:
+            row["issues"].append("trace validation failed")
     return row
 
 
@@ -161,7 +181,7 @@ def sample(cases, directory, timeout, repetition):
         yield fresh
 
 
-def summarize(rows):
+def summarize(rows, version=1, stable=True):
     groups = defaultdict(list)
     histogram = Counter(unknown=0, not_run=0)
     distinct = defaultdict(set)
@@ -181,7 +201,18 @@ def summarize(rows):
     failed = sum(bool(r["issues"]) for r in rows)
     pairs = [r for r in rows if "agree" in r]
     versions = {(r["engine"], r["solver"]) for r in rows}
-    valid = not failed and not accepted and len(versions) == 1 and None not in next(iter(versions))
+    extra = {}
+    if version == 2:
+        traces = [r["trace"] for r in rows if "trace" in r]
+        successful = [t for t in traces if not t["issues"]]
+        extra = {
+            "stable_binary": stable, "trace_invocations": len(traces),
+            "trace_errors": len(traces) - len(successful),
+            "reproduced_failures": sum(t["first"] is not None for t in successful),
+            "trace_events": sum(t["events"] for t in successful),
+            "retained_events": sum(len(t["retained"]) for t in successful),
+        }
+    valid = stable and not failed and not accepted and len(versions) == 1 and None not in next(iter(versions))
     emit("summary", cases=len({r["case"] for r in rows}), known_violations=len(violations),
          incorrectly_accepted=sorted(accepted), invocations=len(rows), unexpected_runs=failed,
          distinct_claims=len(distinct), always_proven=sum(s == {"proven"} for s in distinct.values()),
@@ -191,22 +222,22 @@ def summarize(rows):
          eligible_hits=sum(len(r["eligible"]) for r in rows),
          actual_hits=sum(len(r["reused"]) for r in rows),
          fresh_pairs=len(pairs), disagreements=sum(not r["agree"] for r in pairs),
-         consistent_versions=len(versions) == 1, valid=valid)
+         consistent_versions=len(versions) == 1, valid=valid, **extra)
     return 0 if valid else 2
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--corpus-version", type=int, choices=(1, 2), default=1,
+                        help="v2 adds five state families and checks first failures from reset")
     parser.add_argument("--include-held-out", action="store_true", help="also run reservations")
     parser.add_argument("--repetitions", type=int, default=3)
     parser.add_argument("--timeout-ms", type=int, default=5000, help="per solver query")
     args = parser.parse_args()
     if sys.platform != "linux" or args.repetitions < 1 or args.timeout_ms < 1:
         parser.error("requires Linux, positive repetitions and positive query timeout")
-    raw = CORPUS.read_bytes()
-    if digest(raw) != CORPUS_SHA256:
-        sys.exit("corpus drift: issue a new benchmark version")
-    corpus = json.loads(raw)
+    corpus, identity = load_corpus(args.corpus_version)
+    binary = digest(CLI.read_bytes())
     rng = random.Random(corpus["seed"])
     with tempfile.TemporaryDirectory() as work:
         suites = {
@@ -214,10 +245,11 @@ def main():
             for name, family in corpus["families"].items()
             if args.include_held_out or family["split"] == "regression"
         }
-        emit("environment", version=corpus["version"], corpus_sha256=CORPUS_SHA256,
-             fixture_commit=corpus["source_commit"], binary_sha256=digest(CLI.read_bytes()),
+        emit("environment", version=corpus["version"], corpus_sha256=identity,
+             fixture_commit=corpus["source_commit"], binary_sha256=binary,
              seed=corpus["seed"], platform=platform.platform(), python=platform.python_version(),
-             cpus_in_affinity=len(os.sched_getaffinity(0)), families=list(suites), **vars(args))
+             cpus_in_affinity=len(os.sched_getaffinity(0)), families=list(suites),
+             include_held_out=args.include_held_out, repetitions=args.repetitions, timeout_ms=args.timeout_ms)
         rows = []
         for repetition in range(1, args.repetitions + 1):
             order = list(suites)
@@ -226,7 +258,8 @@ def main():
                 for row in sample(suites[name], Path(work) / name, args.timeout_ms, repetition):
                     emit("run", **row)
                     rows.append(row)
-        return summarize(rows)
+        stable = args.corpus_version == 1 or digest(CLI.read_bytes()) == binary
+        return summarize(rows, args.corpus_version, stable)
 
 
 if __name__ == "__main__":
