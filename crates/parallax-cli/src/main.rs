@@ -15,6 +15,7 @@ mod compose;
 mod display;
 mod evidence;
 mod graph;
+mod graph_sources;
 mod history;
 mod impact;
 mod review;
@@ -82,6 +83,8 @@ enum Command {
     InspectCalls(graph::InspectCalls),
     /// Check a restricted Rust helper against its modeled graph body and contract. Diagnostic only.
     CheckHelper(graph::CheckHelper),
+    /// Check caller wiring, every selected Rust helper and the full graph. Diagnostic only.
+    CheckGraphSources(graph_sources::GraphSources),
     /// Validate a formal draft and preserve a separate critique. No approval.
     Draft(agents::Draft),
     /// Compare two unapproved proposals and their examples locally. Exit 2 on changes or unresolved checks.
@@ -177,6 +180,7 @@ async fn run(command: Command) -> Result<u8> {
         Command::InspectRust(args) => return args.run().await,
         Command::InspectCalls(args) => return args.run().await,
         Command::CheckHelper(args) => return args.run().await,
+        Command::CheckGraphSources(args) => return args.run().await,
         Command::Draft(args) => return args.run().await,
         Command::CompareDrafts(args) => return args.run().await,
         Command::CheckSplit(args) => return args.run().await,

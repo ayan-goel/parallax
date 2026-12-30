@@ -1,0 +1,44 @@
+# Check a graph and its selected Rust sources
+
+Use `check-graph-sources` to answer three questions in one local run. Does the [modeled graph](../examples/graph/README.md) pass? Does the selected [caller](rust-calls.md) pass the expected values to every helper? Does each [Rust function](rust-helper.md) implement the modeled body on the contract's domain?
+
+Run in Bash from the repository root with the release binary, Z3, Rust, a native linker and jq on PATH.
+
+```bash
+set -eu
+d=examples/graph
+work=$(mktemp -d)
+args=(check-graph-sources --graph "$d/payment.json" --caller "$d/caller.rs"
+      --helper "MERCHANT=$d/helpers/merchant.rs" --helper "RESERVE=$d/helpers/reserve.rs"
+      --helper "SUM=$d/helpers/sum.rs")
+parallax "${args[@]}" --helper "CAP=$d/helpers/cap.rs" > "$work/check.json"
+jq -e '.exit_code == 0 and .graph.decision == "pass" and .caller.matches and
+       (.helpers | keys == ["CAP","MERCHANT","RESERVE","SUM"]) and
+       (.helpers | all(.[]; .check.exit_code == 0)) and
+       .caller_executed == false and .release_authority == false' "$work/check.json"
+
+sed 's/{ 10_000 }/{ 9_999 }/' "$d/helpers/cap.rs" > "$work/wrong.rs"
+status=0
+parallax "${args[@]}" --helper "CAP=$work/wrong.rs" > "$work/fault.json" || status=$?
+test "$status" = 1
+jq -e '.graph.decision == "pass" and .caller.matches and .helpers.CAP.check.exit_code == 1 and
+       (.helpers.CAP.check.observations | any(.[]; .purpose == "violation" and
+          .compiled == "9999" and .modeled == "10000"))' "$work/fault.json"
+```
+
+The graph and caller are unchanged in the second run. The compiled CAP returns one cent less than its modeled result for an input over 10,000. This violates the helper comparison regardless of whether the caller's final total would satisfy a weaker guarantee.
+
+## Choose files and read the result
+
+Supply the graph and caller plus one `--helper ID=PATH` for each distinct contract, in any order. IDs are case sensitive. A graph name never supplies a file path. Invalid, duplicate, extra or missing selections stop before reading helpers. Use files of at most 1 MiB. Source syntax is limited to 16 KiB per file. The graph must meet the single direct return restriction of caller inspection. Set `--timeout-ms` to change the 5,000 ms budget per query.
+
+In the `rust_graph_sources` v1 diagnostic, read each part independently.
+
+- `graph` retains the fresh [graph report](graph-replay.md) with refinement enabled. Every implementation and precondition is checked separately. A failed abstract caller triggers an exact check of the modeled bodies. Both attempts remain visible.
+- `caller` records argument order, locations, dependencies and mismatches. The command never compiles the caller. Its spelling does not establish external name resolution.
+- `helpers` maps each contract ID to every site in lexical order and one complete helper check, using the first site. Graph validation requires identical contracts and modeled bodies for repeated calls. The helper comparison covers all admitted formal inputs, so it is independent of call positions.
+- `conflicts` lists contract IDs with both a proof and a refutation of the same modeled implementation claim. The Rust equality is a separate obligation. Its failure alone is a source discrepancy.
+
+Exit 3 has priority for execution failures, translation disagreements or conflicting implementation results. Next, exit 1 retains a model failure or an approved helper check with a refutation. Exit 2 covers wiring differences, unsupported sources, incomplete checks and pending approvals. Exit 0 requires a matching caller and successful graph and helper checks. Invalid selection or graph input returns 2 with a diagnostic on stderr. An unreadable or over-limit file returns 3.
+
+Keep the exact files and protect the graph separately. The report binds contents by digest. It neither follows module imports nor establishes which functions a built crate links. The helper harnesses execute only individual restricted functions. No release authority follows. See [decision 0087](decisions/0087-graph-sources.md).

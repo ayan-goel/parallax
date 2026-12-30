@@ -1,0 +1,221 @@
+//! Bind one explicit source inventory to fresh site and caller checks.
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::PathBuf,
+};
+
+use anyhow::Result;
+use clap::Args;
+use parallax_engine::{
+    composition::graph::{self, interface, GraphReport},
+    policy::Outcome,
+};
+use parallax_rust::{calls::inspect_calls, helper};
+use serde::Serialize;
+use serde_json::Value;
+
+use crate::{read, MAX_BYTES};
+
+#[derive(Args)]
+pub(super) struct GraphSources {
+    /// Reviewed graph with one direct return binding.
+    #[arg(long)]
+    graph: PathBuf,
+    /// Straight-line Rust caller. Inspected without execution.
+    #[arg(long)]
+    caller: PathBuf,
+    /// Supply exactly one restricted Rust function per distinct graph contract ID.
+    #[arg(long, required = true, value_name = "ID=PATH")]
+    helper: Vec<String>,
+    /// Budget per solver query, for the graph and each helper.
+    #[arg(long, default_value_t = 5000)]
+    timeout_ms: u64,
+}
+
+struct Selection {
+    path: PathBuf,
+    sites: Vec<String>,
+}
+
+#[derive(Serialize)]
+struct HelperReport {
+    sites: Vec<String>,
+    check: helper::Check,
+}
+
+#[derive(Serialize)]
+struct Report {
+    version: u32,
+    target: &'static str,
+    release_authority: bool,
+    caller_executed: bool,
+    timeout_ms: u64,
+    caller: Value,
+    graph: GraphReport,
+    helpers: BTreeMap<String, HelperReport>,
+    conflicts: BTreeSet<String>,
+    exit_code: u8,
+}
+
+impl GraphSources {
+    fn select(&self, bytes: &[u8]) -> Result<BTreeMap<String, Selection>, String> {
+        let wiring = interface::wiring(bytes)?;
+        let mut sources = BTreeMap::new();
+        // Never infer file paths from graph names. Require a bijection before
+        // reading any helper so duplicate IDs cannot replace an earlier file.
+        for entry in &self.helper {
+            let (id, path) = entry
+                .split_once('=')
+                .filter(|(_, path)| !path.is_empty())
+                .ok_or("expected --helper ID=PATH")?;
+            if !wiring.contracts.contains_key(id) || sources.contains_key(id) {
+                return Err(format!("unknown or duplicate helper {id:?}"));
+            }
+            sources.insert(
+                id.to_owned(),
+                Selection {
+                    path: path.into(),
+                    sites: vec![],
+                },
+            );
+        }
+        for (name, site) in wiring.calls {
+            let selection = sources
+                .get_mut(&site.contract)
+                .ok_or_else(|| format!("missing helper {:?}", site.contract))?;
+            selection.sites.push(name);
+        }
+        Ok(sources)
+    }
+
+    pub async fn run(self) -> Result<u8> {
+        let bytes = read(&self.graph, MAX_BYTES).await?;
+        let selected = match self.select(&bytes) {
+            Ok(selected) => selected,
+            Err(reason) => {
+                eprintln!("parallax: {reason}");
+                return Ok(2);
+            }
+        };
+        let caller = read(&self.caller, MAX_BYTES).await?;
+        let mut sources = BTreeMap::new();
+        for (id, entry) in selected {
+            sources.insert(id, (entry.sites, read(&entry.path, MAX_BYTES).await?));
+        }
+        let inspection = inspect_calls(&bytes, &caller);
+        // Check all modeled sites afresh even for a caller mismatch. Refinement
+        // preserves an abstract failure and its exact follow-up separately.
+        let graph = match graph::check(&bytes, self.timeout_ms, None, true).await {
+            Ok(graph) => graph,
+            Err(reason) => {
+                eprintln!("parallax: {reason}");
+                return Ok(2);
+            }
+        };
+        let mut helpers = BTreeMap::new();
+        for (id, (sites, source)) in sources {
+            // Graph validation makes a contract ID unique to one typed body.
+            // The universal correspondence is independent of actual arguments.
+            let check = helper::check(&bytes, &sites[0], &source, self.timeout_ms).await;
+            helpers.insert(id, HelperReport { sites, check });
+        }
+        let sites = graph.calls.iter().map(|c| &c.callee);
+        let definitions = helpers.values().filter_map(|h| h.check.report.as_ref());
+        let conflicts = contradictions(sites.chain(definitions).filter_map(|r| {
+            r.results
+                .first()
+                .map(|f| (f.requirement.id.as_str(), f.outcome))
+        }));
+        let code = combined_exit(
+            graph.exit_code,
+            inspection["matches"] == true,
+            !conflicts.is_empty(),
+            helpers.values().map(|h| h.check.exit_code),
+        );
+        let report = Report {
+            version: 1,
+            target: "rust_graph_sources",
+            release_authority: false,
+            caller_executed: false,
+            timeout_ms: self.timeout_ms,
+            caller: inspection,
+            graph,
+            helpers,
+            conflicts,
+            exit_code: code,
+        };
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        Ok(code)
+    }
+}
+
+fn contradictions<'a>(claims: impl Iterator<Item = (&'a str, Outcome)>) -> BTreeSet<String> {
+    // Each site's first claim repeats the same implementation obligation as
+    // its helper. An inconclusive attempt cannot erase a prior disagreement.
+    let mut definitive = BTreeMap::new();
+    let mut conflicts = BTreeSet::new();
+    for (id, outcome) in claims {
+        if matches!(outcome, Outcome::Proven | Outcome::Refuted)
+            && definitive
+                .insert(id, outcome)
+                .is_some_and(|prior| prior != outcome)
+        {
+            conflicts.insert(id.to_owned());
+        }
+    }
+    conflicts
+}
+
+fn combined_exit(
+    graph: u8,
+    matches: bool,
+    conflict: bool,
+    helpers: impl Iterator<Item = u8>,
+) -> u8 {
+    // Follow the engine's priority without granting release authority.
+    // An unsupported function must never mask another confirmed discrepancy.
+    if conflict {
+        return 3;
+    }
+    let mut code = if matches { 0 } else { 2 };
+    for stage in std::iter::once(graph).chain(helpers) {
+        match stage {
+            0 => (),
+            1 => code = 1,
+            2 if code != 1 => code = 2,
+            2 => (),
+            _ => return 3,
+        }
+    }
+    code
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn contradictory_implementation_evidence_takes_priority_over_a_failure() {
+        use Outcome::*;
+        let evidence = [
+            ("A", Proven),
+            ("B", Refuted),
+            ("A", Unknown),
+            ("B", Refuted),
+            ("A", Refuted),
+        ];
+        for claims in [
+            evidence.into_iter().collect::<Vec<_>>(),
+            evidence.into_iter().rev().collect(),
+        ] {
+            let conflicts = contradictions(claims.into_iter());
+            assert_eq!(conflicts, BTreeSet::from(["A".to_owned()]));
+            assert_eq!(
+                combined_exit(1, true, !conflicts.is_empty(), [0, 2].into_iter()),
+                3
+            );
+        }
+        assert_eq!(combined_exit(1, true, false, [0, 2].into_iter()), 1);
+        assert_eq!(combined_exit(0, false, false, [1, 3].into_iter()), 3);
+    }
+}
