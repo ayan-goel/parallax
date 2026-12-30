@@ -44,6 +44,8 @@ Add `--format json` for [replayable evidence](docs/model-format.md#evidence). Us
 
 ## Optional Codex review
 
+Already working in Codex? Use the [session workflow](docs/agents.md#work-in-an-existing-codex-session) for independent drafting and critique, proof splits or repairs. Parallax checks the replies locally. For a direct subscription request, run the following commands.
+
 ```sh
 codex login status
 parallax review examples/fees/rule.txt
@@ -52,6 +54,8 @@ parallax review examples/fees/rule.txt
 This command sends the selected text to Codex using your local ChatGPT login and consumes subscription usage. It returns draft findings, ambiguities and boundary cases. It cannot approve requirements or decide a proof. There is no API-key fallback. See [agent setup and constraints](docs/agents.md).
 
 ## Scope
+
+**Check overlapping refunds.** The [two-worker example](examples/interleaving/README.md) finds a duplicate credit and an overpayment in four events each. The corrected model rechecks the key and available funds at commit.
 
 **Compare Rust revisions.** With `rustc` and a native linker installed, run the [source example](docs/fees.md#milestone-3--restricted-rust-comparison). This checks both functions using a restricted translator and confirms the solver's examples on compiled code. The subset includes [nested conditional returns](docs/decisions/0024-branch-returns.md) with lossless fixed scales.
 

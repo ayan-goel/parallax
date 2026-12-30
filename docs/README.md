@@ -9,6 +9,7 @@
 - [Pull request reports](ci.md) explains summaries and revision-bound annotations.
 - [Financial evaluation](financial-evaluation.md) measures proof coverage and known regressions.
 - [Git revisions](revisions.md) compares committed functions against a base policy.
+- [Overlapping refunds](../examples/interleaving/README.md) tests stale reads and conflicting retries.
 - [Shared reservations](../examples/reservations/README.md) covers two pending refunds across a crash.
 - [Product roadmap](roadmap.md) defines proposed acceptance tests for Git and CI integration.
 - [Development](development.md) covers tools, tests and documentation.
@@ -54,5 +55,7 @@
 | [0033 · CI reports](decisions/0033-ci.md) | Protected policy, summaries and annotations |
 | [0034 · History](decisions/0034-history.md) | Archive model evidence and replay ordered revisions |
 | [0035 · Finance corpus](decisions/0035-finance-corpus.md) | Frozen cases, coverage and performance |
+| [0036 · Agent sessions](decisions/0036-agent-session.md) | Private requests for an existing agent session |
+| [0037 · Overlapping refund attempts](decisions/0037-interleaving.md) | Two workers recheck capacity and keys at commit |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

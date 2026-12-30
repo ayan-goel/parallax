@@ -13,6 +13,7 @@ pub(super) async fn read(stream: impl AsyncRead + Unpin) -> Result<Option<Vec<u8
     let mut line = Vec::new();
     let mut total = 0;
     let mut last = None;
+    let mut started = false;
     let mut completed = false;
     loop {
         line.clear();
@@ -28,6 +29,12 @@ pub(super) async fn read(stream: impl AsyncRead + Unpin) -> Result<Option<Vec<u8
             .as_str()
             .ok_or_else(|| anyhow::anyhow!("missing Codex event type"))?;
         match kind {
+            "turn.started" => {
+                // Some streams omit the initial marker. A start after an
+                // agent message still belongs to a different turn.
+                ensure!(!started && last.is_none(), "unexpected second Codex turn");
+                started = true;
+            }
             "error" | "turn.failed" => {
                 let message = event["message"]
                     .as_str()
@@ -76,5 +83,10 @@ pub(super) async fn read_only(stream: impl AsyncRead + Unpin) -> Result<bool> {
         bytes.len() <= STREAM_LIMIT,
         "Codex diagnostics exceed 512 KiB"
     );
-    Ok(String::from_utf8_lossy(&bytes).contains("Read-only file system"))
+    // Codex also emits this nonfatal warning on successful --help runs.
+    // A separate error on a later line can still indicate a read-only home.
+    const PATH_WARNING: &str = "WARNING: proceeding, even though we could not create PATH aliases:";
+    Ok(String::from_utf8_lossy(&bytes).lines().any(|line| {
+        !line.trim_start().starts_with(PATH_WARNING) && line.contains("Read-only file system")
+    }))
 }

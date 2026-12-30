@@ -45,8 +45,8 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
 | `approval-identity --spec FILE --model FILE` | Compute exact digests for an independent review. No approval or solver call. Reject invalid pairs with exit 2. |
 | `inspect-rust --spec FILE --source FILE` | Inspect one restricted function, its arithmetic and comparison sites. Exit 2 for an unsupported function or invalid signature. |
-| `draft --context FILE` | Require `--recorded FILE --critique FILE` or explicit `--codex`. Validate an unapproved manifest and contrasting examples. Keep the critique separate. |
-| `advise --spec FILE --model FILE --id ID` | Require `--recorded FILE` or explicit `--codex`. Freeze the original attempt, then check a proposed split or repair. |
+| `draft --context FILE` | Choose `--recorded FILE --critique FILE`, `--session DIR [--retain-ids PREVIOUS_PROPOSAL]` or explicit `--codex`. Validate an unapproved manifest and contrasting examples. Keep the critique separate. |
+| `advise --spec FILE --model FILE --id ID` | Choose `--recorded FILE`, `--session DIR` or explicit `--codex`. Freeze the original attempt, then check a proposed split or repair. |
 | `check-split --spec FILE --model FILE --plan FILE` | Prove coverage, each feasible case and the complete original manifest. |
 | `check-repair --spec FILE --model FILE --replacement FILE` | Check one changed binding, replay the original violations and reverify all claims. |
 | `review FILE` | Opt-in, draft-only [Codex review](docs/agents.md) through local ChatGPT login. No API fallback. Limit input to 16 KiB, response to 64 KiB and the invocation to 120 seconds. |
@@ -162,6 +162,8 @@ Validate the entire model first. Record feasibility and violation dependencies s
 
 [Agent diagnostics](docs/agents.md) are JSON v1 with no release authority. Validate citations, nonempty assumptions and exactly one pair of complete, guard-active examples with opposite defined assertion values per draft ID. Reject copied approval. A separate critic reviews coverage, vacuity, boundaries and deviations from intent. Its judgment remains advisory. Recorded inputs are synthetic by default. ChatGPT access is opt-in, with 120 seconds and 64 KiB per response. Limit context and serialized advice input to 16 KiB. The critic also receives the proposal. Use two separate sessions for live drafting and critique, one for advice. Invalid recordings exit 2, provider failures exit 3.
 
+An existing agent can use [session requests](docs/decisions/0036-agent-session.md) without a provider subprocess. Print one diagnostic v1 task and exit 2 when a response is absent. Derive the response basename from the role, prompt and exact inputs including the prior proposal when supplied. Bind critique to the validated author's bytes. Bind advice to the current target outcome, witness and query budget. Validate all replies locally. With `--retain-ids`, require the new draft to include every previous ID. Additions are allowed. This preserves names only. Caller-supplied files cannot establish authorship or independent review.
+
 The [subscription adapter](docs/decisions/0029-codex-transport.md) preserves host proxy and certificate settings, never API keys or service overrides. Cap Codex event and diagnostic streams at 512 KiB each, reject incomplete or failed turns and report proxy denial without returning provider logs. An active network grant and a writable signed-in runtime are separate from local login status.
 
 Use fresh model checks and retain every original outcome for [strategy diagnostics](docs/strategy.md). Require 2–16 cases, defined and exhaustive under the original guard, with feasible subgoals that keep the original assertion. A repair needs an approved required violation, replay of each counterexample and a fresh proof of every replacement claim against the same specification bytes. Restrict edits to one binding value. Exit 0 for a checked diagnostic, 1 for a required violation remaining in scope, 2 for invalid or incomplete work and 3 for execution failures or contradictory evidence. Accept `--timeout-ms` on all three solver-backed diagnostics. No provider can set a proof result.
@@ -204,6 +206,10 @@ Enumerate words over explicit event assignments at fixed constants, in increasin
 
 The [two-key fixture](examples/reservations/README.md) reserves settled funds before payment. Model one atomic delivery at a time. Preserve both commitments and provider receipts across crashes, clear only volatile acknowledgements and assume atomic provider deduplication. Require all 12 claims plus reset and step induction. Reproduce overbooking, a lost reservation and duplicate payment from reset. Compare every step with an independent journal at zero, exact capacity and maximum amounts. No concurrency or liveness guarantee.
 
+### 5F · Interleaved refund attempts
+
+The [two-worker model](examples/interleaving/README.md) represents concurrent attempts as interleaved atomic reads and commits. A read stages an eligible request without reserving funds. Every commit consumes its own slot. Issue and record a credit atomically only if the staged key is still free and current funds suffice. Check INT-01 through INT-08, reset and preservation. Compare both commit orders with an independent ledger. Require reachable same-key and different-key stale-read failures from reset, including a duplicate that fits the payment cap. No assumption about scheduling fairness or external services follows.
+
 ### 4B · Multiple unconditional calls
 
 Accept a typed acyclic graph of named model calls. Require deterministic dependency order and report every transitive dependency. Prove each implementation independently and every concrete call site's preconditions over all top-level inputs. Only then check the caller for every joint result allowed by the contracts. Preserve blocked claims, retain abstract failures as incomplete unless refined with the actual computations, and reject cycles, shadowing and ill-typed wiring. Exercise shared dependencies in a split-payment example.
@@ -228,13 +234,13 @@ Serialize each read, publication, eviction and quarantine operation across coope
 
 Keep follow-ups here until each has a reproducible acceptance test. Limit changes to one independently verified checkpoint at a time.
 
-- **Stateful systems.** The combined example assumes atomic reservation. Model overlapping reads and writes explicitly before relaxing that assumption. Require histories covering conflicting retries before claiming safe concurrency. Before increasing search limits, benchmark repeated compilation against a shared interpreter and require identical first witnesses and unresolved outcomes. Require explicit event assumptions and a reproducible trace for each reachable failure.
+- **Stateful systems.** The combined example assumes atomic reservation. The two-worker fixture checks overlapping attempts with atomic commits. Model separate provider issuance and local persistence with crashes and conflicting retries before extending either guarantee to distributed delivery. Before increasing search limits, benchmark repeated compilation against a shared interpreter and require identical first witnesses and unresolved outcomes. Require explicit event assumptions and a reproducible trace for each reachable failure.
 - **Composition.** Measure the cost of rechecking all concrete predecessors before attempting finer-grained reuse. Require per-claim agreement with forced fresh checks across the graph suite. Require a measured coverage or cost gap before adding a backend. Proposed repairs must pass the original frozen requirements.
 - **Rust coverage.** Track spans per expression and test branch-local diagnostics against source edits. Require differential checks against compiled behavior, including truncating casts, eager failures and short-circuiting, before admitting new forms.
 - **Impact scaling.** Before adding parallel execution, repeat the [large graph workloads](docs/cache-benchmark.md) under controlled load. Measure peak aggregate memory across the process tree and p95 latency. Require stable explanations, unchanged outcomes and a measured improvement within the agreed memory budget.
 - **Cache investigations.** Investigate simultaneous cold disagreements and cross-store provenance. Require an explicit reconciliation protocol before sharing evidence across machines.
 - **Evidence replay.** Extend the [model diagnostic](docs/decisions/0025-evidence-replay.md) to source and composition wrappers. Require exact regeneration of intermediate inputs, proof identifiers and compiler replay before reporting agreement.
-- **Agent integration.** Confirm subscription access on a compatible runtime with the synthetic fee example. Verify author and critic requests separately without API credentials. Test binding recordings to their precise context and enforcing unchanged IDs across drafts before claiming continuity.
+- **Agent integration.** Confirm subscription access on a compatible runtime with the synthetic fee example. Verify author and critic requests separately without API credentials. The session option binds tasks to inputs and can retain draft IDs. Existing raw recordings remain unbound. Compare changed semantics independently even when IDs match.
 - **Repository discovery.** Extend typed graph discovery to multiple files only with explicit interface identities, tests for missing or renamed modules, and per-claim fresh agreement on shared dependencies.
 - **Approval history.** Model receipts require trusted distribution. Before accepting remotely supplied approvals, define signer identity, revocation and replay rules. Test aliasing, tampering, expired authority and replaced records.
 
@@ -272,3 +278,5 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0033](docs/decisions/0033-ci.md) | Produce CI summaries and candidate annotations locally. |
 | [0034](docs/decisions/0034-history.md) | Audit local evidence history and classify comparable revisions. |
 | [0035](docs/decisions/0035-finance-corpus.md) | Freeze synthetic regression and evaluation workloads. |
+| [0036](docs/decisions/0036-agent-session.md) | Check responses from existing agent sessions and retain draft IDs. |
+| [0037](docs/decisions/0037-interleaving.md) | Check conflicting refund reads with atomic commits. |

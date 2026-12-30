@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "bindings": [
+    {"name": "initial_amount_a", "value": {"u64": 0}},
+    {"name": "initial_amount_b", "value": {"u64": 0}},
+    {"name": "initial_refunded", "value": {"wide": {"u64": 0}}},
+    {"name": "initial_pending_0", "value": {"u64": 0}},
+    {"name": "initial_key_0", "value": {"bool": false}},
+    {"name": "initial_pending_1", "value": {"u64": 0}},
+    {"name": "initial_key_1", "value": {"bool": false}},
+    {"name": "slot", "value": {"if": [{"ref": "worker_1"}, {"ref": "pending_1"}, {"ref": "pending_0"}]}},
+    {"name": "slot_b", "value": {"if": [{"ref": "worker_1"}, {"ref": "key_1"}, {"ref": "key_0"}]}},
+    {"name": "amount", "value": {"if": [{"ref": "commit"}, {"ref": "slot"}, {"ref": "requested"}]}},
+    {"name": "target_b", "value": {"if": [{"ref": "commit"}, {"ref": "slot_b"}, {"ref": "key_b"}]}},
+    {"name": "remaining", "value": {"sub": [{"wide": {"ref": "paid"}}, {"ref": "refunded"}]}},
+    {
+      "name": "current",
+      "value": {"and": [
+        {"eq": [{"if": [{"ref": "target_b"}, {"ref": "amount_b"}, {"ref": "amount_a"}]}, {"u64": 0}]},
+        {"le": [{"wide": {"ref": "amount"}}, {"ref": "remaining"}]}
+      ]}
+    },
+    {
+      "name": "stage",
+      "value": {"and": [
+        {"and": [{"not": {"ref": "commit"}}, {"eq": [{"ref": "slot"}, {"u64": 0}]}]},
+        {"and": [{"lt": [{"u64": 0}, {"ref": "amount"}]}, {"ref": "current"}]}
+      ]}
+    },
+    {"name": "recheck", "value": {"ref": "current"}},
+    {
+      "name": "write",
+      "value": {"and": [{"ref": "commit"}, {"and": [{"lt": [{"u64": 0}, {"ref": "slot"}]}, {"ref": "recheck"}]}]}
+    },
+    {"name": "credit", "value": {"if": [{"ref": "write"}, {"ref": "slot"}, {"u64": 0}]}},
+    {"name": "next_refunded", "value": {"add": [{"ref": "refunded"}, {"wide": {"ref": "credit"}}]}},
+    {
+      "name": "next_amount_a",
+      "value": {"if": [{"and": [{"ref": "write"}, {"not": {"ref": "slot_b"}}]}, {"ref": "slot"}, {"ref": "amount_a"}]}
+    },
+    {
+      "name": "next_amount_b",
+      "value": {"if": [{"and": [{"ref": "write"}, {"ref": "slot_b"}]}, {"ref": "slot"}, {"ref": "amount_b"}]}
+    },
+    {
+      "name": "pending_after",
+      "value": {"if": [{"ref": "commit"}, {"u64": 0}, {"if": [{"ref": "stage"}, {"ref": "requested"}, {"ref": "slot"}]}]}
+    },
+    {
+      "name": "key_after",
+      "value": {"if": [{"ref": "commit"}, {"bool": false}, {"if": [{"ref": "stage"}, {"ref": "key_b"}, {"ref": "slot_b"}]}]}
+    },
+    {
+      "name": "next_pending_0",
+      "value": {"if": [{"ref": "worker_1"}, {"ref": "pending_0"}, {"ref": "pending_after"}]}
+    },
+    {
+      "name": "next_pending_1",
+      "value": {"if": [{"ref": "worker_1"}, {"ref": "pending_after"}, {"ref": "pending_1"}]}
+    },
+    {"name": "next_key_0", "value": {"if": [{"ref": "worker_1"}, {"ref": "key_0"}, {"ref": "key_after"}]}},
+    {"name": "next_key_1", "value": {"if": [{"ref": "worker_1"}, {"ref": "key_after"}, {"ref": "key_1"}]}}
+  ]
+}

@@ -1,5 +1,7 @@
 //! Explicitly selected provider inputs and offline, JSON-only diagnostics.
 
+mod session;
+
 use std::path::PathBuf;
 
 use anyhow::Result;
@@ -41,8 +43,14 @@ pub(super) struct Draft {
     /// UTF-8 text including intent, source, documentation or examples, up to 16 KiB.
     #[arg(long)]
     context: PathBuf,
+    /// Read task-specific replies from an existing private directory. Print missing requests.
+    #[arg(long, conflicts_with_all=["codex","recorded","critique"])]
+    session: Option<PathBuf>,
+    /// Keep all IDs from a previous v1 proposal, allowing new claims.
+    #[arg(long, requires = "session")]
+    retain_ids: Option<PathBuf>,
     /// Offline v1 proposal, checked against this context.
-    #[arg(long, requires = "critique", required_unless_present = "codex")]
+    #[arg(long, requires = "critique", required_unless_present_any = ["codex", "session"])]
     recorded: Option<PathBuf>,
     /// Independent recorded findings, ambiguities and boundary cases.
     #[arg(long, requires = "recorded")]
@@ -55,6 +63,9 @@ pub(super) struct Draft {
 impl Draft {
     pub async fn run(self) -> Result<u8> {
         let context = String::from_utf8(read(&self.context, 16384).await?)?;
+        if let Some(dir) = self.session {
+            return session::draft(&context, &dir, self.retain_ids.as_deref()).await;
+        }
         let result = if let (Some(proposal), Some(critique)) = (self.recorded, self.critique) {
             let proposal = read(&proposal, 65536).await?;
             let critique = read(&critique, 65536).await?;
@@ -137,8 +148,11 @@ pub(super) struct Advise {
     /// Approved required claim to target.
     #[arg(long)]
     id: String,
+    /// Read task-specific replies from an existing private directory. Print missing requests.
+    #[arg(long, conflicts_with_all=["codex","recorded"])]
+    session: Option<PathBuf>,
     /// Recorded hints and a proposed case split or single-binding edit.
-    #[arg(long, required_unless_present = "codex")]
+    #[arg(long, required_unless_present_any = ["codex", "session"])]
     recorded: Option<PathBuf>,
     /// Send the model, manifest, target outcome and witness to Codex. Consumes ChatGPT usage.
     #[arg(long, conflicts_with = "recorded")]
@@ -150,9 +164,9 @@ pub(super) struct Advise {
 impl Advise {
     pub async fn run(self) -> Result<u8> {
         let (spec, model) = self.files.read().await?;
-        let recording = if let Some(path) = self.recorded {
+        let mut recording = if let Some(path) = self.recorded {
             Some(read(&path, 65536).await?)
-        } else if self.codex {
+        } else if self.codex || self.session.is_some() {
             None
         } else {
             return invalid("select a recording or Codex");
@@ -164,9 +178,31 @@ impl Advise {
         let original = baseline.report();
         let mut report = serde_json::json!({
             "version":1,"target":"advice","release_authority":false,
-            "provider":if self.codex{"codex"}else{"recorded"},
+            "provider":if self.codex{"codex"}else if self.session.is_some(){"session"}else{"recorded"},
             "id":self.id,"original":original,"advice":null,"check":null,
         });
+        if let Some(dir) = self.session.filter(|_| original.exit_code != 3) {
+            let prompt =
+                match parallax_agents::advice::session_prompt(&spec, &model, original, &self.id) {
+                    Ok(p) => p,
+                    Err(e) => {
+                        report["diagnostic"] = e.to_string().into();
+                        report["exit_code"] = 2.into();
+                        println!("{}", serde_json::to_string_pretty(&report)?);
+                        return Ok(2);
+                    }
+                };
+            recording = session::response(
+                &dir,
+                "advisor",
+                prompt,
+                &[&spec, &model, &self.timeout_ms.to_be_bytes()],
+            )
+            .await?;
+            if recording.is_none() {
+                return Ok(2);
+            }
+        }
         let code = if original.exit_code == 3 {
             3
         } else {

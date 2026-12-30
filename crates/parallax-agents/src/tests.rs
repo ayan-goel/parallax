@@ -247,11 +247,27 @@ async fn missing_completion_and_failed_turns_cannot_emit_a_review() {
 }
 
 #[tokio::test]
+async fn a_second_turn_cannot_reuse_the_first_message() {
+    let start = r#"{"type":"turn.started"}"#;
+    let valid = events(VALID);
+    let message = valid.lines().next().unwrap();
+    for stream in [
+        format!("{start}\n{valid}\n{start}"),
+        format!("{start}\n{message}\n{start}\n{{\"type\":\"turn.completed\"}}"),
+        format!("{valid}\n{start}"),
+    ] {
+        let mock = FakeCodex::new(LOGIN, &format!("cat <<'DATA'\n{stream}\nDATA"));
+        assert!(mock.run().await.is_err());
+    }
+}
+
+#[tokio::test]
 async fn transient_event_and_commentary_before_final_message_are_not_the_answer() {
     let mock = FakeCodex::new(
         LOGIN,
         &format!(
             r#"
+echo '{{"type":"turn.started"}}'
 echo '{{"type":"error","message":"reconnecting"}}'
 echo '{{"type":"item.completed","item":{{"type":"agent_message","text":"working"}}}}'
 {}"#,
@@ -262,6 +278,26 @@ echo '{{"type":"item.completed","item":{{"type":"agent_message","text":"working"
         mock.run().await.unwrap().suggestions.boundary_cases,
         ["equal"]
     );
+}
+
+#[tokio::test]
+async fn path_alias_warning_does_not_mask_the_cause_of_failure() {
+    let warning = "WARNING: proceeding, even though we could not create PATH aliases: Read-only file system (os error 30)";
+    for (cause, expected) in [
+        ("unknown option", "codex exec failed"),
+        (
+            "Error: Read-only file system (os error 30)",
+            "runtime state",
+        ),
+    ] {
+        let mock = FakeCodex::new(
+            LOGIN,
+            &format!("echo '{warning}' >&2\necho '{cause} {RULE}' >&2\nexit 1"),
+        );
+        let error = mock.run().await.unwrap_err();
+        assert!(error.to_string().contains(expected), "{error}");
+        assert!(!format!("{error:#}").contains(RULE));
+    }
 }
 
 #[tokio::test]

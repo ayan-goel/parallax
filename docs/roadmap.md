@@ -24,4 +24,6 @@ Use [baseline review](incremental-verification.md#2-review-the-requirements-them
 
 [Implemented for serial events](../examples/reservations/README.md). Combine [settlement ordering](../examples/settlement/README.md) and [recovery](../examples/recovery/README.md) with competing refund keys. Reproduce duplicate credit, lost reservation and excess refund from reset. Compare with an independent ledger interpreter at zero, exact balance and maximum amounts.
 
+[Implemented for two interleaved workers](../examples/interleaving/README.md). Separate reads from atomic commits. Test same-key conflicts and different-key competition against an independent serial ledger. Atomic external issuance remains an assumption.
+
 [Implemented for a public synthetic v1 inventory](financial-evaluation.md). Freeze a versioned corpus with held-out cases. Follow the [evaluation guide](evaluation.md) and [cache benchmark](cache-benchmark.md). Report denominators, seeds, versions, timeouts, median and p95 latency, peak memory, solver calls and reuse. Require complete ID accounting, zero accepted known violations and zero disagreements with definitive fresh results before claiming improvement.

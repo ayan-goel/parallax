@@ -36,6 +36,29 @@ A fresh verification fixes the original inputs, outcomes and witness. For a prov
 
 Read the full `original`, proposed `advice` and deterministic `check` in the v1 output. On provider failure the original results remain available. See [strategy checks](strategy.md) for both stand-alone commands, eligibility rules and exit codes. No command writes a patch. Use [approval records](decisions/0028-approval-records.md) to bind an independent review to a particular model.
 
+## Work in an existing Codex session
+
+Use the [Parallax skill](../.agents/skills/parallax/SKILL.md) in a Codex checkout to run a draft with an independent critic or to suggest a repair. For example, ask Codex to use `$parallax` with separate agents on `examples/agents/context.txt`, retaining IDs from `examples/agents/draft.json`. Codex uses the current session and its usual usage limits. The CLI itself stays local. It never opens another account session.
+
+For a manual walkthrough, start in a private working directory outside the repository for responses. Run these commands from the repository root.
+
+```sh
+work=$(mktemp -d)
+parallax draft --context examples/agents/context.txt \
+  --retain-ids examples/agents/draft.json --session "$work"
+```
+
+An absent response returns exit 2 with a v1 `agent_request` whose status is `awaiting_response`. Give only its `prompt` to the author. Save the returned JSON object directly under the given `response_file` basename inside `$work`. Rerun the same command. Once the proposal passes the local checks, give the new request to a separate critic. Save its object and rerun to get the complete draft. Only the explicit waiting status is a request for work. Malformed proposals exit 2 without a new request. File errors and oversized replies exit 3.
+
+For an advisor, use the same procedure with one agent and a fresh model check on each invocation.
+
+```sh
+parallax advise --spec examples/fees/spec.json --model examples/fees/threshold.json \
+  --id FEE-01 --session "$work"
+```
+
+Use an existing trusted directory, a fresh one for each independent run. Files are limited to 64 KiB. [Response names](decisions/0036-agent-session.md) change when task inputs change, including a different witness. A renamed response has no authenticated provenance. Keep the context, inputs, prompts and responses private. The optional prior proposal supplies only the IDs to retain. The checker allows additions and cannot establish unchanged meaning or independent authorship. Use `review-spec` for semantic comparison.
+
 ## Live subscription use
 
 Install a Codex CLI compatible with [the adapter](../crates/parallax-agents/src/codex.rs). Use `codex login` to sign in through ChatGPT if needed. Check `codex login status` for `Logged in using ChatGPT`. Use a writable Codex runtime directory for this signed-in account. The read-only sandbox applies to the agent's work. Codex still needs to initialize local state. Do not copy authentication files into the project.

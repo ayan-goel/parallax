@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "revision": 1,
+  "approved": true,
+  "state": ["amount_a", "amount_b", "refunded", "pending_0", "key_0", "pending_1", "key_1"],
+  "events": ["commit", "worker_1", "key_b", "requested"],
+  "invariant": {"and": [
+    {"and": [
+      {"eq": [{"ref": "refunded"}, {"add": [{"wide": {"ref": "amount_a"}}, {"wide": {"ref": "amount_b"}}]}]},
+      {"le": [{"ref": "refunded"}, {"wide": {"ref": "paid"}}]}
+    ]},
+    {"and": [
+      {"and": [
+        {"le": [{"ref": "pending_0"}, {"ref": "paid"}]},
+        {"or": [{"lt": [{"u64": 0}, {"ref": "pending_0"}]}, {"not": {"ref": "key_0"}}]}
+      ]},
+      {"and": [
+        {"le": [{"ref": "pending_1"}, {"ref": "paid"}]},
+        {"or": [{"lt": [{"u64": 0}, {"ref": "pending_1"}]}, {"not": {"ref": "key_1"}}]}
+      ]}
+    ]}
+  ]}
+}

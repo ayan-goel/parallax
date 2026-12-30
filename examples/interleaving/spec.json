@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "scope": "One settled payment in u64 cents. Two workers each stage at most one request against two shared keys. Each read and each commit is an atomic event. A read reserves no funds. Credit and durable key update occur together at commit. No delivery or fairness assumption.",
+  "inputs": [
+    {"name": "paid", "type": "u64"},
+    {"name": "amount_a", "type": "u64"},
+    {"name": "amount_b", "type": "u64"},
+    {"name": "refunded", "type": "u128"},
+    {"name": "pending_0", "type": "u64"},
+    {"name": "key_0", "type": "bool"},
+    {"name": "pending_1", "type": "u64"},
+    {"name": "key_1", "type": "bool"},
+    {"name": "commit", "type": "bool"},
+    {"name": "worker_1", "type": "bool"},
+    {"name": "key_b", "type": "bool"},
+    {"name": "requested", "type": "u64"}
+  ],
+  "outputs": [
+    {"name": "initial_amount_a", "type": "u64"},
+    {"name": "initial_amount_b", "type": "u64"},
+    {"name": "initial_refunded", "type": "u128"},
+    {"name": "initial_pending_0", "type": "u64"},
+    {"name": "initial_key_0", "type": "bool"},
+    {"name": "initial_pending_1", "type": "u64"},
+    {"name": "initial_key_1", "type": "bool"},
+    {"name": "next_amount_a", "type": "u64"},
+    {"name": "next_amount_b", "type": "u64"},
+    {"name": "next_refunded", "type": "u128"},
+    {"name": "next_pending_0", "type": "u64"},
+    {"name": "next_key_0", "type": "bool"},
+    {"name": "next_pending_1", "type": "u64"},
+    {"name": "next_key_1", "type": "bool"},
+    {"name": "credit", "type": "u64"}
+  ],
+  "definitions": [
+    {
+      "name": "invariant",
+      "value": {"and": [
+        {"and": [
+          {"eq": [{"ref": "refunded"}, {"add": [{"wide": {"ref": "amount_a"}}, {"wide": {"ref": "amount_b"}}]}]},
+          {"le": [{"ref": "refunded"}, {"wide": {"ref": "paid"}}]}
+        ]},
+        {"and": [
+          {"and": [
+            {"le": [{"ref": "pending_0"}, {"ref": "paid"}]},
+            {"or": [{"lt": [{"u64": 0}, {"ref": "pending_0"}]}, {"not": {"ref": "key_0"}}]}
+          ]},
+          {"and": [
+            {"le": [{"ref": "pending_1"}, {"ref": "paid"}]},
+            {"or": [{"lt": [{"u64": 0}, {"ref": "pending_1"}]}, {"not": {"ref": "key_1"}}]}
+          ]}
+        ]}
+      ]}
+    },
+    {"name": "staged", "value": {"if": [{"ref": "worker_1"}, {"ref": "pending_1"}, {"ref": "pending_0"}]}},
+    {"name": "staged_b", "value": {"if": [{"ref": "worker_1"}, {"ref": "key_1"}, {"ref": "key_0"}]}},
+    {
+      "name": "may_stage",
+      "value": {"and": [
+        {"eq": [{"ref": "staged"}, {"u64": 0}]},
+        {"and": [
+          {"lt": [{"u64": 0}, {"ref": "requested"}]},
+          {"and": [
+            {"eq": [{"if": [{"ref": "key_b"}, {"ref": "amount_b"}, {"ref": "amount_a"}]}, {"u64": 0}]},
+            {"le": [
+              {"add": [
+                {"add": [{"wide": {"ref": "amount_a"}}, {"wide": {"ref": "amount_b"}}]},
+                {"wide": {"ref": "requested"}}
+              ]},
+              {"wide": {"ref": "paid"}}
+            ]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "name": "may_pay",
+      "value": {"and": [
+        {"ref": "commit"},
+        {"and": [
+          {"lt": [{"u64": 0}, {"ref": "staged"}]},
+          {"and": [
+            {"eq": [{"if": [{"ref": "staged_b"}, {"ref": "amount_b"}, {"ref": "amount_a"}]}, {"u64": 0}]},
+            {"le": [
+              {"add": [
+                {"add": [{"wide": {"ref": "amount_a"}}, {"wide": {"ref": "amount_b"}}]},
+                {"wide": {"ref": "staged"}}
+              ]},
+              {"wide": {"ref": "paid"}}
+            ]}
+          ]}
+        ]}
+      ]}
+    }
+  ],
+  "requirements": [
+    {
+      "id": "INT-01",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Reset both key records, the refund total and both pending slots.",
+      "assert": {"and": [
+        {"and": [
+          {"eq": [{"ref": "initial_amount_a"}, {"u64": 0}]},
+          {"and": [
+            {"eq": [{"ref": "initial_amount_b"}, {"u64": 0}]},
+            {"eq": [{"ref": "initial_refunded"}, {"wide": {"u64": 0}}]}
+          ]}
+        ]},
+        {"and": [
+          {"and": [
+            {"eq": [{"ref": "initial_pending_0"}, {"u64": 0}]},
+            {"eq": [{"ref": "initial_key_0"}, {"bool": false}]}
+          ]},
+          {"and": [
+            {"eq": [{"ref": "initial_pending_1"}, {"u64": 0}]},
+            {"eq": [{"ref": "initial_key_1"}, {"bool": false}]}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "INT-02",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Only an idle worker reading a free key and an affordable positive request may stage the key and amount.",
+      "when": {"and": [{"ref": "invariant"}, {"not": {"ref": "commit"}}]},
+      "assert": {"and": [
+        {"eq": [
+          {"if": [{"ref": "worker_1"}, {"ref": "next_pending_1"}, {"ref": "next_pending_0"}]},
+          {"if": [{"ref": "may_stage"}, {"ref": "requested"}, {"ref": "staged"}]}
+        ]},
+        {"eq": [
+          {"if": [{"ref": "worker_1"}, {"ref": "next_key_1"}, {"ref": "next_key_0"}]},
+          {"if": [{"ref": "may_stage"}, {"ref": "key_b"}, {"ref": "staged_b"}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "INT-03",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Every commit consumes its worker's slot, even after a failed recheck.",
+      "when": {"and": [{"ref": "invariant"}, {"ref": "commit"}]},
+      "assert": {"and": [
+        {"eq": [{"if": [{"ref": "worker_1"}, {"ref": "next_pending_1"}, {"ref": "next_pending_0"}]}, {"u64": 0}]},
+        {"not": {"if": [{"ref": "worker_1"}, {"ref": "next_key_1"}, {"ref": "next_key_0"}]}}
+      ]}
+    },
+    {
+      "id": "INT-04",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Leave the other worker's pending amount and key unchanged.",
+      "when": {"ref": "invariant"},
+      "assert": {"and": [
+        {"eq": [
+          {"if": [{"ref": "worker_1"}, {"ref": "next_pending_0"}, {"ref": "next_pending_1"}]},
+          {"if": [{"ref": "worker_1"}, {"ref": "pending_0"}, {"ref": "pending_1"}]}
+        ]},
+        {"eq": [
+          {"if": [{"ref": "worker_1"}, {"ref": "next_key_0"}, {"ref": "next_key_1"}]},
+          {"if": [{"ref": "worker_1"}, {"ref": "key_0"}, {"ref": "key_1"}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "INT-05",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Commit the stored amount once if its key is still free and the current payment covers it. Preserve the other key.",
+      "when": {"and": [{"ref": "invariant"}, {"ref": "may_pay"}]},
+      "assert": {"and": [
+        {"eq": [{"ref": "credit"}, {"ref": "staged"}]},
+        {"and": [
+          {"eq": [{"ref": "next_amount_a"}, {"if": [{"ref": "staged_b"}, {"ref": "amount_a"}, {"ref": "staged"}]}]},
+          {"eq": [{"ref": "next_amount_b"}, {"if": [{"ref": "staged_b"}, {"ref": "staged"}, {"ref": "amount_b"}]}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "INT-06",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Reads, empty commits and failed rechecks emit no credit and preserve both committed amounts.",
+      "when": {"and": [{"ref": "invariant"}, {"not": {"ref": "may_pay"}}]},
+      "assert": {"and": [
+        {"eq": [{"ref": "credit"}, {"u64": 0}]},
+        {"and": [
+          {"eq": [{"ref": "next_amount_a"}, {"ref": "amount_a"}]},
+          {"eq": [{"ref": "next_amount_b"}, {"ref": "amount_b"}]}
+        ]}
+      ]}
+    },
+    {
+      "id": "INT-07",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Cumulative refunds increase by the emitted credit and cannot exceed the payment.",
+      "when": {"ref": "invariant"},
+      "assert": {"and": [
+        {"eq": [{"ref": "next_refunded"}, {"add": [{"ref": "refunded"}, {"wide": {"ref": "credit"}}]}]},
+        {"le": [{"ref": "next_refunded"}, {"wide": {"ref": "paid"}}]}
+      ]}
+    },
+    {
+      "id": "INT-08",
+      "revision": 1,
+      "required": true,
+      "approved": true,
+      "description": "Every successor and the credit are defined.",
+      "when": {"ref": "invariant"},
+      "assert": {"and": [
+        {"and": [
+          {"and": [{"defined": {"ref": "next_amount_a"}}, {"defined": {"ref": "next_amount_b"}}]},
+          {"and": [{"defined": {"ref": "next_refunded"}}, {"defined": {"ref": "next_pending_0"}}]}
+        ]},
+        {"and": [
+          {"and": [{"defined": {"ref": "next_key_0"}}, {"defined": {"ref": "next_pending_1"}}]},
+          {"and": [{"defined": {"ref": "next_key_1"}}, {"defined": {"ref": "credit"}}]}
+        ]}
+      ]}
+    }
+  ]
+}

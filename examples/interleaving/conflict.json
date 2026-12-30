@@ -1,0 +1,9 @@
+{
+  "constants": {"paid": "100"},
+  "events": [
+    {"commit": "false", "worker_1": "false", "key_b": "false", "requested": "60"},
+    {"commit": "false", "worker_1": "true", "key_b": "false", "requested": "30"},
+    {"commit": "true", "worker_1": "false", "key_b": "true", "requested": "0"},
+    {"commit": "true", "worker_1": "true", "key_b": "false", "requested": "1"}
+  ]
+}
