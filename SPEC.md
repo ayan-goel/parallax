@@ -55,6 +55,7 @@ Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cl
 | `evaluate --spec FILE --model FILE --inputs JSON` | Run one assignment offline. Input values are decimal or Boolean strings. Undefined observations are null. |
 | `approval-message --spec FILE --model FILE --approval-record FILE --approval-policy FILE` | Validate inputs and emit exact signing bytes. No keys or solver required beyond the public policy. |
 | `approval-identity --spec FILE --model FILE` | Compute exact digests for an independent review. No approval or solver call. Reject invalid pairs with exit 2. |
+| `inspect-calls --source FILE --graph FILE` | [Compare a straight-line Rust caller](docs/rust-calls.md) to explicit graph wiring. Exit 0 on a match, 2 for differences or unsupported inputs, 3 for file errors. |
 | `inspect-rust --spec FILE --source FILE` | Inspect one restricted function, its arithmetic and comparison sites. Use `--inputs JSON` for v3 path results. Add [`--spans`](docs/expression-spans.md) for v2 branch guards and exact expression ranges. Exit 2 for an unsupported function or invalid signature. |
 | `draft --context FILE` | Choose `--recorded FILE --critique FILE`, `--session DIR [--retain-ids PREVIOUS_PROPOSAL]` or explicit `--codex`. Session mode also accepts `--revise PROPOSAL --previous-context FILE` instead of ID-only retention. Validate an unapproved manifest and contrasting examples. Keep the critique separate. |
 | `compare-drafts --before FILE --before-context FILE --after FILE --after-context FILE` | [Compare unapproved proposals](docs/agents.md#compare-two-drafts) locally. JSON v1. Optional `--timeout-ms`. |
@@ -307,6 +308,8 @@ Bind explicit v1 wiring to typed module contracts by ID, revision and contract d
 
 [Committed module discovery](docs/decisions/0063-git-modules.md) uses exact local Git selections and one base wiring file for both revisions. Require 1–16 explicit module paths per side. Default to the same paths unless a full candidate list is supplied. Bind each file to commit, path, blob and digest, and each module to its typed contract. Require both assemblies to succeed before running fresh dependency discovery. Preserve its exit codes, including 0 on a completed diagnostic with a failing candidate. Missing selections or stale contracts exit 2 without a partial graph. Git tool and blob size failures exit 3. No release authority or coverage of candidate wiring edits.
 
+[Rust call inspection](docs/decisions/0082-rust-call-wiring.md) checks one complete caller with 1–16 Boolean or u64 parameters, 1–16 direct calls to named graph helpers and one directly returned call result. Check positional arguments against graph signatures and compare actual order, bound site names, helper identities and returned result. A direct tail call uses the graph's unique return site name and marks it as inferred. Never execute the caller, infer external definitions, certify correspondence or skip graph checks based on inspection.
+
 ### Financial evaluation
 
 The [frozen financial corpus](docs/financial-evaluation.md) v1 includes six default cases and four separately selected shared-reservation cases. Preserve case denominators and explicit unresolved results. Reject any accepted known fault, missing result or discrepancy with forced fresh verification. The public holdout measures a separate workload.
@@ -329,7 +332,7 @@ Keep follow-ups here until each has a reproducible acceptance test. Limit change
 - **Impact scaling.** The [serial impact profile](docs/cache-benchmark.md#process-tree-memory-and-tail-latency) samples process-tree RSS and measures p95 latency. Repeat on dedicated hardware with an explicit memory budget before adding parallel execution. Require stable explanations, unchanged outcomes and a measured improvement within the agreed memory budget.
 - **Cache investigations.** Before sharing evidence across machines, define authenticated origins, per-key reconciliation and quarantine propagation. The local benchmark compares independent runs and leaves every store isolated.
 - **Agent integration.** Separate Codex author and critic requests have completed on the synthetic fee example using an existing subscription session without API credentials. Direct client transport still needs confirmation on a compatible signed-in runtime. In-session rule review, drafting, critique, proof splitting, model repair and Rust comparison repair have exercised the session interface with synthetic inputs. The session option binds tasks to inputs and can retain draft IDs. Existing raw recordings remain unbound. Use draft comparison for changed semantics even when IDs match. An independent reviewer must assess the intent.
-- **Repository discovery.** Explicit module assembly and Git comparisons cover renamed, missing and shared modules under fixed wiring. Inferring dependencies from Rust repositories still needs a supported source grammar and comparison against explicit typed edges.
+- **Repository discovery.** Explicit module assembly and Git comparisons cover renamed, missing and shared modules under fixed wiring. A selected straight-line Rust caller can be compared to explicit typed edges. Cross-file name resolution and correspondence between Rust helper bodies and modeled implementations remain open.
 - **Approval history.** Signed records still depend on a protected policy. A hosted installation must establish independent role owners, current revision distribution, key rotation and rollback protection before relying on that policy.
 
 ## 6. Change control
@@ -412,3 +415,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0079](docs/decisions/0079-late-settlement.md) | Keep timed-out transfers pending until a final outcome. |
 | [0080](docs/decisions/0080-finance-reachability.md) | Pair financial induction cases with reachable failures and trace checks. |
 | [0081](docs/decisions/0081-policy-replay.md) | Reproduce saved local and committed policy reviews. |
+| [0082](docs/decisions/0082-rust-call-wiring.md) | Compare straight-line Rust call sites with an independently supplied graph. |

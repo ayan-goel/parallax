@@ -142,3 +142,23 @@ impl Discover {
         }
     }
 }
+
+#[derive(Args)]
+pub(super) struct InspectCalls {
+    /// Explicit v1 graph with one direct return binding.
+    #[arg(long)]
+    graph: PathBuf,
+    /// One straight-line Rust caller, up to 16 KiB.
+    #[arg(long)]
+    source: PathBuf,
+}
+
+impl InspectCalls {
+    pub async fn run(self) -> Result<u8> {
+        let (graph, source) =
+            tokio::try_join!(read(&self.graph, MAX_BYTES), read(&self.source, MAX_BYTES))?;
+        let report = parallax_rust::calls::inspect_calls(&graph, &source);
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        Ok(serde_json::from_value(report["exit_code"].clone())?)
+    }
+}

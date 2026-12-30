@@ -3,6 +3,7 @@ pub mod assemble;
 pub mod discover;
 pub mod evidence;
 mod input;
+pub mod interface;
 mod lower;
 
 use std::collections::BTreeMap;

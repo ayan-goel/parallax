@@ -19,6 +19,7 @@
 - [State replay](state-replay.md) regenerates reset and successor obligations from the original system.
 - [Contract replay](composition-replay.md) checks prerequisites, the abstract attempt and any refinement.
 - [Inspection spans](expression-spans.md) locate arithmetic expressions and branch conditions.
+- [Rust caller inspection](rust-calls.md) compares straight-line dependencies with an explicit graph.
 - [Graph assembly](assembly.md) connects separately supplied modules under pinned interfaces.
 - [Graph replay](graph-replay.md) checks the evidence at each dependency.
 - [Graph benchmark](graph-benchmark.md) measures the cost of checking concrete predecessors.
@@ -121,5 +122,6 @@
 | [0079 · Late settlement](decisions/0079-late-settlement.md) | Prevent two outstanding attempts while permitting retry after final decline |
 | [0080 · Financial reachability](decisions/0080-finance-reachability.md) | Check first failing histories separately from the proof corpus |
 | [0081 · Policy replay](decisions/0081-policy-replay.md) | Reproduce changed policy witnesses and verify Git identities |
+| [0082 · Rust caller wiring](decisions/0082-rust-call-wiring.md) | Compare typed calls to the source argument order without executing the caller |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

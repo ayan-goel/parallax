@@ -1,6 +1,7 @@
 //! A deliberately small Rust frontend. Release evidence for source is distinct
 //! from the nested model proof and includes compiled observations.
 
+pub mod calls;
 mod compiler;
 pub mod inspect;
 mod parse;
