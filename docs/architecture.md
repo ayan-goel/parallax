@@ -51,3 +51,5 @@ Source replay reconstructs a comparison from validated inputs and only returns i
 Strategy policy takes the decision, model identity and ordered claim outcomes through a small internal assessment. Keep the solver queries and witness evidence in their own reports. Repair diagnosis takes the original requirement and its counterexample together, so a newly chosen solver assignment cannot replace the one under review.
 
 Specification review resolves both manifests before preparing the ordered changes and symbolic questions. Only the resulting shared domain and changed claim indices determine the queries. Committed review resolves its two blobs independently of the solver, so review and replay use the same input boundary.
+
+Rust inspections share the existing bounded lexical gate. Each allowed grammar must still consume its entire token stream. Tokenization alone cannot grant access to compiler replay.

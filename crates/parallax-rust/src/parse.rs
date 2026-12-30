@@ -34,6 +34,20 @@ pub(crate) fn translate_with(
     fields: &[Field],
     grammar: Grammar,
 ) -> std::result::Result<Function, String> {
+    let tokens = tokens(bytes)?;
+    let parser = |stream: ParseStream| function(stream, fields, grammar);
+    let mut parsed = parser
+        .parse2(tokens.clone())
+        .map_err(|e| location(e.span(), e))?;
+    // INVARIANT: parse2 consumed every token, including all delimited substreams.
+    // Replay preserves the validated Rust operations independently of IR lowering.
+    parsed.tokens = tokens.to_string();
+    Ok(parsed)
+}
+
+// All restricted Rust diagnostics share the same lexical limits. Apply
+// these before expanding any token tree or inspecting statement structure.
+pub(crate) fn tokens(bytes: &[u8]) -> std::result::Result<TokenStream, String> {
     let source = std::str::from_utf8(bytes).map_err(|_| "1:1 expected UTF-8 Rust source")?;
     // Bound token-tree depth before lexing to avoid recursive parser exhaustion.
     // Branch depth is checked separately because else-if chains are flat tokens.
@@ -57,20 +71,12 @@ pub(crate) fn translate_with(
             }
         }
     }
-    let tokens = source
+    source
         .parse::<TokenStream>()
-        .map_err(|e| location(e.span(), e))?;
-    let parser = |stream: ParseStream| function(stream, fields, grammar);
-    let mut parsed = parser
-        .parse2(tokens.clone())
-        .map_err(|e| location(e.span(), e))?;
-    // INVARIANT: parse2 consumed every token, including all delimited substreams.
-    // Replay preserves the validated Rust operations independently of IR lowering.
-    parsed.tokens = tokens.to_string();
-    Ok(parsed)
+        .map_err(|e| location(e.span(), e))
 }
 
-fn location(span: Span, error: impl std::fmt::Display) -> String {
+pub(crate) fn location(span: Span, error: impl std::fmt::Display) -> String {
     let start = span.start();
     format!("{}:{} {error}", start.line, start.column + 1)
 }
@@ -83,7 +89,7 @@ fn end(stream: ParseStream) -> Result<()> {
     }
 }
 
-fn name(stream: ParseStream) -> Result<Ident> {
+pub(crate) fn name(stream: ParseStream) -> Result<Ident> {
     let id: Ident = stream.parse()?;
     if !id
         .to_string()
