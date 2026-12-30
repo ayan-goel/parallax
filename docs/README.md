@@ -138,5 +138,6 @@
 | [0094 · State impact](decisions/0094-state-impact.md) | Identify changes to business, reset and transition claims with fresh verification |
 | [0095 · State proof reuse](decisions/0095-state-cache.md) | Separate system-bound proof keys and replay every query without the store |
 | [0096 · State review](decisions/0096-state-review.md) | Review the invariant and the ordered state and event inputs together |
+| [0097 · Reviewed induction](decisions/0097-reviewed-induction.md) | Require the same reviewed bytes for state verification and replay |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

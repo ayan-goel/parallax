@@ -1,3 +1,4 @@
+pub(crate) mod reviewed;
 use std::path::PathBuf;
 
 use anyhow::Result;
@@ -16,6 +17,12 @@ pub(super) struct Induct {
     /// Reviewed state fields, event inputs and invariant.
     #[arg(long)]
     system: PathBuf,
+    /// Require an unchanged, independently reviewed policy before induction.
+    #[arg(long, requires = "baseline_system")]
+    baseline_spec: Option<PathBuf>,
+    /// Original state roles and invariant. Requires --baseline-spec.
+    #[arg(long, requires = "baseline_spec")]
+    baseline_system: Option<PathBuf>,
     /// Private local proof directory. Scope keys to the exact system. Report v2.
     #[arg(long)]
     cache_dir: Option<PathBuf>,
@@ -32,6 +39,28 @@ impl Induct {
     pub async fn run(self) -> Result<u8> {
         let ((spec, model), system) =
             tokio::try_join!(self.files.read(), read(&self.system, MAX_BYTES))?;
+        // The proposed files are read once. Never open the proof store or
+        // run induction for a policy that did not retain approval.
+        let review =
+            if let (Some(old), Some(definition)) = (&self.baseline_spec, &self.baseline_system) {
+                let Some(pair) = reviewed::prepare(old, definition, &spec, &system).await? else {
+                    return Ok(2);
+                };
+                let result = match pair.compare(self.timeout_ms).await {
+                    Ok(review) => review,
+                    Err(reason) => {
+                        eprintln!("parallax: {reason}");
+                        return Ok(2);
+                    }
+                };
+                if !result.approval_retained {
+                    reviewed::print(&result, None, self.format)?;
+                    return Ok(result.exit_code);
+                }
+                Some(result)
+            } else {
+                None
+            };
         let verification = match self.cache_dir.as_deref() {
             Some(dir) => {
                 induct_cached(
@@ -55,6 +84,12 @@ impl Induct {
                 return Ok(2);
             }
         };
+        if let Some(review) = review {
+            reviewed::print(&review, Some(&data), self.format)?;
+            if matches!(self.format, Format::Json) {
+                return Ok(data.exit_code);
+            }
+        }
         match self.format {
             Format::Json => println!("{}", serde_json::to_string_pretty(&data)?),
             Format::Text => {

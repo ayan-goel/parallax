@@ -16,7 +16,7 @@ use crate::{read, signature::Signed, Format, MAX_BYTES};
 pub(super) struct Options {
     /// Reconstruct a retained baseline review before model or source replay.
     #[arg(long, requires = "spec", conflicts_with = "composition")]
-    baseline_spec: Option<PathBuf>,
+    pub(super) baseline_spec: Option<PathBuf>,
     /// Require the original independent review record for this model.
     #[arg(long, requires = "model", conflicts_with_all = ["base", "candidate", "composition"])]
     approval_record: Option<PathBuf>,

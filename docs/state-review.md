@@ -32,3 +32,32 @@ Use the outer `approval_retained` field. It requires all individual approvals an
 Supply both system options or neither. State mode accepts local inputs. Each input and each expanded specification must fit 1 MiB. The per-query timeout defaults to 5,000 ms. A report for `--audit` must fit 16 MiB. The audit independently reconstructs both systems and the changed field list, checks every recorded witness and repeats the semantic queries. A structural review can complete without Z3.
 
 A live review exits 0 for retained approval, 2 for required review or invalid input and 3 for file or execution errors. The `state_review_replay` v1 audit exits 0 on consistent reproduction, 2 on invalid or inconclusive evidence and 3 for execution errors or contradictory answers. Inspect `saved_exit_code` after successful replay. Neither command grants approval or authorizes release. See [decision 0096](decisions/0096-state-review.md).
+
+## Require the review before induction
+
+Supply `--baseline-spec` and `--baseline-system` together on `induct`. Use a protected source for these files. A proposed approval flag cannot override the baseline. The checker verifies the same proposed bytes it just reviewed.
+
+Continue in the same shell. The first command must reject the weakened policy before opening a proof store. The second checks a faulty implementation under the unchanged trusted policy.
+
+```bash
+baseline=(--baseline-spec "$d/spec.json" --baseline-system "$d/system.json")
+code=0
+parallax induct "${baseline[@]}" --spec "$d/spec.json" --system "$work/weaker.json" \
+  --model "$d/correct.json" --cache-dir "$work/unopened" --format json > "$work/blocked.json" || code=$?
+test "$code" = 2
+test ! -e "$work/unopened"
+jq -e '.review.approval_retained == false and .verification == null' "$work/blocked.json"
+
+approved=("${baseline[@]}" --spec "$d/spec.json" --system "$d/system.json" --model "$d/double.json")
+code=0
+parallax induct "${approved[@]}" --cache-dir "$work/store" --format json > "$work/checked.json" || code=$?
+test "$code" = 1
+jq -e '.review.approval_retained and .verification.report.decision == "fail"' "$work/checked.json"
+parallax replay-evidence "${approved[@]}" --report "$work/checked.json" --format json |
+  jq -e '.exit_code == 0 and .baseline_matches and .saved_decision == "fail" and
+         .verification.model_audit.queries_replayed == 18'
+```
+
+The `reviewed_state` v1 result contains the policy review and either a complete [induction report](state-replay.md) or null when review blocks execution. The review itself may require symbolic queries. Approval retention allows verification to proceed and the ordinary induction decision then controls the exit. Both ordinary and isolated proof modes work. Rejected review returns 2 and tool errors return 3.
+
+Use the original two pairs and model with `replay-evidence`. The `reviewed_state_replay` v1 diagnostic requires the full retained review and matching induction report. It repeats the verification queries even for cache hits. An audit cannot convert a blocked review into proof evidence. Use `review-spec --audit` on a separately saved state review to inspect a rejection. The history archive accepts standalone induction reports only. See [decision 0097](decisions/0097-reviewed-induction.md).

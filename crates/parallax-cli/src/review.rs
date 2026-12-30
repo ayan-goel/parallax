@@ -133,24 +133,26 @@ impl ReviewSpec {
         };
         match self.format {
             Format::Json => println!("{}", serde_json::to_string_pretty(&result)?),
-            Format::Text => {
-                let status = match result.exit_code {
-                    0 => "Approval retained",
-                    2 => "Review required",
-                    _ => "Review error",
-                };
-                println!("{status} · state policy · exit {}", result.exit_code);
-                if !result.system_changes.is_empty() {
-                    println!(
-                        "Changed system fields  {}",
-                        result.system_changes.join(", ")
-                    );
-                }
-                details(&result.review)?;
-            }
+            Format::Text => state_summary(&result)?,
         }
         Ok(result.exit_code)
     }
+}
+
+pub(crate) fn state_summary(result: &parallax_engine::system::review::Review) -> Result<()> {
+    let status = match result.exit_code {
+        0 => "Approval retained",
+        2 => "Review required",
+        _ => "Review error",
+    };
+    println!("{status} · state policy · exit {}", result.exit_code);
+    if !result.system_changes.is_empty() {
+        println!(
+            "Changed system fields  {}",
+            result.system_changes.join(", ")
+        );
+    }
+    details(&result.review)
 }
 
 pub(super) async fn check(

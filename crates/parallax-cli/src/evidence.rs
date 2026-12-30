@@ -23,10 +23,13 @@ pub(super) struct ReplayEvidence {
     model: Option<PathBuf>,
     /// Original state and invariant description used with induct.
     #[arg(long, requires = "model", conflicts_with_all = [
-        "base", "candidate", "composition", "baseline_spec", "approval_record",
+        "base", "candidate", "composition", "approval_record",
         "approval_policy", "approval_signature"
     ])]
     system: Option<PathBuf>,
+    /// Trusted system used with a reviewed induction. Also supply --baseline-spec.
+    #[arg(long, requires_all=["system","baseline_spec"])]
+    baseline_system: Option<PathBuf>,
     /// Baseline and candidate Rust files used with compare.
     #[arg(long, requires = "candidate")]
     base: Option<PathBuf>,
@@ -62,6 +65,13 @@ pub(super) struct ReplayEvidence {
 
 impl ReplayEvidence {
     pub async fn run(self) -> Result<u8> {
+        if self.system.is_some()
+            && self.review.baseline_spec.is_some()
+            && self.baseline_system.is_none()
+        {
+            eprintln!("parallax: state review requires both --baseline-system and --baseline-spec");
+            return Ok(2);
+        }
         let report = read(&self.report, 16 * MAX_BYTES).await?;
         if let (Some(contract), Some(callee), Some(caller)) =
             (&self.contract, &self.callee, &self.caller)
@@ -113,6 +123,30 @@ impl ReplayEvidence {
             MAX_BYTES,
         )
         .await?;
+        if let (Some(old), Some(definition), Some(system), Some(model)) = (
+            &self.review.baseline_spec,
+            &self.baseline_system,
+            &self.system,
+            &self.model,
+        ) {
+            let (system, model) =
+                tokio::try_join!(read(system, MAX_BYTES), read(model, MAX_BYTES))?;
+            let Some(pair) =
+                crate::state::reviewed::prepare(old, definition, &spec, &system).await?
+            else {
+                return Ok(2);
+            };
+            return crate::state::reviewed::replay(
+                pair,
+                &report,
+                &spec,
+                &model,
+                &system,
+                self.timeout_ms,
+                self.format,
+            )
+            .await;
+        }
         if self.review.requested() {
             return reviewed::run(&self, &report, &spec).await;
         }
