@@ -18,6 +18,7 @@ mod graph;
 mod graph_sources;
 mod history;
 mod impact;
+mod module_check;
 mod review;
 mod revisions;
 mod search;
@@ -83,6 +84,8 @@ enum Command {
     InspectCalls(graph::InspectCalls),
     /// Check a restricted Rust helper against its modeled graph body and contract. Diagnostic only.
     CheckHelper(graph::CheckHelper),
+    /// Check a pinned Rust module profile with offline native observations. Diagnostic only.
+    CheckModule(module_check::CheckModule),
     /// Check caller wiring, every selected Rust helper and the full graph. Diagnostic only.
     CheckGraphSources(graph_sources::GraphSources),
     /// Validate a formal draft and preserve a separate critique. No approval.
@@ -180,6 +183,7 @@ async fn run(command: Command) -> Result<u8> {
         Command::InspectRust(args) => return args.run().await,
         Command::InspectCalls(args) => return args.run().await,
         Command::CheckHelper(args) => return args.run().await,
+        Command::CheckModule(args) => return args.run().await,
         Command::CheckGraphSources(args) => return args.run().await,
         Command::Draft(args) => return args.run().await,
         Command::CompareDrafts(args) => return args.run().await,

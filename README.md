@@ -99,6 +99,8 @@ This command sends the selected text to Codex using your local ChatGPT login and
 
 **Check the complete source selection.** [Run one graph check with all four Rust functions and their caller](docs/graph-sources.md). [Check one committed proposal](docs/graph-sources.md#check-a-candidate-commit-under-a-protected-graph) against a trusted base graph. [Replay the complete selection](docs/graph-sources.md#replay-the-entire-selection) to reproduce a failure.
 
+**Check a pinned module.** [Verify the minor-unit identity converter](docs/module-profiles.md) against the unchanged Rust module and separate native observations.
+
 **Check a Rust helper.** [Check all four payment helpers](docs/rust-helper.md) and reproduce a one-cent source discrepancy with compiled Rust. [Audit the saved failure](docs/rust-helper.md#audit-a-saved-helper-check) with the original inputs.
 
 **Inspect a Rust caller.** [Compare the calls and their ordered arguments](docs/rust-calls.md) with the payment graph. Use [committed callers](docs/rust-calls.md#check-both-callers-from-git) to inspect both revisions without switching branches. Even a swap that preserves the edge list is visible.

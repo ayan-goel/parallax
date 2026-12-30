@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "scope": "Selected v1 tuple wrapper and identity converter. An arbitrary signed i64 value is represented by its exact 64-bit pattern. The converter ignores the currency and receiver. No arithmetic or ordering is assumed.",
+  "inputs": [{"name":"bits","type":"u64"}],
+  "outputs": [
+    {"name":"created","type":"u64"},
+    {"name":"forward_ok","type":"bool"},
+    {"name":"forward_bits","type":"u64"},
+    {"name":"back_ok","type":"bool"},
+    {"name":"back_bits","type":"u64"}
+  ],
+  "requirements": [
+    {"id":"ID-01","revision":1,"approved":true,"required":true,
+     "description":"The amount constructor followed by the accessor preserves all 64 bits.",
+     "assert":{"eq":[{"ref":"created"},{"ref":"bits"}]}},
+    {"id":"ID-02","revision":1,"approved":true,"required":true,
+     "description":"Forward conversion returns Ok with the original minor amount.",
+     "assert":{"and":[{"ref":"forward_ok"},{"eq":[{"ref":"forward_bits"},{"ref":"bits"}]}]}},
+    {"id":"ID-03","revision":1,"approved":true,"required":true,
+     "description":"Reverse conversion of the forward result returns Ok with the same bits.",
+     "assert":{"and":[{"ref":"back_ok"},{"eq":[{"ref":"back_bits"},{"ref":"bits"}]}]}}
+  ]
+}

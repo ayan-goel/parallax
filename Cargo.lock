@@ -454,6 +454,7 @@ version = "0.1.0"
 dependencies = [
  "parallax-engine",
  "proc-macro2",
+ "quote",
  "serde",
  "serde_json",
  "sha2",

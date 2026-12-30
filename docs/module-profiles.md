@@ -1,0 +1,59 @@
+# Check a reviewed Rust module
+
+Use `check-module` for a separately reviewed source snapshot. The first supported revision is Hyperswitch `237fa3c701b91e2421d55fba4245e579705a170e`, Rust 1.94.1, `common_utils` with its v1 feature. The profile reads the original files in place. The ordinary 16 KiB source compiler does not accept modules or run Cargo on these inputs.
+
+## Independent native observations
+
+Use a trusted, unmodified checkout of that revision and its locked dependencies in a private offline environment. Set `HS` to the checkout and `work` to a fresh private directory. Run the following in Bash from the Parallax root. Build the two workspaces separately, with Rust 1.88 for Parallax. The upstream build needs its normal native dependencies, including OpenSSL development files. Do not run arbitrary checkouts as part of a proof.
+
+```bash
+set -eu
+test "$(git -C "$HS" rev-parse HEAD)" = 237fa3c701b91e2421d55fba4245e579705a170e
+test -z "$(git -C "$HS" status --porcelain)"
+work=$(mktemp -d)
+cargo build --offline --locked --release --workspace
+(
+  cd "$HS"
+  export CARGO_TARGET_DIR="$work/build"
+  cargo +1.94.1 test --offline --locked -p common_utils --features v1 --lib 'types::amount_conversion_tests::'
+  cargo +1.94.1 test --offline --locked -p common_utils --features v1 --test percentage
+)
+deps="$work/build/debug/deps"
+args=()
+for name in common_utils common_enums serde_json; do
+  libs=("$deps"/lib"$name"-*.rlib)
+  test "${#libs[@]}" = 1
+  args+=(--extern "$name=${libs[0]}")
+done
+rustc +1.94.1 --edition=2021 -L dependency="$deps" "${args[@]}" \
+  tools/module_observations.rs -o "$work/observe"
+"$work/observe" > "$work/native.json"
+```
+
+The [native fixture](../tools/module_observations.rs) links the original libraries and calls the selected public methods. It records outputs without importing any Parallax model or solver result. Keep its output separate from the formal specification. Passing a receipt from an untrusted source cannot establish which program ran.
+
+## Identity and fallible returns
+
+```bash
+p=./target/release/parallax
+"$p" check-module --root "$HS" --contract identity --observations "$work/native.json" > "$work/identity.json"
+jq -e '.observations_match and .exit_code == 0 and
+       (.verification.results | length == 3 and all(.[]; .outcome == "proven"))' "$work/identity.json"
+```
+
+The [three identity claims](../examples/module-contracts/identity.json) cover the constructor, accessor and both directions of the identity converter. Each i64 value corresponds to exactly one 64-bit pattern. The checked methods only wrap, return or project the same bits. The proof uses no unsigned approximation of signed arithmetic. The trait methods must return the success arm and preserve the payload. Neither reads the currency. Native execution independently checks one published amount. Other conversions do not inherit this universal claim.
+
+## Interpretation and replay
+
+Version 1 of `rust_module_check` includes the pinned input digests, selected method ranges, exact generated specification and model strings, the native observation file digest and a nested fresh model verification. `observations` gives the translated example values and `observations_match` compares them with the separately supplied record. The report cannot authorize release. Protect the source tree, toolchains and native record independently.
+
+With jq, recover the exact generated solver inputs without adding a newline. This rechecks the nested proof only. Rerun the module command to recheck source selection and observations.
+
+```bash
+jq -jr .specification "$work/identity.json" > "$work/spec"
+jq -jr .model "$work/identity.json" > "$work/model"
+jq .verification "$work/identity.json" > "$work/proof"
+"$p" replay-evidence --spec "$work/spec" --model "$work/model" --report "$work/proof"
+```
+
+Each of the ten fixed input files is limited to 1 MiB. Native JSON is limited to 64 KiB. Changed or missing profile data cannot silently select another translator. Exit 0 requires matching observations and proven required claims. Exit 1 is a confirmed modeled refutation. Invalid or unsupported source, malformed evidence and incomplete verification return 2. File errors, execution errors or disagreement with a supplied observation return 3. The default timeout is 5,000 ms per query. See [decision 0107](decisions/0107-module-identity.md).

@@ -148,5 +148,6 @@
 | [0104 · Refund review](decisions/0104-refund-review.md) | Check a recorded edit, both payment histories and the resulting verified revisions |
 | [0105 · Subscription client](decisions/0105-subscription-events.md) | Reject conflicting logins and tool activity in direct Codex requests |
 | [0106 · Rust input diagnostics](decisions/0106-rust-input-diagnostics.md) | Explain why a source item falls outside the restricted grammar |
+| [0107 · Module identity](decisions/0107-module-identity.md) | Translate a closed trait implementation and compare independent native observations |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

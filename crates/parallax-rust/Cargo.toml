@@ -16,3 +16,4 @@ sha2.workspace = true
 tempfile.workspace = true
 syn = { version = "2", default-features = false, features = ["parsing", "full", "printing"] }
 proc-macro2 = { version = "1", features = ["span-locations"] }
+quote = "1"
