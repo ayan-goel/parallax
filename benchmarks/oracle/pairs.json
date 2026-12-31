@@ -1,0 +1,134 @@
+[
+  {
+    "rank": 2,
+    "repo": "lakshyatyagi241/threadwise",
+    "pr": 1222,
+    "merged": "2026-10-27T12:41:11Z",
+    "base": "2698f6febcac40918b407429bc2964857aab65ad",
+    "head": "ebd97a6254650af4e0b93c6214cf9359a4c253b0",
+    "id": "A1",
+    "stratum": "application",
+    "question": "On a pay-what-you-want form, what happens to a donation of 10.5 JPY?"
+  },
+  {
+    "rank": 3,
+    "repo": "Pelota-Ya/PY-backend",
+    "pr": 112,
+    "merged": "2026-12-24T01:30:34Z",
+    "base": "0dadc3edec91d93f0f4276b672b52675b01b4a9a",
+    "head": "dd774068da9d3fe2ba74bad0e2a4679f5438e72b",
+    "id": "A2",
+    "stratum": "application",
+    "question": "For a club with 100 in accrued fees and one payment of 20, what outstanding balance does admin billing report?"
+  },
+  {
+    "rank": 6,
+    "repo": "Indoland-Manajemen-Properti-Terpadu/jurnal-fe",
+    "pr": 19,
+    "merged": "2026-10-29T09:13:39Z",
+    "base": "11843248b05ab23b90151bdb921feae7dc3b050d",
+    "head": "f11e95b3feb992630ad13a3aa67f5d0d93fd7d23",
+    "id": "A3",
+    "stratum": "application",
+    "question": "Can a journal with debit 100.004 and credit 100 be submitted as balanced?"
+  },
+  {
+    "rank": 7,
+    "repo": "Featcreate/fetha-trilingual-atelier",
+    "pr": 103,
+    "merged": "2026-11-14T06:41:14Z",
+    "base": "c2ab94ea27ee92633b5cee60b64231ce7bbf51f2",
+    "head": "1133c67fa98ca8ccd0da525d593815a52787f05c",
+    "id": "A4",
+    "stratum": "application",
+    "question": "Is a seller eligible for bank transfer at exactly 50.000 TND after fees?"
+  },
+  {
+    "rank": 9,
+    "repo": "wesbos/freshbos",
+    "pr": 1150,
+    "merged": "2026-12-21T18:24:08Z",
+    "base": "d46307e983b6ccbe416efd273f134595eb7b22bf",
+    "head": "ddec410432ef95bb01295105764f5da4c137baed",
+    "id": "A5",
+    "stratum": "application",
+    "question": "Change only the currency on a one-line 100.55 USD invoice to JPY. What amount and currency are on the saved line?"
+  },
+  {
+    "rank": 10,
+    "repo": "GzimAsani/FENA",
+    "pr": 1,
+    "merged": "2026-12-04T14:24:58Z",
+    "base": "193878ad0b1c95182b79636708b43a35a5450676",
+    "head": "1b634c5a156e07d8a8138a94ef441fd05eec5c23",
+    "id": "A6",
+    "stratum": "application",
+    "question": "For a one-item order priced at 100 GBP before tax, delivered to Ireland without a coupon, what is the quoted total?"
+  },
+  {
+    "rank": 17,
+    "repo": "trivio-ink/trivio-platform",
+    "pr": 3,
+    "merged": "2026-11-15T11:01:04Z",
+    "base": "dbcc11ce9088cdde25223ac8ad53053aa894d55e",
+    "head": "134d488ed0af3ce6bf9ea43c1765c742ecff5b98",
+    "id": "L1",
+    "stratum": "library",
+    "question": "What is the merchant processing fee in LKR on a 10000 LKR domestic Visa debit sale on 15 June 2026 with a 2.5 percent rate, no fixed charge, minimum 5 and maximum 1000 LKR?"
+  },
+  {
+    "rank": 28,
+    "repo": "TanCommerce/tancommerce",
+    "pr": 770,
+    "merged": "2026-12-31T07:52:53Z",
+    "base": "0a04007a4108ef5a738169f63782b76c8823e5cd",
+    "head": "bf1181d5e7d570d4b64266cdfc040d861803c44d",
+    "id": "L2",
+    "stratum": "library",
+    "question": "Can a host without a dedicated grant import a historical amount-only refund of 100 USD including a 5 USD untaxed fee?"
+  },
+  {
+    "rank": 38,
+    "repo": "Robbie-Palmer/hq",
+    "pr": 2265,
+    "merged": "2026-12-19T14:49:29Z",
+    "base": "5b25119cf096564dce71d1e5a1ba1838a77e4359",
+    "head": "265983d8d8033fde59b6aaed78c14695f3c0fe01",
+    "id": "L3",
+    "stratum": "library",
+    "question": "How much UK payroll income tax applies to an annual gross salary of 10000 GBP under the standard 2025/26 England allowance?"
+  },
+  {
+    "rank": 48,
+    "repo": "Sharadox/money-web-library",
+    "pr": 3,
+    "merged": "2026-12-21T04:45:48Z",
+    "base": "b3073e381bc19a3a32487ea39a804a4e43406230",
+    "head": "7fb6ceb8d6d0461c9e0673f002d90e3194923c87",
+    "id": "L4",
+    "stratum": "library",
+    "question": "Allocate a 10 EUR payment in three equal shares. What amounts are assigned in order?"
+  },
+  {
+    "rank": 56,
+    "repo": "theconcept-technologies/taxora-sdk-node",
+    "pr": 1,
+    "merged": "2026-12-15T17:08:34Z",
+    "base": "7fee927eac99906a5c44c615dacc3fadce9be863",
+    "head": "87fb0a14011f7fa6aed0f6796cd45b338263c365",
+    "id": "L5",
+    "stratum": "library",
+    "question": "On creation of a 100 EUR invoice with a rounding adjustment of minus 0.99 EUR, what adjustment does the SDK send?"
+  },
+  {
+    "rank": 71,
+    "repo": "DevdeskApp/n8n-nodes-devdeskapp-tools",
+    "pr": 5,
+    "merged": "2026-11-23T19:48:32Z",
+    "base": "b539431976d0715b5aa46df75603fa8d5185082e",
+    "head": "3edb7ce15fc8913d8585c26a865057644cde9812",
+    "id": "L6",
+    "stratum": "library",
+    "question": "For annual CTC of 1200000 INR with the default new regime, how much TDS does the in-hand salary calculator report?"
+  }
+]

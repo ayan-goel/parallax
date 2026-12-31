@@ -1,0 +1,14 @@
+{
+  "A1": "JPY input to submission. Record refusal or submitted integer yen on the donation path, not standalone formatting.",
+  "A2": "Single club and billing period. Same account currency in major units, no other entries. Require the admin billing result.",
+  "A3": "One debit and one credit in the same two-decimal account currency. Require the journal admission decision, excluding display rounding.",
+  "A4": "Eligible seller with a single available net balance and no pending transfers. Require the payout eligibility decision, no live transfer.",
+  "A5": "Single unit, no discount or tax. Require invoice update and readback of the line, not just the total.",
+  "A6": "GBP total on the order quote for one item, no other charges. Observe the order result, not a VAT helper.",
+  "L1": "The documented retail merchant agreement is active. Require the public fee estimate in LKR or its minor units, no extra levies.",
+  "L2": "Otherwise valid paid order, no shipping. Observe the host import decision and whether the plan is accepted. No live refund.",
+  "L3": "Annual GBP income tax via the reusable UK tax package, regular employee, no other income or deductions. Exclude national insurance.",
+  "L4": "One payment, three equally weighted eligible recipients. Require all three amounts in order from the package boundary, in EUR or integer cents.",
+  "L5": "Observe the serialized EUR transaction adjustment at an offline transport boundary or an explicit refusal. No remote call.",
+  "L6": "Public calculator result in INR with default contribution settings. Retain monthly versus annual period explicitly."
+}
