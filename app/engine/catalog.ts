@@ -28,6 +28,72 @@ export type Behavior = {
   context?: string
   proofGap?: string
 }
+export function inputLabel(item: Behavior, key: string) {
+  if (!item.fixture?.literalTest) return key
+  return key
+    .replace(
+      /^(arg|initial)(\d+)(_|$)/,
+      (_, source: string, i: string, tail: string) =>
+        (source === 'initial' ? 'Initial ' : '') + (tail ? '' : 'Input ' + i),
+    )
+    .replaceAll('_', ' ')
+}
+export function recordedQuote(item: Behavior, example: Example) {
+  const input = example.input
+  const { arg1, arg2_from: from, arg2_to: to } = input
+  if (
+    !item.fixture?.literalTest ||
+    typeof arg1 !== 'number' ||
+    typeof from !== 'string' ||
+    typeof to !== 'string' ||
+    typeof example.value !== 'number' ||
+    !/^\w{1,18}$/.test(from) ||
+    !/^\w{1,18}$/.test(to)
+  )
+    return
+  return {
+    amount: arg1,
+    from,
+    to,
+    text:
+      'For ' +
+      arg1 +
+      ' from ' +
+      from +
+      ' to ' +
+      to +
+      ', ' +
+      item.name +
+      ' returned ' +
+      example.value +
+      ' with the listed test inputs.',
+  }
+}
+export function representative(item: Behavior) {
+  return (
+    item.facts[0]?.example ??
+    item.examples.find((x) => recordedQuote(item, x)) ??
+    item.examples.find((x) => !(typeof x.value === 'object' && 'threw' in x.value)) ??
+    item.examples[0]
+  )
+}
+export function quoteQuestion(item: Behavior) {
+  const example = representative(item)
+  if (!example) return
+  const quote = recordedQuote(item, example)
+  if (!quote) return
+  return (
+    'What does ' +
+    item.name +
+    ' return for ' +
+    quote.amount +
+    ' from ' +
+    quote.from +
+    ' to ' +
+    quote.to +
+    '?'
+  )
+}
 export type Catalog = {
   sha: string
   branch: string
@@ -84,7 +150,7 @@ export function ask(items: Behavior[], query: string): Answer {
   // Match complete operation names first. A short helper called "is" or
   // "encode" must not veto a separately named "isPositive" or "encodePath".
   const subject = q
-    .match(/^(?:how does (.+) work|what does (.+) do|show (.+))$/)
+    .match(/^(?:how does (.+) work|what does (.+) do|show (.+)|what does (.+?) return for .+)$/)
     ?.slice(1)
     .find(Boolean)
   const exact = items.filter((b) => readable(b.name) === (subject ?? q))
@@ -107,10 +173,40 @@ export function ask(items: Behavior[], query: string): Answer {
       item,
       tier: tier(item),
       text: item.summary,
-      example: item.facts[0]?.example ?? item.examples[0],
+      example: representative(item),
       field: item.facts[0]?.field,
       direction: item.facts[0]?.direction,
     }
+  }
+  // Unknown rates or unmentioned arguments can change the answer. Only
+  // show a unique observed row and display every other input alongside it.
+  if (item.fixture?.literalTest) {
+    const matches = item.examples.filter((example) => {
+      const quote = recordedQuote(item, example)
+      if (!quote) return false
+      const normalized = query.trim().replace(/[?]$/, '').toLowerCase()
+      return (
+        normalized ===
+        (
+          'What does ' +
+          item.name +
+          ' return for ' +
+          quote.amount +
+          ' from ' +
+          quote.from +
+          ' to ' +
+          quote.to
+        ).toLowerCase()
+      )
+    })
+    if (matches.length === 1)
+      return { item, tier: 'Tested', text: recordedQuote(item, matches[0])!.text, example: matches[0] }
+    if (matches.length > 1)
+      return {
+        ...missing,
+        item,
+        text: 'More than one test setup matches. Choose the exact inputs below.',
+      }
   }
   // A probe can project just one field or inject doubles. Do not interpret
   // that projected result as the original operation's return value.
@@ -129,7 +225,7 @@ export function ask(items: Behavior[], query: string): Answer {
       text:
         'For that input, ' +
         readable(item.name) +
-        (typeof point.value === 'object' && !Array.isArray(point.value)
+        (typeof point.value === 'object' && 'threw' in point.value
           ? ' raised ' + point.value.threw
           : ' returned ' + display(point.value, item.unit)) +
         '.',

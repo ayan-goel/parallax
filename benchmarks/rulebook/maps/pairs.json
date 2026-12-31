@@ -1,0 +1,166 @@
+[
+  {
+    "repo": "omgovich/colord",
+    "head": "6f98b8080c421828d787cb781ba92168c27fc295",
+    "base": "f752bc346daffa7dd6552c32e8df9520263e82fc",
+    "tags": [
+      "v2.14.0",
+      "v2.14.1"
+    ],
+    "paths": [
+      "CHANGELOG.md",
+      "README.md",
+      "package-lock.json",
+      "package.json",
+      "src/colorModels/hsl.ts",
+      "src/colorModels/hsv.ts",
+      "src/colorModels/lab.ts",
+      "src/colorModels/oklab.ts",
+      "src/colord.ts",
+      "src/extend.ts",
+      "src/helpers.ts",
+      "src/manipulate/mix.ts",
+      "src/plugins/mix.ts",
+      "tests/colord.test.ts",
+      "tests/plugins.test.ts"
+    ],
+    "titles": [
+      "fix: round a brightness that is exactly half up (#200)",
+      "fix: round a hue or saturation that is exactly half up in HSL, HSV and HWB (#199)",
+      "docs: say isDark() and isLight() compare the exact brightness (#202)",
+      "fix: round a channel that is exactly half up when mixing in RGB space (#204)",
+      "fix: return the original color for a palette of one (#203)",
+      "fix: let extend() accept a plugin passed as an ES module namespace (#207)",
+      "fix: give a gray from LAB, LCH, OKLab, OKLCH or mix() no hue (#205)",
+      "chore: release (#201)"
+    ]
+  },
+  {
+    "repo": "visgl/math.gl",
+    "head": "af98bc943dfa4dedeb87cf602ce92f57415a3047",
+    "base": "c69b3b084334ca35192a7ef0d9e6d52aa4e1da6e",
+    "tags": [
+      "v5.0.6",
+      "v5.0.7"
+    ],
+    "gap": "Outside history scope"
+  },
+  {
+    "repo": "js-temporal/temporal-polyfill",
+    "head": "f3c07e503632ddf7ff918066f2eb30a9dcfa06ff",
+    "base": "025c8f963b115a582d3e6a596c6fd1e0f622205e",
+    "tags": [
+      "v0.5.0",
+      "v0.5.1"
+    ],
+    "paths": [
+      ".eslintrc.yml",
+      ".github/workflows/test.yml",
+      "CHANGELOG.md",
+      "README.md",
+      "lib/intl.ts",
+      "package-lock.json",
+      "package.json",
+      "rollup.config.js",
+      "runtest262.mjs",
+      "test/expected-failures-before-node22.txt",
+      "test/expected-failures-before-node23.txt",
+      "test/expected-failures-cldr42.txt",
+      "test/expected-failures-cldr46.txt",
+      "test/expected-failures.txt"
+    ],
+    "titles": [
+      "Add breaking changes and migration note to README",
+      "Delete assertions using rollup strip plugin",
+      "Minify function names",
+      "Update package-lock.json",
+      "Fix timeouts for running Test262 in a debugger",
+      "Fix ESLint in VS Code for package*.json",
+      "Support Node 22 & 23",
+      "Save initial DurationFormat methods",
+      "Support offset time zones in Intl.DTF polyfill",
+      "Release 0.5.1 version bump and changelog",
+      "Rephrase package.json description"
+    ]
+  },
+  {
+    "repo": "josdejong/fraction.js",
+    "head": "b904864daf9ecad4c17f2a56cff663553bc4258b",
+    "base": "dea70736e8149d8c85a40cb227116732fa30b420",
+    "tags": [
+      "v1.6.0",
+      "v1.7.0"
+    ],
+    "paths": [
+      "README.md",
+      "bower.json",
+      "fraction.js",
+      "fraction.min.js",
+      "package.json",
+      "tests/fraction.test.js"
+    ],
+    "titles": [
+      "Added gcd(), compare(), string syntax and strict mode"
+    ]
+  },
+  {
+    "repo": "TanStack/virtual",
+    "head": "6e7022797083a3146120ee0b31d3fce165d57131",
+    "base": "9b6a9aa31320e5a4caabef70367f5d7b9d70ab3f",
+    "tags": [
+      "v3.13.1",
+      "v3.13.2"
+    ],
+    "paths": [
+      "examples/angular/dynamic/package.json",
+      "examples/angular/fixed/package.json",
+      "examples/angular/infinite-scroll/package.json",
+      "examples/angular/padding/package.json",
+      "examples/angular/smooth-scroll/package.json",
+      "examples/angular/sticky/package.json",
+      "examples/angular/table/package.json",
+      "examples/angular/variable/package.json",
+      "examples/angular/window/package.json",
+      "examples/lit/dynamic/package.json",
+      "examples/lit/fixed/package.json",
+      "examples/react/dynamic/package.json",
+      "examples/react/fixed/package.json",
+      "examples/react/infinite-scroll/package.json",
+      "examples/react/padding/package.json",
+      "examples/react/scroll-padding/package.json",
+      "examples/react/smooth-scroll/package.json",
+      "examples/react/sticky/package.json",
+      "examples/react/table/package.json",
+      "examples/react/variable/package.json",
+      "examples/react/window/package.json",
+      "examples/svelte/dynamic/package.json",
+      "examples/svelte/fixed/package.json",
+      "examples/svelte/infinite-scroll/package.json",
+      "examples/svelte/smooth-scroll/package.json",
+      "examples/svelte/sticky/package.json",
+      "examples/svelte/table/package.json",
+      "examples/vue/dynamic/package.json",
+      "examples/vue/fixed/package.json",
+      "examples/vue/infinite-scroll/package.json",
+      "examples/vue/padding/package.json",
+      "examples/vue/scroll-padding/package.json",
+      "examples/vue/smooth-scroll/package.json",
+      "examples/vue/sticky/package.json",
+      "examples/vue/table/package.json",
+      "examples/vue/variable/package.json",
+      "packages/angular-virtual/package.json",
+      "packages/lit-virtual/package.json",
+      "packages/react-virtual/package.json",
+      "packages/solid-virtual/package.json",
+      "packages/svelte-virtual/package.json",
+      "packages/virtual-core/package.json",
+      "packages/virtual-core/src/index.ts",
+      "packages/vue-virtual/package.json",
+      "pnpm-lock.yaml"
+    ],
+    "titles": [
+      "fix(virtual-core): fixes center alignment option for scrollToOffset (#935)",
+      "release: v3.13.2"
+    ]
+  }
+]

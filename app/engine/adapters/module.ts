@@ -148,6 +148,28 @@ export function comparable(left: Executable, right: Executable, inputs: Atom[][]
   return { points, old, next, skipped }
 }
 
+// Snapshot only enumerable primitive data fields. Keep them tagged apart
+// from thrown errors and validate the serialized boundary independently.
+function validRecord(x: unknown) {
+  if (!x || typeof x !== 'object' || !('record' in x) || Object.keys(x).length !== 1) return false
+  const r = x.record
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return false
+  const entries = Object.entries(r)
+  return (
+    entries.length > 0 &&
+    entries.length <= 12 &&
+    entries.every(
+      ([k, v]) =>
+        k.length <= 48 &&
+        !['__proto__', 'constructor', 'prototype'].includes(k) &&
+        (v === null ||
+          Number.isFinite(v) ||
+          typeof v === 'boolean' ||
+          (typeof v === 'string' && v.length <= 128)),
+    )
+  )
+}
+
 function observe(
   program: Executable,
   inputs: Atom[][],
@@ -174,8 +196,23 @@ function observe(
  if(e instanceof Error&&e.name!=='ReferenceError'&&e.message.length<=100){values.push([__px_hit,{threw:e.name+' '+e.message}]);continue}
  throw e}
  function finite(x){return Number.isFinite(x)&&!Object.is(x,-0)}
+ function record(x){
+   if(x===null||typeof x!=="object"||Object.getPrototypeOf(x)!==Object.prototype)return null;
+   const keys=Reflect.ownKeys(x);
+   if(!keys.length||keys.length>12)return null;
+   const out=Object.create(null);
+   for(const key of keys){
+     if(typeof key!=="string"||key.length>48||["__proto__","constructor","prototype"].includes(key))return null;
+     const d=Object.getOwnPropertyDescriptor(x,key);
+     if(!d.enumerable||!Object.hasOwn(d,"value"))return null;
+     const v=d.value;
+     if(!(v===null||finite(v)||typeof v==="boolean"||typeof v==="string"&&v.length<=128))return null;
+     out[key]=v;
+   }
+   return {record:out}
+ }
  if(finite(result)||typeof result==='boolean'||typeof result==='string'&&result.length<=128||Array.isArray(result)&&result.length<=64&&(Array.from(result).every(finite)||Array.from(result).every(v=>typeof v==='string'&&v.length<=128)))values.push([__px_hit,result])
- else if(${allowMissing})values.push([__px_hit,null]);else throw Error("Nonportable result")
+ else {const value=record(result);if(value||${allowMissing})values.push([__px_hit,value]);else throw Error("Nonportable result")}
  }globalThis.__answer=JSON.stringify(values)})().catch(()=>{globalThis.__failed=true})`,
       )
       if (start.error) {
@@ -216,6 +253,7 @@ function observe(
               x.length <= 64 &&
               (x.every(Number.isFinite) ||
                 x.every((v: unknown) => typeof v === 'string' && v.length <= 128))) ||
+            validRecord(x) ||
             (x && typeof x.threw === 'string' && Object.keys(x).length === 1)
           )
         )

@@ -16,7 +16,17 @@ import {
   FlaskConical,
   ScanLine,
 } from 'lucide-react'
-import { ask, scope, tier, title, type Behavior, type Catalog, type Example } from '../engine/catalog.ts'
+import {
+  ask,
+  scope,
+  tier,
+  title,
+  quoteQuestion,
+  inputLabel,
+  type Behavior,
+  type Catalog,
+  type Example,
+} from '../engine/catalog.ts'
 import { display, type Atom } from '../engine/types.ts'
 import type { Space } from '../engine/review.ts'
 import { request } from './client.ts'
@@ -81,7 +91,7 @@ function Values({ item, example }: { item: Behavior; example: Example }) {
     <div className="valuesLine">
       {Object.entries(example.input).map(([k, v]) => (
         <span key={k}>
-          {k} <b>{display(v, item.unit)}</b>
+          {inputLabel(item, k)} <b>{display(v, item.unit)}</b>
         </span>
       ))}
       <ArrowRight />
@@ -356,7 +366,7 @@ export function MapPage({
               '?'
             : i.name === 'shipping' && i.unit === 'usd'
               ? 'What does shipping cost for a member at $100?'
-              : 'How does ' + i.name + ' work?',
+              : (quoteQuestion(i) ?? 'How does ' + i.name + ' work?'),
         ),
     ),
   ]

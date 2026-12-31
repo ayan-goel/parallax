@@ -13,12 +13,14 @@ import { inventory } from '../engine/adapters/typescript.ts'
 const [stage, folder, mode] = process.argv.slice(2)
 const dir = '../benchmarks/rulebook/maps/'
 if (
-  !['discovery', 'replication', 'transfer'].includes(stage) ||
+  !['discovery', 'replication', 'transfer', 'additional'].includes(stage) ||
   !folder ||
   !['fetch', 'run'].includes(mode)
 )
   throw Error('Expected STAGE CACHE fetch|run')
-const list: string[] = JSON.parse(readFileSync(dir + 'selection.json', 'utf8'))[stage]
+const list: string[] = JSON.parse(
+  readFileSync(dir + (stage === 'additional' ? 'additional.json' : 'selection.json'), 'utf8'),
+)[stage]
 type Pin = { repo: string; sha?: string; sha256?: string; gap?: string }
 const manifest = dir + stage + '-pins.json'
 const pins: Pin[] = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) : []

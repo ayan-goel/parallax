@@ -1,3 +1,4 @@
+import { literalCalls } from './literalCalls.ts'
 import { numericSource } from './numeric.ts'
 import { proposals, declaredInputs } from './receivers.ts'
 import { structural, collectionFixtures } from './structural.ts'
@@ -252,8 +253,8 @@ async function scan(job: Job): Promise<Scan> {
         runner = paired.right
         runner.numericSource = numericSource(job.head.files[path], b.source)
         if (
-          old.every((v) => typeof v === 'object' && !Array.isArray(v)) ||
-          next.every((v) => typeof v === 'object' && !Array.isArray(v))
+          old.every((v) => typeof v === 'object' && 'threw' in v) ||
+          next.every((v) => typeof v === 'object' && 'threw' in v)
         )
           throw Error('Every input raised an error. Provide representative inputs.')
         result = summarize(symbol, domains, points, old, next, proposed.length, 'plain')
@@ -378,6 +379,17 @@ async function scan(job: Job): Promise<Scan> {
       .map((f) => f.symbol),
   )
   if (unresolved.size) {
+    // Select structured arguments from the base only. Changed tests cannot
+    // replace the protected fixture or choose the observed operation.
+    for (const scenario of literalCalls(job.base, unresolved)) {
+      try {
+        await applyScenario(job, scenario, report)
+        if (findings.some((f) => f.symbol === scenario.symbol && f.tier === 'tested'))
+          unresolved.delete(scenario.symbol)
+      } catch {
+        /* Preserve the gap or try an independently generated typed call. */
+      }
+    }
     const left = proposals(job.base, unresolved),
       right = proposals(job.head, unresolved)
     for (const [symbol, recipe] of [...right].slice(0, 12)) {

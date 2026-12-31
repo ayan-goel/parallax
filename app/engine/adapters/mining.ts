@@ -33,7 +33,7 @@ export function constants(expr: ts.Expression): Atom | undefined {
 export function testSeeds(files: Record<string, string>, symbol: string) {
   const examples: Atom[][] = []
   for (const [path, source] of Object.entries(files)
-    .filter(([p]) => /\.(spec|test)\.[cm]?[jt]sx?$/.test(p))
+    .filter(([p]) => /(?:^|[./])(?:spec|test)\.[cm]?[jt]sx?$/.test(p))
     .slice(0, 6)) {
     const file = ts.createSourceFile(path, source, ts.ScriptTarget.ES2022, true)
     function visit(node: ts.Node) {

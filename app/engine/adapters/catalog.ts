@@ -1,7 +1,7 @@
 import { observations } from './numeric.ts'
 import { relation, within, violates } from '../bounds.ts'
 import type { Behavior, Example } from '../catalog.ts'
-import { title, readable } from '../catalog.ts'
+import { title, readable, representative, recordedQuote } from '../catalog.ts'
 import type { Snapshot } from './contract.ts'
 import { inventory, typescript } from './typescript.ts'
 import { proveEqual } from './proof.ts'
@@ -16,14 +16,14 @@ function summary(name: string, rows: Example[], unit: string) {
     rows.find(
       (r) => typeof r.value === 'number' && r.value > 0 && new Set(Object.values(r.input)).size > 1,
     ) ??
-    rows.find((r) => typeof r.value !== 'object') ??
+    rows.find((r) => typeof r.value !== 'object' || !('threw' in r.value)) ??
     rows[0]
   const sentence = Object.entries(x.input)
     .map(([k, v]) => readable(k) + ' is ' + display(v, unit))
     .join(' and ')
 
   const outcome =
-    typeof x.value === 'object' && !Array.isArray(x.value)
+    typeof x.value === 'object' && 'threw' in x.value
       ? 'raises ' + x.value.threw
       : 'returns ' + display(x.value, unit)
   return 'In one example, ' + label + ' ' + outcome + ' when ' + sentence + '.'
@@ -119,6 +119,18 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
       count: r.checked,
       facts: [],
       context: f.reason,
+    }
+    if (item.fixture && item.examples.length) {
+      const row = representative(item)
+      item.summary =
+        recordedQuote(item, row)?.text ??
+        'In a test scenario, ' +
+          item.name +
+          ' returned ' +
+          display(row.value, item.unit) +
+          '. ' +
+          item.fixture.title +
+          '.'
     }
     item.proofGap = item.fixture
       ? 'Only the outcome of a scenario was observed.'

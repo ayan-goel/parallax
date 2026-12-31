@@ -4,7 +4,7 @@
 
 [Product direction](docs/product.md) · [Staged roadmap](docs/roadmap.md) · [First experiment](docs/rulebook-experiment.md)
 
-Start with the [web preview](app/README.md). Browse current behavior, ask questions and turn examples or verified limits into rules. Ask about an input to see its current result beside any matching active rules. Check them again during a GitHub review or with the [optional Codex hook](app/README.md#optional-codex-stop-hook). The [evidence guide](docs/decisions/0128-partial-observations.md) explains which inputs could be checked. See [specific numeric limits](docs/decisions/0132-numeric-limits.md) and [real repository coverage](benchmarks/rulebook/maps/README.md). The hosted service has not been deployed.
+Start with the [web preview](app/README.md). Browse current behavior, ask questions and turn examples or verified limits into rules. Ask about an input to see its current result beside any matching active rules. Check them again during a GitHub review or with the [optional Codex hook](app/README.md#optional-codex-stop-hook). The [evidence guide](docs/decisions/0128-partial-observations.md) explains which inputs could be checked. See [structured examples from tests](docs/decisions/0133-literal-inputs.md), [specific numeric limits](docs/decisions/0132-numeric-limits.md) and [real repository coverage](benchmarks/rulebook/maps/README.md). The hosted service has not been deployed.
 
 When you change one rule, what else changes with it? Parallax checks that the new behavior matches an approved requirement where the change applies and preserves the old behavior everywhere else in scope.
 

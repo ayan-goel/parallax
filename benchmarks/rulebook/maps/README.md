@@ -35,3 +35,16 @@ On five new repositories the [transfer baseline](transfer-baseline.json) and [up
 All three new facts concern clamps. On the displayed integer domain, Floating UI and maath returned at least the first lower bound they apply. Popmotion returned at most its upper argument. All arguments varied independently from 0 to 1,000. There is no ordering assumption on the two endpoints. An unconditional bound in the other direction would be wrong for inverted endpoints. [Decision 0132](../../../docs/decisions/0132-numeric-limits.md) explains the limited claim, source assumptions and the difference between a model proof and a checked example.
 
 An [additional group](additional.json) was named only after seeing these results. Its SHA-256 before capture is a94e9a46063f753e8d55d2ec7923dc71beccc950eb64bccdafa40597d7b04549. These five are for evaluating a follow-up to the transfer failure. Keep their scores separate from the first fifteen.
+
+## Third round
+
+The [new call adapter](../../../docs/decisions/0133-literal-inputs.md) produced 55 direct observations on [discovery](discovery-calls.json), 62 on [replication](replication-calls.json), and 13 of 49 on [transfer after tuning](transfer-calls.json). Cashify went from no results to a parser, a method and a standalone conversion. At 7bc0071 its existing test provides the EUR-based GBP and USD rates of 0.92 and 1.12. Converting 12 from USD to GBP returned 9.857142857142856, matching the numeric result written in its test. This verifies a particular scenario. The rate lookup and constructor still have no independent observations.
+
+The [additional baseline](additional-baseline.json) gave 28 of 433 bodies with examples. The [previous adapter](additional-bounds.json) reached 46 and the [new version](additional-calls.json) also reached 46. The data-only input change helped the known finance case but added no example in these five new projects. That distinction matters. Only 37 of the 46 had an unambiguous direct answer by name. Of the 433 bodies, 116 were test callbacks in one small library. Four projects had at least one example and no property was proved. No callback count was converted into an independent observation.
+
+A [separate paired plan](paired-plan.md) tests tagged releases with the same automatic comparison code. The selection file digest was c11f6d3dd0990049e49b9b9ceb806b2af61b73f715c990427a8f322ad09ebac3 before tag lookup. The [release ledger](pairs.json) and [snapshot pins](pair-pins.json) keep a comparison outside the size or ancestry limits and a JavaScript-only version pair visible. Three pairs contained 18 changed TypeScript bodies. The [baseline](pairs-baseline.json) and [structured call build](pairs-calls.json) each ran only one, missing the documented rounding change on the tested inputs. From app/ use the following two commands, with the same private cache as above.
+
+```bash
+node scripts/map-pairs.ts "$cache" fetch
+node scripts/map-pairs.ts "$cache" run
+```

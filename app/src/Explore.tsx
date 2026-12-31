@@ -1,3 +1,4 @@
+import { inputLabel } from '../engine/catalog.ts'
 import { Commitments } from './Commitments.tsx'
 import { commitments } from '../engine/commitments.ts'
 import type { Rule } from '../engine/rules.ts'
@@ -33,7 +34,7 @@ export function Explore({
       <div className="parameters">
         {Object.entries(item.domains).map(([key, d]) => (
           <label key={key}>
-            {key}
+            {inputLabel(item, key)}
             {'min' in d
               ? ' · ' +
                 d.min +

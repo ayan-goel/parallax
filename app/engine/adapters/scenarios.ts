@@ -7,6 +7,7 @@ import { compileOperation, replayModule } from './module.ts'
 import { inventory } from './typescript.ts'
 import { summarize } from '../analyze.ts'
 export type Scenario = {
+  literalTest?: string
   title: string
   symbol: string
   inputs: Record<string, Atom>[]
@@ -71,7 +72,7 @@ export async function applyScenario(job: Job, scenario: Scenario, report: Scan) 
   }
   const a = await prep(job.base),
     b = await prep(job.head)
-  if ([...a.raw, ...b.raw].every((v) => typeof v === 'object' && !Array.isArray(v)))
+  if ([...a.raw, ...b.raw].every((v) => typeof v === 'object' && 'threw' in v))
     throw Error('No successful observations for this fixture.')
   const indices = data.flatMap((_, i) => (a.reached[i] && b.reached[i] ? [i] : []))
   if (!indices.length) throw Error('No common input reached both revisions.')

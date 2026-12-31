@@ -1,0 +1,3 @@
+{
+  "validation": ["aurelia/aurelia", "chakra-ui/zag", "mathjs/mathjs", "standard-schema/standard-schema", "date-fns/tz"]
+}

@@ -21,7 +21,10 @@ export async function collect(snapshot: Snapshot, paths: string[], pkg: string, 
       (label(p).split('.')[0] === (stem === 'index' ? dir : stem) ||
         (stem === 'index' && posix.dirname(p) === posix.dirname(file))),
   )
-  for (const p of tests.slice(0, 2)) {
+  // Small libraries often put all examples in one root test module.
+  // Read only the normal two-file budget, preferring the nearest tests.
+  const rootTests = paths.filter((p) => /^(?:test|spec)\.[cm]?[jt]sx?$/.test(p))
+  for (const p of [...new Set([...tests, ...rootTests])].slice(0, 2)) {
     try {
       snapshot.files[p] = (await read(p)).slice(0, 64000)
     } catch {

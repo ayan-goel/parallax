@@ -1,0 +1,27 @@
+[
+  {
+    "repo": "frolovdev/easymoney",
+    "sha": "0111e7e859cb36145068118d200a6f60b99c5652",
+    "sha256": "ddd5cb977e86bcdfa307b920a269e20d589be6d419aa2d4105c4b2a0819bc543"
+  },
+  {
+    "repo": "bpierre/dnum",
+    "sha": "584f7592e2d5551821ba64cac181ff092dc54c7a",
+    "sha256": "7b349333e97e123ffade4c281521f5cb1fd338b34574c83f7e290151c6259ddd"
+  },
+  {
+    "repo": "vercel/ms",
+    "sha": "4ff48cec099f0514c3e9bbca18706c9c21122bfb",
+    "sha256": "8d615efabadf241ac2fe4833c00aad82ad9ba8eecf096ce48f90da8e2601fb1c"
+  },
+  {
+    "repo": "react-hook-form/react-hook-form",
+    "sha": "e975b23ab46d37f0a2df0f3c245998ccfae2ea60",
+    "sha256": "e034b7e25a5189b0da07529a3320c1aaf3be5cb7818b1c93e3f228446845627d"
+  },
+  {
+    "repo": "fp-ts/fp-ts",
+    "sha": "7a190bacb4760dc0af44b89235057ca39903960a",
+    "sha256": "9dbbaaea0082eff539c7358a21e1adecec880b56cebcc90ba2a3a23ff74aca7d"
+  }
+]
