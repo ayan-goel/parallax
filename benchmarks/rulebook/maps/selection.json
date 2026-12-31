@@ -1,0 +1,6 @@
+{
+  "baseline": "31a3dc0ad72cb6fa259f0498d90d1d283d008483",
+  "discovery": ["Dintero/money", "vercel/commerce", "unjs/ufo", "immerjs/immer", "pmndrs/zustand"],
+  "replication": ["stripe/stripe-node", "Shopify/quilt", "unjs/scule", "floating-ui/floating-ui", "pmndrs/maath"],
+  "transfer": ["xxczaki/cashify", "saleor/storefront", "sindresorhus/slugify", "popmotion/popmotion", "formkit/auto-animate"]
+}

@@ -90,11 +90,12 @@ export async function mapRepository(
   i: Installation,
   token: string,
   selected?: string,
+  resolveArchive: typeof publicArchive = publicArchive,
 ) {
   const api = '/repos/' + i.repo
   const archived = token
     ? undefined
-    : await publicArchive(i.repo, selected ? current(db, key)?.sha : undefined)
+    : await resolveArchive(i.repo, selected ? current(db, key)?.sha : undefined)
   const branch = archived ? 'default branch' : (await gh.api(token, api)).default_branch
   const sha = archived?.sha ?? (await gh.api(token, api + '/commits/' + encodeURIComponent(branch))).sha
   if (!/^[0-9a-f]{40}$/.test(sha)) throw Error('Missing default revision.')
@@ -157,9 +158,17 @@ export async function mapRepository(
       const source = await read(path)
       const data = { path, files: { [path]: source } }
       const tests = await inspectFile(data, configured.get(path))
-      if (tests.every((t) => t.gap) && (selected || archived)) {
-        const linked = await collect(await snapshot(path, read), all, i.repo.split('/')[1], read)
-        items.push(...(await inspectFile(linked, configured.get(path))))
+      if (tests.some((t) => t.gap) && (selected || archived)) {
+        try {
+          const linked = await collect(await snapshot(path, read), all, i.repo.split('/')[1], read)
+          const rich = await inspectFile(linked, configured.get(path))
+          items.push(
+            ...tests.map((t) => (t.gap ? (rich.find((r) => r.name === t.name && !r.gap) ?? t) : t)),
+          )
+        } catch {
+          items.push(...tests)
+          gaps.push(path + ' · dependency replay unavailable. Kept only the first observations.')
+        }
       } else items.push(...tests)
     } catch {
       items.push(

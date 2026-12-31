@@ -30,6 +30,8 @@ A result covers a particular claim, translation, input domain, environment and a
 
 [The optional Codex Stop hook](docs/decisions/0130-codex-stop.md) runs the local TypeScript preflight on a selected checkout against a fixed commit and external rule export. A failure requests at most one additional pass. It has no approval authority.
 
+[Typed calls](docs/decisions/0131-typed-calls.md) · Use bounded, traced receiver and record examples while retaining unresolved inputs.
+
 ## 2. Current implementation
 
 Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cli`, `parallax-rust` and `parallax-agents`. The executable is `parallax`. The [name change](docs/decisions/0011-parallax.md) preserves model and report v1, CLI flags, exit codes and proof behavior. The [migration](docs/milestone-0.md) retires previous commands and evidence. The [current interface](README.md) supports local models and restricted Rust pairs.
@@ -572,3 +574,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0128](docs/decisions/0128-partial-observations.md) | Keep common representable examples and report the remainder explicitly. |
 | [0129](docs/decisions/0129-answers-and-rules.md) | Connect a behavior question to applicable active rules and show contradictions. |
 | [0130](docs/decisions/0130-codex-stop.md) | Run an optional local preflight on the Codex Stop event. |
+| [0131](docs/decisions/0131-typed-calls.md) | Use bounded, traced receiver and record examples while retaining unresolved inputs. |

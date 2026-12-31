@@ -1,3 +1,4 @@
+import { proposals, witnesses } from './receivers.ts'
 import { structural, collectionFixtures } from './structural.ts'
 import { traceChildren } from './trace.ts'
 import { inferredScenario, selfBindings, testSeeds } from './mining.ts'
@@ -36,7 +37,9 @@ export function inventory(path: string, text: string) {
       const label =
         n.name?.getText() ??
         variable?.name.getText() ??
-        (ts.isPropertyAssignment(n.parent) ? n.parent.name.getText() : undefined) ??
+        (ts.isPropertyAssignment(n.parent) || ts.isPropertyDeclaration(n.parent)
+          ? n.parent.name.getText()
+          : undefined) ??
         (ts.isConstructorDeclaration(n) ? 'constructor' : 'callback')
       const name = scope + label
       let symbol = name
@@ -111,6 +114,12 @@ function argumentsFor(f: FunctionInfo) {
       p.type.types.every((q) => ts.isLiteralTypeNode(q) && ts.isStringLiteral(q.literal))
     )
       values = p.type.types.map((q) => ((q as ts.LiteralTypeNode).literal as ts.StringLiteral).text)
+    else if (
+      ts.isFunctionLike(p.parent) &&
+      p.parent.typeParameters?.some((v) => !v.constraint && v.name.text === t)
+    )
+      values = [0, 1, '', 'a', false, true, [], [1, 2]]
+    else if (witnesses(p.type).length) values = witnesses(p.type)
     else if (p.initializer || p.questionToken) {
       if (f.parameters.slice(f.parameters.indexOf(p)).some((q) => !q.questionToken && !q.initializer))
         throw Error('Required inputs follow an unsupported optional argument.')
@@ -172,8 +181,8 @@ async function scan(job: Job): Promise<Scan> {
       if (!a.standalone || !b.standalone) throw Error('Needs an enclosing instance or callback fixture.')
       if (a.async || b.async) throw Error('Async dependencies need a recorded environment.')
       if (a.generator || b.generator) throw Error('A generator needs an iteration and stop policy.')
-      if (++attempted > 12) throw Error('Per-file execution budget exhausted.')
       const domains = argumentsFor(b)
+      if (++attempted > 12) throw Error('Per-file execution budget exhausted.')
       const seeds = testSeeds(job.head.files, symbol)
       for (const [i, key] of Object.keys(domains).entries()) {
         const d = domains[key]
@@ -211,31 +220,34 @@ async function scan(job: Job): Promise<Scan> {
       }
       if (!result) {
         const proposed = samples(domains)
-        const build = async (snapshot: Job['base'], f: FunctionInfo) => {
+        async function build(snapshot: Job['base'], f: FunctionInfo, isolated: boolean) {
           const dates = f.parameters.flatMap((p, i) => (p.type?.getText() === 'Date' ? [i] : []))
-          try {
-            return { ...(await compileOperation(snapshot, symbol, params)), dates }
-          } catch (error) {
-            try {
-              const isolated = declarationSlice(snapshot.path, snapshot.files[snapshot.path], symbol)
-              return {
-                ...(await compileOperation(
-                  { path: snapshot.path, files: { [snapshot.path]: isolated } },
-                  symbol,
-                  params,
-                )),
-                dates,
-                isolated: true,
-              }
-            } catch {
-              throw error
-            }
+          if (isolated) {
+            const source = declarationSlice(snapshot.path, snapshot.files[snapshot.path], symbol)
+            snapshot = { path: snapshot.path, files: { [snapshot.path]: source } }
           }
+          return { ...(await compileOperation(snapshot, symbol, params)), dates, isolated }
         }
-        const left = await build(job.base, a)
-        runner = await build(job.head, b)
-        runner.isolated = runner.isolated || left.isolated
-        const { points, old, next, skipped } = comparable(left, runner, proposed)
+        async function both(isolated: boolean) {
+          const left = await build(job.base, a!, isolated)
+          const right = await build(job.head, b!, isolated)
+          return { left, right, ...comparable(left, right, proposed) }
+        }
+        // Compare under one environment. A module link or initialization
+        // failure permits only a labeled comparison of both closed slices.
+        const paired = await both(false).catch(async (error) => {
+          if (
+            !/^(Dependency unavailable|Missing module|Module initialization failed)/.test(error.message)
+          )
+            throw error
+          try {
+            return await both(true)
+          } catch {
+            throw error
+          }
+        })
+        const { left, points, old, next, skipped } = paired
+        runner = paired.right
         if (
           old.every((v) => typeof v === 'object' && !Array.isArray(v)) ||
           next.every((v) => typeof v === 'object' && !Array.isArray(v))
@@ -316,7 +328,7 @@ async function scan(job: Job): Promise<Scan> {
     for (const f of findings.filter((v) => v.tier === 'unchecked').slice(0, 12)) {
       const a = before.get(f.symbol),
         b = after.get(f.symbol)
-      if (!a?.standalone || !b?.standalone) continue
+      if (!a?.standalone || !b?.standalone || job.scenarios?.some((s) => s.symbol === f.symbol)) continue
       const suggested = inferredScenario(
         f.symbol,
         b.parameters,
@@ -342,10 +354,37 @@ async function scan(job: Job): Promise<Scan> {
         }
     }
     for (const recipe of [...targets.values()].slice(0, 6)) {
+      if (job.scenarios?.some((s) => s.symbol === recipe.symbol)) continue
       try {
         await applyScenario(job, recipe, report)
       } catch {
         /* Failed generated fixtures leave their original gap. */
+      }
+    }
+  }
+  const unresolved = new Set(
+    findings
+      .filter(
+        (f) =>
+          f.tier === 'unchecked' &&
+          !job.scenarios?.some((s) => s.symbol === f.symbol) &&
+          before.has(f.symbol) &&
+          after.has(f.symbol) &&
+          !f.reason.startsWith('Per-file'),
+      )
+      .map((f) => f.symbol),
+  )
+  if (unresolved.size) {
+    const left = proposals(job.base, unresolved),
+      right = proposals(job.head, unresolved)
+    for (const [symbol, recipe] of [...right].slice(0, 12)) {
+      if (JSON.stringify(left.get(symbol)) !== JSON.stringify(recipe)) continue
+      try {
+        await applyScenario(job, recipe, report)
+      } catch (e) {
+        const f = findings.find((x) => x.symbol === symbol)!
+        if (f.tier === 'unchecked')
+          f.reason = 'Generated call unavailable. ' + (e as Error).message.slice(0, 175)
       }
     }
   }

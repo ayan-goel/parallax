@@ -1,0 +1,27 @@
+# First map on unfamiliar TypeScript projects
+
+Use the [fixed order](selection.json) and the unchanged six-file public map at the listed baseline. Three purposes define the selection before collection. The groups include finance and storefronts, utilities and UI or state. Use public GitHub default revisions, pin each archive on its first read, and keep failures. No replacement or screening on accessibility or TypeScript shape. These are convenience samples. Leave the separate historical experiment and its reserve alone.
+
+Run discovery, change the adapter and remeasure on the same paths. Run the baseline and candidate against replication only after that change. Use the resulting gaps to choose another improvement. Check transfer only after that improvement. Report against the original selected functions on the same commits. No supplied probes, fixture editing, customer scripts, network during replay, checkout, paid models or keys.
+
+Count every named and nested body on selected paths. Credit a body only for its own observed outcome. Callbacks exercised only through a parent are listed separately as unchecked. Count non-body paths, unread sources, unindexed paths, repositories with a checked operation and the first answer the question matcher can support. Keep failures where a project cannot connect. Report proofs by specific property and scope. Tested examples, assumed inputs and limitations must remain distinct. This experiment measures the initial map only. It cannot replace the historical changed-function denominator or establish human comprehension.
+
+## First round
+
+[Discovery](discovery-baseline.json) began with 19 direct observations and 15 answers among 253 bodies across five repositories. [Typed calls](discovery-typed.json) raised that to 52 observations and 52 answers. Of 103 top-level declarations, 41 had results. The rest of the gain included 11 getters on a fresh instance. Two projects had any usable observation before, all five afterwards. Money calculations in Dintero are still unavailable. Its one observed operation was a formatting helper. Its 104 bodies include 44 in a test module. We did not drop them.
+
+[Replication](replication-baseline.json) began with 30 observations and 28 answers among 230 bodies in five more repositories. [Typed calls](replication-typed.json) reached 43 observations and 43 answers. Those are 43 of 120 top-level declarations. All five had at least one result even before the change. Neither group had any proofs. In each group one observation covered just one input. An answer here means the literal operation-name question produced a linked example. It is a mechanical check, not a rating from a human. Neither group estimates repository-wide coverage.
+
+Each JSON row lists the commit, selected paths, non-body entries and every function including nested declarations. A reason for a tested body describes the proof gap. A reason for an unchecked one describes the replay obstacle. Separate functions may share paths and callbacks. The adapter now identifies arrow properties by class and property name. Compare by file and source position for those cases. Use [the decision](../../../docs/decisions/0131-typed-calls.md) for interpretation.
+
+## Reproduction
+
+From app/ with Node 24 and installed dependencies, use a new private cache directory. The fetch mode only reads anonymous GitHub archives and validates the pinned TypeScript/JavaScript file cache. The run mode only reads this local cache. Replace discovery with replication for the second group. Node and the worker use the same restrictions as the web map.
+
+```bash
+cache="$(mktemp -d)"
+node scripts/maps.ts discovery "$cache" fetch
+node scripts/maps.ts discovery "$cache" run
+```
+
+The baseline is the release in selection.json plus the measurement script and archive injection point only. Earlier result files freeze that version. No sources or dependencies from examined repositories are included. The selection file digest before capture was 11c078a9c4f8c9766eaf253150c0cbd116673dd87c4a594d4ff66ad4db0961c3. This is an internal record, without an external timestamp.

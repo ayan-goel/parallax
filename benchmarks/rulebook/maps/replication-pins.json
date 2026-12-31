@@ -1,0 +1,27 @@
+[
+  {
+    "repo": "stripe/stripe-node",
+    "sha": "82fcffbb9d570af555a919c449a485c17cbbf265",
+    "sha256": "1595ccd1b17d95b43ae4cf926dcfc08ed68b91038493fc2f69a974d8b075a9a4"
+  },
+  {
+    "repo": "Shopify/quilt",
+    "sha": "d98672060fc724f3fe7af9a25a0845b8d7c0774a",
+    "sha256": "5926bce22b0b10c8c62bb95100a9f300de81514585535cb34cd3ef39037615cc"
+  },
+  {
+    "repo": "unjs/scule",
+    "sha": "5bc68048caad7c0e7de35842c83a510e8e1a7c4f",
+    "sha256": "ab36f25643e346ebff0893450bc0e663ffc5504f27726187733bf1eb0ca5d4ad"
+  },
+  {
+    "repo": "floating-ui/floating-ui",
+    "sha": "267c995f139f2beabf9d38a2e3c5fa2f02ddaddd",
+    "sha256": "00250883ef5b2c3049045eb8c21b6f2384f45019f23f64c365a5db5a10d09dee"
+  },
+  {
+    "repo": "pmndrs/maath",
+    "sha": "f8fbddcf2d0760214a971673e3b3d47128110fad",
+    "sha256": "96814e41de49c81f007de514fbe9b3c817fed5b078743a2ce24a7d4f01fe4448"
+  }
+]

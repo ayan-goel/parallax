@@ -177,5 +177,6 @@
 | [0128 · Partial observations](decisions/0128-partial-observations.md) | Preserve paired samples and list every omitted generated input |
 | [0129 · Answers and rules](decisions/0129-answers-and-rules.md) | Show obligations and disagreements alongside matching observations |
 | [0130 · Codex Stop hook](decisions/0130-codex-stop.md) | Connect optional local preflight to the end of an agent turn |
+| [0131 · Typed calls](decisions/0131-typed-calls.md) | Use bounded, traced receiver and record examples while retaining unresolved inputs |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

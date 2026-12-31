@@ -31,7 +31,7 @@ export type Catalog = {
 export function readable(text: string) {
   return text
     .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/[_-]+/g, ' ')
+    .replace(/[_.-]+/g, ' ')
     .trim()
     .toLowerCase()
 }
@@ -65,7 +65,14 @@ export function ask(items: Behavior[], query: string): Answer {
     tier: 'Not checked',
     text: 'I don’t have evidence for that question. Choose an operation below to see what was tested.',
   }
-  const hits = items.filter((b) => mentions(q, b.name) || mentions(q, b.label))
+  // Match complete operation names first. A short helper called "is" or
+  // "encode" must not veto a separately named "isPositive" or "encodePath".
+  const subject = q
+    .match(/^(?:how does (.+) work|what does (.+) do|show (.+))$/)
+    ?.slice(1)
+    .find(Boolean)
+  const exact = items.filter((b) => readable(b.name) === (subject ?? q))
+  const hits = exact.length ? exact : items.filter((b) => mentions(q, b.name) || mentions(q, b.label))
   if (hits.length !== 1)
     return hits.length > 1
       ? { ...missing, text: 'More than one operation matches. Open the one you mean.' }

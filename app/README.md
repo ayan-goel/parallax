@@ -87,3 +87,7 @@ Everything runs without a model. A trusted local agent can pass `--explain` to s
 ## Hosting when authorized
 
 The [deployment guide](../docs/hosting.md) covers Vercel, Railway, the GitHub App and safeguards that still need operational review. No hosting or account is configured by the repository.
+
+## Real repository coverage
+
+The [first-map experiment](../benchmarks/rulebook/maps/README.md) lists each file and operation considered. A generated scenario may call a method on a newly constructed instance, use simple records or exercise one arm of a union. Expand its evidence to see the setup and values. Related callbacks can share a result. Check an additional file by name from the map. No external service, package script or project test suite is started.
