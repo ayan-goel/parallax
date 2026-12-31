@@ -40,14 +40,12 @@ app.post('/api/enforce', async (req, res) => {
   }
 })
 app.use('/api', ((error, req, res, next) => {
-  res
-    .status(400)
-    .json({
-      error:
-        error instanceof Error && error.name === 'Error' && !error.message.includes('SQL')
-          ? error.message
-          : 'Request could not be processed.',
-    })
+  res.status(400).json({
+    error:
+      error instanceof Error && error.name === 'Error' && !error.message.includes('SQL')
+        ? error.message
+        : 'Request could not be processed.',
+  })
 }) as express.ErrorRequestHandler)
 app.use('/api', (_, res) => res.status(404).json({ error: 'Unknown API endpoint.' }))
 if (dev) {

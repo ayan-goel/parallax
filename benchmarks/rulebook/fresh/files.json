@@ -1,0 +1,133 @@
+[
+  {
+    "repo": "radashi-org/radashi",
+    "pr": 337,
+    "merged": "2025-01-07T17:46:28Z",
+    "title": "fix(parallel): avoid range error with empty array",
+    "tests": [
+      "tests/async/parallel.test.ts"
+    ],
+    "declarations": [],
+    "other": [],
+    "statuses": {
+      "src/async/parallel.ts": "modified"
+    }
+  },
+  {
+    "repo": "radashi-org/radashi",
+    "pr": 383,
+    "merged": "2025-03-25T14:48:54Z",
+    "title": "refactor(range): remove unnecessary break statement in range generator",
+    "tests": [],
+    "declarations": [],
+    "other": [],
+    "statuses": {
+      "src/number/range.ts": "modified"
+    }
+  },
+  {
+    "repo": "TanStack/table",
+    "pr": 4791,
+    "merged": "2023-04-01T19:16:17Z",
+    "title": "fix: getCanSomeRowsExpand to check pre-pagination",
+    "tests": [],
+    "declarations": [],
+    "other": [],
+    "statuses": {
+      "packages/table-core/src/features/Expanding.ts": "modified"
+    }
+  },
+  {
+    "repo": "TanStack/table",
+    "pr": 5049,
+    "merged": "2023-09-06T00:26:03Z",
+    "title": "fix filtering bug when filterFromLeafRows = true",
+    "tests": [],
+    "declarations": [],
+    "other": [],
+    "statuses": {
+      "packages/table-core/src/utils/filterRowsUtils.ts": "modified"
+    }
+  },
+  {
+    "repo": "recharts/recharts",
+    "pr": 3293,
+    "merged": "2023-02-01T00:47:03Z",
+    "title": "feat: Short-circuiting axis map creation with specified domain to improve performance",
+    "tests": [
+      "test/cartesian/YAxis.spec.tsx"
+    ],
+    "declarations": [],
+    "other": [],
+    "statuses": {
+      "src/chart/generateCategoricalChart.tsx": "modified"
+    }
+  },
+  {
+    "repo": "recharts/recharts",
+    "pr": 3328,
+    "merged": "2023-02-06T21:05:15Z",
+    "title": "fix: remove axis domain default prop and calculate it dynamically",
+    "tests": [
+      "test/cartesian/XAxis.spec.tsx"
+    ],
+    "declarations": [],
+    "other": [],
+    "statuses": {
+      "src/cartesian/XAxis.tsx": "modified",
+      "src/cartesian/YAxis.tsx": "modified",
+      "src/chart/generateCategoricalChart.tsx": "modified",
+      "src/polar/PolarAngleAxis.tsx": "modified",
+      "src/polar/PolarRadiusAxis.tsx": "modified"
+    }
+  },
+  {
+    "repo": "vueuse/vueuse",
+    "pr": 3001,
+    "merged": "2023-04-20T15:19:43Z",
+    "title": "fix(useDateFormat): Error if Y or YYY provided",
+    "tests": [],
+    "declarations": [],
+    "other": [],
+    "statuses": {
+      "packages/shared/useDateFormat/index.ts": "modified"
+    }
+  },
+  {
+    "repo": "vueuse/vueuse",
+    "pr": 3068,
+    "merged": "2023-05-06T08:55:31Z",
+    "title": "chore(useTimeAgo): remove unnecessary `now.value`",
+    "tests": [],
+    "declarations": [],
+    "other": [],
+    "statuses": {
+      "packages/core/useTimeAgo/index.ts": "modified"
+    }
+  },
+  {
+    "repo": "mantinedev/mantine",
+    "pr": 3456,
+    "merged": "2023-02-03T08:52:45Z",
+    "title": "[@mantine/core] Pagination: Added zero spacing support",
+    "tests": [],
+    "declarations": [],
+    "other": [],
+    "statuses": {
+      "src/mantine-core/src/Pagination/Pagination.tsx": "modified"
+    }
+  },
+  {
+    "repo": "mantinedev/mantine",
+    "pr": 3809,
+    "merged": "2023-03-17T07:23:44Z",
+    "title": "[@mantine/core] Pagination: Fixed reversed pagination arrows in RTL",
+    "tests": [],
+    "declarations": [],
+    "other": [],
+    "statuses": {
+      "src/mantine-core/src/Pagination/PaginationEdges/PaginationEdges.styles.tsx": "added",
+      "src/mantine-core/src/Pagination/PaginationEdges/PaginationEdges.tsx": "modified"
+    }
+  }
+]

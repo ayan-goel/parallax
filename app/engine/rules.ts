@@ -3,7 +3,8 @@ import type { Atom, Result, Row } from './types.ts'
 export type Decision = 'Intended' | 'Bug'
 export type Assertion = { input: Row['input']; expected: Atom }
 export type Rule = {
-  pr?:number;pending?:boolean;
+  pr?: number
+  pending?: boolean
   id: string
   operation: string
   path: string

@@ -1,3 +1,4 @@
+import { PublicLink } from './PublicLink.tsx'
 import { useState, useEffect } from 'react'
 import {
   ArrowLeft,
@@ -167,13 +168,50 @@ function Pull({ pr, space, update, id }: { pr: Review; space: Space; update: Upd
             Open on GitHub
             <ExternalLink />
           </a>
-          <button
-            className="secondary"
-            onClick={() => void update({ action: 'sync', number: pr.number }).catch(() => {})}
-          >
-            <RefreshCw />
-            Refresh
-          </button>
+          {id.startsWith('public-') ? (
+            <span className="badge">Private preview · read only</span>
+          ) : (
+            <button
+              className="secondary"
+              onClick={() => void update({ action: 'sync', number: pr.number }).catch(() => {})}
+            >
+              <RefreshCw />
+              Refresh
+            </button>
+          )}
+        </div>
+      )}
+      {pr.findings && !!pr.findings.length && (
+        <div className="findings panel">
+          <h2>Coverage</h2>
+          <div className="pills">
+            {(['proven', 'tested', 'unchecked'] as const).map((k) => (
+              <span key={k} className="badge">
+                {pr.findings!.filter((f) => f.tier === k).length} {k === 'unchecked' ? 'not checked' : k}
+              </span>
+            ))}
+          </div>
+          <details open={pr.findings.some((f) => f.tier === 'unchecked')}>
+            <summary>Function details</summary>
+            {pr.findings.map((f, index) => (
+              <div className="finding" key={index}>
+                <span className={'badge ' + (f.tier === 'unchecked' ? 'warn' : '')}>
+                  {f.tier === 'unchecked' ? 'Not checked' : f.tier}
+                </span>
+                <div>
+                  <b>{f.symbol}</b> ·{' '}
+                  <code>
+                    {f.path} · line {f.line}
+                  </code>
+                  <p>{f.reason}</p>
+                </div>
+              </div>
+            ))}
+          </details>
+          <small>
+            Tested means examples only. Nested functions are listed separately. Missing paths and
+            dependency effects can leave gaps.
+          </small>
         </div>
       )}
       {pr.gaps.map((g, i) => (
@@ -184,7 +222,10 @@ function Pull({ pr, space, update, id }: { pr: Review; space: Space; update: Upd
       {pr.violations.map((v) => (
         <div key={v.id} className={v.failed || v.gap ? 'notice' : 'success'}>
           <b>{space.rules.find((r) => r.id === v.id)?.reason}</b> ·{' '}
-          {v.gap || (v.failed ? v.failed + ' failing example(s)' : v.checked + ' expectations met')}
+          {v.gap ||
+            (v.failed
+              ? v.failed + (v.failed === 1 ? ' failing example' : ' failing examples')
+              : v.checked + ' expectations met')}
           {v.first && (
             <p>
               {JSON.stringify(v.first.input)} · Expected {JSON.stringify(v.first.expected)}, received{' '}
@@ -197,7 +238,10 @@ function Pull({ pr, space, update, id }: { pr: Review; space: Space; update: Upd
         <section className="file" key={i}>
           <details>
             <summary>
-              <code>{f.path}</code> · View source
+              <code>
+                {f.path} · {f.result.name}
+              </code>{' '}
+              · View source
             </summary>
             <div className="workspace editors">
               <Editor value={f.before} other={f.after} />
@@ -370,7 +414,7 @@ export function Portal({
                 <h1>Pull requests</h1>
                 <p>Review the behavior a change will introduce.</p>
               </div>
-              {id !== 'demo' && (
+              {/^\d+$/.test(id) && (
                 <form
                   className="buttons"
                   onSubmit={(e) => {
@@ -394,6 +438,7 @@ export function Portal({
                 </form>
               )}
             </div>
+            <PublicLink />
             {n && <div className="notice">This review isn’t available in this workspace.</div>}
             {space.reviews.length ? (
               <div className="records">

@@ -1,5 +1,6 @@
+import type { Job } from '../engine/adapters/contract.ts'
 import { randomUUID } from 'node:crypto'
-import { run, check } from './run.ts'
+import { run, check, scan } from './run.ts'
 import { record, revokePending, closeReview, status, type Space, type Review } from '../engine/review.ts'
 import { presets } from '../engine/examples.ts'
 import type { Pair } from '../engine/types.ts'
@@ -11,15 +12,19 @@ export type Pull = {
   author: string
   gaps: string[]
   pairs: (Pair & { path: string })[]
+  jobs?: Job[]
+  sources?: Record<string, string>
 }
 export async function refresh(space: Space, pr: Review) {
   const violations = []
   for (const f of pr.files) {
-    const rules = space.rules.filter((r) => r.active && r.path === f.path)
-    if (rules.length) violations.push(...(await check(f.after, rules)))
+    const rules = space.rules.filter(
+      (r) => r.active && r.path === f.path && r.operation === f.result.name,
+    )
+    if (rules.length) violations.push(...(await check(f.after, rules, f.runner)))
   }
   for (const rule of space.rules)
-    if (rule.active && !pr.files.some((f) => f.path === rule.path))
+    if (rule.active && !pr.files.some((f) => f.path === rule.path && f.result.name === rule.operation))
       violations.push({
         id: rule.id,
         failed: 0,
@@ -35,7 +40,7 @@ export async function ingest(space: Space, pull: Pull) {
     return old
   }
   if (old) revokePending(space, old, 'Parallax')
-  const { pairs, ...meta } = pull
+  const { pairs, jobs, ...meta } = pull
   const pr: Review = {
     ...meta,
     state: 'open',
@@ -44,12 +49,31 @@ export async function ingest(space: Space, pull: Pull) {
     violations: [],
     decisions: {},
   }
+  pr.findings = []
+  for (const job of jobs ?? []) {
+    try {
+      const result = await scan(job)
+      pr.findings.push(...result.findings)
+      pr.gaps.push(...result.gaps)
+      pr.files.push(...result.comparisons)
+    } catch {
+      pr.gaps.push(job.head.path + ' · file inspection did not finish within limits.')
+    }
+  }
   for (const pair of pairs) {
     try {
       const result = await run(pair)
       if (JSON.stringify(result).length > 1500000)
         throw Error('Evidence is too large. Narrow the domain.')
       pr.files.push({ ...pair, result })
+      pr.findings.push({
+        path: pair.path,
+        line: 1,
+        language: 'typescript',
+        symbol: result.name,
+        tier: result.proof ? 'proven' : 'tested',
+        reason: result.proof?.scope ?? result.checked + ' selected examples',
+      })
     } catch (e) {
       pr.gaps.push(pair.path + ' · ' + (e as Error).message)
     }

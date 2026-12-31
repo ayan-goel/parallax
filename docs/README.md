@@ -170,5 +170,6 @@
 | [0121 · The living rulebook](decisions/0121-living-rulebook.md) | Accepted product direction and proposed experiment. No runtime change. |
 | [0122 · TypeScript playground](decisions/0122-typescript-playground.md) | Compare isolated functions over explicit finite selections |
 | [0123 · Review workspaces](decisions/0123-review-workspace.md) | Check versioned repository decisions and retain history |
+| [0124 · Language adapters](decisions/0124-language-adapters.md) | Separate model proofs, replayed examples and unverified operations |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

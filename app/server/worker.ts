@@ -1,12 +1,16 @@
 import { parentPort } from 'node:worker_threads'
-import { enforce } from '../engine/enforce.ts'
 import { analyze } from '../engine/analyze.ts'
-parentPort!.on('message', ({ type, pair, source, rules }) => {
+import { enforce } from '../engine/enforce.ts'
+import { typescript } from '../engine/adapters/typescript.ts'
+import { proveEqual } from '../engine/adapters/proof.ts'
+parentPort!.on('message', async ({ type, pair, source, rules, snapshot, runner }) => {
   try {
-    parentPort!.postMessage({
-      data: type === 'check' ? enforce(source, rules) : analyze(pair.before, pair.after, pair.options),
-    })
+    if (type === 'scan') return parentPort!.postMessage({ data: await typescript.scan(snapshot) })
+    if (type === 'check') return parentPort!.postMessage({ data: enforce(source, rules, runner) })
+    const r = analyze(pair.before, pair.after, pair.options)
+    await proveEqual(pair.before, pair.after, r)
+    parentPort!.postMessage({ data: r })
   } catch (e) {
-    parentPort!.postMessage({ error: e instanceof Error ? e.message : 'Unsupported operation' })
+    parentPort!.postMessage({ error: e instanceof Error ? e.message : 'Unsupported function' })
   }
 })

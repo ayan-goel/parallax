@@ -233,3 +233,109 @@ dialog {
     gap: 3px;
   }
 }
+.findings {
+  padding: 20px 24px;
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px;
+}
+.findings details,
+.findings > small {
+  grid-column: 1/-1;
+}
+.pills,
+.finding {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.finding {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.finding div {
+  flex: 1;
+  min-width: 150px;
+}
+.finding p {
+  margin-top: 2px;
+  font-size: 13px;
+}
+.finding .badge {
+  text-transform: capitalize;
+}
+.results details code {
+  overflow-wrap: anywhere;
+}
+.finding code {
+  word-break: break-word;
+}
+@media (max-width: 710px) {
+  .findings {
+    display: block;
+    padding: 16px;
+  }
+  .pills {
+    margin-top: 8px;
+  }
+}
+.publicLink {
+  margin-bottom: 18px;
+  padding: 22px 24px;
+}
+.publicLink label {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 590;
+}
+.paste,
+.under {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.paste input {
+  margin: 0;
+  min-width: 0;
+  font: 13px var(--mono);
+}
+.paste button {
+  white-space: nowrap;
+}
+.under {
+  justify-content: space-between;
+  margin: 12px 0 0 27px;
+}
+.under small {
+  margin: 0;
+}
+.findings details {
+  max-height: 360px;
+  overflow: auto;
+}
+@media (max-width: 710px) {
+  .publicLink {
+    padding: 16px;
+  }
+  .under {
+    margin-left: 0;
+    align-items: start;
+    flex-direction: column;
+  }
+  .paste > svg {
+    display: none;
+  }
+  .paste button {
+    padding: 0 10px;
+  }
+  .paste button svg {
+    display: none;
+  }
+  .under small {
+    line-height: 1.45;
+  }
+}

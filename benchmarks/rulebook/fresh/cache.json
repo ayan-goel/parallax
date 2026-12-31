@@ -1,0 +1,539 @@
+{
+  "3426478b22002dd0c2ad3cd29c7602cc3f7d17a0": {
+    "files": {
+      "src/async/parallel.ts": "e53fb4f350a8981dd5e0a72021f6be13b3b4623aebd6c4210694cbe283085d53"
+    },
+    "absent": [],
+    "external": [
+      "radashi"
+    ],
+    "unresolved": [],
+    "beyondDepth": 0
+  },
+  "f16445d22b0374ad9fe86cf66f491bfe315b4650": {
+    "files": {
+      "src/async/parallel.ts": "b3ed5f9db57f3103715dbbc274cb0d3d78bda15330bdf51f0cb5fcee7f26bfe4"
+    },
+    "absent": [],
+    "external": [
+      "radashi"
+    ],
+    "unresolved": [],
+    "beyondDepth": 0
+  },
+  "7caa28f2ec083a41e0ffb9b15976cc7139d2a90d": {
+    "files": {
+      "src/number/range.ts": "0c1a89c971528a79416f6dceafeaf1423b4bef61cd0fb5c5e6f37dd5241c61c6"
+    },
+    "absent": [],
+    "external": [
+      "radashi"
+    ],
+    "unresolved": [],
+    "beyondDepth": 0
+  },
+  "78fd13536539144c8fdc93e5d1dfb32b0fd8e73e": {
+    "files": {
+      "src/number/range.ts": "fa9faf15bdbc0f353b21dc487cf73f14df88263e5a790d6c14d6a5e23e2d92f4"
+    },
+    "absent": [],
+    "external": [
+      "radashi"
+    ],
+    "unresolved": [],
+    "beyondDepth": 0
+  },
+  "134414e7c5c6ff732c839a6c8b8f43a933967d3e": {
+    "files": {
+      "packages/table-core/src/features/Expanding.ts": "3427328df151468d5b096e3b646636812769e463b0f62ae14eb672375fc11909",
+      "packages/table-core/src/core/table.ts": "bb32434a33cd5ee91aced004387acc6c097d0406a0faf92b09cfbc7f02424172",
+      "packages/table-core/src/index.ts": "6f5eb433ea81221e608390a5254bc8fb6192ab54e86c62242e0d2e99e8a76d99",
+      "packages/table-core/src/types.ts": "4e4449291547cb8b8427158e4a6b1b2b1129ddd5832c70b9c6c18face54ae46d",
+      "packages/table-core/src/utils.ts": "67cd187411dde699f70ef3f3f8dcc9cab92b0ce61f8f616e5dddb518297bfcff",
+      "packages/table-core/src/aggregationFns.ts": "01a200efd27e535b20e45d9d24400cdd596b77397f02bf89bdd232d11999b090",
+      "packages/table-core/src/columnHelper.ts": "710022ca3eb1bbce617f59b24f6b909147613c962c31923c044b10ae12112b43",
+      "packages/table-core/src/core/cell.ts": "9d79d60fd9e559df48fc9be06a2db7887dcc1789ab8caadf0a748ef73680e0ba",
+      "packages/table-core/src/core/column.ts": "4cb498e3273dcebb44bcb0351245dfdb781f7c2313fd3bd164217a8699c3531a",
+      "packages/table-core/src/core/headers.ts": "0557a36b0479a618494cfa79b1b85e35cf33a69432eb45f92b6ec0da3eb115a3",
+      "packages/table-core/src/core/row.ts": "c9c2d79f86b8cd9b2ee60badddbc4587916c2fcc964e9bbf42767eab0f55413f",
+      "packages/table-core/src/features/ColumnSizing.ts": "717ad912e11ddb2b4162913b2aa6c80b3d829370173c7ef7e3a52798a040ff1a",
+      "packages/table-core/src/features/Filters.ts": "be289afa47b0577402cb37cfef5489632fc489b60bb79f5a4c556123f241d24f",
+      "packages/table-core/src/features/Grouping.ts": "285a46aa74f2840b0095b4663fa3da05ede970377677fcf1ef359532a8259687",
+      "packages/table-core/src/features/Ordering.ts": "172693aabd566505db1756e9fee8b096233848640cf63646bdbd4d0211fe73ea",
+      "packages/table-core/src/features/Pagination.ts": "d540946fb44f05ea1ce33e7261eddcde82b1de152d4f2ccbe4e9119ee208cf4d",
+      "packages/table-core/src/features/Pinning.ts": "a359bbeef41e1c305e8c04d0843e67c7f8f14875e11c0ced05da320d681996e3",
+      "packages/table-core/src/features/RowSelection.ts": "ac9595097a549e394b2b847db841f1ed36613e9ed515120893be082656d2e395",
+      "packages/table-core/src/features/Sorting.ts": "b7157007a2060ee8d140e8a79f68370c96d54544a5310e5aa3e2ec0c87f328e2",
+      "packages/table-core/src/features/Visibility.ts": "e21b011eafe6fbd0840ee0ef40c70b3743dc75e5371ab1411efcb7556630caea",
+      "packages/table-core/src/filterFns.ts": "35e16e54f45deb09e566362007c5f590f1f0a1d9bc9c48f8d258521e9f4a93b6",
+      "packages/table-core/src/sortingFns.ts": "a3fab01ef2730d8d52bdc78d46fce2faf99dc36e47b681c90415b9d487a51abf",
+      "packages/table-core/src/utils/getCoreRowModel.ts": "76cee9de1ffcc9f568ea2512be81d9a8f2c048cd488a2ae24c38d5ccfbbd4af5",
+      "packages/table-core/src/utils/getExpandedRowModel.ts": "3f7d88dcdf9dbceab36913d57ba2f9f819e9b39ed806320da5bbbf4679c9b4cd",
+      "packages/table-core/src/utils/getFacetedMinMaxValues.ts": "58b88bc97783c14810431e97113e12cdff96fd1a1e8a6c29afc80d7694179289",
+      "packages/table-core/src/utils/getFacetedRowModel.ts": "52ab10e9dc53b9b3e09cc1b394adfa2097d4e312d46e4c9ec1f6bcf2fd9f4ef0",
+      "packages/table-core/src/utils/getFacetedUniqueValues.ts": "bd82ea6b69002e54e0d2954a6367e1d87e5735fa277d15b9e01df05fb1e096d2",
+      "packages/table-core/src/utils/getFilteredRowModel.ts": "fe6e9506ad7a5ecc06ad58dbd5e3995d2a7784776de4daa3d5b79c065f85738e",
+      "packages/table-core/src/utils/getGroupedRowModel.ts": "4b8b66dca2434aaf845df518e6a750074b73e2d8b157a535dafa2c6bbe3a679f",
+      "packages/table-core/src/utils/getPaginationRowModel.ts": "154d40a87682109d26cb514b521ba4ccc2b5f3d527cad1948e983277f8bbc2e8",
+      "packages/table-core/src/utils/getSortedRowModel.ts": "6baec1e7a0159647fe2dba584baa223cc70f476c745c930972d003c19468defd"
+    },
+    "absent": [],
+    "external": [],
+    "unresolved": [],
+    "beyondDepth": 1
+  },
+  "1b58439084d052ace6576c84f04f626d7d568737": {
+    "files": {
+      "packages/table-core/src/features/Expanding.ts": "240d519600ce4aac7612c01c4b7d4f5d7ef0a3529e558f3adb6c2a36869e3d6b",
+      "packages/table-core/src/core/table.ts": "bb32434a33cd5ee91aced004387acc6c097d0406a0faf92b09cfbc7f02424172",
+      "packages/table-core/src/index.ts": "6f5eb433ea81221e608390a5254bc8fb6192ab54e86c62242e0d2e99e8a76d99",
+      "packages/table-core/src/types.ts": "4e4449291547cb8b8427158e4a6b1b2b1129ddd5832c70b9c6c18face54ae46d",
+      "packages/table-core/src/utils.ts": "67cd187411dde699f70ef3f3f8dcc9cab92b0ce61f8f616e5dddb518297bfcff",
+      "packages/table-core/src/aggregationFns.ts": "01a200efd27e535b20e45d9d24400cdd596b77397f02bf89bdd232d11999b090",
+      "packages/table-core/src/columnHelper.ts": "710022ca3eb1bbce617f59b24f6b909147613c962c31923c044b10ae12112b43",
+      "packages/table-core/src/core/cell.ts": "9d79d60fd9e559df48fc9be06a2db7887dcc1789ab8caadf0a748ef73680e0ba",
+      "packages/table-core/src/core/column.ts": "4cb498e3273dcebb44bcb0351245dfdb781f7c2313fd3bd164217a8699c3531a",
+      "packages/table-core/src/core/headers.ts": "0557a36b0479a618494cfa79b1b85e35cf33a69432eb45f92b6ec0da3eb115a3",
+      "packages/table-core/src/core/row.ts": "c9c2d79f86b8cd9b2ee60badddbc4587916c2fcc964e9bbf42767eab0f55413f",
+      "packages/table-core/src/features/ColumnSizing.ts": "717ad912e11ddb2b4162913b2aa6c80b3d829370173c7ef7e3a52798a040ff1a",
+      "packages/table-core/src/features/Filters.ts": "be289afa47b0577402cb37cfef5489632fc489b60bb79f5a4c556123f241d24f",
+      "packages/table-core/src/features/Grouping.ts": "285a46aa74f2840b0095b4663fa3da05ede970377677fcf1ef359532a8259687",
+      "packages/table-core/src/features/Ordering.ts": "172693aabd566505db1756e9fee8b096233848640cf63646bdbd4d0211fe73ea",
+      "packages/table-core/src/features/Pagination.ts": "d540946fb44f05ea1ce33e7261eddcde82b1de152d4f2ccbe4e9119ee208cf4d",
+      "packages/table-core/src/features/Pinning.ts": "a359bbeef41e1c305e8c04d0843e67c7f8f14875e11c0ced05da320d681996e3",
+      "packages/table-core/src/features/RowSelection.ts": "ac9595097a549e394b2b847db841f1ed36613e9ed515120893be082656d2e395",
+      "packages/table-core/src/features/Sorting.ts": "b7157007a2060ee8d140e8a79f68370c96d54544a5310e5aa3e2ec0c87f328e2",
+      "packages/table-core/src/features/Visibility.ts": "e21b011eafe6fbd0840ee0ef40c70b3743dc75e5371ab1411efcb7556630caea",
+      "packages/table-core/src/filterFns.ts": "35e16e54f45deb09e566362007c5f590f1f0a1d9bc9c48f8d258521e9f4a93b6",
+      "packages/table-core/src/sortingFns.ts": "a3fab01ef2730d8d52bdc78d46fce2faf99dc36e47b681c90415b9d487a51abf",
+      "packages/table-core/src/utils/getCoreRowModel.ts": "76cee9de1ffcc9f568ea2512be81d9a8f2c048cd488a2ae24c38d5ccfbbd4af5",
+      "packages/table-core/src/utils/getExpandedRowModel.ts": "3f7d88dcdf9dbceab36913d57ba2f9f819e9b39ed806320da5bbbf4679c9b4cd",
+      "packages/table-core/src/utils/getFacetedMinMaxValues.ts": "58b88bc97783c14810431e97113e12cdff96fd1a1e8a6c29afc80d7694179289",
+      "packages/table-core/src/utils/getFacetedRowModel.ts": "52ab10e9dc53b9b3e09cc1b394adfa2097d4e312d46e4c9ec1f6bcf2fd9f4ef0",
+      "packages/table-core/src/utils/getFacetedUniqueValues.ts": "bd82ea6b69002e54e0d2954a6367e1d87e5735fa277d15b9e01df05fb1e096d2",
+      "packages/table-core/src/utils/getFilteredRowModel.ts": "fe6e9506ad7a5ecc06ad58dbd5e3995d2a7784776de4daa3d5b79c065f85738e",
+      "packages/table-core/src/utils/getGroupedRowModel.ts": "4b8b66dca2434aaf845df518e6a750074b73e2d8b157a535dafa2c6bbe3a679f",
+      "packages/table-core/src/utils/getPaginationRowModel.ts": "154d40a87682109d26cb514b521ba4ccc2b5f3d527cad1948e983277f8bbc2e8",
+      "packages/table-core/src/utils/getSortedRowModel.ts": "6baec1e7a0159647fe2dba584baa223cc70f476c745c930972d003c19468defd"
+    },
+    "absent": [],
+    "external": [],
+    "unresolved": [],
+    "beyondDepth": 1
+  },
+  "9ef186f53dbad3047e8cc968a665794de7c44314": {
+    "files": {
+      "packages/table-core/src/utils/filterRowsUtils.ts": "ed9117c5a84cf52158c7b40aa0a1db61426341c3bad1704746533a8d7be75ee3",
+      "packages/table-core/src/core/row.ts": "c9c2d79f86b8cd9b2ee60badddbc4587916c2fcc964e9bbf42767eab0f55413f",
+      "packages/table-core/src/types.ts": "4e4449291547cb8b8427158e4a6b1b2b1129ddd5832c70b9c6c18face54ae46d",
+      "packages/table-core/src/core/cell.ts": "9d79d60fd9e559df48fc9be06a2db7887dcc1789ab8caadf0a748ef73680e0ba",
+      "packages/table-core/src/core/column.ts": "4cb498e3273dcebb44bcb0351245dfdb781f7c2313fd3bd164217a8699c3531a",
+      "packages/table-core/src/core/headers.ts": "0557a36b0479a618494cfa79b1b85e35cf33a69432eb45f92b6ec0da3eb115a3",
+      "packages/table-core/src/core/table.ts": "bb32434a33cd5ee91aced004387acc6c097d0406a0faf92b09cfbc7f02424172",
+      "packages/table-core/src/features/ColumnSizing.ts": "717ad912e11ddb2b4162913b2aa6c80b3d829370173c7ef7e3a52798a040ff1a",
+      "packages/table-core/src/features/Expanding.ts": "240d519600ce4aac7612c01c4b7d4f5d7ef0a3529e558f3adb6c2a36869e3d6b",
+      "packages/table-core/src/features/Filters.ts": "be289afa47b0577402cb37cfef5489632fc489b60bb79f5a4c556123f241d24f",
+      "packages/table-core/src/features/Grouping.ts": "f26f565e27a1501ca4d68c6c8439c93230020ae1609cf6e9346980e6977b0f18",
+      "packages/table-core/src/features/Ordering.ts": "172693aabd566505db1756e9fee8b096233848640cf63646bdbd4d0211fe73ea",
+      "packages/table-core/src/features/Pagination.ts": "d540946fb44f05ea1ce33e7261eddcde82b1de152d4f2ccbe4e9119ee208cf4d",
+      "packages/table-core/src/features/Pinning.ts": "a359bbeef41e1c305e8c04d0843e67c7f8f14875e11c0ced05da320d681996e3",
+      "packages/table-core/src/features/RowSelection.ts": "ac9595097a549e394b2b847db841f1ed36613e9ed515120893be082656d2e395",
+      "packages/table-core/src/features/Sorting.ts": "2caeb030020ceab17918cf922da23d7f74ded4a1835789a4540acba89ae54150",
+      "packages/table-core/src/features/Visibility.ts": "e21b011eafe6fbd0840ee0ef40c70b3743dc75e5371ab1411efcb7556630caea",
+      "packages/table-core/src/utils.ts": "d0ecfb12dcf52f8942e7a1db74d54fbe5ee248c289856164ff4a5ab769365b6f"
+    },
+    "absent": [],
+    "external": [],
+    "unresolved": [],
+    "beyondDepth": 4
+  },
+  "1049c2045f71a4e51530758a1a62d7218630d4f1": {
+    "files": {
+      "packages/table-core/src/utils/filterRowsUtils.ts": "b86405425271ad5be0e1115e90ae4ed20479d56d6e8f12e50c7b85c89783a212",
+      "packages/table-core/src/core/row.ts": "c9c2d79f86b8cd9b2ee60badddbc4587916c2fcc964e9bbf42767eab0f55413f",
+      "packages/table-core/src/types.ts": "4e4449291547cb8b8427158e4a6b1b2b1129ddd5832c70b9c6c18face54ae46d",
+      "packages/table-core/src/core/cell.ts": "9d79d60fd9e559df48fc9be06a2db7887dcc1789ab8caadf0a748ef73680e0ba",
+      "packages/table-core/src/core/column.ts": "4cb498e3273dcebb44bcb0351245dfdb781f7c2313fd3bd164217a8699c3531a",
+      "packages/table-core/src/core/headers.ts": "0557a36b0479a618494cfa79b1b85e35cf33a69432eb45f92b6ec0da3eb115a3",
+      "packages/table-core/src/core/table.ts": "bb32434a33cd5ee91aced004387acc6c097d0406a0faf92b09cfbc7f02424172",
+      "packages/table-core/src/features/ColumnSizing.ts": "717ad912e11ddb2b4162913b2aa6c80b3d829370173c7ef7e3a52798a040ff1a",
+      "packages/table-core/src/features/Expanding.ts": "240d519600ce4aac7612c01c4b7d4f5d7ef0a3529e558f3adb6c2a36869e3d6b",
+      "packages/table-core/src/features/Filters.ts": "be289afa47b0577402cb37cfef5489632fc489b60bb79f5a4c556123f241d24f",
+      "packages/table-core/src/features/Grouping.ts": "f26f565e27a1501ca4d68c6c8439c93230020ae1609cf6e9346980e6977b0f18",
+      "packages/table-core/src/features/Ordering.ts": "172693aabd566505db1756e9fee8b096233848640cf63646bdbd4d0211fe73ea",
+      "packages/table-core/src/features/Pagination.ts": "d540946fb44f05ea1ce33e7261eddcde82b1de152d4f2ccbe4e9119ee208cf4d",
+      "packages/table-core/src/features/Pinning.ts": "a359bbeef41e1c305e8c04d0843e67c7f8f14875e11c0ced05da320d681996e3",
+      "packages/table-core/src/features/RowSelection.ts": "ac9595097a549e394b2b847db841f1ed36613e9ed515120893be082656d2e395",
+      "packages/table-core/src/features/Sorting.ts": "2caeb030020ceab17918cf922da23d7f74ded4a1835789a4540acba89ae54150",
+      "packages/table-core/src/features/Visibility.ts": "e21b011eafe6fbd0840ee0ef40c70b3743dc75e5371ab1411efcb7556630caea",
+      "packages/table-core/src/utils.ts": "d0ecfb12dcf52f8942e7a1db74d54fbe5ee248c289856164ff4a5ab769365b6f"
+    },
+    "absent": [],
+    "external": [],
+    "unresolved": [],
+    "beyondDepth": 4
+  },
+  "322c4b6b8a3a8d678ed0d901af5269c9fbc67674": {
+    "files": {
+      "src/chart/generateCategoricalChart.tsx": "d6aa3aa837cffc6284a752df8c63fee744d15ff5043f4f6d730c7080e8398be1",
+      "src/cartesian/Brush.tsx": "818c4a3814339917270be0f321e3c37c66a437f16a3232d39a02e6c868ea5db7",
+      "src/cartesian/CartesianAxis.tsx": "57a3d6199452cd45df3e152d8ddf244e40d0b8a9aaa5da88f4a17d520740d7f1",
+      "src/component/Legend.tsx": "3c33592553b030fa7786b08cce732a3dd5e55e2d3d2f3bf1d3992fdec436134c",
+      "src/component/Tooltip.tsx": "cef25bd606778cc22701879697287ec10f0396da626674b25a20e4b535678431",
+      "src/container/Layer.tsx": "dc30d36280e54e18b385d4acb95748b447d0fea73236f7456a9ebbf7daa79a34",
+      "src/container/Surface.tsx": "179cb10dac0ee1a93aee7084620fba21175f597fc961df6b5d67ebd35552be93",
+      "src/shape/Cross.tsx": "adbb0638566de2ae956c728256916712cfbfa90c01b0ce38dd7c7a84bb91ced7",
+      "src/shape/Curve.tsx": "d206560cf6c4d348c8085b89209a358ffa90f3b50909051727d836809999599d",
+      "src/shape/Dot.tsx": "6c91e8de74835cdb798fb926d0dd42383cf4e070c74775b0b4699b488f811dc7",
+      "src/shape/Rectangle.tsx": "a1ffdb08151fd91ec6749f655660056d5d55de74728c417d6cd5b004afc0ba82",
+      "src/shape/Sector.tsx": "3ab67ff14808381da072ecf04c8838fa67fb57e6d84bb9cdd947318afd68b81e",
+      "src/util/ChartUtils.ts": "95968582fd978bed6d73e273aa81fe215993c4cc1654c86f8ef90ca17556234d",
+      "src/util/DOMUtils.ts": "638817fc44ced19130f3bf30000000af650d2e6f6ac9226909aee66fa8d88ccc",
+      "src/util/DataUtils.ts": "3d88f81401e5dd4383a78759f180ce317ef63b06b743bd4be84374ab8aef6a91",
+      "src/util/DetectReferenceElementsDomain.ts": "2c09d434cb4fdd1da109f6fe91a4a1ba2df1b73b7641be02c5873a028d567b5c",
+      "src/util/Events.ts": "0b72166a526336398ff58c0fe26d8c2208302e2cd1475a6b5d51dc0a66528685",
+      "src/util/PolarUtils.ts": "30f83ac6ae3927e91ac22b8136e681db449eaebc822da17c1cf880dc6fe441ab",
+      "src/util/ReactUtils.ts": "528e1a8bf8ee637479d1da36d846ca7f3c6854bd79446733023a7ad22f428108",
+      "src/util/ShallowEqual.ts": "97865a31ee919540d8f2830e56e73d952343e16c060084bfea12b18759ac3b0b",
+      "src/util/types.ts": "c17e4e9c5c6d32b523d4fb66fa1b88a1fcf5d137f2da9714d614e6690cb039b2",
+      "src/cartesian/ErrorBar.tsx": "cf93319886cb2a58a445e0fe090cd5c85074abda4680f8cf1a67a156bcb79ff6",
+      "src/cartesian/ReferenceArea.tsx": "2f1ff5ea7d91bf0e27e2b0ec9f9af6ff7a71a843e40e91813bcfd813aca4c5c7",
+      "src/cartesian/ReferenceDot.tsx": "ef0cd7e649c5d811fb5566d9166ed4b65ea7cc0811e5c18066f3b84d1c01a966",
+      "src/cartesian/ReferenceLine.tsx": "cd015ded00516dd9d5cb7cde6b64caa01aec43dcd97dfa103704f5c3c35e98e0",
+      "src/component/DefaultLegendContent.tsx": "a120ec55bb5d55b0fe13f2e0649f408941ba956a90212ed3dd27f9ec22043130",
+      "src/component/DefaultTooltipContent.tsx": "51c35d0546e00b264934444896bc138dbec3868b0b035b1b198acceb942165d2",
+      "src/component/Label.tsx": "f729a273a7c7ced4b2c17ae546f68bb3baa87b33356ba3c5f81de9df4bc74588",
+      "src/component/Text.tsx": "e74c9295acb7f9887eae04a60e78ba5e5be5c0e9f3696bebe6a249a7e18066d4",
+      "src/polar/types.ts": "d4aee14f05a511f16311c7999d3433a9c447aa776a4ba21cf07ee11ea3d3a7c6",
+      "src/util/CssPrefixUtils.ts": "be2a93fb477a1adf10259249fc6c1deb59d02baec9170f1bcbbc042e68ad429b",
+      "src/util/Global.ts": "49416105751099ec8607a7b7cfc8af18c08df7d28a3cb6af67e7954bee408884",
+      "src/util/IfOverflowMatches.ts": "9a433195108a0f3741bc8492d88ca8d90690e392e71b41eb600ffea7e748fbf3"
+    },
+    "absent": [],
+    "external": [
+      "classnames",
+      "eventemitter3",
+      "lodash",
+      "react",
+      "react-is",
+      "react-smooth",
+      "recharts-scale",
+      "reduce-css-calc",
+      "victory-vendor/d3-scale",
+      "victory-vendor/d3-shape"
+    ],
+    "unresolved": [],
+    "beyondDepth": 7
+  },
+  "642dd59f802adf05f0b65ad878bbf4bd9b29ee16": {
+    "files": {
+      "src/chart/generateCategoricalChart.tsx": "db09dd988e7dd4f75d18b45275d44a54b7d18397cc4f768430c8ef6c76e760d2",
+      "src/cartesian/Brush.tsx": "818c4a3814339917270be0f321e3c37c66a437f16a3232d39a02e6c868ea5db7",
+      "src/cartesian/CartesianAxis.tsx": "57a3d6199452cd45df3e152d8ddf244e40d0b8a9aaa5da88f4a17d520740d7f1",
+      "src/component/Legend.tsx": "3c33592553b030fa7786b08cce732a3dd5e55e2d3d2f3bf1d3992fdec436134c",
+      "src/component/Tooltip.tsx": "cef25bd606778cc22701879697287ec10f0396da626674b25a20e4b535678431",
+      "src/container/Layer.tsx": "dc30d36280e54e18b385d4acb95748b447d0fea73236f7456a9ebbf7daa79a34",
+      "src/container/Surface.tsx": "179cb10dac0ee1a93aee7084620fba21175f597fc961df6b5d67ebd35552be93",
+      "src/shape/Cross.tsx": "adbb0638566de2ae956c728256916712cfbfa90c01b0ce38dd7c7a84bb91ced7",
+      "src/shape/Curve.tsx": "d206560cf6c4d348c8085b89209a358ffa90f3b50909051727d836809999599d",
+      "src/shape/Dot.tsx": "6c91e8de74835cdb798fb926d0dd42383cf4e070c74775b0b4699b488f811dc7",
+      "src/shape/Rectangle.tsx": "a1ffdb08151fd91ec6749f655660056d5d55de74728c417d6cd5b004afc0ba82",
+      "src/shape/Sector.tsx": "3ab67ff14808381da072ecf04c8838fa67fb57e6d84bb9cdd947318afd68b81e",
+      "src/util/ChartUtils.ts": "95968582fd978bed6d73e273aa81fe215993c4cc1654c86f8ef90ca17556234d",
+      "src/util/DOMUtils.ts": "638817fc44ced19130f3bf30000000af650d2e6f6ac9226909aee66fa8d88ccc",
+      "src/util/DataUtils.ts": "3d88f81401e5dd4383a78759f180ce317ef63b06b743bd4be84374ab8aef6a91",
+      "src/util/DetectReferenceElementsDomain.ts": "2c09d434cb4fdd1da109f6fe91a4a1ba2df1b73b7641be02c5873a028d567b5c",
+      "src/util/Events.ts": "0b72166a526336398ff58c0fe26d8c2208302e2cd1475a6b5d51dc0a66528685",
+      "src/util/PolarUtils.ts": "30f83ac6ae3927e91ac22b8136e681db449eaebc822da17c1cf880dc6fe441ab",
+      "src/util/ReactUtils.ts": "528e1a8bf8ee637479d1da36d846ca7f3c6854bd79446733023a7ad22f428108",
+      "src/util/ShallowEqual.ts": "97865a31ee919540d8f2830e56e73d952343e16c060084bfea12b18759ac3b0b",
+      "src/util/types.ts": "c17e4e9c5c6d32b523d4fb66fa1b88a1fcf5d137f2da9714d614e6690cb039b2",
+      "src/cartesian/ErrorBar.tsx": "cf93319886cb2a58a445e0fe090cd5c85074abda4680f8cf1a67a156bcb79ff6",
+      "src/cartesian/ReferenceArea.tsx": "2f1ff5ea7d91bf0e27e2b0ec9f9af6ff7a71a843e40e91813bcfd813aca4c5c7",
+      "src/cartesian/ReferenceDot.tsx": "ef0cd7e649c5d811fb5566d9166ed4b65ea7cc0811e5c18066f3b84d1c01a966",
+      "src/cartesian/ReferenceLine.tsx": "cd015ded00516dd9d5cb7cde6b64caa01aec43dcd97dfa103704f5c3c35e98e0",
+      "src/component/DefaultLegendContent.tsx": "a120ec55bb5d55b0fe13f2e0649f408941ba956a90212ed3dd27f9ec22043130",
+      "src/component/DefaultTooltipContent.tsx": "51c35d0546e00b264934444896bc138dbec3868b0b035b1b198acceb942165d2",
+      "src/component/Label.tsx": "f729a273a7c7ced4b2c17ae546f68bb3baa87b33356ba3c5f81de9df4bc74588",
+      "src/component/Text.tsx": "e74c9295acb7f9887eae04a60e78ba5e5be5c0e9f3696bebe6a249a7e18066d4",
+      "src/polar/types.ts": "d4aee14f05a511f16311c7999d3433a9c447aa776a4ba21cf07ee11ea3d3a7c6",
+      "src/util/CssPrefixUtils.ts": "be2a93fb477a1adf10259249fc6c1deb59d02baec9170f1bcbbc042e68ad429b",
+      "src/util/Global.ts": "49416105751099ec8607a7b7cfc8af18c08df7d28a3cb6af67e7954bee408884",
+      "src/util/IfOverflowMatches.ts": "9a433195108a0f3741bc8492d88ca8d90690e392e71b41eb600ffea7e748fbf3"
+    },
+    "absent": [],
+    "external": [
+      "classnames",
+      "eventemitter3",
+      "lodash",
+      "react",
+      "react-is",
+      "react-smooth",
+      "recharts-scale",
+      "reduce-css-calc",
+      "victory-vendor/d3-scale",
+      "victory-vendor/d3-shape"
+    ],
+    "unresolved": [],
+    "beyondDepth": 7
+  },
+  "d8ea0c8a9203779d388a4de43fbc74901c8491a3": {
+    "files": {
+      "src/cartesian/XAxis.tsx": "1e6c265ad20c0ce48937a9a556f6608204460a30258b2940cc7a20ddaed522b8",
+      "src/cartesian/YAxis.tsx": "4ae108444fc6c68a28c85d9eae0b217fa3c87d9d5765c6f2b8a36baa1f01e622",
+      "src/chart/generateCategoricalChart.tsx": "9d67a738e7fd064a8fc0acaa56875793deeb02b962a155675f9a73b7cd68067b",
+      "src/polar/PolarAngleAxis.tsx": "7530f8822da09e41afc784731a95e42d849a2ceee0fa9d5be55138a37dea6344",
+      "src/polar/PolarRadiusAxis.tsx": "a1f3aa2e594b9eda23913b80493f1bbe5e6f5caefeba131cae6ad8bb88c8bd3d",
+      "src/cartesian/Brush.tsx": "818c4a3814339917270be0f321e3c37c66a437f16a3232d39a02e6c868ea5db7",
+      "src/cartesian/CartesianAxis.tsx": "57a3d6199452cd45df3e152d8ddf244e40d0b8a9aaa5da88f4a17d520740d7f1",
+      "src/component/Label.tsx": "f729a273a7c7ced4b2c17ae546f68bb3baa87b33356ba3c5f81de9df4bc74588",
+      "src/component/Legend.tsx": "3c33592553b030fa7786b08cce732a3dd5e55e2d3d2f3bf1d3992fdec436134c",
+      "src/component/Text.tsx": "e74c9295acb7f9887eae04a60e78ba5e5be5c0e9f3696bebe6a249a7e18066d4",
+      "src/component/Tooltip.tsx": "cef25bd606778cc22701879697287ec10f0396da626674b25a20e4b535678431",
+      "src/container/Layer.tsx": "dc30d36280e54e18b385d4acb95748b447d0fea73236f7456a9ebbf7daa79a34",
+      "src/container/Surface.tsx": "179cb10dac0ee1a93aee7084620fba21175f597fc961df6b5d67ebd35552be93",
+      "src/shape/Cross.tsx": "adbb0638566de2ae956c728256916712cfbfa90c01b0ce38dd7c7a84bb91ced7",
+      "src/shape/Curve.tsx": "d206560cf6c4d348c8085b89209a358ffa90f3b50909051727d836809999599d",
+      "src/shape/Dot.tsx": "6c91e8de74835cdb798fb926d0dd42383cf4e070c74775b0b4699b488f811dc7",
+      "src/shape/Polygon.tsx": "d5dff423629bc2338f797306b8f1162d95a87d115d2a158524a490d268834a76",
+      "src/shape/Rectangle.tsx": "a1ffdb08151fd91ec6749f655660056d5d55de74728c417d6cd5b004afc0ba82",
+      "src/shape/Sector.tsx": "3ab67ff14808381da072ecf04c8838fa67fb57e6d84bb9cdd947318afd68b81e",
+      "src/util/ChartUtils.ts": "95968582fd978bed6d73e273aa81fe215993c4cc1654c86f8ef90ca17556234d",
+      "src/util/DOMUtils.ts": "638817fc44ced19130f3bf30000000af650d2e6f6ac9226909aee66fa8d88ccc",
+      "src/util/DataUtils.ts": "3d88f81401e5dd4383a78759f180ce317ef63b06b743bd4be84374ab8aef6a91",
+      "src/util/DetectReferenceElementsDomain.ts": "2c09d434cb4fdd1da109f6fe91a4a1ba2df1b73b7641be02c5873a028d567b5c",
+      "src/util/Events.ts": "0b72166a526336398ff58c0fe26d8c2208302e2cd1475a6b5d51dc0a66528685",
+      "src/util/PolarUtils.ts": "30f83ac6ae3927e91ac22b8136e681db449eaebc822da17c1cf880dc6fe441ab",
+      "src/util/ReactUtils.ts": "d320378ea51388da2f2fb184d66bd573f080ea22ba060be7d2b1353a916f04fe",
+      "src/util/ShallowEqual.ts": "97865a31ee919540d8f2830e56e73d952343e16c060084bfea12b18759ac3b0b",
+      "src/util/types.ts": "173fed032eb3d99f5389bfb785e451fd517760052c0d3063beac2e7ae071d58a",
+      "src/cartesian/ErrorBar.tsx": "cf93319886cb2a58a445e0fe090cd5c85074abda4680f8cf1a67a156bcb79ff6",
+      "src/cartesian/ReferenceArea.tsx": "2f1ff5ea7d91bf0e27e2b0ec9f9af6ff7a71a843e40e91813bcfd813aca4c5c7",
+      "src/cartesian/ReferenceDot.tsx": "ef0cd7e649c5d811fb5566d9166ed4b65ea7cc0811e5c18066f3b84d1c01a966",
+      "src/cartesian/ReferenceLine.tsx": "cd015ded00516dd9d5cb7cde6b64caa01aec43dcd97dfa103704f5c3c35e98e0",
+      "src/component/DefaultLegendContent.tsx": "a120ec55bb5d55b0fe13f2e0649f408941ba956a90212ed3dd27f9ec22043130",
+      "src/component/DefaultTooltipContent.tsx": "51c35d0546e00b264934444896bc138dbec3868b0b035b1b198acceb942165d2",
+      "src/polar/types.ts": "d4aee14f05a511f16311c7999d3433a9c447aa776a4ba21cf07ee11ea3d3a7c6",
+      "src/util/CssPrefixUtils.ts": "be2a93fb477a1adf10259249fc6c1deb59d02baec9170f1bcbbc042e68ad429b",
+      "src/util/Global.ts": "49416105751099ec8607a7b7cfc8af18c08df7d28a3cb6af67e7954bee408884",
+      "src/util/IfOverflowMatches.ts": "9a433195108a0f3741bc8492d88ca8d90690e392e71b41eb600ffea7e748fbf3"
+    },
+    "absent": [],
+    "external": [
+      "classnames",
+      "eventemitter3",
+      "lodash",
+      "react",
+      "react-is",
+      "react-smooth",
+      "recharts-scale",
+      "reduce-css-calc",
+      "victory-vendor/d3-scale",
+      "victory-vendor/d3-shape"
+    ],
+    "unresolved": [],
+    "beyondDepth": 3
+  },
+  "e82eed73cb6588cb371e2732877348e4dbc0f106": {
+    "files": {
+      "src/cartesian/XAxis.tsx": "9ff3c4d06b26548e93ddab4565a15faaae4fa7c0c43955762238fbbb26a94f6c",
+      "src/cartesian/YAxis.tsx": "8df10b6cce1abaeca6286eb6aa3d28c84306d485e165fa9ef0434e9be882b577",
+      "src/chart/generateCategoricalChart.tsx": "33f9c9344a0d8c9e29b79c2a2c1b55e82b5c5a7ffc8644aa4a0fbf74d841377b",
+      "src/polar/PolarAngleAxis.tsx": "c9efc15db39121861430563660bfeccacc95c9c282ed04f1c2ef25eec2746add",
+      "src/polar/PolarRadiusAxis.tsx": "5b19f6968e25736606145834ee87a933e7e72b7ca4e52b8d9830f2ba18861bd4",
+      "src/cartesian/Brush.tsx": "818c4a3814339917270be0f321e3c37c66a437f16a3232d39a02e6c868ea5db7",
+      "src/cartesian/CartesianAxis.tsx": "57a3d6199452cd45df3e152d8ddf244e40d0b8a9aaa5da88f4a17d520740d7f1",
+      "src/component/Label.tsx": "f729a273a7c7ced4b2c17ae546f68bb3baa87b33356ba3c5f81de9df4bc74588",
+      "src/component/Legend.tsx": "3c33592553b030fa7786b08cce732a3dd5e55e2d3d2f3bf1d3992fdec436134c",
+      "src/component/Text.tsx": "e74c9295acb7f9887eae04a60e78ba5e5be5c0e9f3696bebe6a249a7e18066d4",
+      "src/component/Tooltip.tsx": "cef25bd606778cc22701879697287ec10f0396da626674b25a20e4b535678431",
+      "src/container/Layer.tsx": "dc30d36280e54e18b385d4acb95748b447d0fea73236f7456a9ebbf7daa79a34",
+      "src/container/Surface.tsx": "179cb10dac0ee1a93aee7084620fba21175f597fc961df6b5d67ebd35552be93",
+      "src/shape/Cross.tsx": "adbb0638566de2ae956c728256916712cfbfa90c01b0ce38dd7c7a84bb91ced7",
+      "src/shape/Curve.tsx": "d206560cf6c4d348c8085b89209a358ffa90f3b50909051727d836809999599d",
+      "src/shape/Dot.tsx": "6c91e8de74835cdb798fb926d0dd42383cf4e070c74775b0b4699b488f811dc7",
+      "src/shape/Polygon.tsx": "d5dff423629bc2338f797306b8f1162d95a87d115d2a158524a490d268834a76",
+      "src/shape/Rectangle.tsx": "a1ffdb08151fd91ec6749f655660056d5d55de74728c417d6cd5b004afc0ba82",
+      "src/shape/Sector.tsx": "3ab67ff14808381da072ecf04c8838fa67fb57e6d84bb9cdd947318afd68b81e",
+      "src/util/ChartUtils.ts": "95968582fd978bed6d73e273aa81fe215993c4cc1654c86f8ef90ca17556234d",
+      "src/util/DOMUtils.ts": "638817fc44ced19130f3bf30000000af650d2e6f6ac9226909aee66fa8d88ccc",
+      "src/util/DataUtils.ts": "3d88f81401e5dd4383a78759f180ce317ef63b06b743bd4be84374ab8aef6a91",
+      "src/util/DetectReferenceElementsDomain.ts": "2c09d434cb4fdd1da109f6fe91a4a1ba2df1b73b7641be02c5873a028d567b5c",
+      "src/util/Events.ts": "0b72166a526336398ff58c0fe26d8c2208302e2cd1475a6b5d51dc0a66528685",
+      "src/util/PolarUtils.ts": "30f83ac6ae3927e91ac22b8136e681db449eaebc822da17c1cf880dc6fe441ab",
+      "src/util/ReactUtils.ts": "d320378ea51388da2f2fb184d66bd573f080ea22ba060be7d2b1353a916f04fe",
+      "src/util/ShallowEqual.ts": "97865a31ee919540d8f2830e56e73d952343e16c060084bfea12b18759ac3b0b",
+      "src/util/types.ts": "173fed032eb3d99f5389bfb785e451fd517760052c0d3063beac2e7ae071d58a",
+      "src/cartesian/ErrorBar.tsx": "cf93319886cb2a58a445e0fe090cd5c85074abda4680f8cf1a67a156bcb79ff6",
+      "src/cartesian/ReferenceArea.tsx": "2f1ff5ea7d91bf0e27e2b0ec9f9af6ff7a71a843e40e91813bcfd813aca4c5c7",
+      "src/cartesian/ReferenceDot.tsx": "ef0cd7e649c5d811fb5566d9166ed4b65ea7cc0811e5c18066f3b84d1c01a966",
+      "src/cartesian/ReferenceLine.tsx": "cd015ded00516dd9d5cb7cde6b64caa01aec43dcd97dfa103704f5c3c35e98e0",
+      "src/component/DefaultLegendContent.tsx": "a120ec55bb5d55b0fe13f2e0649f408941ba956a90212ed3dd27f9ec22043130",
+      "src/component/DefaultTooltipContent.tsx": "51c35d0546e00b264934444896bc138dbec3868b0b035b1b198acceb942165d2",
+      "src/polar/types.ts": "d4aee14f05a511f16311c7999d3433a9c447aa776a4ba21cf07ee11ea3d3a7c6",
+      "src/util/CssPrefixUtils.ts": "be2a93fb477a1adf10259249fc6c1deb59d02baec9170f1bcbbc042e68ad429b",
+      "src/util/Global.ts": "49416105751099ec8607a7b7cfc8af18c08df7d28a3cb6af67e7954bee408884",
+      "src/util/IfOverflowMatches.ts": "9a433195108a0f3741bc8492d88ca8d90690e392e71b41eb600ffea7e748fbf3"
+    },
+    "absent": [],
+    "external": [
+      "classnames",
+      "eventemitter3",
+      "lodash",
+      "react",
+      "react-is",
+      "react-smooth",
+      "recharts-scale",
+      "reduce-css-calc",
+      "victory-vendor/d3-scale",
+      "victory-vendor/d3-shape"
+    ],
+    "unresolved": [],
+    "beyondDepth": 3
+  },
+  "07ebe338b685980d993687f9efa754e8e7c27d8a": {
+    "files": {
+      "packages/shared/useDateFormat/index.ts": "e01edd8f2ffaf14eed2ebef7a852587553b73ef5106a0a7d7eb0fcda0eeabeb8",
+      "packages/shared/toValue/index.ts": "e5cc9479bc118320ca5db421bfadae848d2cd0fd1eefd9a52185876855038bfe",
+      "packages/shared/utils/index.ts": "3badb38abe32dc1757891fed03c4d2a8f4f03c31c01b3ced4e9ec93b309ab7f9",
+      "packages/shared/utils/compatibility.ts": "0411e0d15cadbcfcfdc25ac671b6cb8b0ebfabe227ff51b025093ebb2cc721bd",
+      "packages/shared/utils/filters.ts": "c850d9c3960499ecb77d79949fa94f090faeb94a5771f569a8f5bdaefd89bb14",
+      "packages/shared/utils/is.ts": "1e6df5998664c1e80e98a818b24961351a77f52b234c99e6b8b42a7c0be68f33",
+      "packages/shared/utils/types.ts": "91ddb1130103e748215483536c955871888372d24a376fd44b0657434e6d5214"
+    },
+    "absent": [],
+    "external": [
+      "vue-demi"
+    ],
+    "unresolved": [],
+    "beyondDepth": 0
+  },
+  "a2147fdd0d6b35c1066f690c1107a26002bda8d1": {
+    "files": {
+      "packages/shared/useDateFormat/index.ts": "d56023e8272db1f14bd3e02c196126089aee862a8d3bcf44e499002b564bcc40",
+      "packages/shared/toValue/index.ts": "e5cc9479bc118320ca5db421bfadae848d2cd0fd1eefd9a52185876855038bfe",
+      "packages/shared/utils/index.ts": "3badb38abe32dc1757891fed03c4d2a8f4f03c31c01b3ced4e9ec93b309ab7f9",
+      "packages/shared/utils/compatibility.ts": "0411e0d15cadbcfcfdc25ac671b6cb8b0ebfabe227ff51b025093ebb2cc721bd",
+      "packages/shared/utils/filters.ts": "c850d9c3960499ecb77d79949fa94f090faeb94a5771f569a8f5bdaefd89bb14",
+      "packages/shared/utils/is.ts": "1e6df5998664c1e80e98a818b24961351a77f52b234c99e6b8b42a7c0be68f33",
+      "packages/shared/utils/types.ts": "91ddb1130103e748215483536c955871888372d24a376fd44b0657434e6d5214"
+    },
+    "absent": [],
+    "external": [
+      "vue-demi"
+    ],
+    "unresolved": [],
+    "beyondDepth": 0
+  },
+  "2c66ef5fef93d7eb00f12c58dbf9ae0c1b10dacc": {
+    "files": {
+      "packages/core/useTimeAgo/index.ts": "8cdba8f1fc9031cefe1c814a9a1036734890cf32751d43ba200426f75cd4e832",
+      "packages/core/useNow/index.ts": "c98ccefaf6fcc766ccf8df3e044070fe5acddbfa5a7f4ba9a02997764b14ce0f",
+      "packages/core/useRafFn/index.ts": "b388624740b91790e7d925782a1e365045ca46b49e2850cbc989efdd03511f80"
+    },
+    "absent": [],
+    "external": [
+      "@vueuse/shared",
+      "vue-demi"
+    ],
+    "unresolved": [],
+    "beyondDepth": 1
+  },
+  "5a013bf2a0c7c7e7296481e92e38672cec8c9812": {
+    "files": {
+      "packages/core/useTimeAgo/index.ts": "96d362ecfecfcf13c30a13a41b8b1183a1e5658241ea529a38c9f4ec89b221a5",
+      "packages/core/useNow/index.ts": "c98ccefaf6fcc766ccf8df3e044070fe5acddbfa5a7f4ba9a02997764b14ce0f",
+      "packages/core/useRafFn/index.ts": "b388624740b91790e7d925782a1e365045ca46b49e2850cbc989efdd03511f80"
+    },
+    "absent": [],
+    "external": [
+      "@vueuse/shared",
+      "vue-demi"
+    ],
+    "unresolved": [],
+    "beyondDepth": 1
+  },
+  "46951f1d0f2b73fc738fd3f7e2567c6cd9845b04": {
+    "files": {
+      "src/mantine-core/src/Pagination/Pagination.tsx": "7375fa69dc87e6979b7d9bc4cb8e6e6f27a0fce9f4803bc643bd87df6ca8daad",
+      "src/mantine-core/src/Group/Group.tsx": "f64f68ebe132f6bd0da0eef2d423e3ae7e759acce31cee69754669bd0933327f",
+      "src/mantine-core/src/Pagination/DefaultItem/DefaultItem.tsx": "91d648fa9e293764369dd7937f300a08280c464002326dd7be2ffeb9e61542e1",
+      "src/mantine-core/src/Pagination/Pagination.styles.ts": "b8e0db2669156390fea5d6a468729892ed01876fa552d02784a55acb50abf4db",
+      "src/mantine-core/src/Box/index.ts": "dbffeb4b1f4bf426dd303bb0aefdb8575300925c31df7f27eb46452759168174",
+      "src/mantine-core/src/Group/Group.styles.ts": "24c97f21a123ae57f6473fa1bef40232255c71f5f0e9a374f129dfa28793970e",
+      "src/mantine-core/src/Group/filter-falsy-children/filter-falsy-children.ts": "a3aff09c0e622aed0a55911534601a186ed42839623690f6ba3ae7764b2439b2",
+      "src/mantine-core/src/Pagination/icons/index.ts": "3acf4b83a4b73892dd37830f16a14668a9067cfe74005f37aefe420b12c315ac"
+    },
+    "absent": [],
+    "external": [
+      "@mantine/hooks",
+      "@mantine/styles",
+      "react"
+    ],
+    "unresolved": [],
+    "beyondDepth": 11
+  },
+  "5dba8727ccb153c628eb5deed22f9e2b4dc997d8": {
+    "files": {
+      "src/mantine-core/src/Pagination/Pagination.tsx": "bcb2e54e6a94938b2c48f63da82bb4e96a4a4e98bfa9a9ee3fa0ca1193abf5bd",
+      "src/mantine-core/src/Group/Group.tsx": "f64f68ebe132f6bd0da0eef2d423e3ae7e759acce31cee69754669bd0933327f",
+      "src/mantine-core/src/Pagination/DefaultItem/DefaultItem.tsx": "91d648fa9e293764369dd7937f300a08280c464002326dd7be2ffeb9e61542e1",
+      "src/mantine-core/src/Pagination/Pagination.styles.ts": "b8e0db2669156390fea5d6a468729892ed01876fa552d02784a55acb50abf4db",
+      "src/mantine-core/src/Box/index.ts": "dbffeb4b1f4bf426dd303bb0aefdb8575300925c31df7f27eb46452759168174",
+      "src/mantine-core/src/Group/Group.styles.ts": "24c97f21a123ae57f6473fa1bef40232255c71f5f0e9a374f129dfa28793970e",
+      "src/mantine-core/src/Group/filter-falsy-children/filter-falsy-children.ts": "a3aff09c0e622aed0a55911534601a186ed42839623690f6ba3ae7764b2439b2",
+      "src/mantine-core/src/Pagination/icons/index.ts": "3acf4b83a4b73892dd37830f16a14668a9067cfe74005f37aefe420b12c315ac"
+    },
+    "absent": [],
+    "external": [
+      "@mantine/hooks",
+      "@mantine/styles",
+      "react"
+    ],
+    "unresolved": [],
+    "beyondDepth": 11
+  },
+  "a38c4142677dda70aa867fae2cb0c52600afeb2c": {
+    "files": {
+      "src/mantine-core/src/Pagination/PaginationEdges/PaginationEdges.tsx": "520a3330718f4be09aecb2111323c996dd9a3fcc8694463cfd0e01ee73053f39",
+      "src/mantine-core/src/Pagination/Pagination.context.ts": "f564dc26a9d3a28e8c471ba5cda5665fab0946715974e5aea7b36921c27e7a79",
+      "src/mantine-core/src/Pagination/Pagination.icons.tsx": "4cede346314e731c1a8ce5990c79809e8c401b3cfa64be95a99f38d742826814",
+      "src/mantine-core/src/Pagination/PaginationControl/PaginationControl.tsx": "db49033d71ff69c574b25513287db5e30eb551207e944f296a1ef65e012247d7",
+      "src/mantine-core/src/Pagination/PaginationControl/PaginationControl.styles.ts": "77af15b1803e24e5d9826bbb69d075766bd7a48164914be5ee52519ceaa13e57",
+      "src/mantine-core/src/Pagination/PaginationRoot/PaginationRoot.tsx": "a9aa757cbc0d827337c9d4bbde4314b86e9b6e7421612c371f70d4696236ba30",
+      "src/mantine-core/src/UnstyledButton/index.ts": "4b62ffdd5e7ae39caa0e5196ff2736ded384c6a49b57fb6c0edfbfb1abe9885f"
+    },
+    "absent": [
+      "src/mantine-core/src/Pagination/PaginationEdges/PaginationEdges.styles.tsx"
+    ],
+    "external": [
+      "@mantine/hooks",
+      "@mantine/styles",
+      "@mantine/utils",
+      "react"
+    ],
+    "unresolved": [],
+    "beyondDepth": 2
+  },
+  "7cb76aec77c9d7951ecb254e88f86029abb9f53c": {
+    "files": {
+      "src/mantine-core/src/Pagination/PaginationEdges/PaginationEdges.styles.tsx": "79b0a40e315d03bdd6d213883c46102adf756890af939e4069e50bbdf0888c45",
+      "src/mantine-core/src/Pagination/PaginationEdges/PaginationEdges.tsx": "c64ddedc29cb5c9f21c38449005e3da2c633f69712955dfe13985a3c088a39a5",
+      "src/mantine-core/src/Pagination/Pagination.context.ts": "f564dc26a9d3a28e8c471ba5cda5665fab0946715974e5aea7b36921c27e7a79",
+      "src/mantine-core/src/Pagination/Pagination.icons.tsx": "4cede346314e731c1a8ce5990c79809e8c401b3cfa64be95a99f38d742826814",
+      "src/mantine-core/src/Pagination/PaginationControl/PaginationControl.tsx": "db49033d71ff69c574b25513287db5e30eb551207e944f296a1ef65e012247d7",
+      "src/mantine-core/src/Pagination/PaginationControl/PaginationControl.styles.ts": "77af15b1803e24e5d9826bbb69d075766bd7a48164914be5ee52519ceaa13e57",
+      "src/mantine-core/src/Pagination/PaginationRoot/PaginationRoot.tsx": "a9aa757cbc0d827337c9d4bbde4314b86e9b6e7421612c371f70d4696236ba30",
+      "src/mantine-core/src/UnstyledButton/index.ts": "4b62ffdd5e7ae39caa0e5196ff2736ded384c6a49b57fb6c0edfbfb1abe9885f"
+    },
+    "absent": [],
+    "external": [
+      "@mantine/hooks",
+      "@mantine/styles",
+      "@mantine/utils",
+      "react"
+    ],
+    "unresolved": [],
+    "beyondDepth": 2
+  }
+}

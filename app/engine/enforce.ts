@@ -1,7 +1,34 @@
+import type { Executable } from './adapters/contract.ts'
+import { replayModule } from './adapters/module.ts'
 import { equal } from './types.ts'
 import { parse, evaluate } from './runtime.ts'
 import type { Rule, Violation } from './rules.ts'
-export function enforce(source: string, rules: Rule[]): Violation[] {
+export function enforce(source: string, rules: Rule[], runner?: Executable): Violation[] {
+  if (runner)
+    return rules
+      .filter((r) => r.active)
+      .map((r) => {
+        if (
+          r.operation !== runner.symbol ||
+          r.points.some(
+            (a) =>
+              runner.parameters.length !== Object.keys(a.input).length ||
+              runner.parameters.some((k) => !Object.hasOwn(a.input, k)),
+          )
+        )
+          return { id: r.id, failed: 0, checked: 0, gap: 'Parameter mapping changed' }
+        const values = replayModule(
+          runner,
+          r.points.map((a) => runner.parameters.map((k) => a.input[k])),
+        )
+        const bad = values.findIndex((x, i) => !equal(x, r.points[i].expected))
+        return {
+          id: r.id,
+          checked: values.length,
+          failed: values.filter((x, i) => !equal(x, r.points[i].expected)).length,
+          first: bad < 0 ? undefined : { ...r.points[bad], actual: values[bad] },
+        }
+      })
   const p = parse(source)
   return rules
     .filter((r) => r.active)

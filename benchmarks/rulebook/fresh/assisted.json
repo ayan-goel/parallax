@@ -1,0 +1,426 @@
+{
+  "repositories": 5,
+  "pairs": 10,
+  "changed": 24,
+  "proven": 0,
+  "tested": 12,
+  "unchecked": 12,
+  "rows": [
+    {
+      "repo": "radashi-org/radashi",
+      "pr": 337,
+      "findings": [
+        {
+          "language": "typescript",
+          "path": "src/async/parallel.ts",
+          "symbol": "parallel",
+          "line": 64,
+          "tier": "tested",
+          "reason": "Example arguments with an async identity callback · local exports bound by name · observed through the probe"
+        }
+      ],
+      "gaps": [],
+      "examples": [
+        {
+          "name": "parallel",
+          "checked": 1,
+          "changed": 1,
+          "first": {
+            "input": {
+              "options": 1,
+              "array": []
+            },
+            "before": {
+              "threw": "Error invalid clamp range"
+            },
+            "after": []
+          }
+        }
+      ]
+    },
+    {
+      "repo": "radashi-org/radashi",
+      "pr": 383,
+      "findings": [
+        {
+          "language": "typescript",
+          "path": "src/number/range.ts",
+          "symbol": "range",
+          "line": 21,
+          "tier": "tested",
+          "reason": "Generator output, defaults for optional arguments · local exports bound by name · observed through the probe"
+        }
+      ],
+      "gaps": [],
+      "examples": [
+        {
+          "name": "range",
+          "checked": 25,
+          "changed": 0
+        }
+      ]
+    },
+    {
+      "repo": "TanStack/table",
+      "pr": 4791,
+      "findings": [
+        {
+          "language": "typescript",
+          "path": "packages/table-core/src/features/Expanding.ts",
+          "symbol": "createTable",
+          "line": 64,
+          "tier": "tested",
+          "reason": "Can any row expand? · page and full row fixtures · observed through the probe"
+        },
+        {
+          "language": "typescript",
+          "path": "packages/table-core/src/features/Expanding.ts",
+          "symbol": "createTable.getCanSomeRowsExpand",
+          "line": 105,
+          "tier": "tested",
+          "reason": "Can any row expand? · page and full row fixtures · observed through the probe"
+        }
+      ],
+      "gaps": [],
+      "examples": [
+        {
+          "name": "createTable",
+          "checked": 3,
+          "changed": 1,
+          "first": {
+            "input": {
+              "page": false,
+              "hidden": true
+            },
+            "before": false,
+            "after": true
+          }
+        },
+        {
+          "name": "createTable.getCanSomeRowsExpand",
+          "checked": 3,
+          "changed": 1,
+          "first": {
+            "input": {
+              "page": false,
+              "hidden": true
+            },
+            "before": false,
+            "after": true
+          }
+        }
+      ]
+    },
+    {
+      "repo": "TanStack/table",
+      "pr": 5049,
+      "findings": [
+        {
+          "language": "typescript",
+          "path": "packages/table-core/src/utils/filterRowsUtils.ts",
+          "symbol": "filterRowModelFromLeafs",
+          "line": 16,
+          "tier": "tested",
+          "reason": "Flat filtered row count · minimal table, no features · observed through the probe"
+        },
+        {
+          "language": "typescript",
+          "path": "packages/table-core/src/utils/filterRowsUtils.ts",
+          "symbol": "filterRowModelFromLeafs.recurseFilterRows",
+          "line": 25,
+          "tier": "tested",
+          "reason": "Flat filtered row count · minimal table, no features · observed through the probe"
+        }
+      ],
+      "gaps": [],
+      "examples": [
+        {
+          "name": "filterRowModelFromLeafs",
+          "checked": 2,
+          "changed": 1,
+          "first": {
+            "input": {
+              "show": true
+            },
+            "before": 0,
+            "after": 1
+          }
+        },
+        {
+          "name": "filterRowModelFromLeafs.recurseFilterRows",
+          "checked": 2,
+          "changed": 1,
+          "first": {
+            "input": {
+              "show": true
+            },
+            "before": 0,
+            "after": 1
+          }
+        }
+      ]
+    },
+    {
+      "repo": "recharts/recharts",
+      "pr": 3293,
+      "findings": [
+        {
+          "language": "typescript",
+          "path": "src/chart/generateCategoricalChart.tsx",
+          "symbol": "getAxisMapByAxes",
+          "line": 291,
+          "tier": "unchecked",
+          "reason": "Supply a concrete fixture for props (CategoricalChartProps)."
+        },
+        {
+          "language": "typescript",
+          "path": "src/chart/generateCategoricalChart.tsx",
+          "symbol": "getAxisMapByAxes.callback",
+          "line": 299,
+          "tier": "unchecked",
+          "reason": "Needs an enclosing instance or callback fixture."
+        },
+        {
+          "language": "typescript",
+          "path": "src/chart/generateCategoricalChart.tsx",
+          "symbol": "getAxisMapByAxes.callback.callback #2",
+          "line": 345,
+          "tier": "unchecked",
+          "reason": "Needs an enclosing instance or callback fixture."
+        },
+        {
+          "language": "typescript",
+          "path": "src/chart/generateCategoricalChart.tsx",
+          "symbol": "getAxisMapByAxes.callback.callback #3",
+          "line": 354,
+          "tier": "unchecked",
+          "reason": "Needs an enclosing instance or callback fixture."
+        },
+        {
+          "language": "typescript",
+          "path": "src/chart/generateCategoricalChart.tsx",
+          "symbol": "isDomainSpecifiedByUser",
+          "line": 183,
+          "tier": "unchecked",
+          "reason": "Added function. No prior implementation."
+        }
+      ],
+      "gaps": [],
+      "examples": []
+    },
+    {
+      "repo": "recharts/recharts",
+      "pr": 3328,
+      "findings": [
+        {
+          "language": "typescript",
+          "path": "src/chart/generateCategoricalChart.tsx",
+          "symbol": "getAxisMapByAxes",
+          "line": 295,
+          "tier": "unchecked",
+          "reason": "Supply a concrete fixture for props (CategoricalChartProps)."
+        },
+        {
+          "language": "typescript",
+          "path": "src/chart/generateCategoricalChart.tsx",
+          "symbol": "getAxisMapByAxes.callback",
+          "line": 303,
+          "tier": "unchecked",
+          "reason": "Needs an enclosing instance or callback fixture."
+        },
+        {
+          "language": "typescript",
+          "path": "src/chart/generateCategoricalChart.tsx",
+          "symbol": "getAxisMapByItems",
+          "line": 454,
+          "tier": "unchecked",
+          "reason": "Supply a concrete fixture for props (CategoricalChartProps)."
+        },
+        {
+          "language": "typescript",
+          "path": "src/chart/generateCategoricalChart.tsx",
+          "symbol": "getAxisMapByItems.callback",
+          "line": 472,
+          "tier": "unchecked",
+          "reason": "Needs an enclosing instance or callback fixture."
+        },
+        {
+          "language": "typescript",
+          "path": "src/chart/generateCategoricalChart.tsx",
+          "symbol": "getDefaultDomainByAxisType",
+          "line": 200,
+          "tier": "unchecked",
+          "reason": "Added function. No prior implementation."
+        }
+      ],
+      "gaps": [
+        "src/cartesian/XAxis.tsx · No changed function body identified. Check types, exports, globals and dependency effects separately.",
+        "src/cartesian/YAxis.tsx · No changed function body identified. Check types, exports, globals and dependency effects separately.",
+        "src/polar/PolarAngleAxis.tsx · No changed function body identified. Check types, exports, globals and dependency effects separately.",
+        "src/polar/PolarRadiusAxis.tsx · No changed function body identified. Check types, exports, globals and dependency effects separately."
+      ],
+      "examples": []
+    },
+    {
+      "repo": "vueuse/vueuse",
+      "pr": 3001,
+      "findings": [
+        {
+          "language": "typescript",
+          "path": "packages/shared/useDateFormat/index.ts",
+          "symbol": "formatDate",
+          "line": 32,
+          "tier": "tested",
+          "reason": "108 generated comparisons. Isolated declarations only. Module initialization excluded. Other inputs remain unchecked."
+        },
+        {
+          "language": "typescript",
+          "path": "packages/shared/useDateFormat/index.ts",
+          "symbol": "formatDate.callback",
+          "line": 69,
+          "tier": "unchecked",
+          "reason": "Needs an enclosing instance or callback fixture."
+        }
+      ],
+      "gaps": [],
+      "examples": [
+        {
+          "name": "formatDate",
+          "checked": 108,
+          "changed": 16,
+          "first": {
+            "input": {
+              "date": 0,
+              "formatStr": "Z"
+            },
+            "before": {
+              "threw": "TypeError not a function"
+            },
+            "after": "Z"
+          }
+        }
+      ]
+    },
+    {
+      "repo": "vueuse/vueuse",
+      "pr": 3068,
+      "findings": [
+        {
+          "language": "typescript",
+          "path": "packages/core/useTimeAgo/index.ts",
+          "symbol": "useTimeAgo",
+          "line": 136,
+          "tier": "tested",
+          "reason": "Relative-time output · fixed time, synchronous ref unwrapping · observed through the probe · test doubles: vue-demi, @vueuse/shared, ../useNow"
+        },
+        {
+          "language": "typescript",
+          "path": "packages/core/useTimeAgo/index.ts",
+          "symbol": "useTimeAgo.callback",
+          "line": 143,
+          "tier": "tested",
+          "reason": "Relative-time output · fixed time, synchronous ref unwrapping · observed through the probe · test doubles: vue-demi, @vueuse/shared, ../useNow"
+        }
+      ],
+      "gaps": [],
+      "examples": [
+        {
+          "name": "useTimeAgo",
+          "checked": 3,
+          "changed": 0
+        },
+        {
+          "name": "useTimeAgo.callback",
+          "checked": 3,
+          "changed": 0
+        }
+      ]
+    },
+    {
+      "repo": "mantinedev/mantine",
+      "pr": 3456,
+      "findings": [
+        {
+          "language": "typescript",
+          "path": "src/mantine-core/src/Pagination/Pagination.tsx",
+          "symbol": "callback",
+          "line": 78,
+          "tier": "tested",
+          "reason": "Pagination spacing prop · theme size 16, shallow React elements · observed through the probe · test doubles: react, @mantine/styles, @mantine/hooks, ../Group/Group, ./DefaultItem/DefaultItem, ./Pagination.styles"
+        }
+      ],
+      "gaps": [],
+      "examples": [
+        {
+          "name": "callback",
+          "checked": 3,
+          "changed": 1,
+          "first": {
+            "input": {
+              "spacing": 0
+            },
+            "before": 8,
+            "after": 0
+          }
+        }
+      ]
+    },
+    {
+      "repo": "mantinedev/mantine",
+      "pr": 3809,
+      "findings": [
+        {
+          "language": "typescript",
+          "path": "src/mantine-core/src/Pagination/PaginationEdges/PaginationEdges.styles.tsx",
+          "symbol": "callback",
+          "line": 3,
+          "tier": "unchecked",
+          "reason": "Added function. No prior implementation."
+        },
+        {
+          "language": "typescript",
+          "path": "src/mantine-core/src/Pagination/PaginationEdges/PaginationEdges.tsx",
+          "symbol": "createEdgeComponent",
+          "line": 27,
+          "tier": "tested",
+          "reason": "Edge icon class prop · RTL style marker, shallow React elements · observed through the probe · test doubles: react, @mantine/styles, @mantine/utils, ../Pagination.context, ../PaginationControl/PaginationControl, ../Pagination.icons"
+        },
+        {
+          "language": "typescript",
+          "path": "src/mantine-core/src/Pagination/PaginationEdges/PaginationEdges.tsx",
+          "symbol": "createEdgeComponent.callback",
+          "line": 30,
+          "tier": "tested",
+          "reason": "Edge icon class prop · RTL style marker, shallow React elements · observed through the probe · test doubles: react, @mantine/styles, @mantine/utils, ../Pagination.context, ../PaginationControl/PaginationControl, ../Pagination.icons"
+        }
+      ],
+      "gaps": [],
+      "examples": [
+        {
+          "name": "createEdgeComponent",
+          "checked": 2,
+          "changed": 2,
+          "first": {
+            "input": {
+              "size": 16
+            },
+            "before": "absent",
+            "after": "rotate(180deg)"
+          }
+        },
+        {
+          "name": "createEdgeComponent.callback",
+          "checked": 2,
+          "changed": 2,
+          "first": {
+            "input": {
+              "size": 16
+            },
+            "before": "absent",
+            "after": "rotate(180deg)"
+          }
+        }
+      ]
+    }
+  ]
+}

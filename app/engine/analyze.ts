@@ -74,6 +74,18 @@ export function analyze(before: string, after: string, options: Options = {}): R
   const inputs = a.params.map((p) => p.name)
   const values = evaluate(a, points),
     next = evaluate(b, points)
+  return summarize(a.name, domains, points, values, next, total, options.unit)
+}
+export function summarize(
+  name: string,
+  domains: Record<string, Domain>,
+  points: Atom[][],
+  values: Atom[],
+  next: Atom[],
+  total: number,
+  format?: string,
+): Result {
+  const inputs = Object.keys(domains)
   const rows = points.map((point, i) => ({
     input: Object.fromEntries(inputs.map((k, j) => [k, point[j]])),
     before: values[i],
@@ -81,7 +93,7 @@ export function analyze(before: string, after: string, options: Options = {}): R
   }))
   const changed = rows.filter((r) => !equal(r.before, r.after))
   const exhaustive = points.length === total
-  const unit = ['usd', 'cents'].includes(options.unit ?? '') ? options.unit! : 'plain'
+  const unit = ['usd', 'cents'].includes(format ?? '') ? format! : 'plain'
   const gaps = exhaustive
     ? []
     : ['The input space exceeds the run budget. Only the shown examples were checked.']
@@ -105,7 +117,7 @@ export function analyze(before: string, after: string, options: Options = {}): R
     .map((rs) => card(rs, domains, unit, !exhaustive))
     .sort((x, y) => x.count - y.count)
   return {
-    name: a.name,
+    name,
     parameters: inputs,
     domains,
     unit,

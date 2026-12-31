@@ -19,6 +19,10 @@ Keep the trusted control plane separate from the untrusted build. Request access
 
 Use one disposable isolated worker per untrusted build, with a pinned toolchain, offline reviewed dependencies, no credentials, no outbound network, read-only inputs, bounded CPU, memory, storage, runtime and output. Reject unsupported builds rather than granting a worker extra privileges. Validate outputs in a separate trusted checker. Separate tenant storage, restrict evidence access, redact sensitive examples and define retention, deletion and uninstall behavior before taking private code. AI access is optional and limited to explicitly permitted inputs.
 
+### Language strategy
+
+TypeScript is the first automatic repository adapter. [Decision 0124](decisions/0124-language-adapters.md) separates analysis and replay from shared rule identity, approvals, evidence, UI and GitHub integration. Preserve the existing Rust engine. Before adding another language, require an independently reviewed input and outcome mapping and the same regression, skip and replay tests. Prioritize languages based on real customer rewrites.
+
 ### Markets beyond cloud
 
 The same review record may serve other fields. Aerospace teams would also need validated C or Ada semantics, requirements traceability, certification evidence and a tool qualification assessment. Chip verification teams would need hardware description languages, clock and reset semantics, temporal properties and integration with their existing design tools. Those are separate markets with different buyers. A GitHub Check or a Rust proof does not establish readiness for either.

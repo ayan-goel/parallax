@@ -53,9 +53,13 @@ export function Report({
         <h2>
           {result.changes.length || 'No'} change{result.changes.length === 1 ? '' : 's'}
         </h2>
-        <span className={'coverage ' + (result.exhaustive ? '' : 'warn')}>
-          {result.exhaustive ? <ShieldCheck /> : <AlertTriangle />}
-          {result.exhaustive ? 'Tested · selected inputs' : 'Tested · sample only'}
+        <span className={'coverage ' + (result.proof ? '' : 'warn')}>
+          {result.proof ? <ShieldCheck /> : <AlertTriangle />}
+          {result.proof
+            ? 'Proven equal · selected domain'
+            : result.sampled || !result.exhaustive
+              ? 'Tested · sample only'
+              : 'Tested · selected inputs'}
         </span>
       </div>
       <div className="counts">
@@ -64,6 +68,16 @@ export function Report({
         <i />
         <span>{same.toLocaleString()} unchanged</span>
       </div>
+      {result.proof && (
+        <details>
+          <summary>Proof scope and evidence</summary>
+          <p>
+            {result.proof.scope} Checked by {result.proof.solver} with two freshly replayed queries. The
+            proof is about the translated model only.
+          </p>
+          <code>{result.proof.model}</code>
+        </details>
+      )}
       {result.gaps.map((g) => (
         <div key={g} className="notice">
           {g}

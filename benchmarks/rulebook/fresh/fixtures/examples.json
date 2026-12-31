@@ -1,0 +1,149 @@
+[
+  {
+    "repo": "radashi-org/radashi",
+    "pr": 337,
+    "base": "3426478b22002dd0c2ad3cd29c7602cc3f7d17a0",
+    "head": "f16445d22b0374ad9fe86cf66f491bfe315b4650",
+    "entry": "parallel",
+    "needs": "Resolve Radashi self-imports. Await the promise. The concurrency control requires a fake timer and tracking of in-flight callbacks.",
+    "compare": "Compare rejection or fulfillment, returned values and callback count. The new empty-input test requires [] even though the old clamp receives an invalid 1..0 range.",
+    "examples": [
+      {"kind": "added-test", "source": "https://github.com/radashi-org/radashi/blob/f16445d22b0374ad9fe86cf66f491bfe315b4650/tests/async/parallel.test.ts#L138-L143", "args": [1, [], {"asyncThrow": "Should not be called"}], "expected": []},
+      {"kind": "test", "source": "https://github.com/radashi-org/radashi/blob/f16445d22b0374ad9fe86cf66f491bfe315b4650/tests/async/parallel.test.ts#L27-L36", "args": [1, [1, 2, 3], {"asyncPrefix": "hi_", "delayMs": 0}], "expected": ["hi_1", "hi_2", "hi_3"]},
+      {"kind": "test", "source": "https://github.com/radashi-org/radashi/blob/f16445d22b0374ad9fe86cf66f491bfe315b4650/tests/async/parallel.test.ts#L54-L56", "args": [3, [1, 2, 3, 4, 5, 6], {"trackInFlightMs": 10}], "expected": {"tracking": [1, 2, 3, 3, 3, 3]}, "setup": "https://github.com/radashi-org/radashi/blob/f16445d22b0374ad9fe86cf66f491bfe315b4650/tests/async/parallel.test.ts#L4-L25", "advanceClockMs": 50}
+    ]
+  },
+  {
+    "repo": "radashi-org/radashi",
+    "pr": 383,
+    "base": "7caa28f2ec083a41e0ffb9b15976cc7139d2a90d",
+    "head": "78fd13536539144c8fdc93e5d1dfb32b0fd8e73e",
+    "entry": "range",
+    "needs": "Resolve isFunction from the original module. Consume the generator to exhaustion, as the test helper does. All published cases have positive steps.",
+    "compare": "Preserve the complete sequence and order when removing the early break.",
+    "examples": [
+      {"kind": "test", "source": "https://github.com/radashi-org/radashi/blob/78fd13536539144c8fdc93e5d1dfb32b0fd8e73e/tests/number/range.test.ts#L14", "args": [0, 4], "expected": [0, 1, 2, 3, 4]},
+      {"kind": "test", "source": "https://github.com/radashi-org/radashi/blob/78fd13536539144c8fdc93e5d1dfb32b0fd8e73e/tests/number/range.test.ts#L15", "args": [3], "expected": [0, 1, 2, 3]},
+      {"kind": "test", "source": "https://github.com/radashi-org/radashi/blob/78fd13536539144c8fdc93e5d1dfb32b0fd8e73e/tests/number/range.test.ts#L16", "args": [0, 3], "expected": [0, 1, 2, 3]},
+      {"kind": "test", "source": "https://github.com/radashi-org/radashi/blob/78fd13536539144c8fdc93e5d1dfb32b0fd8e73e/tests/number/range.test.ts#L17", "args": [0, 3, "y"], "expected": ["y", "y", "y", "y"]},
+      {"kind": "test", "source": "https://github.com/radashi-org/radashi/blob/78fd13536539144c8fdc93e5d1dfb32b0fd8e73e/tests/number/range.test.ts#L18", "args": [0, 3, {"callback": "constant y"}], "expected": ["y", "y", "y", "y"]},
+      {"kind": "test", "source": "https://github.com/radashi-org/radashi/blob/78fd13536539144c8fdc93e5d1dfb32b0fd8e73e/tests/number/range.test.ts#L19", "args": [0, 3, {"callback": "identity"}], "expected": [0, 1, 2, 3]},
+      {"kind": "test", "source": "https://github.com/radashi-org/radashi/blob/78fd13536539144c8fdc93e5d1dfb32b0fd8e73e/tests/number/range.test.ts#L20-L25", "args": [0, 3, {"callback": "prefix y"}], "expected": ["y0", "y1", "y2", "y3"]},
+      {"kind": "test", "source": "https://github.com/radashi-org/radashi/blob/78fd13536539144c8fdc93e5d1dfb32b0fd8e73e/tests/number/range.test.ts#L26", "args": [0, 3, {"name": "radashi"}], "expected": [{"name": "radashi"}, {"name": "radashi"}, {"name": "radashi"}, {"name": "radashi"}]},
+      {"kind": "test", "source": "https://github.com/radashi-org/radashi/blob/78fd13536539144c8fdc93e5d1dfb32b0fd8e73e/tests/number/range.test.ts#L27", "args": [0, 6, {"callback": "identity"}, 2], "expected": [0, 2, 4, 6]}
+    ]
+  },
+  {
+    "repo": "TanStack/table",
+    "pr": 4791,
+    "base": "134414e7c5c6ff732c839a6c8b8f43a933967d3e",
+    "head": "1b58439084d052ace6576c84f04f626d7d568737",
+    "entry": "Expanding.createTable(table).getCanSomeRowsExpand",
+    "needs": "Published React example uses Faker, an empty expansion state and row.subRows. No regression test or exact off-page row data in the PR.",
+    "compare": "Check whether any row can expand before pagination. A reduced table double with distinct page and pre-page flatRows is a derived probe.",
+    "examples": [
+      {"kind": "example", "source": "https://github.com/TanStack/table/blob/1b58439084d052ace6576c84f04f626d7d568737/examples/react/expanding/src/main.tsx#L130-L147", "args": {"makeData": [100, 5, 3], "expanded": {}, "getSubRows": "row.subRows"}, "expected": null, "contract": "https://github.com/TanStack/table/blob/1b58439084d052ace6576c84f04f626d7d568737/docs/api/features/expanding.md#L146-L152"},
+      {"kind": "derived", "source": "https://github.com/TanStack/table/blob/1b58439084d052ace6576c84f04f626d7d568737/packages/table-core/src/features/Expanding.ts#L105-L109", "args": {"pageCanExpand": [false], "prePaginationCanExpand": [false, true]}, "expected": true}
+    ]
+  },
+  {
+    "repo": "TanStack/table",
+    "pr": 5049,
+    "base": "9ef186f53dbad3047e8cc968a665794de7c44314",
+    "head": "1049c2045f71a4e51530758a1a62d7218630d4f1",
+    "entry": "filterRows",
+    "needs": "The published React example uses Faker and table row models. The issue supplies the column filter and option. Preserve the same generated data on both sides.",
+    "compare": "Inspect flatRows IDs, rowsById keys, retained rows and faceted value counts. The displayed count must not be fixed to the illustrative 437.",
+    "examples": [
+      {"kind": "example", "source": "https://github.com/TanStack/table/blob/1049c2045f71a4e51530758a1a62d7218630d4f1/examples/react/filters/src/main.tsx#L143-L169", "args": {"makeData": [50000]}, "expected": null},
+      {"kind": "issue", "source": "https://github.com/TanStack/table/issues/4768", "args": {"filterFromLeafRows": true, "firstName": "a"}, "expected": "Nonempty faceted counts where matching rows remain", "contract": "https://github.com/TanStack/table/blob/1049c2045f71a4e51530758a1a62d7218630d4f1/docs/api/features/filters.md#L346-L352"},
+      {"kind": "derived", "source": "https://github.com/TanStack/table/blob/1049c2045f71a4e51530758a1a62d7218630d4f1/packages/table-core/src/utils/filterRowsUtils.ts#L16-L77", "args": {"options": {"filterFromLeafRows": true}, "rows": [{"id": "a0", "firstName": "Ada"}, {"id": "b1", "firstName": "Bob"}], "filter": "case-insensitive firstName contains a"}, "expected": {"flatRowIds": ["a0"], "rowsByIdKeys": ["a0"]}}
+    ]
+  },
+  {
+    "repo": "recharts/recharts",
+    "pr": 3293,
+    "base": "322c4b6b8a3a8d678ed0d901af5269c9fbc67674",
+    "head": "642dd59f802adf05f0b65ad878bbf4bd9b29ee16",
+    "entry": "AreaChart with YAxis",
+    "needs": "Use a DOM renderer. The test creates random start and width by rounding two independent Math.random() draws times 100. Record the same draws for both revisions.",
+    "compare": "Compare numeric tick extrema to the two endpoints. Timing improvements are outside this observation.",
+    "examples": [
+      {"kind": "added-test", "source": "https://github.com/recharts/recharts/blob/642dd59f802adf05f0b65ad878bbf4bd9b29ee16/test/cartesian/YAxis.spec.tsx#L105-L137", "args": {"width": 600, "height": 400, "data": [{"name": "Page A", "uv": 400, "pv": 2400, "amt": 2400}, {"name": "Page B", "uv": 300, "pv": 1398, "amt": 2400}, {"name": "Page C", "uv": 200, "pv": 9800, "amt": 2400}, {"name": "Page D", "uv": 278, "pv": 3908, "amt": 2400}, {"name": "Page E", "uv": 189, "pv": 4800, "amt": 2400}], "YAxis": {"type": "number", "stroke": "#ff7300", "domain": ["start", "start + widthDraw"], "allowDataOverflow": true}, "Area": {"dataKey": "uv", "stroke": "#ff7300", "fill": "#ff7300"}}, "expected": "Minimum and maximum rendered ticks equal the specified endpoints", "dataSource": "https://github.com/recharts/recharts/blob/642dd59f802adf05f0b65ad878bbf4bd9b29ee16/test/cartesian/YAxis.spec.tsx#L7-L13"}
+    ]
+  },
+  {
+    "repo": "recharts/recharts",
+    "pr": 3328,
+    "base": "d8ea0c8a9203779d388a4de43fbc74901c8491a3",
+    "head": "e82eed73cb6588cb371e2732877348e4dbc0f106",
+    "entry": "BarChart with XAxis",
+    "needs": "Use a DOM renderer with an empty data array.",
+    "compare": "Count .recharts-xAxis .recharts-cartesian-axis-tick nodes.",
+    "examples": [
+      {"kind": "added-test", "source": "https://github.com/recharts/recharts/blob/e82eed73cb6588cb371e2732877348e4dbc0f106/test/cartesian/XAxis.spec.tsx#L166-L176", "args": {"width": 300, "height": 300, "data": [], "Bar": {"dataKey": "y", "isAnimationActive": false}, "XAxis": {"dataKey": "x"}, "YAxis": {"dataKey": "y"}}, "expected": 0}
+    ]
+  },
+  {
+    "repo": "vueuse/vueuse",
+    "pr": 3001,
+    "base": "07ebe338b685980d993687f9efa754e8e7c27d8a",
+    "head": "a2147fdd0d6b35c1066f690c1107a26002bda8d1",
+    "entry": "useDateFormat",
+    "needs": "Observe the computed .value with local dates and a stable timezone. Direct formatDate exercises the formatter only.",
+    "compare": "The PR reports exceptions for Y and YYY. Literal fallback comes from the implementation. No added test establishes the intended replacement. Keep ordinary YY and YYYY examples.",
+    "examples": [
+      {"kind": "test", "source": "https://github.com/vueuse/vueuse/blob/a2147fdd0d6b35c1066f690c1107a26002bda8d1/packages/shared/useDateFormat/index.test.ts#L29-L31", "args": [{"localDate": "2022-01-01 10:24:00"}, "YYYY-MM-DD"], "expected": "2022-01-01"},
+      {"kind": "test", "source": "https://github.com/vueuse/vueuse/blob/a2147fdd0d6b35c1066f690c1107a26002bda8d1/packages/shared/useDateFormat/index.test.ts#L32-L34", "args": [{"localDate": "2022-01-01 10:24:00"}, "YY-M-D"], "expected": "22-1-1"},
+      {"kind": "test", "source": "https://github.com/vueuse/vueuse/blob/a2147fdd0d6b35c1066f690c1107a26002bda8d1/packages/shared/useDateFormat/index.test.ts#L52-L54", "args": [{"localDate": "2022-01-01 15:05:05"}, "HH:mm:ss d"], "expected": "15:05:05 6"},
+      {"kind": "derived", "source": "https://github.com/vueuse/vueuse/pull/3001", "args": [{"localDate": "2022-01-01 10:24:00"}, "Y"], "expected": "Y", "dateSource": "https://github.com/vueuse/vueuse/blob/a2147fdd0d6b35c1066f690c1107a26002bda8d1/packages/shared/useDateFormat/index.test.ts#L30", "tokenSource": "PR description"},
+      {"kind": "derived", "source": "https://github.com/vueuse/vueuse/pull/3001", "args": [{"localDate": "2022-01-01 10:24:00"}, "YYY"], "expected": "YYY", "dateSource": "https://github.com/vueuse/vueuse/blob/a2147fdd0d6b35c1066f690c1107a26002bda8d1/packages/shared/useDateFormat/index.test.ts#L30", "tokenSource": "PR description"},
+      {"kind": "derived", "source": "https://github.com/vueuse/vueuse/blob/a2147fdd0d6b35c1066f690c1107a26002bda8d1/packages/shared/useDateFormat/index.test.ts#L52-L54", "args": [{"localDate": "2022-01-02 15:05:05"}, "HH:mm:ss d"], "expected": "15:05:05 0", "reason": "Sunday has weekday 0. Check whether the fallback preserves zero."}
+    ]
+  },
+  {
+    "repo": "vueuse/vueuse",
+    "pr": 3068,
+    "base": "2c66ef5fef93d7eb00f12c58dbf9ae0c1b10dacc",
+    "head": "5a013bf2a0c7c7e7296481e92e38672cec8c9812",
+    "entry": "useTimeAgo",
+    "needs": "Freeze baseTime and the clock together, use a computed ref for offsets, read .value. Restore the clock afterward. Direct formatTimeAgo bypasses the changed ref unwrapping.",
+    "compare": "Preserve relative-time strings across the refactor. No real-time pause or resume tests included.",
+    "setup": "https://github.com/vueuse/vueuse/blob/5a013bf2a0c7c7e7296481e92e38672cec8c9812/packages/core/useTimeAgo/index.test.ts#L28-L47",
+    "examples": [
+      {"kind": "test", "source": "https://github.com/vueuse/vueuse/blob/5a013bf2a0c7c7e7296481e92e38672cec8c9812/packages/core/useTimeAgo/index.test.ts#L64-L66", "args": ["invalid date"], "expected": ""},
+      {"kind": "test", "source": "https://github.com/vueuse/vueuse/blob/5a013bf2a0c7c7e7296481e92e38672cec8c9812/packages/core/useTimeAgo/index.test.ts#L69-L71", "args": [{"baseTime": true}], "expected": "just now"},
+      {"kind": "test", "source": "https://github.com/vueuse/vueuse/blob/5a013bf2a0c7c7e7296481e92e38672cec8c9812/packages/core/useTimeAgo/index.test.ts#L79-L98", "args": [{"computedOffsetMs": 59000}, {"showSecond": true}], "expected": "in 59 seconds"},
+      {"kind": "test", "source": "https://github.com/vueuse/vueuse/blob/5a013bf2a0c7c7e7296481e92e38672cec8c9812/packages/core/useTimeAgo/index.test.ts#L79-L98", "args": [{"computedOffsetMs": -59000}, {"showSecond": true}], "expected": "59 seconds ago"},
+      {"kind": "test", "source": "https://github.com/vueuse/vueuse/blob/5a013bf2a0c7c7e7296481e92e38672cec8c9812/packages/core/useTimeAgo/index.test.ts#L115-L124", "args": [{"computedOffsetMs": 60000}], "expected": "in 1 minute"},
+      {"kind": "test", "source": "https://github.com/vueuse/vueuse/blob/5a013bf2a0c7c7e7296481e92e38672cec8c9812/packages/core/useTimeAgo/index.test.ts#L115-L124", "args": [{"computedOffsetMs": -60000}], "expected": "1 minute ago"}
+    ]
+  },
+  {
+    "repo": "mantinedev/mantine",
+    "pr": 3456,
+    "base": "46951f1d0f2b73fc738fd3f7e2567c6cd9845b04",
+    "head": "5dba8727ccb153c628eb5deed22f9e2b4dc997d8",
+    "entry": "Pagination",
+    "needs": "Use React, a Mantine theme and a DOM renderer. The issue supplies spacing alone. A positive total is necessary to see the spacing.",
+    "compare": "Preserve zero spacing and the existing empty render for nonpositive totals.",
+    "examples": [
+      {"kind": "issue", "source": "https://github.com/mantinedev/mantine/issues/3441", "args": {"spacing": 0}, "expected": "Zero spacing", "defaultPropsSource": "https://github.com/mantinedev/mantine/blob/5dba8727ccb153c628eb5deed22f9e2b4dc997d8/src/mantine-core/src/Pagination/Pagination.test.tsx#L6-L9"},
+      {"kind": "test", "source": "https://github.com/mantinedev/mantine/blob/5dba8727ccb153c628eb5deed22f9e2b4dc997d8/src/mantine-core/src/Pagination/Pagination.test.tsx#L21-L24", "args": {"total": -10}, "expected": "container.firstChild is null"},
+      {"kind": "test", "source": "https://github.com/mantinedev/mantine/blob/5dba8727ccb153c628eb5deed22f9e2b4dc997d8/src/mantine-core/src/Pagination/Pagination.test.tsx#L26-L29", "args": {"total": 0}, "expected": "container.firstChild is null"}
+    ]
+  },
+  {
+    "repo": "mantinedev/mantine",
+    "pr": 3809,
+    "base": "a38c4142677dda70aa867fae2cb0c52600afeb2c",
+    "head": "7cb76aec77c9d7951ecb254e88f86029abb9f53c",
+    "entry": "PaginationNext and PaginationPrevious",
+    "needs": "Provide PaginationRoot, theme direction and a DOM/CSS renderer. The existing test exercises a custom icon. It does not assert direction.",
+    "compare": "Verify arrow direction in RTL and LTR without changing click behavior. CSS transform is an implementation detail.",
+    "examples": [
+      {"kind": "test", "source": "https://github.com/mantinedev/mantine/blob/7cb76aec77c9d7951ecb254e88f86029abb9f53c/src/mantine-core/src/Pagination/PaginationEdges/PaginationEdges.test.tsx#L18-L37", "args": {"PaginationRoot": {"total": 10}, "PaginationNext": {"iconText": "test-icon"}}, "expected": "test-icon in document"},
+      {"kind": "issue", "source": "https://github.com/mantinedev/mantine/issues/3758", "args": {"dir": "rtl"}, "expected": "Correct pagination arrow direction"}
+    ]
+  }
+]

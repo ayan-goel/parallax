@@ -1,3 +1,5 @@
+import { publicReview } from './public.ts'
+import { createHash } from 'node:crypto'
 import express from 'express'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { Gateway, verified, type Installation } from './github.ts'
@@ -50,6 +52,11 @@ function createSession(res: express.Response, db: Store, s: Session) {
 async function authorize(req: express.Request, res: express.Response, db: Store, gh?: Gateway) {
   const s = session(req, res, db)
   const id = String(req.params.id)
+  if (/^public-[a-f0-9]{16}$/.test(id)) {
+    const name = db.get('recent:' + s.id)?.[id]
+    if (!name) throw Error('This public preview belongs to a different session.')
+    return { key: s.id + ':' + id, space: db.load(s.id + ':' + id, name), actor: 'You' }
+  }
   if (id === 'demo')
     return { key: 'demo:' + s.id, space: db.load('demo:' + s.id, 'northstar / checkout'), actor: 'You' }
   if (!gh || !s.login || !s.userId) throw Error('Sign in with GitHub to review this repository.')
@@ -74,20 +81,24 @@ export async function syncPull(db: Store, gh: Gateway, job: Job) {
     // Never inherit a decision after an unreviewed merge rewrite. Verify the
     // resulting source bytes and replay every proposed rule at that merge.
     if (confirmed) {
-      for (const f of old.files) {
-        const merged = await gh.source(i, token, meta.merge_commit_sha, f.path)
-        if (merged !== f.after) confirmed = false
-        const rules = space.rules.filter(
-          (r) => r.path === f.path && (r.active || (r.pending && r.pr === old.number)),
-        )
-        if ((await check(merged, rules)).some((v) => v.gap || v.failed)) confirmed = false
+      if (!old.sources || !Object.keys(old.sources).length) confirmed = false
+      for (const [path, digest] of Object.entries(old.sources ?? {})) {
+        try {
+          const merged = await gh.source(i, token, meta.merge_commit_sha, path)
+          if (createHash('sha256').update(merged).digest('hex') !== digest) confirmed = false
+        } catch {
+          confirmed = false
+        }
       }
-      const cfg = '.parallax/typescript.json'
-      if (
-        (await gh.source(i, token, old.base, cfg)) !==
-        (await gh.source(i, token, meta.merge_commit_sha, cfg))
-      )
-        confirmed = false
+      for (const f of old.files) {
+        const rules = space.rules.filter(
+          (r) =>
+            r.path === f.path &&
+            r.operation === f.result.name &&
+            (r.active || (r.pending && r.pr === old.number)),
+        )
+        if ((await check(f.after, rules, f.runner)).some((v) => v.gap || v.failed)) confirmed = false
+      }
     }
     if (meta.merged && !confirmed) {
       revokePending(space, old, 'Parallax')
@@ -99,7 +110,7 @@ export async function syncPull(db: Store, gh: Gateway, job: Job) {
     for (const p of space.reviews) if (p.state === 'open') await gh.publish(i, token, p, space)
     return
   }
-  const pull = await gh.pull(i, token, job.number, meta)
+  const pull = await gh.pull(i, token, job.number, meta, space.rules)
   const pr = await ingest(space, pull)
   db.save(i.id, space)
   await gh.publish(i, token, pr, space)
@@ -218,9 +229,16 @@ export function workspace(db: Store, gh?: Gateway) {
       res.redirect(gh.config.origin + '/#reviews')
     })
   }
+  router.post('/public', async (req, res) => {
+    const s = session(req, res, db)
+    res.json(await publicReview(db, s.id, req.body.url))
+  })
   router.get('/account', async (req, res) => {
     const s = session(req, res, db)
-    const repos = []
+    const repos = Object.entries(db.get('recent:' + s.id) ?? {}).map(([id, name]) => ({
+      id,
+      name: String(name),
+    }))
     if (gh && s.login && s.userId)
       for (const i of installs(db)) {
         try {
@@ -263,7 +281,13 @@ export function workspace(db: Store, gh?: Gateway) {
         )
           throw Error('Independent review on the current commit is required.')
       }
-      decide(space, body, actor, randomUUID())
+      const decided = decide(space, body, actor, randomUUID())
+      if (key.includes(':public-')) {
+        const rule = space.rules[0]
+        rule.active = true
+        rule.pending = false
+        record(space, decided, actor, 'Saved locally', rule.reason, rule.id)
+      }
     } else if (action === 'retire') retire(space, body.id, actor, body.reason)
     else if (action === 'sync' && i && gh && Number.isSafeInteger(body.number) && body.number > 0) {
       await syncPull(db, gh, { ...i, number: body.number })

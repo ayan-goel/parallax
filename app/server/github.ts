@@ -1,3 +1,6 @@
+import { collect } from './collect.ts'
+import { snapshot } from './snapshot.ts'
+import { createHash } from 'node:crypto'
 // Keep credentials on the server. Installation tokens are short-lived and
 // stay out of records, workers, review pages and comparison payloads.
 import { createHmac, timingSafeEqual, sign } from 'node:crypto'
@@ -60,7 +63,7 @@ export class Gateway {
       method,
       headers: {
         Accept: 'application/vnd.github+json',
-        Authorization: 'Bearer ' + token,
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
         'Content-Type': 'application/json',
         'X-GitHub-Api-Version': '2022-11-28',
       },
@@ -68,6 +71,8 @@ export class Gateway {
       signal: AbortSignal.timeout(15000),
       redirect: 'error',
     })
+    if (r.status === 403 && r.headers.get('x-ratelimit-remaining') === '0')
+      throw Error('GitHub rate limit reached. Try later or use the local Git command.')
     if (!r.ok)
       throw Error(
         'GitHub returned ' + r.status + '. Verify the installation, permission and file selection.',
@@ -125,6 +130,25 @@ export class Gateway {
       path.split('/').some((p) => !p || p === '.' || p === '..')
     )
       throw Error('Invalid immutable source selection.')
+    if (!token) {
+      // Public blobs use GitHub's immutable raw content origin. Never pass
+      // credentials or follow redirects, including for private repositories.
+      const file = path.split('/').map(encodeURIComponent).join('/')
+      const response = await this.transport(
+        'https://raw.githubusercontent.com/' + i.repo + '/' + sha + '/' + file,
+        { redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(8000) },
+      )
+      if (!response.ok || !response.body)
+        throw Error('Public file unavailable (' + response.status + ').')
+      const chunks: Buffer[] = []
+      let bytes = 0
+      for await (const chunk of response.body as any) {
+        bytes += chunk.length
+        if (bytes > 240000) throw Error('Public file over budget.')
+        chunks.push(Buffer.from(chunk))
+      }
+      return new TextDecoder('utf8', { fatal: true }).decode(Buffer.concat(chunks))
+    }
     const url =
       '/repos/' +
       i.repo +
@@ -133,14 +157,20 @@ export class Gateway {
       '?ref=' +
       sha
     const r = await this.api(token, url)
-    if (r.type !== 'file' || r.encoding !== 'base64' || r.size > 64000 || r.path !== path)
+    if (r.type !== 'file' || r.encoding !== 'base64' || r.size > 240000 || r.path !== path)
       throw Error('Source must be a small regular file.')
     return new TextDecoder('utf-8', { fatal: true }).decode(Buffer.from(r.content, 'base64'))
   }
   async info(i: Installation, token: string, n: number) {
     return this.api(token, '/repos/' + i.repo + '/pulls/' + n)
   }
-  async pull(i: Installation, token: string, n: number, meta: any): Promise<Pull> {
+  async pull(
+    i: Installation,
+    token: string,
+    n: number,
+    meta: any,
+    active: Space['rules'] = [],
+  ): Promise<Pull> {
     const base = meta.base.sha,
       head = meta.head.sha
     const pull: Pull = {
@@ -153,46 +183,128 @@ export class Gateway {
       pairs: [],
     }
     const configPath = '.parallax/typescript.json'
+    const tree = new Map<string, Promise<string[]>>()
+    const entries = (commit: string) => {
+      if (!tree.has(commit))
+        tree.set(
+          commit,
+          this.api(token, '/repos/' + i.repo + '/git/trees/' + commit + '?recursive=1')
+            .then((data) =>
+              data.tree
+                .filter((f: any) => f.type === 'blob' && f.mode !== '120000')
+                .slice(0, 20000)
+                .map((v: any) => v.path),
+            )
+            .catch(() => []),
+        )
+      return tree.get(commit)!
+    }
+    const paths = new Set<string>()
+    const scenarios = new Map<string, import('../engine/adapters/scenarios.ts').Scenario[]>()
+    const files = await this.api(token, '/repos/' + i.repo + '/pulls/' + n + '/files?per_page=100')
+    if (files.length !== meta.changed_files || files.length >= 100)
+      pull.gaps.push('File list incomplete. Only the first 100 files could be inspected.')
+    pull.sources = {}
+    const sha = (s: string) => createHash('sha256').update(s).digest('hex')
+    const cache = new Map<string, Promise<string>>()
+    const read = (commit: string) => async (path: string) => {
+      const key = commit + '_' + path
+      if (!cache.has(key)) {
+        if (cache.size >= 60) throw Error('Dependency lookup budget exhausted.')
+        cache.set(key, this.source(i, token, commit, path))
+      }
+      const s = await cache.get(key)!
+      if (commit === head) pull.sources![path] = sha(s)
+      return s
+    }
+    let cfg
     try {
-      const files = await this.api(token, '/repos/' + i.repo + '/pulls/' + n + '/files?per_page=100')
-      if (files.length !== meta.changed_files || files.length >= 100)
-        pull.gaps.push('Incomplete pull request file list.')
-      // A proposed policy edit never defines its own scope. Owners protect this
-      // descriptor separately and the check reports any change to it.
-      const cfg = JSON.parse(await this.source(i, token, base, configPath))
+      const raw = await read(base)(configPath)
+      cfg = JSON.parse(raw)
+      pull.sources[configPath] = sha(raw)
       if (
         cfg.version !== 1 ||
         !Array.isArray(cfg.operations) ||
-        !cfg.operations.length ||
+        (!cfg.operations.length && !cfg.scenarios?.length) ||
         cfg.operations.length > 6
       )
-        throw Error()
-      const paths = new Set<string>()
+        throw Error('Invalid policy.')
+      // Only a protected base can supply fixtures, never a proposed patch.
+      if (token && Array.isArray(cfg.scenarios)) {
+        if (cfg.scenarios.length > 8) throw Error('Too many scenarios.')
+        for (const item of cfg.scenarios) {
+          if (
+            typeof item.path !== 'string' ||
+            (!item.path.endsWith('.ts') && !item.path.endsWith('.tsx'))
+          )
+            throw Error('Invalid scenario.')
+          scenarios.set(item.path, [...(scenarios.get(item.path) ?? []), item])
+        }
+      }
       for (const op of cfg.operations as (Options & { path: string })[]) {
         const path = op.path
         if (!path?.endsWith('.ts') || paths.has(path) || !op.domains || !Object.keys(op.domains).length)
-          throw Error()
+          throw Error('Invalid operation.')
         paths.add(path)
         try {
-          const [before, after] = await Promise.all([
-            this.source(i, token, base, path),
-            this.source(i, token, head, path),
-          ])
+          const [before, after] = await Promise.all([read(base)(path), read(head)(path)])
           pull.pairs.push({ path, before, after, options: { domains: op.domains, unit: op.unit } })
         } catch {
-          pull.gaps.push(path + ' · could not read both source revisions')
+          pull.gaps.push(path + ' · could not read both revisions.')
         }
       }
-      for (const f of files) {
-        for (const path of [f.filename, f.previous_filename].filter(Boolean)) {
-          if (path === configPath || (/\.[cm]?[jt]sx?$/.test(path) && !paths.has(path)))
-            pull.gaps.push(path + ' · changed outside the protected selection')
-        }
+    } catch (e) {
+      if (!/GitHub returned 404|Public file unavailable \(404/.test((e as Error).message))
+        pull.gaps.push('Could not validate the protected scope. Showing automatic checks only.')
+    }
+    pull.jobs = []
+    const candidates = new Map<string, { path: string; old: string; removed: boolean; added: boolean }>()
+    for (const f of files) {
+      if (f.filename === configPath || f.previous_filename === configPath)
+        pull.gaps.push('The review configuration changed. Review it independently.')
+      if (paths.has(f.filename)) continue
+      if (!/\.[cm]?tsx?$/i.test(f.filename)) {
+        if (!/\.(md|txt|rst)$/i.test(f.filename))
+          pull.gaps.push(f.filename + ' · outside the TypeScript adapter.')
+        continue
       }
-    } catch {
-      pull.gaps.push(
-        'Add a reviewed .parallax/typescript.json to the base branch, or check GitHub access.',
-      )
+      candidates.set(f.filename, {
+        path: f.filename,
+        old: f.previous_filename || f.filename,
+        removed: f.status === 'removed',
+        added: f.status === 'added',
+      })
+    }
+    // Recheck protected operations even if only a dependency changed.
+    for (const rule of active)
+      if (rule.active && !paths.has(rule.path) && !candidates.has(rule.path))
+        candidates.set(rule.path, { path: rule.path, old: rule.path, added: false, removed: false })
+    const allowed = (token ? (process.env.PACKAGE_ALLOWLIST ?? '') : '').split(',').filter(Boolean)
+    for (const { path, old, removed, added } of candidates.values()) {
+      if (pull.jobs.length >= 12) {
+        pull.gaps.push(path + ' · beyond twelve-file budget.')
+        continue
+      }
+      try {
+        const [a, b] = await Promise.all([
+          added ? { path: old, files: {} } : snapshot(old, read(base), allowed),
+          removed ? { path, files: {} } : snapshot(path, read(head), allowed),
+        ])
+        const pkg = i.repo.split('/')[1]
+        if (!added && !removed)
+          await Promise.all([
+            collect(a, await entries(base), pkg, read(base)),
+            collect(b, await entries(head), pkg, read(head)),
+          ])
+        pull.jobs.push({
+          base: a,
+          head: b,
+          scenarios: scenarios.get(path),
+          watch: active.filter((r) => r.active && r.path === path).map((r) => r.operation),
+        })
+      } catch (e) {
+        pull.gaps.push(path + ' · ' + (e as Error).message)
+      }
     }
     return pull
   }
@@ -217,8 +329,21 @@ export class Gateway {
       output: {
         title: verdict,
         summary: [
+          ['proven', 'tested', 'unchecked']
+            .map((k) => k + ': ' + (pr.findings ?? []).filter((f) => f.tier === k).length)
+            .join(' · '),
           pr.files.reduce((s, f) => s + f.result.checked, 0) +
-            ' selected inputs compared. Finite checks only.',
+            ' inputs compared. Tested examples only unless an explicit proof is linked.',
+          ...(pr.findings ?? [])
+            .filter((f) => f.tier === 'unchecked')
+            .slice(0, 4)
+            .map(
+              (f) =>
+                'Not checked at line ' +
+                f.line +
+                ' · ' +
+                f.reason.replace(/[^a-zA-Z0-9 .,]/g, ' ').slice(0, 150),
+            ),
           pr.files.reduce((s, f) => s + f.result.changes.length, 0) +
             ' change groups · ' +
             pr.gaps.length +

@@ -1,0 +1,97 @@
+[
+  {
+    "repo": "radashi-org/radashi",
+    "pr": 337,
+    "base": "3426478b22002dd0c2ad3cd29c7602cc3f7d17a0",
+    "head": "f16445d22b0374ad9fe86cf66f491bfe315b4650",
+    "paths": [
+      "src/async/parallel.ts"
+    ]
+  },
+  {
+    "repo": "radashi-org/radashi",
+    "pr": 383,
+    "base": "7caa28f2ec083a41e0ffb9b15976cc7139d2a90d",
+    "head": "78fd13536539144c8fdc93e5d1dfb32b0fd8e73e",
+    "paths": [
+      "src/number/range.ts"
+    ]
+  },
+  {
+    "repo": "TanStack/table",
+    "pr": 4791,
+    "base": "134414e7c5c6ff732c839a6c8b8f43a933967d3e",
+    "head": "1b58439084d052ace6576c84f04f626d7d568737",
+    "paths": [
+      "packages/table-core/src/features/Expanding.ts"
+    ]
+  },
+  {
+    "repo": "TanStack/table",
+    "pr": 5049,
+    "base": "9ef186f53dbad3047e8cc968a665794de7c44314",
+    "head": "1049c2045f71a4e51530758a1a62d7218630d4f1",
+    "paths": [
+      "packages/table-core/src/utils/filterRowsUtils.ts"
+    ]
+  },
+  {
+    "repo": "recharts/recharts",
+    "pr": 3293,
+    "base": "322c4b6b8a3a8d678ed0d901af5269c9fbc67674",
+    "head": "642dd59f802adf05f0b65ad878bbf4bd9b29ee16",
+    "paths": [
+      "src/chart/generateCategoricalChart.tsx"
+    ]
+  },
+  {
+    "repo": "recharts/recharts",
+    "pr": 3328,
+    "base": "d8ea0c8a9203779d388a4de43fbc74901c8491a3",
+    "head": "e82eed73cb6588cb371e2732877348e4dbc0f106",
+    "paths": [
+      "src/cartesian/XAxis.tsx",
+      "src/cartesian/YAxis.tsx",
+      "src/chart/generateCategoricalChart.tsx",
+      "src/polar/PolarAngleAxis.tsx",
+      "src/polar/PolarRadiusAxis.tsx"
+    ]
+  },
+  {
+    "repo": "vueuse/vueuse",
+    "pr": 3001,
+    "base": "07ebe338b685980d993687f9efa754e8e7c27d8a",
+    "head": "a2147fdd0d6b35c1066f690c1107a26002bda8d1",
+    "paths": [
+      "packages/shared/useDateFormat/index.ts"
+    ]
+  },
+  {
+    "repo": "vueuse/vueuse",
+    "pr": 3068,
+    "base": "2c66ef5fef93d7eb00f12c58dbf9ae0c1b10dacc",
+    "head": "5a013bf2a0c7c7e7296481e92e38672cec8c9812",
+    "paths": [
+      "packages/core/useTimeAgo/index.ts"
+    ]
+  },
+  {
+    "repo": "mantinedev/mantine",
+    "pr": 3456,
+    "base": "46951f1d0f2b73fc738fd3f7e2567c6cd9845b04",
+    "head": "5dba8727ccb153c628eb5deed22f9e2b4dc997d8",
+    "paths": [
+      "src/mantine-core/src/Pagination/Pagination.tsx"
+    ]
+  },
+  {
+    "repo": "mantinedev/mantine",
+    "pr": 3809,
+    "base": "a38c4142677dda70aa867fae2cb0c52600afeb2c",
+    "head": "7cb76aec77c9d7951ecb254e88f86029abb9f53c",
+    "paths": [
+      "src/mantine-core/src/Pagination/PaginationEdges/PaginationEdges.styles.tsx",
+      "src/mantine-core/src/Pagination/PaginationEdges/PaginationEdges.tsx"
+    ]
+  }
+]

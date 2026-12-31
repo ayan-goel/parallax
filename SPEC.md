@@ -99,6 +99,8 @@ For model verification, both observations come from a single typed calculation. 
 
 [Review workspaces](docs/decisions/0123-review-workspace.md) add browser-isolated sample reviews and an optional GitHub App adapter. Preserve new decisions on exact reviewed inputs and recheck them against subsequent changes. No new Rust approval or evidence semantics.
 
+[Language adapters](docs/decisions/0124-language-adapters.md) allow a review to start on any repository with local Git or a GitHub PR. TypeScript is the first automatic adapter. Rules, reviews, snapshots and evidence must remain language neutral. Label model-scoped proof, concrete tests and unverified functions separately. A missing dependency, side effect or unknown mapping cannot imply equivalence. No coverage of every project is claimed.
+
 [Reviewed module translation](docs/decisions/0107-module-identity.md) is separate from executable Rust. Check the fixed source inventory, typed wrapper, selected inherent and trait methods, associated result and return arms before translating. Require three independent identity claims over all signed 64-bit patterns and agreement with the selected native sample. The 1 MiB per-file limit applies only to this pinned input path. Do not execute modules or generalize these claims to unreviewed code. Version 1 reports have no release authority.
 
 [Amount specialization](docs/decisions/0108-amount-specialization.md) checks the seven published amount conversions at their fixed inputs. Derive currency branches and scale operations from the reviewed source. Preserve exact ASCII or binary64 outputs and check the reverse result. Use the locked decimal primitives and a separate expected table. Verify every listed row and leave unlisted indices undefined. These obligations do not quantify over arbitrary amounts.
@@ -551,3 +553,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0121](docs/decisions/0121-living-rulebook.md) | Make reviewed behavior the durable product and test the quality of the change list first. |
 | [0122](docs/decisions/0122-typescript-playground.md) | Compare finite TypeScript behavior in a separate web application. |
 | [0123](docs/decisions/0123-review-workspace.md) | Check versioned repository decisions and retain history. |
+| [0124](docs/decisions/0124-language-adapters.md) | Separate model proofs, replayed examples and unverified operations. |

@@ -1,6 +1,7 @@
+import type { Comparison, Finding } from './adapters/contract.ts'
 import { equal, type Pair, type Result } from './types.ts'
 import { assertions, conflict, selection, type Rule, type Decision, type Violation } from './rules.ts'
-export type FileReview = Pair & { path: string; result: Result }
+export type FileReview = Comparison
 export interface Review {
   number: number
   title: string
@@ -9,6 +10,8 @@ export interface Review {
   base: string
   state: 'open' | 'closed' | 'merged'
   files: FileReview[]
+  findings?: Finding[]
+  sources?: Record<string, string>
   gaps: string[]
   decisions: Record<string, string>
   violations: Violation[]
@@ -38,6 +41,7 @@ export const status = (pr: Review): Status => {
     return 'Changes requested'
   if (
     pr.gaps.length ||
+    pr.findings?.some((f) => f.tier === 'unchecked') ||
     !pr.files.length ||
     pr.files.some((f) => !f.result.exhaustive) ||
     pr.violations.some((v) => v.gap)

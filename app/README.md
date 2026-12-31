@@ -23,3 +23,32 @@ A protected base may declare up to six files in `.parallax/typescript.json`:
 ```
 
 The example bounds are integer dollars. Use explicit lists for fractional inputs. A protected rule stores expected outputs on the actual reviewed inputs. A reviewer other than the PR author records a reason and selects either the whole change group or one input. Bug keeps the old outcome and flags the PR. Intended is held for a verified merge. New commits supersede pending decisions. Conflicts require explicit retirement of the prior rule. Keep the check advisory. Code, example values, identities and reasons are sensitive. Run one server with DATA_DIR on a private durable disk, protect backups, and review retention before onboarding customers. This preview does not provide enterprise audit integrity.
+
+## Evidence and repository access
+
+In Reviews paste a public GitHub pull request URL to try a read-only review. No installation is needed. The service reads the two commit snapshots and never posts on public previews. URL review is subject to GitHub rate limits. Preview decisions are private to the browser session and cannot change the upstream repository. Installation-backed checks use the app token instead. Both paths inspect changed .ts, .tsx, .cts and .mts files automatically. A protected configuration is optional. The initial budget is 100 PR files, twelve automatic files and up to twelve top-level operations per file. A limit leaves explicit unchecked work.
+
+- **Proven equal** requires the Rust release binary and Z3. Set PARALLAX_BIN to the trusted absolute executable if outside this repository. Currently covers only translated equality of Boolean and bounded nonnegative safe integer selections. It neither approves the rule nor proves arbitrary JavaScript. Without a solver, comparison remains available.
+- **Tested** means examples only. Automatic mode generates inputs from type hints, constants and nearby tests. It can isolate a declaration, excluding module initialization, when unrelated imports prevent whole-module replay.
+- **Not checked** means no reliable comparable result. A changed function may be a parent of another changed function. Nested counts do not mean independent assertions.
+
+Automatic dependency access is bounded. Relative modules can be read up to depth three. For installed repositories only, an operator can opt in named packages via comma-separated PACKAGE_ALLOWLIST. A lockfile SHA-512 pin and the exact public registry archive are required. The prefetcher reads JS files in memory, never installs scripts and rejects custom registry URLs, export maps and large archives. Execution cannot fetch missing packages. Unsupported dependencies require a reviewed scenario or remain gaps.
+
+In the protected base configuration, a scenarios array may accompany operations. Each item selects a path, changed symbol, title, inputs and a probe defining a function named observe. The following illustrates an input that needs an object. No test code runs on Node. Probe code runs inside the same guest as the selected module. Treat evidence from a probe as a limited observation. Inspect the exact fixture and any mocks before relying on it.
+
+```json
+{"version":1,"operations":[],"scenarios":[{"path":"src/fees.ts","title":"Single unit checkout","symbol":"quote","inputs":[{"price":0},{"price":100}],"probe":"function observe(price) { return quote({price, quantity:1}) }"}]}
+```
+
+## Agent preflight
+
+Use the trusted Parallax checkout, never tools selected by a proposed change. From app/:
+
+```bash
+node scripts/inspect.ts --repo /path/to/repository --base refs/heads/main --head HEAD --json
+node scripts/check.ts --repo /path/to/repository --rules /private/parallax-rules.json --base HEAD --json
+```
+
+The first reads two existing commits and inventories changes without network access. It returns 2 for gaps. The second checks uncommitted code, including untracked TypeScript, before review. Download the active rules in Rulebook using Export agent rules. Store this export outside the candidate workspace. It is a snapshot. Refresh it after decisions and independently check the repository and revision. The tool cannot authenticate the export. A repository owner can put the second instruction in their coding agent's project guide. Require the agent to run it before proposing changes, include output, and fix or surface failures. Never let the agent edit expectations to pass.
+
+Exit 0 means the stored examples matched with no outstanding observations. Exit 1 signals a rule violation, 2 requests review or reports a gap, 3 indicates a tool failure. No automated release is authorized. See the [research notes](../docs/decisions/0124-language-adapters.md) and [fresh sample](../benchmarks/rulebook/fresh/README.md).
