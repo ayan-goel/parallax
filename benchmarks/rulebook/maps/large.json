@@ -1,0 +1,105 @@
+[
+  {
+    "repo": "chakra-ui/zag",
+    "sha": "c7781390c1d7899ca17bb0d0f1b412876192c4cb",
+    "tree": true,
+    "paths": 2155,
+    "scanned": [
+      "examples/next-ts/pages/combobox/rehydrate.tsx",
+      "examples/preact-ts/src/pages/combobox/rehydrate.tsx",
+      "packages/utilities/file-utils/src/get-total-file-size.ts",
+      "e2e/_utils.ts",
+      "packages/machines/angle-slider/src/angle-slider.utils.ts",
+      "packages/machines/carousel/src/utils/countdown.ts"
+    ],
+    "gaps": [
+      "This public archive exceeds the size limit. The map reads selected files from its GitHub tree. Pick a file for a deeper dependency check."
+    ],
+    "tests": [
+      [
+        "e2e/_utils.ts",
+        "testid",
+        27
+      ],
+      [
+        "e2e/_utils.ts",
+        "part",
+        27
+      ],
+      [
+        "e2e/_utils.ts",
+        "esc",
+        27
+      ],
+      [
+        "e2e/_utils.ts",
+        "approximatelyEqual",
+        256
+      ],
+      [
+        "packages/machines/angle-slider/src/angle-slider.utils.ts",
+        "mirrorAngle",
+        18
+      ],
+      [
+        "packages/machines/angle-slider/src/angle-slider.utils.ts",
+        "getDisplayAngle",
+        30
+      ],
+      [
+        "packages/machines/angle-slider/src/angle-slider.utils.ts",
+        "clampAngle",
+        15
+      ]
+    ],
+    "unavailable": 68
+  },
+  {
+    "repo": "ant-design/ant-design",
+    "sha": "7a7cd3d5515449c83f2716e4386d6fa99ec08701",
+    "tree": false,
+    "paths": 3131,
+    "scanned": [
+      "components/_util/easings.ts",
+      "components/theme/themes/shared/genFontSizes.ts",
+      ".dumi/pages/index/components/util.ts",
+      ".dumi/theme/utils/index.ts",
+      "components/color-picker/util.ts",
+      "components/empty/utils.ts"
+    ],
+    "gaps": [],
+    "tests": [
+      [
+        "components/_util/easings.ts",
+        "easeInOutCubic",
+        239
+      ],
+      [
+        "components/theme/themes/shared/genFontSizes.ts",
+        "getLineHeight",
+        17
+      ],
+      [
+        ".dumi/theme/utils/index.ts",
+        "isZhCN",
+        27
+      ],
+      [
+        ".dumi/theme/utils/index.ts",
+        "getLocalizedPathname",
+        256
+      ],
+      [
+        ".dumi/theme/utils/index.ts",
+        "isOfficialHost",
+        27
+      ],
+      [
+        "components/color-picker/util.ts",
+        "getRoundNumber",
+        20
+      ]
+    ],
+    "unavailable": 35
+  }
+]

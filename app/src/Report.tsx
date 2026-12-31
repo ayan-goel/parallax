@@ -1,3 +1,4 @@
+import { changedFields } from '../engine/observations.ts'
 import { BehaviorMap } from './BehaviorMap.tsx'
 import { useState } from 'react'
 import {
@@ -52,7 +53,9 @@ export function Report({
     <div className="results" aria-live="polite">
       <div className="resultHeading">
         <h2>
-          {result.changes.length || 'No'} change{result.changes.length === 1 ? '' : 's'}
+          {result.changes.length === 0 && !result.proof
+            ? 'No differences observed'
+            : (result.changes.length || 'No') + ' change' + (result.changes.length === 1 ? '' : 's')}
         </h2>
         <span className={'coverage ' + (result.proof ? '' : 'warn')}>
           {result.proof ? <ShieldCheck /> : <AlertTriangle />}
@@ -105,6 +108,7 @@ export function Report({
       {result.changes.map((c, i) => {
         const active = open === i,
           row = c.rows[0],
+          fields = changedFields(c.rows),
           moved = typeof row.before === 'number' && typeof row.after === 'number',
           Icon = moved ? (row.after > row.before ? ArrowUpRight : ArrowDownRight) : ArrowRightLeft
         const paged = c.rows.slice(page * 8, page * 8 + 8)
@@ -123,21 +127,32 @@ export function Report({
                   <Icon />
                 </span>
                 <div className="changeMain">
-                  <strong>{description(result, c)}</strong>
+                  <strong>
+                    {fields
+                      ? 'Changed ' +
+                        (fields.keys.length === 1 ? 'field' : 'fields') +
+                        ' · ' +
+                        fields.keys.join(', ')
+                      : description(result, c)}
+                  </strong>
                   <div>
                     {c.count === 1 ? 'One input' : c.count.toLocaleString() + ' inputs'} ·{' '}
-                    {moved
-                      ? (row.after > row.before ? 'Increases' : 'Decreases') +
-                        (c.rows.every((r) => equal(r.before, row.before) && equal(r.after, row.after))
-                          ? ' by ' +
-                            display(Math.abs(Number(row.after) - Number(row.before)), result.unit)
-                          : '')
-                      : 'Result changed'}
+                    {fields
+                      ? 'Example · ' + fields.example
+                      : moved
+                        ? (row.after > row.before ? 'Increases' : 'Decreases') +
+                          (c.rows.every((r) => equal(r.before, row.before) && equal(r.after, row.after))
+                            ? ' by ' +
+                              display(Math.abs(Number(row.after) - Number(row.before)), result.unit)
+                            : '')
+                        : 'Result changed'}
                   </div>
                 </div>
-                <div className="values">
-                  {c.title.includes('→') ? <Delta row={row} unit={result.unit} /> : <b>{c.title}</b>}
-                </div>
+                {!fields && (
+                  <div className="values">
+                    {c.title.includes('→') ? <Delta row={row} unit={result.unit} /> : <b>{c.title}</b>}
+                  </div>
+                )}
                 {active ? <ChevronUp /> : <ChevronDown />}
               </button>
               {select &&

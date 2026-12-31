@@ -23,6 +23,8 @@ import {
   title,
   quoteQuestion,
   inputLabel,
+  originLabel,
+  rankEntries,
   type Behavior,
   type Catalog,
   type Example,
@@ -336,7 +338,7 @@ export function MapPage({
   useEffect(() => {
     void load()
   }, [id])
-  const items = map?.items ?? []
+  const items = rankEntries(map?.items ?? [])
   const response = submitted && ask(items, submitted)
   // Link only rules for the precise assertion. The example attached to a
   // verified limit cannot establish an independently approved upper bound.
@@ -355,7 +357,7 @@ export function MapPage({
     ...new Set(
       items
         .filter((i) => !i.gap && items.filter((other) => other.name === i.name).length === 1)
-        .sort((a, b) => Number(!!b.facts.length) - Number(!!a.facts.length))
+
         .slice(0, 3)
         .map((i) =>
           i.facts.length
@@ -467,6 +469,19 @@ export function MapPage({
               <div className="answer">
                 <span className="badge">{response.tier}</span>
                 <h2>{response.text}</h2>
+                {response.choices && (
+                  <div className="answerChoices">
+                    {response.choices.slice(0, 12).map((item) => (
+                      <button key={item.path + ':' + item.name} onClick={() => show(item)}>
+                        <span>
+                          {item.name} · {item.path}
+                        </span>
+                        <ChevronRight />
+                      </button>
+                    ))}
+                    {response.choices.length > 12 && <p>Use Find behavior to narrow the list.</p>}
+                  </div>
+                )}
                 {response.item && (
                   <>
                     {response.field && (
@@ -547,6 +562,12 @@ export function MapPage({
                   </span>
                   <div>
                     <b>{item.label}</b>
+                    {id !== 'demo' && (
+                      <small className="entrySource">
+                        {originLabel(item.path) && <strong>{originLabel(item.path)} · </strong>}
+                        {item.path}
+                      </small>
+                    )}
                     <p>{item.summary}</p>
                     {item.omitted?.length && (
                       <small>
@@ -583,6 +604,12 @@ export function MapPage({
           {selected && (
             <Dialog title={selected.label} close={() => show(undefined)}>
               <span className="badge">{tier(selected)}</span>
+              {id !== 'demo' && (
+                <small className="entrySource">
+                  {originLabel(selected.path) && <strong>{originLabel(selected.path)} · </strong>}
+                  {selected.path}
+                </small>
+              )}
               <p>{selected.summary}</p>
               {selected.omitted?.length && (
                 <p className="notice">

@@ -1,5 +1,6 @@
+import { readTree, pathPriority } from './tree.ts'
 import { relation } from '../engine/bounds.ts'
-import { publicArchive } from './archive.ts'
+import { ArchiveCapacity, publicArchive, type Archive } from './archive.ts'
 import { randomUUID } from 'node:crypto'
 import { presets } from '../engine/examples.ts'
 import type { Behavior, Catalog } from '../engine/catalog.ts'
@@ -94,29 +95,64 @@ export async function mapRepository(
   resolveArchive: typeof publicArchive = publicArchive,
 ) {
   const api = '/repos/' + i.repo
-  const archived = token
-    ? undefined
-    : await resolveArchive(i.repo, selected ? current(db, key)?.sha : undefined)
-  const branch = archived ? 'default branch' : (await gh.api(token, api)).default_branch
-  const sha = archived?.sha ?? (await gh.api(token, api + '/commits/' + encodeURIComponent(branch))).sha
+  let archived: Archive | undefined
+  const saved = current(db, key)
+  // Keep a large public project on its pinned tree for subsequent file picks.
+  // Never send app credentials to a user-selected anonymous repository.
+  const previous = selected ? saved?.sha : undefined
+  if (!token && !(selected && saved?.treeOnly)) {
+    try {
+      archived = await resolveArchive(i.repo, previous)
+    } catch (error) {
+      if (!(error instanceof ArchiveCapacity)) throw error
+    }
+  }
+  const treeOnly = !token && !archived
+  const metadata = archived ? undefined : await gh.api(token, api)
+  if (
+    treeOnly &&
+    (metadata?.private !== false || metadata?.full_name?.toLowerCase() !== i.repo.toLowerCase())
+  )
+    throw Error('Expected the selected public repository.')
+  const branch = archived ? 'default branch' : metadata.default_branch
+  if (typeof branch !== 'string' || !branch) throw Error('Missing default branch.')
+  const sha =
+    archived?.sha ??
+    (treeOnly ? previous : undefined) ??
+    (await gh.api(token, api + '/commits/' + encodeURIComponent(branch))).sha
   if (!/^[0-9a-f]{40}$/.test(sha)) throw Error('Missing default revision.')
-  const tree = archived ? undefined : await gh.api(token, api + '/git/trees/' + sha + '?recursive=1')
+  const tree = archived ? undefined : await readTree(gh, token, api, sha)
   const all: string[] = archived
     ? [...archived.files.keys()]
-    : tree.tree.filter((f: any) => f.type === 'blob' && f.mode !== '120000').map((f: any) => f.path)
+    : tree!.tree
+        .filter((f: any) => f.type === 'blob' && (f.mode === '100644' || f.mode === '100755'))
+        .map((f: any) => f.path)
   const paths = all.filter(
     (p) => /\.[cm]?tsx?$/.test(p) && !/\.d\.ts$/.test(p) && !p.includes('node_modules/'),
   )
   const first = paths.filter((p) => !/(?:test|spec|stories|fixture|mock)/i.test(p))
   const configPath = '.parallax/typescript.json'
   const configured = new Map<string, Options>()
+  const fetched = new Map<string, Promise<string>>()
+  const eligible = new Set(all)
   const read = async (path: string) => {
-    if (!archived) return gh.source(i, token, sha, path)
+    if (!archived) {
+      if (token) return gh.source(i, token, sha, path)
+      // Source blobs are capped by the gateway. A tree lookup can only use
+      // regular files listed at the revision selected for this map.
+      if (!eligible.has(path)) throw Error('No regular source at the selected path.')
+      if (!fetched.has(path)) {
+        if (fetched.size >= 24) throw Error('Public file budget reached.')
+        fetched.set(path, gh.source(i, token, sha, path))
+      }
+      return fetched.get(path)!
+    }
     const text = archived.files.get(path)
     if (!text) throw Error('Source unavailable or over 240 KB.')
     return text
   }
   const rank = (path: string) => {
+    if (treeOnly) return pathPriority(path)
     const s = archived?.files.get(path) ?? ''
     return (
       score(path) +
@@ -127,6 +163,12 @@ export async function mapRepository(
     )
   }
   const gaps: string[] = []
+  if (treeOnly)
+    gaps.push(
+      'This public archive exceeds the size limit. The map reads selected files from its GitHub tree. Pick a file for a deeper dependency check.',
+    )
+  if (tree?.partial)
+    gaps.push('Only selected source subtrees fit the metadata budget. Other paths remain unchecked.')
   if (tree?.truncated) gaps.push('GitHub truncated the repository tree. Some paths are missing.')
   if (!paths.length) gaps.push('No supported TypeScript paths found on this branch.')
   if (paths.length > 5000)
@@ -141,7 +183,6 @@ export async function mapRepository(
       gaps.push('Could not read the protected selection. Using automatic scope.')
     }
   }
-  const saved = current(db, key)
   if (selected && (!paths.includes(selected) || saved?.sha !== sha))
     throw Error('File or branch changed. Refresh the map.')
   const reuse = selected && saved?.sha === sha ? saved : undefined
@@ -181,6 +222,7 @@ export async function mapRepository(
     sha,
     branch,
     items,
+    treeOnly,
     paths: paths.slice(0, 5000),
     scanned: [...scanned],
     gaps,

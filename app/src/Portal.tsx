@@ -1,3 +1,4 @@
+import { coverageGroups } from '../engine/observations.ts'
 import { AgentSetup } from './AgentSetup.tsx'
 import { MapPage } from './Map.tsx'
 import { PublicLink } from './PublicLink.tsx'
@@ -202,26 +203,31 @@ function Pull({ pr, space, update, id }: { pr: Review; space: Space; update: Upd
               </span>
             ))}
           </div>
-          <details open={pr.findings.some((f) => f.tier === 'unchecked')}>
-            <summary>Function details</summary>
-            {pr.findings.map((f, index) => (
-              <div className="finding" key={index}>
-                <span className={'badge ' + (f.tier === 'unchecked' ? 'warn' : '')}>
-                  {f.tier === 'unchecked' ? 'Not checked' : f.tier}
-                </span>
-                <div>
-                  <b>{f.symbol}</b> ·{' '}
-                  <code>
-                    {f.path} · line {f.line}
-                  </code>
-                  <p>{f.reason}</p>
+          {coverageGroups(pr.findings).map((group) => (
+            <details key={group.name} open={group.unknown > 0 && group.rows.length <= 6}>
+              <summary>
+                {group.name} · {group.rows.length} {group.rows.length === 1 ? 'entry' : 'entries'} ·{' '}
+                {group.unknown} not checked
+              </summary>
+              {group.rows.map((f, index) => (
+                <div className="finding" key={index}>
+                  <span className={'badge ' + (f.tier === 'unchecked' ? 'warn' : '')}>
+                    {f.tier === 'unchecked' ? 'Not checked' : f.tier}
+                  </span>
+                  <div>
+                    <b>{f.symbol}</b> ·{' '}
+                    <code>
+                      {f.path} · line {f.line}
+                    </code>
+                    <p>{f.reason}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </details>
+              ))}
+            </details>
+          ))}
           <small>
-            Tested means examples only. Nested functions are listed separately. Missing paths and
-            dependency effects can leave gaps.
+            Groups follow file names. Tested means examples only. Nested functions are listed separately.
+            Missing paths and dependency effects can leave gaps.
           </small>
         </div>
       )}

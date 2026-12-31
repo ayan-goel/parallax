@@ -181,5 +181,6 @@
 | [0132 · Numeric limits in modules](decisions/0132-numeric-limits.md) | Distinguish tested inputs and lower or upper bounds on an isolated integer declaration |
 | [0133 · Structured test inputs](decisions/0133-literal-inputs.md) | Replay documented literal argument trees with exact scenario identity and bounded record observations |
 | [0134 · Boundaries and exact integer calls](decisions/0134-boundary-inputs.md) | Check adjacent rounding values, imported records, anonymous defaults and exact BigInt arguments |
+| [0135 · Larger public repositories](decisions/0135-large-maps.md) | Read selected public files at an immutable GitHub revision when an archive exceeds the bounded download |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

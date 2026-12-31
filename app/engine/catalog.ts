@@ -96,6 +96,7 @@ export function quoteQuestion(item: Behavior) {
   )
 }
 export type Catalog = {
+  treeOnly?: boolean
   sha: string
   branch: string
   paths: string[]
@@ -127,7 +128,20 @@ export function scope(b: Behavior, field?: string) {
     )
     .join(' · ')
 }
+// These labels are presentation hints from the path, never a reason to
+// remove a file, suppress a failure, or promote its evidence.
+export function originLabel(path: string) {
+  if (/(?:^|[./])(?:tests?|__tests__|specs?|e2e|fixtures?|mocks?)(?:[./]|$)/i.test(path)) return 'Test'
+  if (/(?:^|[./])(?:examples?|demos?|docs|stories|playground)(?:[./]|$)/i.test(path)) return 'Example'
+  if (/(?:^|[./])(?:agent-eval|build|scripts|config)(?:[./]|$)/i.test(path)) return 'Tooling'
+}
+export function rankEntries(items: Behavior[]) {
+  const score = (item: Behavior) =>
+    (item.gap ? 4 : 0) + (originLabel(item.path) ? 2 : 0) + (item.facts.length ? 0 : 1)
+  return [...items].sort((a, b) => score(a) - score(b))
+}
 export type Answer = {
+  choices?: Behavior[]
   direction?: Direction
   item?: Behavior
   tier: string
@@ -158,7 +172,11 @@ export function ask(items: Behavior[], query: string): Answer {
   const hits = exact.length ? exact : items.filter((b) => mentions(q, b.name) || mentions(q, b.label))
   if (hits.length !== 1)
     return hits.length > 1
-      ? { ...missing, text: 'More than one operation matches. Open the one you mean.' }
+      ? {
+          ...missing,
+          choices: rankEntries(hits),
+          text: 'More than one operation matches. Open the one you mean.',
+        }
       : missing
   const item = hits[0]
   if (item.gap) return { ...missing, item, text: item.gap }

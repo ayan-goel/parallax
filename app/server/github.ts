@@ -51,6 +51,7 @@ function jwt(c: AppConfig) {
     encode({ alg: 'RS256', typ: 'JWT' }) + '.' + encode({ iat: now - 60, exp: now + 540, iss: c.appId })
   return body + '.' + sign('RSA-SHA256', Buffer.from(body), c.key).toString('base64url')
 }
+export class MetadataCapacity extends Error {}
 export class Gateway {
   config: AppConfig
   transport: typeof fetch
@@ -77,6 +78,19 @@ export class Gateway {
       throw Error(
         'GitHub returned ' + r.status + '. Verify the installation, permission and file selection.',
       )
+    if (!token && r.body) {
+      // A public recursive tree can be much larger than the chosen files.
+      // Reject excess data before JSON allocation and never follow redirects.
+      const chunks: Buffer[] = []
+      let size = 0
+      for await (const part of r.body as any) {
+        size += part.length
+        if (size > 8000000)
+          throw new MetadataCapacity('GitHub metadata exceeds 8 MB. Use a smaller selection.')
+        chunks.push(Buffer.from(part))
+      }
+      return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)))
+    }
     return r.json() as Promise<any>
   }
   async login(code: string) {

@@ -1,0 +1,149 @@
+[
+  {
+    "repo": "mui/material-ui",
+    "error": "GitHub metadata exceeds 8 MB. Use a smaller selection."
+  },
+  {
+    "repo": "storybookjs/storybook",
+    "sha": "dbfc7139b8528fa34049c09e66938917543318e7",
+    "tree": true,
+    "paths": 5000,
+    "scanned": [
+      "agent-eval/evals/705-migrate-to-ds-flow/EVAL.ts",
+      "agent-eval/lib/agentic-reference/metrics/tool-taxonomy.ts",
+      "agent-eval/scripts/generate-agentic-ref-experiments.ts",
+      "code/addons/mcp/scripts/generate-tools-api-doc.ts",
+      "code/core/scripts/generate-source-files.ts",
+      "code/core/src/common/utils/migrate-legacy-settings.ts"
+    ],
+    "gaps": [
+      "This public archive exceeds the size limit. The map reads selected files from its GitHub tree. Pick a file for a deeper dependency check.",
+      "Showing the first 5,000 TypeScript files. Narrow the repository for broader indexing."
+    ],
+    "tests": [
+      [
+        "agent-eval/lib/agentic-reference/metrics/tool-taxonomy.ts",
+        "stripGrouping",
+        27
+      ],
+      [
+        "agent-eval/lib/agentic-reference/metrics/tool-taxonomy.ts",
+        "mcpWorkflowName",
+        27
+      ],
+      [
+        "agent-eval/scripts/generate-agentic-ref-experiments.ts",
+        "experimentFileName",
+        27
+      ],
+      [
+        "code/addons/mcp/scripts/generate-tools-api-doc.ts",
+        "fence",
+        256
+      ],
+      [
+        "code/addons/mcp/scripts/generate-tools-api-doc.ts",
+        "wrapLine",
+        27
+      ]
+    ],
+    "unavailable": 64
+  },
+  {
+    "repo": "mui/material-ui",
+    "sha": "be2fff4c6cfe902a3a95b77847f321eaf5b1f867",
+    "tree": true,
+    "paths": 517,
+    "scanned": [
+      "packages/mui-utils/src/ClassNameGenerator/ClassNameGenerator.ts",
+      "packages/mui-utils/src/ClassNameGenerator/index.ts",
+      "packages/mui-utils/src/HTMLElementType/HTMLElementType.ts",
+      "packages/mui-utils/src/HTMLElementType/index.ts",
+      "packages/mui-utils/src/appendOwnerState/appendOwnerState.ts",
+      "packages/mui-utils/src/appendOwnerState/index.ts"
+    ],
+    "gaps": [
+      "This public archive exceeds the size limit. The map reads selected files from its GitHub tree. Pick a file for a deeper dependency check.",
+      "Only selected source subtrees fit the metadata budget. Other paths remain unchecked."
+    ],
+    "tests": [
+      [
+        "packages/mui-utils/src/ClassNameGenerator/ClassNameGenerator.ts",
+        "defaultGenerator",
+        27
+      ]
+    ],
+    "unavailable": 9
+  },
+  {
+    "repo": "storybookjs/storybook",
+    "sha": "dbfc7139b8528fa34049c09e66938917543318e7",
+    "tree": true,
+    "paths": 5000,
+    "scanned": [
+      "code/addons/a11y/src/a11yRunnerUtils.ts",
+      "code/addons/a11y/src/utils.ts",
+      "code/addons/links/src/utils.ts",
+      "code/addons/mcp/src/utils/base-url.ts",
+      "code/addons/mcp/src/utils/errors.ts",
+      "code/addons/mcp/src/utils/format-validation-issues.ts"
+    ],
+    "gaps": [
+      "This public archive exceeds the size limit. The map reads selected files from its GitHub tree. Pick a file for a deeper dependency check.",
+      "Showing the first 5,000 TypeScript files. Narrow the repository for broader indexing."
+    ],
+    "tests": [
+      [
+        "code/addons/a11y/src/utils.ts",
+        "isHttpUrl",
+        9
+      ],
+      [
+        "code/addons/links/src/utils.ts",
+        "parseQuery",
+        26
+      ],
+      [
+        "code/addons/mcp/src/utils/base-url.ts",
+        "toBaseUrl",
+        256
+      ]
+    ],
+    "unavailable": 26
+  },
+  {
+    "repo": "chakra-ui/zag",
+    "sha": "c7781390c1d7899ca17bb0d0f1b412876192c4cb",
+    "tree": true,
+    "paths": 2155,
+    "scanned": [
+      "packages/utilities/file-utils/src/get-total-file-size.ts",
+      "packages/machines/angle-slider/src/angle-slider.utils.ts",
+      "packages/machines/carousel/src/utils/countdown.ts",
+      "packages/machines/carousel/src/utils/observe-slides.ts",
+      "packages/machines/cascade-select/src/cascade-select.utils.ts",
+      "packages/machines/color-picker/src/utils/get-channel-display-color.ts"
+    ],
+    "gaps": [
+      "This public archive exceeds the size limit. The map reads selected files from its GitHub tree. Pick a file for a deeper dependency check."
+    ],
+    "tests": [
+      [
+        "packages/machines/angle-slider/src/angle-slider.utils.ts",
+        "mirrorAngle",
+        18
+      ],
+      [
+        "packages/machines/angle-slider/src/angle-slider.utils.ts",
+        "getDisplayAngle",
+        30
+      ],
+      [
+        "packages/machines/angle-slider/src/angle-slider.utils.ts",
+        "clampAngle",
+        15
+      ]
+    ],
+    "unavailable": 35
+  }
+]
