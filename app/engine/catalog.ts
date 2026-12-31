@@ -1,3 +1,4 @@
+import { lookupRecord } from './record-answer.ts'
 import { relation, type Direction } from './bounds.ts'
 // Operation records can outlive the code that supplied them. A proof is
 // always attached to one explicit claim, never to the whole operation.
@@ -100,7 +101,10 @@ export function quoteQuestion(item: Behavior) {
     '?'
   )
 }
+export type TestLink = { path: string; by: 'import' | 'name' | 're-export'; tests: string[] }
 export type Catalog = {
+  suggested?: TestLink[]
+  extra?: string[]
   treeOnly?: boolean
   sha: string
   branch: string
@@ -146,6 +150,7 @@ export function rankEntries(items: Behavior[]) {
   return [...items].sort((a, b) => score(a) - score(b))
 }
 export type Answer = {
+  alternatives?: { row: Example; result: string; question: string }[]
   choices?: Behavior[]
   direction?: Direction
   item?: Behavior
@@ -160,6 +165,8 @@ function mentions(q: string, term: string) {
 // Only supported question shapes can receive a factual answer. Selecting
 // evidence is deliberately separate from generating fluent text.
 export function ask(items: Behavior[], query: string): Answer {
+  const record = lookupRecord(items, query)
+  if (record) return record
   const q = readable(query.trim())
     .replace(/[?.,!]/g, '')
     .replace(/\s+/g, ' ')

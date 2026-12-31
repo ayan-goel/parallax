@@ -1,3 +1,4 @@
+import { RecordFields } from './RecordFields.tsx'
 import { health } from '../engine/health.ts'
 import type { Catalog } from '../engine/catalog.ts'
 import { request } from './client.ts'
@@ -178,7 +179,11 @@ export function Records({
             {focus.points.map((p, i) => (
               <div className="evidenceRow" key={i}>
                 <code>{JSON.stringify(p.input)}</code>
-                <b>{display(p.expected, focus.unit)}</b>
+                {typeof p.expected === 'object' && 'record' in p.expected ? (
+                  <RecordFields value={p.expected} />
+                ) : (
+                  <b>{display(p.expected, focus.unit)}</b>
+                )}
               </div>
             ))}
           </div>

@@ -296,13 +296,15 @@ export function workspace(db: Store, gh?: Gateway) {
       return
     }
     const existing = catalog(db, key)
-    if (existing && !req.body.refresh && !req.body.path) {
+    if (existing && !req.body.refresh && !req.body.path && req.body.batch === undefined) {
       res.json(existing)
       return
     }
     const client = i && gh ? gh : new Gateway({} as import('./github.ts').AppConfig)
     const info = i ?? { repo: space.name, id: key, installation: 0 }
-    res.json(await mapRepository(db, key, client, info, token ?? '', req.body.path))
+    res.json(
+      await mapRepository(db, key, client, info, token ?? '', req.body.path, undefined, req.body.batch),
+    )
   })
   router.get('/projects/:id', async (req, res) => {
     const { space } = await authorize(req, res, db, gh)

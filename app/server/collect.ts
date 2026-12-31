@@ -6,7 +6,13 @@ import { posix } from 'node:path'
 
 // Nearby tests can supply data and isolated setup steps. A library importing its own
 // barrel may bind a uniquely named source export for a labeled replay.
-export async function collect(snapshot: Snapshot, paths: string[], pkg: string, read: Reader) {
+export async function collect(
+  snapshot: Snapshot,
+  paths: string[],
+  pkg: string,
+  read: Reader,
+  preferred: string[] = [],
+) {
   const names = new Map<string, string[]>()
   const label = (path: string) => posix.basename(path).replace(/\.[cm]?[jt]sx?$/, '')
   for (const p of paths) {
@@ -38,7 +44,7 @@ export async function collect(snapshot: Snapshot, paths: string[], pkg: string, 
         p !== file,
     )
     .sort((a, b) => Number(b.split('/').includes(stem)) - Number(a.split('/').includes(stem)))
-  for (const p of [...new Set([...tests, ...rootTests, ...nearby])]
+  for (const p of [...new Set([...preferred, ...tests, ...rootTests, ...nearby])]
     .filter((p) => p !== file)
     .slice(0, 12)) {
     if (remaining < 128) break

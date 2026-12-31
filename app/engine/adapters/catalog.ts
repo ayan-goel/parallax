@@ -1,3 +1,4 @@
+import { recordSummary } from '../record-answer.ts'
 import { observations } from './numeric.ts'
 import { relation, within, violates } from '../bounds.ts'
 import type { Behavior, Example } from '../catalog.ts'
@@ -44,12 +45,17 @@ export function unknown(path: string, name: string, gap: string): Behavior {
   }
 }
 
-export async function mapFile(snapshot: Snapshot, options: Options = {}): Promise<Behavior[]> {
+export async function mapFile(
+  snapshot: Snapshot,
+  options: Options = {},
+  scenarios: import('./scenarios.ts').Scenario[] = [],
+): Promise<Behavior[]> {
   const { path, files } = snapshot,
     source = files[path]
   const all = inventory(path, source)
   if (!all.size) return [unknown(path, path.split('/').at(-1)!, 'No executable function bodies found.')]
   try {
+    if (scenarios.length) throw Error('An active rule requires its stored call setup.')
     const p = parse(source),
       axes = plan(p, options, p.thresholds)
     const rows = axes.points
@@ -92,6 +98,7 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
     head: snapshot,
     watch: [...all.keys()],
     baseline: true,
+    scenarios,
   })
   const items: Behavior[] = []
   let attempts = 0
@@ -160,6 +167,7 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
       }
     }
     if (model && attempts > 3) item.proofGap = 'The three-operation proof budget for this file ran out.'
+    item.summary = recordSummary(item) ?? item.summary
     items.push(item)
   }
   return items

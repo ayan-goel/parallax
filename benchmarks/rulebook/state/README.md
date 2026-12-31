@@ -54,3 +54,20 @@ The four calculation-oriented groups gained 11 independently observed operations
 The [decimal group](decimals.json) combined new decimal libraries and a currency input control, selected by GitHub name and TypeScript language. The [financial group](financial.json) selected previously unused calculation libraries from TypeScript repositories describing financial calculations. Selection digests were 00e6bfc085ebe8e12a51be3cc012839407cec3fc17508ed4caebffc3174dd740 for replication, 07f2cfc451bccef908a386ab40ee2b8523de9b8c110abe18c8e31dc6fea6fbee for decimals and 2e33622ed0bc761448cbdb2169a21ec7412b6eeba94f1a8f6c2e76853a0de3e2 for financial. All selections were internal without external timestamps.
 
 In Chrome the fourth case of Money.toFixed on evert/bigint-money was saved as a private expectation for 2.5 rounded to zero places. The exported rule matched the unchanged pinned checkout. A synthetic negative-control copy expecting 3 failed and observed 2. Neither step changed upstream code. The separate Docker comparison confirmed the 40 matching values described above.
+
+## New file-discovery experiment
+
+[The next two groups](indexing.json) were chosen by public metadata before reading their code. Eight financial applications and calculators from GitHub description searches for personal finance, financial math and mortgage (TypeScript, two or more stars, size below 30,000 KB), and four well-known state libraries. No prior code or test inspection. Keep inaccessible repositories and projects without tests. The other groups above became development data.
+
+The question is whether anchoring discovery to the repository's own examples can provide meaningful observations outside the first six selected files. Hold the initial map fixed. Compare one more bounded selection of up to six source files suggested by test references against both the earlier adapter and the new setup adapter on those same paths. Also compare an equally sized continuation in repository path order. Count rewrites of the same test once. Never treat a file reference as a tested operation. Preserve per-project files, counts, explanations and actual observation totals. These are diagnostic samples. Public snapshots only and no upstream project installation.
+
+The [selection](indexing.json) digest before source capture was 65cacccc78cb7715f0f8b919aab78f261768ef38434bff2bea57e88540c022e2. All twelve sources opened. The [eight financial apps](financeApps-index.json) added ten independent observations across 15 suggested files, compared with one across 15 files in path order. Only four projects had additional suggestions. The [four state projects](stores-index.json) added six across 24 suggested files versus three across 24 path-order files. The overall selection found 16 compared with 4. It also selected more code, 471 bodies compared with 219. No match between a source file and a test counts until an operation executes.
+
+The [prior finance adapter](financeApps-prior.json) recovered nine of the same ten and the [prior state adapter](stores-prior.json) recovered all six. The main effect was selecting better files. One new operation on the extra paths used the recorded setup. On the first six files per project the new adapter observed 87 compared with 82 before. The patterns are more useful in well-tested libraries than across full stateful applications. This experiment cannot establish that 16 examples are valuable to 12 different teams.
+
+To reproduce the new adapter in app/ use the same cache path as above. Replace financeApps with stores for the state sample. The earlier adapter was run at the baseline commit using the same pinned inputs, measurement scripts and additional source paths.
+
+```bash
+node scripts/setup-study.ts financeApps "$cache" fetch
+node scripts/index-study.ts financeApps "$cache" new
+```

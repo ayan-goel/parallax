@@ -1,0 +1,4 @@
+{
+  "financeApps":["Zproger/Aurum","jerameel/sushi","fmaclen/canutin","IAmTomShaw/personal-finance-tracker","DeanFinancials/deanfi-calculators","JDIZM/compound-interest","santiago-pan/mortgage-calculator","barreeeiroo/MortgageLab-IE"],
+  "stores":["reduxjs/redux","vuejs/pinia","statelyai/xstate","mobxjs/mobx"]
+}

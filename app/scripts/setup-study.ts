@@ -13,7 +13,17 @@ import { inventory } from '../engine/adapters/typescript.ts'
 const [stage, folder, mode] = process.argv.slice(2)
 const dir = '../benchmarks/rulebook/state/'
 if (
-  !['money', 'apps', 'state', 'development', 'replication', 'decimals', 'financial'].includes(stage) ||
+  ![
+    'money',
+    'apps',
+    'state',
+    'development',
+    'replication',
+    'decimals',
+    'financial',
+    'financeApps',
+    'stores',
+  ].includes(stage) ||
   !folder ||
   !['fetch', 'run'].includes(mode)
 )
@@ -23,7 +33,12 @@ const list: string[] =
     ? ['Dintero/money', 'xxczaki/cashify', 'unjs/ufo', 'pmndrs/zustand', 'fp-ts/fp-ts']
     : JSON.parse(
         readFileSync(
-          dir + (['money', 'apps', 'state'].includes(stage) ? 'groups.json' : stage + '.json'),
+          dir +
+            (['financeApps', 'stores'].includes(stage)
+              ? 'indexing.json'
+              : ['money', 'apps', 'state'].includes(stage)
+                ? 'groups.json'
+                : stage + '.json'),
           'utf8',
         ),
       )[stage]

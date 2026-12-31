@@ -1,0 +1,42 @@
+[
+  {
+    "repo": "Zproger/Aurum",
+    "sha": "fa873abdecb382e08d6498cd82f553cd391c49b7",
+    "sha256": "abc9348375a682ea44f1036e3c64f4d65de759a1e8b181c0f6713179f6ae0dd5"
+  },
+  {
+    "repo": "jerameel/sushi",
+    "sha": "9e19fabd743ff637f78696ca4a67188c76e5648e",
+    "sha256": "44bb6eb978916762a5a344fb858d6b883695fcc75ccd47a3ccec81c43b954e57"
+  },
+  {
+    "repo": "fmaclen/canutin",
+    "sha": "d66b072274539e9e664b72b36857771dff4795dc",
+    "sha256": "715365e189c4facd3683783d8705ab863d020acfeb9ec8ef32d6899d674a033c"
+  },
+  {
+    "repo": "IAmTomShaw/personal-finance-tracker",
+    "sha": "da60a927f2bcebc57e6beb74761074f55ec84196",
+    "sha256": "4b426c2d42ac6db5cd0da5c7b8b2aa7bca2870bed6563bb35dfc34d1b2655a9d"
+  },
+  {
+    "repo": "DeanFinancials/deanfi-calculators",
+    "sha": "e5ef153f569a07830e256c2e5c7e34e0c81c08f3",
+    "sha256": "dd4f7549d13901408b12bcad7c40533b7d800db6d6b5c4a0238f1f6ee18be36a"
+  },
+  {
+    "repo": "JDIZM/compound-interest",
+    "sha": "a80f817543e9310d30205873707e70abd70cd33d",
+    "sha256": "1c57dbe160b3f9dd71ba9adbcd6f2559a2ee87e100d595172e54c13b4f36eb4f"
+  },
+  {
+    "repo": "santiago-pan/mortgage-calculator",
+    "sha": "a76823ceb087100eff06c854d6f28dcd476e1889",
+    "sha256": "67fdd97329514a32a3fcce1d98cfcb08eb17605b6d37a9b27a786e0b8a6f76b1"
+  },
+  {
+    "repo": "barreeeiroo/MortgageLab-IE",
+    "sha": "9ad2c2e1233d2094dc23e0eee1e5c68c6c69ca7c",
+    "sha256": "3239ed3145bdbd7eb941a937fb8325cdd520e836620289c00ffc70a42ab6de88"
+  }
+]

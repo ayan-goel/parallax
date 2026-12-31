@@ -1,3 +1,4 @@
+import { RecordFields } from './RecordFields.tsx'
 import { inputLabel, testStep } from '../engine/catalog.ts'
 import { Commitments } from './Commitments.tsx'
 import { commitments } from '../engine/commitments.ts'
@@ -79,9 +80,13 @@ export function Explore({
             </div>
           )}
           <div className="reading">
-            <span>
-              Result <b>{display(row.value, item.unit)}</b>
-            </span>
+            {typeof row.value === 'object' && 'record' in row.value ? (
+              <RecordFields value={row.value} />
+            ) : (
+              <span>
+                Result <b>{display(row.value, item.unit)}</b>
+              </span>
+            )}
             {!matches.some((m) => !m.rule.limit) && (
               <button className="link" onClick={() => protect(row)}>
                 Set an expectation <ArrowRight />

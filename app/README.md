@@ -115,3 +115,9 @@ node scripts/native-cases.ts --repo "$REPO" --path "$PATH_IN_REPO" --base "$BASE
 ```
 
 Omit --head to inspect a single revision. If the operation requires packages, pass --pins and --cache from trusted paths outside the working repository. Prepare with --prepare separately to read the exact approved public registry archives. Use the same arguments without --prepare for offline replay. Pin every runtime dependency. The [reproduction guide](../benchmarks/rulebook/state/README.md) shows a complete example. Exit 2 means gaps, including functions outside supported test cases, and exit 3 means the worker failed. No rule approvals or release decision are made.
+
+## Discover more from tests
+
+When the map finds a possible connection to an unchecked file, open **Follow the repository’s tests**. Inspect the suggested source paths and choose **Check more files**. The next batch runs against the same revision. Only observed results appear as tested. A refresh checks the latest branch and prioritizes paths with saved rules. A rule made from a replay keeps the earlier scenario even if a contributor removes that test.
+
+Try `JDIZM/compound-interest`. After checking the suggested files, ask “What was contribution per month when target was 50000?” At the measured revision the five-year examples give 793.05 at an annual rate input of 2 and 680.49 at 8. Choose a row to inspect its exact input and output. A result applies only to those inputs. A rule created from the record stores all its fields.

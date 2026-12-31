@@ -54,7 +54,10 @@ export function commitments(item: Behavior, rules: Rule[], question: Question): 
       if (row)
         matches.push({
           rule,
-          requirement: 'Required result ' + display(row.expected, rule.unit),
+          requirement:
+            typeof row.expected === 'object' && 'record' in row.expected
+              ? 'This rule covers all ' + Object.keys(row.expected.record).length + ' returned fields.'
+              : 'Required result ' + display(row.expected, rule.unit),
           conflict: !equal(row.expected, question.point.value),
         })
     }

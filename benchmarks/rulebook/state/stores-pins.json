@@ -1,0 +1,22 @@
+[
+  {
+    "repo": "reduxjs/redux",
+    "sha": "599f95673627f7824b59050297c5b443615ad55e",
+    "sha256": "e9674529895764dbc9f8ed43cb709d23ff47a069e44cf333ab86d2dea4860bb5"
+  },
+  {
+    "repo": "vuejs/pinia",
+    "sha": "2c2bb54f2c353b8451c3da053366019b685313a7",
+    "sha256": "67afd454be73efd15c13a10854b70666ab705e97d8922f9a30a4fc961f3c7f1a"
+  },
+  {
+    "repo": "statelyai/xstate",
+    "sha": "b0c5192454bfb22870c3954ee4c48f4550f41e62",
+    "sha256": "faa90899baac8d25a18cd27330cb3d1a3d9bec86b8cd06c13f1ec84091cfe4e4"
+  },
+  {
+    "repo": "mobxjs/mobx",
+    "sha": "b2bd97a5ba4146264e1b293c8bbff921d3f824ce",
+    "sha256": "812ad7c86091c7b3b9c61d3bfeaae9c29ada75085dddfc1437c7452ac5634cbc"
+  }
+]

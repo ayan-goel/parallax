@@ -1,0 +1,366 @@
+[
+  {
+    "repo": "reduxjs/redux",
+    "sha": "599f95673627f7824b59050297c5b443615ad55e",
+    "first": {
+      "paths": [
+        "src/utils/formatProdErrorMessage.ts",
+        "website/plugins/remark-typescript-tools/linkDocblocks/utils.ts",
+        "website/src/components/useCurrentLibrary.ts",
+        "src/utils/actionTypes.ts",
+        "src/utils/isPlainObject.ts",
+        "src/utils/kindOf.ts"
+      ],
+      "bodies": 20,
+      "unavailable": [],
+      "observed": 7,
+      "independent": 7,
+      "operations": [
+        [
+          "normalizeRouteBasePath",
+          27,
+          "examples"
+        ],
+        [
+          "isPlainObject",
+          9,
+          "examples"
+        ],
+        [
+          "miniKindOf",
+          9,
+          "examples"
+        ],
+        [
+          "ctorName",
+          9,
+          "examples"
+        ],
+        [
+          "isError",
+          9,
+          "examples"
+        ],
+        [
+          "isDate",
+          9,
+          "examples"
+        ],
+        [
+          "kindOf",
+          9,
+          "examples"
+        ]
+      ]
+    },
+    "suggested": {
+      "paths": [
+        "src/utils/symbol-observable.ts",
+        "src/utils/isAction.ts",
+        "src/utils/warning.ts",
+        "src/applyMiddleware.ts",
+        "src/bindActionCreators.ts",
+        "src/combineReducers.ts"
+      ],
+      "bodies": 19,
+      "unavailable": [],
+      "observed": 1,
+      "independent": 1,
+      "operations": [
+        [
+          "isAction",
+          9,
+          "examples"
+        ]
+      ]
+    },
+    "control": {
+      "paths": [
+        "examples/counter-ts/src/App.test.tsx",
+        "examples/counter-ts/src/App.tsx",
+        "examples/counter-ts/src/app/hooks.ts",
+        "examples/counter-ts/src/app/store.ts",
+        "examples/counter-ts/src/features/counter/Counter.tsx",
+        "examples/counter-ts/src/features/counter/counterAPI.ts"
+      ],
+      "bodies": 12,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    }
+  },
+  {
+    "repo": "vuejs/pinia",
+    "sha": "2c2bb54f2c353b8451c3da053366019b685313a7",
+    "first": {
+      "paths": [
+        "packages/nuxt/playground/shared-promise.ts",
+        "packages/pinia/src/devtools/utils.ts",
+        "packages/docs/.vitepress/config/shared.ts",
+        "packages/nuxt/src/auto-hmr-plugin.ts",
+        "packages/pinia/src/devtools/formatting.ts",
+        "packages/nuxt/playground/layers/layer-domain/nuxt.config.ts"
+      ],
+      "bodies": 22,
+      "unavailable": [],
+      "observed": 2,
+      "independent": 2,
+      "operations": [
+        [
+          "isPinia",
+          9,
+          "examples"
+        ],
+        [
+          "slugify",
+          27,
+          "examples"
+        ]
+      ]
+    },
+    "suggested": {
+      "paths": [
+        "packages/testing/src/testing.ts",
+        "packages/pinia/src/devtools/actions.ts",
+        "packages/nuxt/src/module.ts",
+        "packages/testing/src/restoreGetters.ts",
+        "packages/pinia/src/createPinia.ts",
+        "packages/pinia/src/hmr.ts"
+      ],
+      "bodies": 42,
+      "unavailable": [],
+      "observed": 2,
+      "independent": 2,
+      "operations": [
+        [
+          "isPlainObject",
+          9,
+          "examples"
+        ],
+        [
+          "isUseStore",
+          9,
+          "examples"
+        ]
+      ]
+    },
+    "control": {
+      "paths": [
+        "packages/docs/.vitepress/config/en.ts",
+        "packages/docs/.vitepress/config/index.ts",
+        "packages/docs/.vitepress/config/zh.ts",
+        "packages/docs/.vitepress/theme/index.ts",
+        "packages/docs/vite-typedoc-plugin.ts",
+        "packages/docs/vite.config.ts"
+      ],
+      "bodies": 9,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    }
+  },
+  {
+    "repo": "statelyai/xstate",
+    "sha": "b0c5192454bfb22870c3954ee4c48f4550f41e62",
+    "first": {
+      "paths": [
+        "examples/7guis-flight-booker-react/src/utils/index.ts",
+        "examples/booking-calendar-react/src/api.ts",
+        "examples/fetch/src/getGreeting.ts",
+        "packages/core/src/memo.ts",
+        "packages/core/src/xstateError.ts",
+        "packages/xstate-codemod/src/verify/generate.ts"
+      ],
+      "bodies": 31,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    },
+    "suggested": {
+      "paths": [
+        "packages/core/src/actors/callback.ts",
+        "packages/core/src/actors/observable.ts",
+        "packages/core/src/actors/promise.ts",
+        "packages/core/src/assert.ts",
+        "packages/core/src/createActor.ts",
+        "packages/core/src/createMachine.ts"
+      ],
+      "bodies": 142,
+      "unavailable": [],
+      "observed": 1,
+      "independent": 1,
+      "operations": [
+        [
+          "memoProp",
+          256,
+          "examples"
+        ]
+      ]
+    },
+    "control": {
+      "paths": [
+        "examples/7guis-cells-react/src/App.tsx",
+        "examples/7guis-cells-react/src/cellsMachine.ts",
+        "examples/7guis-cells-react/src/formula.ts",
+        "examples/7guis-cells-react/src/main.tsx",
+        "examples/7guis-cells-react/vite.config.ts",
+        "examples/7guis-circles-react/src/App.tsx"
+      ],
+      "bodies": 37,
+      "unavailable": [],
+      "observed": 3,
+      "independent": 3,
+      "operations": [
+        [
+          "cellName",
+          256,
+          "examples"
+        ],
+        [
+          "expandRange",
+          256,
+          "examples"
+        ],
+        [
+          "tokenize",
+          27,
+          "examples"
+        ]
+      ]
+    }
+  },
+  {
+    "repo": "mobxjs/mobx",
+    "sha": "b2bd97a5ba4146264e1b293c8bbff921d3f824ce",
+    "first": {
+      "paths": [
+        "packages/mobx-react/src/utils/utils.ts",
+        "packages/mobx-react-lite/src/staticRendering.ts",
+        "packages/mobx/src/errors.ts",
+        "packages/mobx/src/utils/eq.ts",
+        "packages/mobx/src/utils/utils.ts",
+        "packages/mobx-react-lite/src/useObserver.ts"
+      ],
+      "bodies": 65,
+      "unavailable": [],
+      "observed": 14,
+      "independent": 14,
+      "operations": [
+        [
+          "shallowEqual",
+          81,
+          "examples"
+        ],
+        [
+          "is",
+          81,
+          "examples"
+        ],
+        [
+          "isFunction",
+          9,
+          "examples"
+        ],
+        [
+          "isStringish",
+          9,
+          "examples"
+        ],
+        [
+          "isObject",
+          9,
+          "examples"
+        ],
+        [
+          "isPlainObject",
+          9,
+          "examples"
+        ],
+        [
+          "isGenerator",
+          9,
+          "examples"
+        ],
+        [
+          "isES6Map",
+          9,
+          "examples"
+        ],
+        [
+          "isES6Set",
+          9,
+          "examples"
+        ],
+        [
+          "getPlainObjectKeys",
+          9,
+          "examples"
+        ],
+        [
+          "stringifyKey",
+          9,
+          "examples"
+        ],
+        [
+          "toPrimitive",
+          9,
+          "examples"
+        ],
+        [
+          "getFlag",
+          225,
+          "examples"
+        ],
+        [
+          "setFlag",
+          256,
+          "examples"
+        ]
+      ]
+    },
+    "suggested": {
+      "paths": [
+        "packages/mobx-react-lite/src/utils/UniversalFinalizationRegistry.ts",
+        "packages/mobx/src/mobx.ts",
+        "packages/mobx-react-lite/src/utils/observerFinalizationRegistry.ts",
+        "packages/mobx-react-plugin/src/vite.ts",
+        "packages/mobx/src/api/flow.ts",
+        "packages/mobx-react-lite/src/observer.ts"
+      ],
+      "bodies": 44,
+      "unavailable": [],
+      "observed": 2,
+      "independent": 2,
+      "operations": [
+        [
+          "flowResult",
+          8,
+          "examples"
+        ],
+        [
+          "isFlow",
+          9,
+          "examples"
+        ]
+      ]
+    },
+    "control": {
+      "paths": [
+        "jest.setup.base.ts",
+        "packages/eslint-plugin-mobx/src/exhaustive-make-observable.ts",
+        "packages/eslint-plugin-mobx/src/index.ts",
+        "packages/eslint-plugin-mobx/src/unconditional-make-observable.ts",
+        "packages/eslint-plugin-mobx/src/utils.ts",
+        "packages/mobx-react-lite/__tests__/ObserverComponent.test.tsx"
+      ],
+      "bodies": 35,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    }
+  }
+]

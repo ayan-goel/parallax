@@ -184,5 +184,6 @@
 | [0135 · Larger public repositories](decisions/0135-large-maps.md) | Read selected public files at an immutable GitHub revision when an archive exceeds the bounded download |
 | [0136 · Test setup replay](decisions/0136-test-setups.md) | Run a bounded setup and require the exact selected operation and assertion result on each revision |
 | [0137 · Local offline dependency replay](decisions/0137-native-cases.md) | Replay a reviewed package pack in an isolated owner-selected container with no release authority |
+| [0138 · Test-linked operation discovery](decisions/0138-test-discovery.md) | Check a bounded set of further source files from a pinned map and retain active rule scenarios through refresh |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

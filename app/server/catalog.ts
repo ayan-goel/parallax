@@ -1,3 +1,4 @@
+import { suggest } from './test-index.ts'
 import { testStep } from '../engine/catalog.ts'
 import { readTree, pathPriority } from './tree.ts'
 import { relation } from '../engine/bounds.ts'
@@ -94,14 +95,18 @@ export async function mapRepository(
   token: string,
   selected?: string,
   resolveArchive: typeof publicArchive = publicArchive,
+  batch?: string,
 ) {
   const api = '/repos/' + i.repo
   let archived: Archive | undefined
   const saved = current(db, key)
   // Keep a large public project on its pinned tree for subsequent file picks.
   // Never send app credentials to a user-selected anonymous repository.
-  const previous = selected ? saved?.sha : undefined
-  if (!token && !(selected && saved?.treeOnly)) {
+  const expand = batch !== undefined
+  if (expand && (!saved?.suggested?.length || selected || batch !== saved.updated))
+    throw Error('Refresh the test suggestions.')
+  const previous = selected || expand ? saved?.sha : undefined
+  if (!token && !((selected || expand) && saved?.treeOnly)) {
     try {
       archived = await resolveArchive(i.repo, previous)
     } catch (error) {
@@ -186,25 +191,53 @@ export async function mapRepository(
   }
   if (selected && (!paths.includes(selected) || saved?.sha !== sha))
     throw Error('File or branch changed. Refresh the map.')
-  const reuse = selected && saved?.sha === sha ? saved : undefined
+  if (expand && saved?.sha !== sha) throw Error('Refresh before checking a different revision.')
+  const reuse = (selected || expand) && saved?.sha === sha ? saved : undefined
   const items = reuse?.items.filter((x) => x.path !== selected) ?? []
   const scanned = new Set(reuse?.scanned ?? [])
-  const chosen = selected
-    ? [selected]
-    : [...new Set([...configured.keys(), ...first.sort((a, b) => rank(b) - rank(a)), ...paths])].slice(
-        0,
-        6,
-      )
+  // Expand only suggestions attested by the saved revision. No user-supplied
+  // paths or test programs become part of a batch request.
+  const active = db.load(key, i.repo).rules.filter((r) => r.active)
+  const watched = [...new Set(active.map((r) => r.path))]
+  const chosen = expand
+    ? saved!.suggested!.map((x) => x.path)
+    : selected
+      ? [selected]
+      : [
+          ...new Set([
+            ...watched.filter((p) => paths.includes(p)),
+            ...configured.keys(),
+            ...first.sort((a, b) => rank(b) - rank(a)),
+            ...paths,
+          ]),
+        ].slice(0, 6)
+  const missing = watched.filter((p) => !scanned.has(p) && !chosen.includes(p))
+  if (missing.length)
+    gaps.push(
+      missing.length +
+        ' paths with active rules are missing or beyond the map budget. Check Rulebook for gaps.',
+    )
   for (const path of chosen) {
     scanned.add(path)
     try {
       const source = await read(path)
       const data = { path, files: { [path]: source } }
-      const tests = await inspectFile(data, configured.get(path))
-      if (tests.some((t) => t.gap) && (selected || archived)) {
+      // Prefer the stored scenario over a changed repository test. Only
+      // the program being checked should change, never the reviewed setup.
+      const fixed = active.flatMap((r) => (r.path === path && r.fixture ? [r.fixture] : []))
+      const scenarios = [...new Map(fixed.map((f) => [JSON.stringify(f), f])).values()].slice(0, 8)
+      const tests = await inspectFile(data, configured.get(path), scenarios)
+      if (tests.some((t) => t.gap) && (selected || archived || expand || scenarios.length > 0)) {
         try {
-          const linked = await collect(await snapshot(path, read), all, i.repo.split('/')[1], read)
-          const rich = await inspectFile(linked, configured.get(path))
+          const preferred = saved?.suggested?.find((x) => x.path === path)?.tests ?? []
+          const linked = await collect(
+            await snapshot(path, read),
+            all,
+            i.repo.split('/')[1],
+            read,
+            preferred,
+          )
+          const rich = await inspectFile(linked, configured.get(path), scenarios)
           items.push(
             ...tests.map((t) => (t.gap ? (rich.find((r) => r.name === t.name && !r.gap) ?? t) : t)),
           )
@@ -249,6 +282,8 @@ export async function mapRepository(
     branch,
     items,
     treeOnly,
+    suggested: suggest(archived?.files, paths.slice(0, 5000), scanned),
+    extra: expand ? chosen : reuse?.extra,
     paths: paths.slice(0, 5000),
     scanned: [...scanned],
     gaps,
@@ -256,6 +291,8 @@ export async function mapRepository(
   }
   if (JSON.stringify(catalog).length > 12000000)
     throw Error('Map is too large. Select fewer operations.')
+  if ((selected || expand) && current(db, key)?.updated !== saved?.updated)
+    throw Error('Refresh the newer map before continuing.')
   saveMap(db, key, catalog)
   return catalog
 }

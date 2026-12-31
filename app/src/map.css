@@ -526,6 +526,7 @@ dialog details code {
   background: #f6f2e9;
 }
 .setupValues button span {
+  flex-shrink: 0;
   color: #185b51;
   display: flex;
   align-items: center;
@@ -547,4 +548,106 @@ dialog details code {
 .setupValues small {
   color: var(--muted);
   margin-top: 8px;
+}
+
+.moreExamples {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 16px 0;
+  background: #f6f3ed;
+  padding: 14px 18px;
+}
+.moreExamples p {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.moreExamples .linksRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.moreExamples p + .linksRow {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.linksRow > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.linksRow > svg {
+  color: var(--brand);
+  width: 18px;
+  margin-top: 3px;
+}
+.linksRow summary {
+  font-size: 13px;
+}
+.linksRow details {
+  margin: 4px 0 0;
+}
+.linksRow details div {
+  margin-top: 10px;
+}
+.linksRow code {
+  font-size: 12px;
+}
+.linksRow small {
+  display: block;
+  color: var(--muted);
+  margin: 2px 0;
+  font-size: 12px;
+}
+@media (max-width: 610px) {
+  .moreExamples .linksRow {
+    display: grid;
+    gap: 12px;
+  }
+  .linksRow > svg {
+    display: none;
+  }
+  .linksRow > button {
+    justify-self: start;
+  }
+}
+
+.resultFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  width: 100%;
+  margin: 10px 0;
+  column-gap: 24px;
+}
+.resultFields div {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+  min-width: 0;
+}
+.resultFields dt {
+  color: var(--muted);
+  font: 14px/1.4 var(--sans, sans-serif);
+  overflow-wrap: anywhere;
+}
+.resultFields dd {
+  color: var(--ink);
+  font: 500 13px/1.4 var(--mono);
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.returnedLabel {
+  display: block;
+  width: 100%;
+  font-size: 12px;
+  margin-top: 10px;
+}
+.returnedLabel + .resultFields {
+  margin-top: 0;
 }

@@ -1,3 +1,6 @@
+import { recordQuestion } from '../engine/record-answer.ts'
+import { RecordFields } from './RecordFields.tsx'
+import { MoreExamples } from './MoreExamples.tsx'
 import { relation } from '../engine/bounds.ts'
 import { commitments } from '../engine/commitments.ts'
 import { Commitments } from './Commitments.tsx'
@@ -23,6 +26,7 @@ import {
   title,
   quoteQuestion,
   inputLabel,
+  readable,
   testStep,
   originLabel,
   rankEntries,
@@ -110,13 +114,19 @@ function Values({ item, example }: { item: Behavior; example: Example }) {
     <div className="valuesLine">
       {Object.entries(example.input).map(([k, v]) => (
         <span key={k}>
-          {inputLabel(item, k)} <b>{display(v, item.unit)}</b>
+          {readable(inputLabel(item, k))} <b>{display(v, item.unit)}</b>
         </span>
       ))}
-      <ArrowRight />
-      <span>
-        Result <b>{display(example.value, item.unit)}</b>
-      </span>
+      {typeof example.value === 'object' && 'record' in example.value ? (
+        <RecordFields value={example.value} />
+      ) : (
+        <>
+          <ArrowRight />
+          <span>
+            Result <b>{display(example.value, item.unit)}</b>
+          </span>
+        </>
+      )}
     </div>
   )
 }
@@ -248,7 +258,9 @@ function NewRule({
                   .map(({ v, i }) => (
                     <option key={i} value={i}>
                       {Object.entries(v.input)
-                        .map(([key, x]) => key + ' = ' + display(x, item.unit))
+                        .map(
+                          ([key, x]) => readable(inputLabel(item, key)) + ' = ' + display(x, item.unit),
+                        )
                         .join(', ')}
                     </option>
                   ))}
@@ -274,7 +286,11 @@ function NewRule({
                   <option value="false">False</option>
                 </select>
               ) : typeof point.value === 'object' ? (
-                <output>{display(point.value, item.unit)}</output>
+                'record' in point.value ? (
+                  <small>This rule preserves every field of the recorded result above.</small>
+                ) : (
+                  <output>{display(point.value, item.unit)}</output>
+                )
               ) : (
                 <input
                   type={typeof point.value === 'number' ? 'number' : 'text'}
@@ -349,6 +365,11 @@ export function MapPage({
     fail('')
     try {
       setMap(await request<Catalog>('map/' + id, body))
+      if (body.batch) {
+        search('')
+        choose('All')
+        type('')
+      }
       create(undefined)
       answer('')
       show(undefined)
@@ -362,6 +383,15 @@ export function MapPage({
     void load()
   }, [id])
   const items = rankEntries(map?.items ?? [])
+  // Put the most recently checked files first within each evidence tier.
+  // Preserve the canonical order in map.items for versioned rule selection.
+  if (map?.extra?.length)
+    items.sort(
+      (a, b) =>
+        Number(!!a.gap) - Number(!!b.gap) ||
+        Number(map.extra!.includes(b.path)) - Number(map.extra!.includes(a.path)),
+    )
+  const activeCount = space.rules.filter((r) => r.active).length
   const response = submitted && ask(items, submitted)
   // Link only rules for the precise assertion. The example attached to a
   // verified limit cannot establish an independently approved upper bound.
@@ -391,7 +421,10 @@ export function MapPage({
               '?'
             : i.name === 'shipping' && i.unit === 'usd'
               ? 'What does shipping cost for a member at $100?'
-              : (quoteQuestion(i) ?? 'How does ' + i.name + ' work?'),
+              : (quoteQuestion(i) ??
+                (recordQuestion(i) && ask(items, recordQuestion(i)!).item === i
+                  ? recordQuestion(i)!
+                  : 'How does ' + i.name + ' work?')),
         ),
     ),
   ]
@@ -518,6 +551,35 @@ export function MapPage({
                     {response.item.omitted?.length && (
                       <p>{unsupportedCount(response.item.omitted.length)}</p>
                     )}
+                    {response.alternatives && (
+                      <div className="setupValues">
+                        {response.alternatives.map((choice) => (
+                          <button
+                            key={choice.question}
+                            onClick={() => {
+                              type(choice.question)
+                              answer(choice.question)
+                            }}
+                          >
+                            <code>
+                              {Object.entries(choice.row.input)
+                                .map(
+                                  ([k, v]) =>
+                                    readable(inputLabel(response.item!, k)) +
+                                    ' ' +
+                                    display(v, response.item!.unit),
+                                )
+                                .join(' · ')}
+                            </code>
+                            <span>
+                              <ArrowRight />
+                              {choice.result}
+                            </span>
+                          </button>
+                        ))}
+                        <small>Choose a row to see the full result and keep it as a rule.</small>
+                      </div>
+                    )}
                     {!!response.item.fixture?.steps && (
                       <div className="setupValues">
                         <b>Recorded test examples</b>
@@ -585,8 +647,9 @@ export function MapPage({
             <div>
               <h2>Current behavior</h2>
               <p>
-                {map.scanned.length} of {map.paths.length} files inspected · {items.length} entries ·{' '}
-                {space.rules.filter((r) => r.active).length} active rules
+                {map.scanned.length} of {map.paths.length} {map.paths.length === 1 ? 'file' : 'files'}{' '}
+                inspected · {items.length} {items.length === 1 ? 'entry' : 'entries'} · {activeCount}{' '}
+                active {activeCount === 1 ? 'rule' : 'rules'}
               </p>
             </div>
             <input
@@ -598,6 +661,7 @@ export function MapPage({
               onChange={(e) => search(e.target.value)}
             />
           </div>
+          <MoreExamples map={map} busy={busy} run={() => void load({ batch: map.updated })} />
           <div className="filters">
             {['All', 'Proven limit', 'Tested', 'Not checked'].map((x) => (
               <button key={x} aria-pressed={filter === x} onClick={() => choose(x)}>
@@ -618,6 +682,7 @@ export function MapPage({
                     {id !== 'demo' && (
                       <small className="entrySource">
                         {originLabel(item.path) && <strong>{originLabel(item.path)} · </strong>}
+                        {map.extra?.includes(item.path) && <strong>Last batch · </strong>}
                         {item.path}
                       </small>
                     )}
@@ -644,7 +709,10 @@ export function MapPage({
           </div>
           {more.length > 0 && (
             <details className="other">
-              <summary>{more.length} files not inspected · choose a file to check</summary>
+              <summary>
+                {more.length} {more.length === 1 ? 'file' : 'files'} not inspected · choose a file to
+                check
+              </summary>
               {more.slice(0, 120).map((p) => (
                 <button className="link" disabled={busy} key={p} onClick={() => void load({ path: p })}>
                   {p} <ArrowRight />

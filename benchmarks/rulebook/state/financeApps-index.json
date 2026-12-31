@@ -1,0 +1,707 @@
+[
+  {
+    "repo": "Zproger/Aurum",
+    "sha": "fa873abdecb382e08d6498cd82f553cd391c49b7",
+    "first": {
+      "paths": [
+        "frontend/src/lib/csv.ts",
+        "frontend/src/api/accounts.ts",
+        "frontend/src/api/assets.ts",
+        "frontend/src/api/budgets.ts",
+        "frontend/src/api/categories.ts",
+        "frontend/src/api/crypto.ts"
+      ],
+      "bodies": 41,
+      "unavailable": [],
+      "observed": 3,
+      "independent": 3,
+      "operations": [
+        [
+          "parseCsv",
+          1,
+          "examples"
+        ],
+        [
+          "parseAmount",
+          20,
+          "examples"
+        ],
+        [
+          "transactionDedupeKey",
+          256,
+          "examples"
+        ]
+      ]
+    },
+    "suggested": {
+      "paths": [
+        "frontend/src/components/crypto/CryptoAllocationBody.tsx",
+        "frontend/src/components/crypto/CryptoNetworkAllocationBody.tsx",
+        "frontend/src/components/crypto/CryptoRiskAllocationBody.tsx",
+        "frontend/src/lib/format.ts",
+        "frontend/src/lib/bankPresets.ts"
+      ],
+      "bodies": 58,
+      "unavailable": [],
+      "observed": 4,
+      "independent": 4,
+      "operations": [
+        [
+          "maskAmount",
+          54,
+          "examples"
+        ],
+        [
+          "trimTrailingZeros",
+          27,
+          "examples"
+        ],
+        [
+          "pluralizeRu",
+          256,
+          "examples"
+        ],
+        [
+          "normalizeHeader",
+          27,
+          "examples"
+        ]
+      ]
+    },
+    "control": {
+      "paths": [
+        "e2e/playwright.config.ts",
+        "e2e/tests/dashboard-long-description-no-overflow.spec.ts",
+        "e2e/tests/dashboard-recent-transactions.spec.ts",
+        "e2e/tests/dashboard-to-transactions-deeplink.spec.ts",
+        "e2e/tests/helpers.ts"
+      ],
+      "bodies": 10,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    }
+  },
+  {
+    "repo": "jerameel/sushi",
+    "sha": "9e19fabd743ff637f78696ca4a67188c76e5648e",
+    "first": {
+      "paths": [
+        "src/utils/formatCurrency.ts",
+        "src/utils/formatDate.ts",
+        "src/screens/CreateTransaction/transforms.ts",
+        "src/screens/EditTransaction/transforms.ts",
+        "src/services/CSV/createCSV.ts",
+        "src/components/base/SVG/index.tsx"
+      ],
+      "bodies": 31,
+      "unavailable": [],
+      "observed": 2,
+      "independent": 2,
+      "operations": [
+        [
+          "formatCategory",
+          27,
+          "examples"
+        ],
+        [
+          "formatCategory",
+          27,
+          "examples"
+        ]
+      ]
+    },
+    "suggested": {
+      "paths": [
+        "src/infrastracture/numbro.ts",
+        "src/services/CSV/recordToCSVString.ts"
+      ],
+      "bodies": 5,
+      "unavailable": [],
+      "observed": 1,
+      "independent": 1,
+      "operations": [
+        [
+          "recordToCSVString",
+          2,
+          "setup"
+        ]
+      ]
+    },
+    "control": {
+      "paths": [
+        "src/App.tsx",
+        "src/components/base/Button/index.tsx"
+      ],
+      "bodies": 4,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    }
+  },
+  {
+    "repo": "fmaclen/canutin",
+    "sha": "d66b072274539e9e664b72b36857771dff4795dc",
+    "first": {
+      "paths": [
+        "src/lib/components/page.ts",
+        "src/lib/logger.ts",
+        "src/lib/components/ui/chart/chart-utils.ts",
+        "src/lib/utils.ts",
+        "e2e/import.helpers.ts",
+        "e2e/playwright.helpers.ts"
+      ],
+      "bodies": 38,
+      "unavailable": [],
+      "observed": 10,
+      "independent": 10,
+      "operations": [
+        [
+          "getPageTitle",
+          27,
+          "examples"
+        ],
+        [
+          "format",
+          256,
+          "examples"
+        ],
+        [
+          "axisTicks",
+          225,
+          "examples"
+        ],
+        [
+          "toNumber",
+          2,
+          "examples"
+        ],
+        [
+          "formatDate",
+          13,
+          "examples"
+        ],
+        [
+          "sanitizeFromParam",
+          1,
+          "examples"
+        ],
+        [
+          "toPocketBaseDateString",
+          4,
+          "examples"
+        ],
+        [
+          "isUnavailableRecordError",
+          9,
+          "examples"
+        ],
+        [
+          "isRecord",
+          9,
+          "examples"
+        ],
+        [
+          "formatDateForInput",
+          4,
+          "examples"
+        ]
+      ]
+    },
+    "suggested": {
+      "paths": [],
+      "bodies": 0,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    },
+    "control": {
+      "paths": [],
+      "bodies": 0,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    }
+  },
+  {
+    "repo": "IAmTomShaw/personal-finance-tracker",
+    "sha": "da60a927f2bcebc57e6beb74761074f55ec84196",
+    "first": {
+      "paths": [
+        "src/lib/currency.ts",
+        "src/lib/offline.ts",
+        "src/hooks/useAnalytics.ts",
+        "src/lib/auth0-client.ts",
+        "src/types/finance.ts",
+        "next.config.ts"
+      ],
+      "bodies": 7,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    },
+    "suggested": {
+      "paths": [],
+      "bodies": 0,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    },
+    "control": {
+      "paths": [],
+      "bodies": 0,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    }
+  },
+  {
+    "repo": "DeanFinancials/deanfi-calculators",
+    "sha": "e5ef153f569a07830e256c2e5c7e34e0c81c08f3",
+    "first": {
+      "paths": [
+        "src/debt/debtToIncomeRatio.ts",
+        "src/fire/savingsRateCalculator.ts",
+        "src/fire/seededRandom.ts",
+        "src/retirement/retirement.ts",
+        "src/retirement/socialSecurity.ts",
+        "src/budget/budgetCalculator.ts"
+      ],
+      "bodies": 80,
+      "unavailable": [],
+      "observed": 20,
+      "independent": 20,
+      "operations": [
+        [
+          "calculateGrossSavingsRate",
+          225,
+          "examples"
+        ],
+        [
+          "calculateNetSavingsRate",
+          225,
+          "examples"
+        ],
+        [
+          "calculatePostTaxAdjustedSavingsRate",
+          256,
+          "examples"
+        ],
+        [
+          "calculateYearsToFI",
+          223,
+          "examples"
+        ],
+        [
+          "yearsToTarget",
+          242,
+          "examples"
+        ],
+        [
+          "adjustedIncomeBase",
+          64,
+          "examples"
+        ],
+        [
+          "quickYearsToFI",
+          222,
+          "examples"
+        ],
+        [
+          "calculateSavingsBreakdown",
+          64,
+          "examples"
+        ],
+        [
+          "quickSavingsRate",
+          225,
+          "examples"
+        ],
+        [
+          "monthlySavingsForRate",
+          223,
+          "examples"
+        ],
+        [
+          "savingsRateForYearsToFI",
+          256,
+          "examples"
+        ],
+        [
+          "hashString",
+          27,
+          "examples"
+        ],
+        [
+          "calculateFundingPercentage",
+          225,
+          "examples"
+        ],
+        [
+          "inflateToFutureDollars",
+          237,
+          "examples"
+        ],
+        [
+          "deflateToTodaysDollars",
+          255,
+          "examples"
+        ],
+        [
+          "calculateFullRetirementAge",
+          32,
+          "examples"
+        ],
+        [
+          "calculateBenefitMultiplier",
+          256,
+          "examples"
+        ],
+        [
+          "quickBudget",
+          18,
+          "examples"
+        ],
+        [
+          "projectSavings",
+          231,
+          "examples"
+        ],
+        [
+          "suggestBudgetRule",
+          256,
+          "examples"
+        ]
+      ]
+    },
+    "suggested": {
+      "paths": [],
+      "bodies": 0,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    },
+    "control": {
+      "paths": [],
+      "bodies": 0,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    }
+  },
+  {
+    "repo": "JDIZM/compound-interest",
+    "sha": "a80f817543e9310d30205873707e70abd70cd33d",
+    "first": {
+      "paths": [
+        "calc/helpers.ts",
+        "calc/compoundInterest.ts",
+        "index.ts",
+        "types/calculator.ts",
+        "calc/earlyPayoff.ts",
+        "calc/fireNumber.ts"
+      ],
+      "bodies": 14,
+      "unavailable": [],
+      "observed": 8,
+      "independent": 8,
+      "operations": [
+        [
+          "toDecimalRate",
+          1001,
+          "examples"
+        ],
+        [
+          "compoundInterestOverYears",
+          237,
+          "examples"
+        ],
+        [
+          "PMT",
+          183,
+          "examples"
+        ],
+        [
+          "calcTotalContributions",
+          239,
+          "examples"
+        ],
+        [
+          "calcInterestPayments",
+          240,
+          "examples"
+        ],
+        [
+          "earlyMortgagePayoff",
+          3,
+          "setup"
+        ],
+        [
+          "fireNumber",
+          5,
+          "examples"
+        ],
+        [
+          "yearsToFire",
+          6,
+          "examples"
+        ]
+      ]
+    },
+    "suggested": {
+      "paths": [
+        "calc/mortgageCalculator.ts",
+        "calc/savingsGoal.ts"
+      ],
+      "bodies": 7,
+      "unavailable": [],
+      "observed": 2,
+      "independent": 2,
+      "operations": [
+        [
+          "solveContributionForGoal",
+          6,
+          "examples"
+        ],
+        [
+          "solveYearsToGoal",
+          5,
+          "examples"
+        ]
+      ]
+    },
+    "control": {
+      "paths": [
+        "calc/compoundInterest.test.ts",
+        "calc/earlyPayoff.test.ts"
+      ],
+      "bodies": 77,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    }
+  },
+  {
+    "repo": "santiago-pan/mortgage-calculator",
+    "sha": "a76823ceb087100eff06c854d6f28dcd476e1889",
+    "first": {
+      "paths": [
+        "src/common/constants.ts",
+        "src/common/Formulas.tsx",
+        "src/common/Types.tsx",
+        "src/common/glossary.ts",
+        "src/App.tsx",
+        "src/components/Card.tsx"
+      ],
+      "bodies": 34,
+      "unavailable": [],
+      "observed": 10,
+      "independent": 10,
+      "operations": [
+        [
+          "isNhgEligible",
+          15,
+          "examples"
+        ],
+        [
+          "nhgFee",
+          225,
+          "examples"
+        ],
+        [
+          "PMT",
+          168,
+          "examples"
+        ],
+        [
+          "IPMT",
+          207,
+          "examples"
+        ],
+        [
+          "PPMT",
+          131,
+          "examples"
+        ],
+        [
+          "calculateAnnuityData",
+          2,
+          "setup"
+        ],
+        [
+          "calculateLinearData",
+          2,
+          "setup"
+        ],
+        [
+          "calgulateLoanFigures",
+          1,
+          "setup"
+        ],
+        [
+          "calculateBreakEvenMonth",
+          1,
+          "setup"
+        ],
+        [
+          "clampField",
+          256,
+          "examples"
+        ]
+      ]
+    },
+    "suggested": {
+      "paths": [],
+      "bodies": 0,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    },
+    "control": {
+      "paths": [],
+      "bodies": 0,
+      "unavailable": [],
+      "observed": 0,
+      "independent": 0,
+      "operations": []
+    }
+  },
+  {
+    "repo": "barreeeiroo/MortgageLab-IE",
+    "sha": "9ad2c2e1233d2094dc23e0eee1e5c68c6c69ca7c",
+    "first": {
+      "paths": [
+        "scripts/rate-scraper/history/wayback.ts",
+        "scripts/rate-scraper/utils/parsing.ts",
+        "src/lib/utils/fees.ts",
+        "src/lib/utils/path.ts",
+        "src/components/rates/history/TimeRangeCommand.tsx",
+        "src/lib/storage/helpers.ts"
+      ],
+      "bodies": 39,
+      "unavailable": [],
+      "observed": 11,
+      "independent": 11,
+      "operations": [
+        [
+          "getSnapshotUrl",
+          64,
+          "examples"
+        ],
+        [
+          "timestampToIso",
+          27,
+          "examples"
+        ],
+        [
+          "dateToWaybackFormat",
+          27,
+          "examples"
+        ],
+        [
+          "parseTimestamp",
+          1,
+          "examples"
+        ],
+        [
+          "parsePercentage",
+          3,
+          "examples"
+        ],
+        [
+          "parsePercentageOrThrow",
+          27,
+          "examples"
+        ],
+        [
+          "parseLtvFromName",
+          27,
+          "examples"
+        ],
+        [
+          "calculateStampDuty",
+          24,
+          "examples"
+        ],
+        [
+          "calculatePropertyVAT",
+          90,
+          "examples"
+        ],
+        [
+          "getTimeRangeLabel",
+          27,
+          "examples"
+        ],
+        [
+          "isValidTimeRange",
+          27,
+          "examples"
+        ]
+      ]
+    },
+    "suggested": {
+      "paths": [
+        "src/components/custom-rates/AddCustomRateDialog.tsx",
+        "src/components/custom-rates/CustomRateForm.tsx",
+        "src/components/custom-rates/EditCustomRateDialog.tsx",
+        "src/components/rates/RateHistoryModal.tsx",
+        "src/components/rates/RateInfoModal.tsx",
+        "src/components/rates/RateUpdatesDialog.tsx"
+      ],
+      "bodies": 154,
+      "unavailable": [],
+      "observed": 3,
+      "independent": 3,
+      "operations": [
+        [
+          "newBusinessToEligibility",
+          2,
+          "examples"
+        ],
+        [
+          "formatFieldName",
+          27,
+          "examples"
+        ],
+        [
+          "getTermOptions",
+          144,
+          "examples"
+        ]
+      ]
+    },
+    "control": {
+      "paths": [
+        "playwright.config.ts",
+        "scripts/copy-data.ts",
+        "scripts/rate-scraper/euribor.ts",
+        "scripts/rate-scraper/history/build-history.ts",
+        "scripts/rate-scraper/history/changeset.ts",
+        "scripts/rate-scraper/history/historical.ts"
+      ],
+      "bodies": 35,
+      "unavailable": [],
+      "observed": 1,
+      "independent": 1,
+      "operations": [
+        [
+          "deepEqual",
+          81,
+          "examples"
+        ]
+      ]
+    }
+  }
+]
