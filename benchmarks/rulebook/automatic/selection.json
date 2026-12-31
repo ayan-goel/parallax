@@ -1,0 +1,52 @@
+[
+  {
+    "repo": "uvashakmadze/Cofy.IncomeTaxCalculator",
+    "branch": "master",
+    "question": "How much income tax on 50000?"
+  },
+  {
+    "repo": "amanpawar6/income-tax-calculator",
+    "branch": "main",
+    "question": "How much income tax on 50000?"
+  },
+  {
+    "repo": "umasankarmali55-byte/INCOME-TAX-CALCULATOR",
+    "branch": "main",
+    "question": "How much income tax on 50000?"
+  },
+  {
+    "repo": "behm/mortgage-calculator",
+    "branch": "master",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?"
+  },
+  {
+    "repo": "dboland77/mortgage-calculator",
+    "branch": "main",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?"
+  },
+  {
+    "repo": "GaurangGhadiya/EMI-Calculator",
+    "branch": "main",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?"
+  },
+  {
+    "repo": "SAhnawaj763/emi-calculator",
+    "branch": "main",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?"
+  },
+  {
+    "repo": "halilirmak/expense-approval",
+    "branch": "master",
+    "question": "Can a manager approve an expense?"
+  },
+  {
+    "repo": "rajasekar0108/ExpenseApproval",
+    "branch": "master",
+    "question": "Can a manager approve an expense?"
+  },
+  {
+    "repo": "ayushm-debug/ExpenseApproval.Inc",
+    "branch": "main",
+    "question": "Can a manager approve an expense?"
+  }
+]

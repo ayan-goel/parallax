@@ -27,6 +27,7 @@ import { Editor } from './Editor.tsx'
 import { Records } from './Records.tsx'
 import './portal.css'
 type Account = {
+  personalPlanner?: boolean
   configured: boolean
   login: string | null
   install: string | null
@@ -427,6 +428,7 @@ export function Portal({
         {problem && <div className="error">{problem}</div>}
         <MapPage
           key={id}
+          assistant={!!account.personalPlanner}
           selector={account.repos.length ? projectSelect : null}
           view={view}
           update={update}

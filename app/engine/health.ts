@@ -23,7 +23,10 @@ export function health(map: Catalog | undefined, r: Rule): Health {
     }
   const gap = (description: string): Health => ({ status: 'Not checked', description })
   if (!map) return gap('Refresh the behavior map for this project.')
-  const matches = map.items.filter((i) => i.path === r.path && i.name === r.operation)
+  const assisted = r.fixture?.agent ? map.assisted?.filter((item) => sameOperation(item, r)) : []
+  const matches = assisted?.length
+    ? assisted
+    : map.items.filter((i) => i.path === r.path && i.name === r.operation)
   if (matches.length > 1) return gap('The operation mapping needs review.')
   const item = matches[0]
   if (!item || item.gap) return gap(item?.gap ?? 'Inspect this operation in the map to check it.')

@@ -1,0 +1,7 @@
+# Unsupervised first questions
+
+Freeze ten public TypeScript repositories and their questions before reading source. From the same stars-ordered metadata lists as the [supervised trial](../agent/protocol.md), take the next three income tax, two mortgage, two EMI and three approval names after excluding previous studies, archives, forks and emissions calculators. Keep failures. No per-project changes, manual target selection, input editing or repair during scoring.
+
+Compare the normal first question and the same workflow with automatic fallback. Record when it needed a person, when it abstained and when execution failed. The deployed behavior requires explicit review of assumptions. To evaluate without intervention, run the same proposed harness through the verifier in a separate, read-only test process without creating an approval or saving any rule. A result needing approval is a potential assisted answer, never an instant answer. Also count unsupported or invalid proposals. Restrict the experiment to public example inputs and no hosted API spend.
+
+Use a separate Codex reviewer to check source, units, applicability, missing assumptions and any wrong or misleading proposed answers independently. A different field, ungrounded input, made-up business rule, unrelated helper or mock of the answer earns no credit. Report strict and conditional results separately, with all ten in the denominator. Claims refer to isolated observations only.

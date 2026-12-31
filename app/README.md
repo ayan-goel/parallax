@@ -6,7 +6,7 @@ Use Node 24.22.1 from this folder. Run `npm ci --ignore-scripts`, `npm test`, th
 
 Start on Map. Paste a public GitHub URL in the home page or choose Add repository from an existing map. The map reads up to six files initially, prioritizes likely quantitative functions, lists remaining TypeScript paths and lets you inspect them on demand. Refresh to check the current revision. Public archives are limited to 16 MB compressed and 96 MB expanded. Oversized repositories can use the [public tree and selected files](../docs/decisions/0135-large-maps.md) at the same pinned revision. For very large trees the map shows only the selected subtrees and explicitly marks the missing scope. Availability depends on GitHub access and rate limits. Only regular source files are read. Maps show the source path, flag likely tests and examples and let you choose between similarly named operations. The private path requires an installation. Subscribe to push events for default-branch refreshes as well as the PR events below.
 
-Try “Can a refund exceed the charge?” on the sample. Only an available Rust engine and Z3 can establish the selected upper bound. See Evidence & limits. Try “What does shipping cost for a member at $100?” and change 100 to 101. You can also ask “What does refund return for charge 30 and requested 50?” or “What does transfer return for 501?” The matcher recognizes a few precise question forms and looks up the recorded input. Extra conditions such as “on weekends” remain unchecked. It does not send questions to an LLM.
+Try “Can a refund exceed the charge?” on the sample. Only an available Rust engine and Z3 can establish the selected upper bound. See Evidence & limits. Try “What does shipping cost for a member at $100?” and change 100 to 101. You can also ask “What does refund return for charge 30 and requested 50?” or “What does transfer return for 501?” The matcher recognizes a few precise question forms and looks up the recorded input. Extra conditions such as “on weekends” remain unchecked. The ordinary flow does not use a model. A paired personal preview can request a proposal if those checks leave a question unanswered.
 
 Use Write a rule to protect a selected result or checked upper bound without a PR. The input range and structured choice control enforcement. An installed repository requires approval by a second maintainer. The sample and public read-only previews store personal choices with no power over upstream code. A new expected value may deliberately disagree with current behavior. Export the rules for local preflight.
 
@@ -31,6 +31,23 @@ On the sample home page choose **Loan payments** or **Approvals** to fill in a r
 * Add `x64Bits/paypal-fee-solid` and ask **How much is the fee on 100?** Type a sample percentage of 3.25. The two settings returned 3.67 and 3.55. The simulated browser does not read real settings. The result describes this calculator, with no claim about a payment provider.
 
 Review the structured inputs before saving. A rule created from a simulated form, record, setting or schedule needs the version 4 agent reader in this checkout. Older rules remain compatible. The [assumptions contract](../docs/decisions/0140-assumptions.md) explains what gets exercised and which effects stay outside the check.
+
+## Personal Codex preview
+
+The **Tax with Codex** shortcut is visible on the sample home page in a paired browser. Choose it, press **Build map**, then ask **How much income tax on 50000?** The example uses the public `mandnArgiTech/IncomeTaxCalculator` repository. The default branch may change. The planner can make a different proposal or decline.
+
+1. If the ordinary map cannot answer, Codex receives your question and selected public source excerpts. Use only synthetic inputs. The planner's proposed interpretation is unverified. Check whether the amount, tax year and regime describe the example you want.
+2. Review the function, exact arguments, simulated state, stand-ins and selected output. **Discard** ends the test. **Approve and run** checks this one example in isolation. The model cannot supply the observed value. No account, database or external provider is contacted by the guest.
+3. A successful result is **Tested**. The example I tried returned zero annual tax for a hypothetical resident earning ₹50,000 in the selected new regime. A successful call does not establish that the full application recommends that regime.
+4. If the result should stay true, enter a reason and choose **Save rule**. Repeating the question shows the saved example and its current status. Use the version 5 preflight reader from this checkout for exports with Codex cases. These personal rules have no effect on the public repository.
+
+### Operator setup
+
+The integration is optional and disabled by default. The current preview uses a private Blob cloud computer with the Blob CLI, one dedicated GPT-6.3 Astra Codex session at max, and the operator's active ChatGPT plan. There is no API-key fallback. The provider checks the weekly reserve before dispatching. It refuses new calls at 5% remaining or when the account state cannot be verified.
+
+On a fresh trusted personal computer, inspect the request with `node scripts/agent-setup.ts --describe`. An authorized operator can start the dedicated worker once with `node scripts/agent-setup.ts --start` from the project session. Retain the returned process identifier privately as `PARALLAX_CODEX_SESSION` for the Node service. Use the same data directory for the service and its sign-in command, `node scripts/agent-signin.ts`. Configure the private preview to open the command's final path in the operator's browser. That path grants access to the plan for this browser session. Never share or log it. The web server cannot create a model session. Keep the worker dedicated to this purpose and remove the variable to disable it.
+
+The public repository preview is the only supported target. Review [the contract and limitations](../docs/decisions/0141-personal-planner.md) before enabling it. The production image does not contain the Blob CLI or a personal account. Vercel and Railway deployment will need a separate, isolated model provider with user-specific billing and consent. [The automatic evaluation](../benchmarks/rulebook/automatic/README.md) includes the misleading answer and abstentions. Recheck the recorded calls without sending a model request using `node scripts/recheck-agent.ts`.
 
 ## Playground
 

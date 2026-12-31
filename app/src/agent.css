@@ -1,0 +1,152 @@
+.agentReview,
+.agentGap {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brand);
+  border-radius: 13px;
+  background: var(--white);
+  padding: 22px 26px;
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+.agentGap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 14px 18px;
+}
+.agentReview > p,
+.agentReview .verifiedValue p,
+.callDetails p,
+.agentReview details p {
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 72ch;
+}
+.agentReview h2 {
+  margin: 12px 0 8px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.agentHead,
+.agentActions,
+.callPath {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.agentHead,
+.callPath {
+  justify-content: space-between;
+}
+.agentReview small,
+.agentDisclosure {
+  color: #716859;
+  line-height: 1.5;
+  font-size: 13px;
+}
+.assumptionBlock {
+  margin: 20px 0 16px;
+  background: #f6f1e7;
+  padding: 17px 20px;
+  border-radius: 10px;
+}
+.assumptionBlock h3 {
+  font-size: 13px;
+  color: #894129;
+  font-weight: 570;
+  margin: 0 0 8px;
+}
+.assumptionBlock strong {
+  font-weight: 580;
+  font-size: 16px;
+}
+.assumptionBlock ul {
+  font-size: 14px;
+  line-height: 1.55;
+  padding-left: 19px;
+  margin: 9px 0;
+}
+.assumptionBlock p {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.callDetails {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.callDetails p {
+  margin: 8px 0;
+}
+.callPath {
+  margin: 14px 0;
+}
+.callInput {
+  display: grid;
+  grid-template-columns: minmax(130px, 23%) 1fr;
+  padding: 10px 0;
+  gap: 12px;
+  align-items: baseline;
+  border-top: 1px solid var(--line);
+}
+.callInput pre,
+.verifiedValue pre {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 250px;
+  overflow: auto;
+  font: 13px/1.5 var(--mono);
+  margin: 0;
+}
+.agentActions {
+  margin-top: 16px;
+  gap: 17px;
+}
+.agentReview .agree {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.agree input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--brand);
+}
+.agentDisclosure {
+  display: block;
+  margin: 0 0 9px;
+}
+.agentReview textarea {
+  min-height: 72px;
+  resize: vertical;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+}
+@media (max-width: 650px) {
+  .agentReview {
+    padding: 16px;
+  }
+  .assumptionBlock {
+    padding: 14px;
+  }
+  .callInput {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .agentReview h2 {
+    font-size: 24px;
+  }
+  .agentReview textarea {
+    font-size: 16px;
+  }
+}

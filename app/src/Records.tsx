@@ -1,3 +1,4 @@
+import { CallDetails } from './AgentReview.tsx'
 import { RecordFields } from './RecordFields.tsx'
 import { health } from '../engine/health.ts'
 import type { Catalog } from '../engine/catalog.ts'
@@ -165,6 +166,13 @@ export function Records({
                   ? 'Personal preview rule. GitHub is unchanged.'
                   : 'Active in this workspace.'}
           </p>
+          {focus.fixture?.agent && (
+            <>
+              <h3>Reviewed Codex example</h3>
+              <p>{focus.fixture.agent.question}</p>
+              <CallDetails plan={focus.fixture.agent} />
+            </>
+          )}
           {focus.fixture && (
             <details>
               <summary>Test scenario · {focus.fixture.title}</summary>

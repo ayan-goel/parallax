@@ -1,3 +1,4 @@
+import { verifyPlan, scenarioFor } from '../agent/replay.ts'
 import { plansFor } from './forms.ts'
 import { declarationSlice } from './slice.ts'
 // A fixture is reviewed data plus a probe, supplied only by the protected
@@ -8,6 +9,7 @@ import { compileOperation, replayModule } from './module.ts'
 import { inventory } from './typescript.ts'
 import { summarize } from '../analyze.ts'
 export type Scenario = {
+  agent?: import('../agent/plan.ts').Plan
   recipe?: 'form' | 'record' | 'setting' | 'schedule'
   literalTest?: string
   steps?: { step: number; path: string; line: number; expression: string; input?: string }[]
@@ -46,6 +48,18 @@ export async function applyScenario(job: Job, scenario: Scenario, report: Scan) 
   if (!f || f.tier !== 'unchecked') return
   const { names, data, domains } = points(scenario)
   const prep = async (side: Job['base']) => {
+    if (scenario.agent) {
+      if (JSON.stringify(scenario) !== JSON.stringify(scenarioFor(scenario.agent)))
+        throw Error('The reviewed agent call has changed.')
+      const checked = await verifyPlan(side, scenario.agent)
+      return {
+        plain: checked.program,
+        source: checked.original,
+        raw: [checked.value],
+        reached: [true],
+        contexts: undefined,
+      }
+    }
     if (scenario.recipe) {
       // Reconstruct the original handler from each version. Never replay
       // old arithmetic against a new display, receiver or parameter shape.

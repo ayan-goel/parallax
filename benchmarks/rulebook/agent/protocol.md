@@ -1,0 +1,15 @@
+# Paired harness trial · frozen before inspecting source
+
+December 30, 2026. Compare Parallax at 2f61aeb with one Codex agent reading source, choosing inputs and writing isolated harnesses. This is a supervised feasibility experiment. No model API or deployment. Freeze all ten targets first. Do not replace a failure or inspect the baseline answers before the harness attempts are locked.
+
+## Selection
+
+GitHub repository searches by stars, 50 results per search, TypeScript, name contains income-tax-calculator, mortgage-calculator, emi-calculator or expense-approval. Exclude archives, forks, prior names in committed benchmarks, docs or the app guide, and non-loan emissions calculators. Take the first three, two, two and three eligible results respectively. No exclusion based on frameworks, size, language of copy, test coverage or dependency needs. Reuse the four questions from the earlier 48-project study. Both methods receive the same revision and question. The baseline gets its normal first map and automatic follow-through. The agent may inspect any part of the selected project, a deliberate additional budget. No assistance from maintainers, no custom data supplied by the user, no installation or external provider access.
+
+## Decision rule
+
+Count a clear win only for at least five more correct direct answers out of ten, spanning two or more categories, without an increase in wrong or misleading answers. This is an operating threshold for deciding whether to continue, not a population estimate. Also show partial answers and nonanswers. No credit for a code location, formula written by the agent, mock of the decision itself, test expectation, a hard-coded result, a missing input question or a failed check.
+
+* A correct answer must use the requested input, units and outcome. Name each stand-in, assumption, omitted effect and whether code came from a function, component, test or service. A calculation with guessed material terms gets partial credit at most. A project's declared default can support an explicitly conditional worked example. An approval needs an actual decision for a manager under named conditions. A button or a role string alone cannot establish approval.
+* A wrong answer includes a number that disagrees with the selected code, a unit or projection mistake, a general permission claim based on an isolated check, or a missing material assumption. Record rejected proposals and corrections separately from released answers. Inspect the source for semantic fit. Use independent arithmetic or published examples where possible. No hidden external calls.
+* For the agent, allow one initial plan per repository plus one correction after a failed run. A rerun after a verifier defect must be identified. Use the same isolated runtime for every real execution. Bind original source bytes to the revision, require the actual calculation or decision to be reached, repeat on fresh guests, and require a negative control to invalidate or change the observed result. Never mark this as proven. Keep failure and ambiguity in the denominator.

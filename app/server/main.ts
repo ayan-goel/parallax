@@ -1,3 +1,4 @@
+import { personalCodex } from './agent/codex.ts'
 import express from 'express'
 import path from 'node:path'
 import { run, check } from './run.ts'
@@ -24,7 +25,9 @@ app.use('/api', (req, res, next) => {
   }
   next()
 })
-app.use('/api', workspace(db, github))
+// Personal planning is deliberately absent from a default deployment.
+const planner = process.env.PARALLAX_CODEX_SESSION
+app.use('/api', workspace(db, github, planner ? { planner: personalCodex(planner) } : undefined))
 app.post('/api/analyze', async (req, res) => {
   try {
     res.json(await run(req.body))

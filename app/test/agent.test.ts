@@ -152,3 +152,86 @@ test('a versioned simulated form runs on the checkout and refuses an older reade
     rmSync(tmp, { recursive: true, force: true })
   }
 })
+
+test('an exported Codex call catches a real edit without consulting the planner or trusting an old export', async () => {
+  const { scenarioFor } = await import('../engine/agent/replay.ts')
+  const { exportVersion } = await import('../engine/rules.ts')
+  const tmp = mkdtempSync(join(tmpdir(), 'parallax-example-'))
+  try {
+    const repo = join(tmp, 'repo'),
+      policy = join(tmp, 'rules.json')
+    mkdirSync(repo)
+    const file = join(repo, 'billing.ts')
+    const before = 'export function fee(row:{amount:number}){return {charge:row.amount/10}}'
+    writeFileSync(file, before)
+    const git = (...args: string[]) =>
+      execFileSync(
+        'git',
+        [
+          '-c',
+          'user.name=ayan-goel',
+          '-c',
+          'user.email=agoel320@gatech.edu',
+          '-c',
+          'hook.blob-trailers.enabled=false',
+          ...args,
+        ],
+        { cwd: repo },
+      )
+    git('init', '-q')
+    git('add', '.')
+    git('commit', '-qm', 'Synthetic receipt')
+    const fixture = scenarioFor({
+      mode: 'module',
+      path: 'billing.ts',
+      symbol: 'fee',
+      line: 1,
+      question: 'How much is the fee on 100?',
+      args: [{ amount: 100 }],
+      state: {},
+      receiver: {},
+      helpers: [],
+      field: ['charge'],
+      capture: '',
+      meaning: 'Charge',
+      assumptions: [],
+    })
+    const rule: import('../engine/rules.ts').Rule = {
+      path: 'billing.ts',
+      operation: 'fee',
+      lang: 'typescript',
+      fixture,
+      active: true,
+      unit: 'plain',
+      scope: 'one',
+      id: 'charge',
+      owner: 'Test',
+      decision: 'Intended',
+      created: 'time',
+      source: 'base',
+      reason: 'Check the charge',
+      points: [{ input: { example: 1 }, expected: 10 }],
+    }
+    function run(version: number) {
+      writeFileSync(
+        policy,
+        JSON.stringify({ version, revision: 1, repository: 'mock/billing', rules: [rule] }),
+      )
+      return spawnSync(
+        process.execPath,
+        ['scripts/check.ts', '--repo', repo, '--rules', policy, '--json'],
+        { encoding: 'utf8', timeout: 30000 },
+      )
+    }
+    assert.equal(exportVersion([rule]), 5)
+    assert.equal(run(4).status, 3)
+    const result = run(5)
+    assert.equal(result.status, 0, result.stdout)
+    writeFileSync(file, before.replace('/10', '/5'))
+    const violation = run(5)
+    assert.equal(violation.status, 1, violation.stdout)
+    assert.equal(JSON.parse(violation.stdout).checks[0].first.actual, 20)
+  } finally {
+    rmSync(tmp, { recursive: true, force: true })
+  }
+})

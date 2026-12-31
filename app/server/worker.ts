@@ -1,3 +1,5 @@
+import { packet } from '../engine/agent/packet.ts'
+import { verifyPlan } from '../engine/agent/replay.ts'
 import { mapFile, replayPoint } from '../engine/adapters/catalog.ts'
 import { parentPort } from 'node:worker_threads'
 import { analyze } from '../engine/analyze.ts'
@@ -6,8 +8,28 @@ import { typescript } from '../engine/adapters/typescript.ts'
 import { proveEqual } from '../engine/adapters/proof.ts'
 parentPort!.on(
   'message',
-  async ({ type, pair, source, rules, snapshot, runner, options, scenarios, requests, item, input }) => {
+  async ({
+    files,
+    question,
+    plan,
+    type,
+    pair,
+    source,
+    rules,
+    snapshot,
+    runner,
+    options,
+    scenarios,
+    requests,
+    item,
+    input,
+  }) => {
     try {
+      if (type === 'agent-context') return parentPort!.postMessage({ data: packet(files, question) })
+      if (type === 'agent-example') {
+        const { value, checks } = await verifyPlan(source, plan)
+        return parentPort!.postMessage({ data: { value, checks } })
+      }
       if (type === 'point')
         return parentPort!.postMessage({ data: await replayPoint(source, item, input) })
       if (type === 'map')

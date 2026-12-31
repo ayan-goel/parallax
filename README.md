@@ -10,6 +10,8 @@ Start with the [web preview](app/README.md). Browse current behavior, ask questi
 
 The [guided question flow](app/README.md#questions-with-missing-inputs) can run a fully specified calculation or ask for missing inputs. See the [48-project first-question results](benchmarks/rulebook/questions/README.md) for the current limitations.
 
+The [personal Codex preview](app/README.md#personal-codex-preview) proposes inputs for unanswered finance questions. Review the assumptions before running the code. See the [independent ten-project assessment](benchmarks/rulebook/automatic/README.md).
+
 When you change one rule, what else changes with it? Parallax checks that the new behavior matches an approved requirement where the change applies and preserves the old behavior everywhere else in scope.
 
 Supply two [standalone Rust functions](docs/decisions/0015-restricted-rust.md) in the [supported subset](docs/agents.md#inspect-the-implementation) or describe both calculations in a [typed model](docs/model-format.md). Parallax checks each claim with Z3, replays counterexamples in Rust and gives you a report you can inspect without an AI account.

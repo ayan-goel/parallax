@@ -1,3 +1,4 @@
+import { agentRoutes, paired, type Assistant } from './agent/routes.ts'
 import { previewPoint } from './preview-point.ts'
 import type { Catalog } from '../engine/catalog.ts'
 import {
@@ -222,8 +223,9 @@ export function startJobs(db: Store, gh: Gateway) {
   timer.unref()
   return timer
 }
-export function workspace(db: Store, gh?: Gateway) {
+export function workspace(db: Store, gh?: Gateway, assistant?: Assistant) {
   const router = express.Router()
+  if (assistant) agentRoutes(router, db, assistant, (req, res) => session(req, res, db).id)
   if (gh) {
     router.get('/auth/login', (req, res) => {
       const s = session(req, res, db),
@@ -271,6 +273,7 @@ export function workspace(db: Store, gh?: Gateway) {
         }
       }
     res.json({
+      personalPlanner: !!assistant && paired(db, s.id),
       login: s.login ?? null,
       configured: !!gh,
       install: gh ? 'https://github.com/apps/' + gh.config.slug + '/installations/new' : null,

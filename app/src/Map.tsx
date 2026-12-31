@@ -39,6 +39,7 @@ import './map.css'
 import './brief.css'
 
 export function MapPage({
+  assistant,
   id,
   space,
   update,
@@ -49,6 +50,7 @@ export function MapPage({
   space: Space
   update: Update
   view: string
+  assistant: boolean
   selector: ReactNode
 }) {
   const [map, setMap] = useState<Catalog>(),
@@ -188,7 +190,7 @@ export function MapPage({
           )}
         </div>
         {sample ? (
-          <ConnectRepository inline />
+          <ConnectRepository inline assistant={assistant} />
         ) : (
           <div className="buttons">
             {selector}
@@ -228,6 +230,7 @@ export function MapPage({
       ) : (
         <>
           <Questions
+            assistant={assistant && id.startsWith('public-')}
             {...{
               map,
               guide,

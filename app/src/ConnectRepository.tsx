@@ -2,7 +2,13 @@ import { useState, useRef } from 'react'
 import { ArrowRight, GitBranch, LoaderCircle } from 'lucide-react'
 import { request } from './client.ts'
 
-export function ConnectRepository({ inline = false }: { inline?: boolean }) {
+export function ConnectRepository({
+  inline = false,
+  assistant = false,
+}: {
+  inline?: boolean
+  assistant?: boolean
+}) {
   const field = useRef<HTMLInputElement>(null)
   const [url, write] = useState(''),
     [error, fail] = useState(''),
@@ -78,6 +84,7 @@ export function ConnectRepository({ inline = false }: { inline?: boolean }) {
             ['Delivery fees', 'tvntvn13/wolt-calculator'],
             ['Loan payments', 'PraveenMarappan/Lend-Easy'],
             ['Approvals', 'MohitSutharOfficial/odoo-expense-management'],
+            ...(assistant ? [['Tax with Codex', 'mandnArgiTech/IncomeTaxCalculator']] : []),
           ].map(([label, repo]) => (
             <button
               key={repo}

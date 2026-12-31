@@ -1,3 +1,9 @@
+import type { Plan, Outcome } from '../engine/agent/plan.ts'
+import type { Packet } from '../engine/agent/packet.ts'
+export const agentContext = (files: Record<string, string>, question: string) =>
+  schedule<Packet>({ type: 'agent-context', files, question })
+export const agentExample = (source: Snapshot, plan: Plan) =>
+  schedule<Outcome>({ type: 'agent-example', source, plan })
 import type { TrialInput } from '../engine/trials.ts'
 import type { Behavior, Example } from '../engine/catalog.ts'
 import type { Snapshot } from '../engine/adapters/contract.ts'

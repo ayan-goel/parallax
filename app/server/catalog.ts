@@ -314,6 +314,7 @@ export async function mapRepository(
     treeOnly,
     suggested: suggest(archived?.files, paths.slice(0, 5000), scanned),
     extra: expand ? chosen : reuse?.extra,
+    assisted: reuse?.assisted?.filter((i) => !chosen.includes(i.path)),
     paths: paths.slice(0, 5000),
     // Show a bounded list of excluded implementation files as navigation
     // hints. Never offer them as executable targets or count them as tested.

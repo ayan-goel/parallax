@@ -35,6 +35,7 @@ export type Violation = {
 // the export instead of treating its captured value as a direct call.
 export function exportVersion(rules: Rule[]) {
   const active = rules.filter((r) => r.active)
+  if (active.some((r) => r.fixture?.agent)) return 5
   if (active.some((r) => r.fixture?.recipe)) return 4
   if (active.some(requiresV3)) return 3
   return active.some((r) => r.limit?.direction === 'lower' || r.limit?.isolated) ? 2 : 1

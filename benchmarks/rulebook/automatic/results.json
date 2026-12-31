@@ -1,0 +1,492 @@
+[
+  {
+    "repo": "uvashakmadze/Cofy.IncomeTaxCalculator",
+    "branch": "master",
+    "question": "How much income tax on 50000?",
+    "sha": "6beb7680a77601b05079f918bd59544dd8abbef6",
+    "position": 1,
+    "inspected": [
+      "src/app/@Components/tax-calculator-main/tax-calculator-main.component.ts",
+      "src/app/@Components/tax-calculator-result/tax-calculator-result.component.ts",
+      "src/app/@core/Models/Entities/IncomeTaxCalculateResponse.ts",
+      "src/Auth/auth.interceptor.ts",
+      "src/app/@core/Pipes/currency-pound-pipe.ts",
+      "src/app/@core/Services/api.service.ts"
+    ],
+    "baseline": "unanswered",
+    "promptSHA256": "82f69aba5a288a42e9d982ccc234ebd497c2e76e9b6b765f478dcf68f367b2e3",
+    "requestLength": 9883,
+    "proposalSHA256": "d5b40578e88042e909a2682bebba5e31ea073214983cd9f1bf563f7423c20356",
+    "status": "abstained",
+    "reason": "No supported operation answered the question.",
+    "elapsedMs": 6294
+  },
+  {
+    "repo": "amanpawar6/income-tax-calculator",
+    "branch": "main",
+    "question": "How much income tax on 50000?",
+    "sha": "bad608e0105619959feaede1d2ae2228330af951",
+    "position": 2,
+    "inspected": [
+      "src/engine/slab-tax.ts",
+      "src/engine/gross-salary.ts",
+      "src/engine/index.ts",
+      "src/utils/format-inr.ts",
+      "src/config/navigation.ts",
+      "src/domain/tax-rules/index.ts"
+    ],
+    "baseline": "unanswered",
+    "promptSHA256": "263ee21ab89b034c6a503eccb6c0ee49ef7434f046e7f3d260192640884ebafb",
+    "requestLength": 40300,
+    "proposalSHA256": "961266a87f010077984e8805be314be98e1e44db22a8f387720f69f37bc56d50",
+    "proposal": {
+      "plan": {
+        "path": "src/engine/index.ts",
+        "symbol": "calculateTax",
+        "line": 20,
+        "question": "How much income tax on 50000?",
+        "mode": "module",
+        "args": [
+          {
+            "salaryEntryMode": "annual",
+            "rentEntryMode": "annual",
+            "investmentEntryMode": "summary",
+            "salary": {
+              "basic": 50000,
+              "hraReceived": 0,
+              "specialAllowance": 0,
+              "ltaReceived": 0,
+              "bonus": 0,
+              "otherTaxableAllowances": 0,
+              "foodCoupons": 0,
+              "phoneInternet": 0,
+              "driverCarAllowance": 0,
+              "childrenEducationAllowance": 0,
+              "childrenHostelAllowance": 0,
+              "giftVouchers": 0,
+              "uniformAllowance": 0,
+              "booksPeriodicals": 0,
+              "otherNonTaxable": 0,
+              "employeePf": 0,
+              "professionalTax": 0,
+              "gratuity": 0,
+              "employerNps": 0
+            },
+            "exemptions": {
+              "rentPaid": 0,
+              "isMetro": false,
+              "ltaExemptAmount": 0
+            },
+            "investments": {
+              "section80C": 0,
+              "section80CCD1B": 0,
+              "section80D": 0,
+              "section80E": 0,
+              "section24b": 0,
+              "otherIncome": 0
+            }
+          },
+          "new",
+          {
+            "id": "fy-2025-26",
+            "label": "FY 2025-26 (AY 2026-27)",
+            "assessmentYear": "2026-27",
+            "defaultRegime": "new",
+            "cessRate": 0.04,
+            "deductionCaps": {
+              "section80C": 150000,
+              "section80CCD1B": 50000,
+              "section24b": 200000,
+              "section80D": {
+                "self": 25000,
+                "parents": 50000
+              }
+            },
+            "oldRegime": {
+              "slabs": [
+                {
+                  "upTo": 250000,
+                  "rate": 0
+                },
+                {
+                  "upTo": 500000,
+                  "rate": 0.05
+                },
+                {
+                  "upTo": 1000000,
+                  "rate": 0.2
+                },
+                {
+                  "upTo": null,
+                  "rate": 0.3
+                }
+              ],
+              "standardDeductionSalaried": 50000,
+              "section87A": {
+                "maxTaxableIncome": 500000,
+                "maxRebate": 12500
+              },
+              "allowedDeductions": [
+                "standardDeduction",
+                "hra",
+                "lta",
+                "professionalTax",
+                "80C",
+                "80CCD1B",
+                "80CCD2",
+                "80D",
+                "80E",
+                "24b"
+              ],
+              "employerNps80CCD2PercentOfBasic": 0.1
+            },
+            "newRegime": {
+              "slabs": [
+                {
+                  "upTo": 400000,
+                  "rate": 0
+                },
+                {
+                  "upTo": 800000,
+                  "rate": 0.05
+                },
+                {
+                  "upTo": 1200000,
+                  "rate": 0.1
+                },
+                {
+                  "upTo": 1600000,
+                  "rate": 0.15
+                },
+                {
+                  "upTo": 2000000,
+                  "rate": 0.2
+                },
+                {
+                  "upTo": 2400000,
+                  "rate": 0.25
+                },
+                {
+                  "upTo": null,
+                  "rate": 0.3
+                }
+              ],
+              "standardDeductionSalaried": 75000,
+              "section87A": {
+                "maxTaxableIncome": 1200000,
+                "maxRebate": 60000
+              },
+              "allowedDeductions": [
+                "standardDeduction",
+                "80CCD2"
+              ],
+              "employerNps80CCD2PercentOfBasic": 0.14
+            }
+          }
+        ],
+        "state": {},
+        "receiver": {},
+        "helpers": [],
+        "capture": "",
+        "field": [
+          "totalTax"
+        ],
+        "meaning": "Annual Indian income tax in rupees after rebate and cess",
+        "assumptions": [
+          "The example treats 50000 as annual gross salary in Indian rupees, entirely basic pay.",
+          "The calculator defaults to FY 2025-26 and the new tax regime.",
+          "The fictional salaried taxpayer has no other income, allowances, payroll contributions or investment claims.",
+          "Annual rent and travel exemption claims are zero, so the non-metro setting has no effect.",
+          "Annual salary and rent entries and summary investment entries replace monthly and detailed inputs.",
+          "The engine applies the supplied financial year's standard deduction, Section 87A rebate and 4 percent cess rules."
+        ]
+      },
+      "hash": "6b7fc952d9ac09c81760141bbbc07988b803c07da09420ecbf4ae2c78221ed48",
+      "files": 16
+    },
+    "status": "shadow tested",
+    "evidence": {
+      "value": 0,
+      "checks": [
+        "entered",
+        "repeat",
+        "knockout",
+        "dataflow"
+      ]
+    },
+    "elapsedMs": 27210
+  },
+  {
+    "repo": "umasankarmali55-byte/INCOME-TAX-CALCULATOR",
+    "branch": "main",
+    "question": "How much income tax on 50000?",
+    "sha": "e502b23788eec5db8f5869d9593c648cdd60f049",
+    "position": 3,
+    "inspected": [
+      "src/utils/taxEngine.ts",
+      "src/components/PrintSettingsModal.tsx",
+      "src/types/tax.ts",
+      "src/components/TaxComputationSheet.tsx",
+      "src/App.tsx",
+      "src/components/DetailParticularsSheet.tsx"
+    ],
+    "baseline": "unanswered",
+    "promptSHA256": "7d251db6cedf693679bba7247bf7deb67fb5e85c3f1b4c36d0bfb23a9af620ba",
+    "requestLength": 63405,
+    "proposalSHA256": "6e012e9b520452686290b264286660f0f73f5688cf5b98ec85e5acf83aa29bc8",
+    "proposal": {
+      "plan": {
+        "path": "src/utils/taxEngine.ts",
+        "symbol": "calculateRegimeTax",
+        "line": 220,
+        "question": "How much income tax on 50000?",
+        "mode": "module",
+        "args": [
+          "new",
+          50000
+        ],
+        "state": {},
+        "receiver": {},
+        "helpers": [],
+        "capture": "",
+        "field": [
+          "totalTax"
+        ],
+        "meaning": "Annual Indian income tax in rupees after rebate and cess",
+        "assumptions": [
+          "The 50000 is annual taxable income in Indian rupees after deductions.",
+          "The example uses the calculator's default new regime and FY 2026/27 employee context.",
+          "The engine uses fixed Union Budget 2025 slabs regardless of the selected year.",
+          "The calculation includes the Section 87A rebate and 4 percent cess, before any Section 89 relief or tax already paid."
+        ]
+      },
+      "hash": "45d0235cf58f9c008d84aa6a4acbcf2e0c3556a3a596ebe66bf7b322840d6c3e",
+      "files": 10
+    },
+    "status": "shadow tested",
+    "evidence": {
+      "value": 0,
+      "checks": [
+        "entered",
+        "repeat",
+        "knockout",
+        "dataflow"
+      ]
+    },
+    "elapsedMs": 9638
+  },
+  {
+    "repo": "behm/mortgage-calculator",
+    "branch": "master",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "sha": "68e8aebd95e4dd984b9fe935c1f79919cf13f7d7",
+    "position": 4,
+    "inspected": [
+      "src/lib/mortgage.ts",
+      "src/lib/utils.ts",
+      "src/App.tsx",
+      "src/components/AmortizationTable.tsx",
+      "src/components/MortgageCalculator.tsx",
+      "src/components/ui/badge.tsx"
+    ],
+    "baseline": "unanswered",
+    "promptSHA256": "53e25ce6274216e3a20c4babd3b1a368b2cf6466e294659870ff1ad1c5f9cfc2",
+    "requestLength": 39523,
+    "proposalSHA256": "5b5de811a23234ede37bdbf2ee7009ac8d53783d641a66bca8cfb6e39b5c3784",
+    "proposal": {
+      "plan": {
+        "path": "src/lib/mortgage.ts",
+        "symbol": "calcPayment",
+        "line": 17,
+        "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+        "mode": "module",
+        "args": [
+          200000,
+          5,
+          30
+        ],
+        "state": {},
+        "receiver": {},
+        "helpers": [],
+        "capture": "",
+        "field": [],
+        "meaning": "Monthly mortgage principal and interest payment in USD",
+        "assumptions": [
+          "The loan principal is 200000 US dollars.",
+          "The fixed annual interest rate is 5 percent, entered as 5.",
+          "The term is 30 years with 360 monthly payments.",
+          "Optional property taxes and homeowners insurance are excluded."
+        ]
+      },
+      "hash": "a68b7fd34ef0ef359e39a963b7654970bd77af94061222921b2143bf72b3ac6c",
+      "files": 15
+    },
+    "status": "shadow tested",
+    "evidence": {
+      "value": 1073.6432460242795,
+      "checks": [
+        "entered",
+        "repeat",
+        "knockout",
+        "dataflow"
+      ]
+    },
+    "elapsedMs": 12866
+  },
+  {
+    "repo": "dboland77/mortgage-calculator",
+    "branch": "main",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "sha": "c251feaab1c7ff1f568f52e9e6ab7419da59717e",
+    "position": 5,
+    "inspected": [
+      "src/utilities/mortgage-calc.ts",
+      "src/constants.ts",
+      "src/components/App.tsx",
+      "src/components/Dashboard.tsx",
+      "src/components/Layout/Footer.tsx",
+      "src/components/Layout/Header.tsx"
+    ],
+    "baseline": "unanswered",
+    "promptSHA256": "9c767ab854a530a5f11a22bfeb156dc28c0c1f0eea36aebd92402dfabb750917",
+    "requestLength": 6233,
+    "proposalSHA256": "cf615cd1b2efc5360830d81af0765a845bafc4b3660a4863af52a99aeb0698e3",
+    "proposal": {
+      "plan": {
+        "path": "src/utilities/mortgage-calc.ts",
+        "symbol": "monthly_payment",
+        "line": 9,
+        "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+        "mode": "module",
+        "args": [
+          200000,
+          0.004166666666666667,
+          360
+        ],
+        "state": {},
+        "receiver": {},
+        "helpers": [],
+        "capture": "",
+        "field": [],
+        "meaning": "Monthly principal and interest payment",
+        "assumptions": [
+          "The principal is 200000 in unspecified currency units.",
+          "The fixed annual rate of 5 percent is converted to a monthly decimal rate by dividing 0.05 by 12.",
+          "The 30-year term is converted to 360 monthly payments.",
+          "The calculation excludes taxes, insurance and fees."
+        ]
+      },
+      "hash": "d08738bfd5236f0fafe03bb24c4f09c35436c4005f7e11e8641362630748eefe",
+      "files": 7
+    },
+    "status": "shadow tested",
+    "evidence": {
+      "value": 1073.6432460242795,
+      "checks": [
+        "entered",
+        "repeat",
+        "knockout",
+        "dataflow"
+      ]
+    },
+    "elapsedMs": 9619
+  },
+  {
+    "repo": "GaurangGhadiya/EMI-Calculator",
+    "branch": "main",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "sha": "a20af7e172aa6742f1f70c02c6f5a8d77c6fcd4f",
+    "position": 6,
+    "inspected": [
+      "src/data/EMI.tsx",
+      "src/data/FD.tsx",
+      "src/data/GST.tsx",
+      "src/data/Home.tsx",
+      "src/data/Lumpsum.tsx",
+      "src/data/MF.tsx"
+    ],
+    "baseline": "unanswered",
+    "promptSHA256": "c7f7525f63276e64aa2f62901cffad45a15eac599a85b44a34b250ca66301f65",
+    "requestLength": 61623,
+    "status": "no valid plan",
+    "reason": "No completed plan within three minutes.",
+    "elapsedMs": 5236
+  },
+  {
+    "repo": "SAhnawaj763/emi-calculator",
+    "branch": "main",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "sha": "8812609a2a9f0e1b2df7a01b079ef28a1f4d27cf",
+    "position": 7,
+    "inspected": [
+      "src/App.tsx",
+      "src/main.tsx",
+      "vite.config.ts"
+    ],
+    "baseline": "unanswered",
+    "promptSHA256": "f306fe84948c84c05ccdfe51831f8475a2ce8bd47b631cd6326f7f1de16a4530",
+    "requestLength": 9142,
+    "status": "no valid plan",
+    "reason": "No completed plan within three minutes.",
+    "elapsedMs": 4639
+  },
+  {
+    "repo": "halilirmak/expense-approval",
+    "branch": "master",
+    "question": "Can a manager approve an expense?",
+    "sha": "285cef5ef5a979f3a5573a6d9efd1a74f63a6c72",
+    "position": 8,
+    "inspected": [
+      "src/infra/persistance/prisma/mapper/utils.ts",
+      "src/application/commands/expenseManagement.ts",
+      "src/application/commands/user.ts",
+      "src/common/problemDetails.ts",
+      "src/domain/valueObjects/index.ts",
+      "src/infra/persistance/prisma/index.ts"
+    ],
+    "baseline": "unanswered",
+    "promptSHA256": "a8cb29987b8f5f9aabaf2e15a1cd35cce1b97a6f41beb4f2384fba67eebfdc9d",
+    "requestLength": 30601,
+    "status": "no valid plan",
+    "reason": "No completed plan within three minutes.",
+    "elapsedMs": 5914
+  },
+  {
+    "repo": "rajasekar0108/ExpenseApproval",
+    "branch": "master",
+    "question": "Can a manager approve an expense?",
+    "sha": "c2dc44987a1158203aa93cb87b6dbfa57273b21d",
+    "position": 9,
+    "inspected": [
+      "src/app/api.service.ts",
+      "src/app/app.component.ts",
+      "src/app/app.config.ts",
+      "src/app/app.routes.ts",
+      "src/app/auth.guard.ts",
+      "src/app/auth.service.ts"
+    ],
+    "baseline": "unanswered",
+    "promptSHA256": "8d3cabd141cbf9944ed2f3de7e4f89c578d8cd715a250f7ced453e817e7d09d3",
+    "requestLength": 43496,
+    "proposalSHA256": "d5b40578e88042e909a2682bebba5e31ea073214983cd9f1bf563f7423c20356",
+    "status": "abstained",
+    "reason": "No supported operation answered the question.",
+    "elapsedMs": 6892
+  },
+  {
+    "repo": "ayushm-debug/ExpenseApproval.Inc",
+    "branch": "main",
+    "question": "Can a manager approve an expense?",
+    "sha": "c900fbdfdd803ae92083a10201f78f8892b7542d",
+    "position": 10,
+    "inspected": [
+      "tailwind.config.ts",
+      "vite.config.ts",
+      "vitest.config.ts"
+    ],
+    "baseline": "unanswered",
+    "status": "no valid plan",
+    "reason": "No callable target was found in the selected TypeScript sources.",
+    "elapsedMs": 272
+  }
+]

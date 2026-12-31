@@ -119,6 +119,7 @@ export function quoteQuestion(item: Behavior) {
 }
 export type TestLink = { path: string; by: 'import' | 'name' | 're-export'; tests: string[] }
 export type Catalog = {
+  assisted?: Behavior[]
   otherPaths?: string[]
   suggested?: TestLink[]
   extra?: string[]

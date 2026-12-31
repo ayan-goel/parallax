@@ -1,0 +1,312 @@
+[
+  {
+    "id": 1,
+    "repo": "uvashakmadze/Cofy.IncomeTaxCalculator",
+    "sha": "6beb7680a77601b05079f918bd59544dd8abbef6",
+    "question": "How much income tax on 50000?",
+    "operation": null,
+    "observed": null
+  },
+  {
+    "id": 2,
+    "repo": "amanpawar6/income-tax-calculator",
+    "sha": "bad608e0105619959feaede1d2ae2228330af951",
+    "question": "How much income tax on 50000?",
+    "operation": {
+      "path": "src/engine/index.ts",
+      "symbol": "calculateTax",
+      "line": 20,
+      "question": "How much income tax on 50000?",
+      "mode": "module",
+      "args": [
+        {
+          "salaryEntryMode": "annual",
+          "rentEntryMode": "annual",
+          "investmentEntryMode": "summary",
+          "salary": {
+            "basic": 50000,
+            "hraReceived": 0,
+            "specialAllowance": 0,
+            "ltaReceived": 0,
+            "bonus": 0,
+            "otherTaxableAllowances": 0,
+            "foodCoupons": 0,
+            "phoneInternet": 0,
+            "driverCarAllowance": 0,
+            "childrenEducationAllowance": 0,
+            "childrenHostelAllowance": 0,
+            "giftVouchers": 0,
+            "uniformAllowance": 0,
+            "booksPeriodicals": 0,
+            "otherNonTaxable": 0,
+            "employeePf": 0,
+            "professionalTax": 0,
+            "gratuity": 0,
+            "employerNps": 0
+          },
+          "exemptions": {
+            "rentPaid": 0,
+            "isMetro": false,
+            "ltaExemptAmount": 0
+          },
+          "investments": {
+            "section80C": 0,
+            "section80CCD1B": 0,
+            "section80D": 0,
+            "section80E": 0,
+            "section24b": 0,
+            "otherIncome": 0
+          }
+        },
+        "new",
+        {
+          "id": "fy-2025-26",
+          "label": "FY 2025-26 (AY 2026-27)",
+          "assessmentYear": "2026-27",
+          "defaultRegime": "new",
+          "cessRate": 0.04,
+          "deductionCaps": {
+            "section80C": 150000,
+            "section80CCD1B": 50000,
+            "section24b": 200000,
+            "section80D": {
+              "self": 25000,
+              "parents": 50000
+            }
+          },
+          "oldRegime": {
+            "slabs": [
+              {
+                "upTo": 250000,
+                "rate": 0
+              },
+              {
+                "upTo": 500000,
+                "rate": 0.05
+              },
+              {
+                "upTo": 1000000,
+                "rate": 0.2
+              },
+              {
+                "upTo": null,
+                "rate": 0.3
+              }
+            ],
+            "standardDeductionSalaried": 50000,
+            "section87A": {
+              "maxTaxableIncome": 500000,
+              "maxRebate": 12500
+            },
+            "allowedDeductions": [
+              "standardDeduction",
+              "hra",
+              "lta",
+              "professionalTax",
+              "80C",
+              "80CCD1B",
+              "80CCD2",
+              "80D",
+              "80E",
+              "24b"
+            ],
+            "employerNps80CCD2PercentOfBasic": 0.1
+          },
+          "newRegime": {
+            "slabs": [
+              {
+                "upTo": 400000,
+                "rate": 0
+              },
+              {
+                "upTo": 800000,
+                "rate": 0.05
+              },
+              {
+                "upTo": 1200000,
+                "rate": 0.1
+              },
+              {
+                "upTo": 1600000,
+                "rate": 0.15
+              },
+              {
+                "upTo": 2000000,
+                "rate": 0.2
+              },
+              {
+                "upTo": 2400000,
+                "rate": 0.25
+              },
+              {
+                "upTo": null,
+                "rate": 0.3
+              }
+            ],
+            "standardDeductionSalaried": 75000,
+            "section87A": {
+              "maxTaxableIncome": 1200000,
+              "maxRebate": 60000
+            },
+            "allowedDeductions": [
+              "standardDeduction",
+              "80CCD2"
+            ],
+            "employerNps80CCD2PercentOfBasic": 0.14
+          }
+        }
+      ],
+      "state": {},
+      "receiver": {},
+      "helpers": [],
+      "capture": "",
+      "field": [
+        "totalTax"
+      ],
+      "meaning": "Annual Indian income tax in rupees after rebate and cess",
+      "assumptions": [
+        "The example treats 50000 as annual gross salary in Indian rupees, entirely basic pay.",
+        "The calculator defaults to FY 2025-26 and the new tax regime.",
+        "The fictional salaried taxpayer has no other income, allowances, payroll contributions or investment claims.",
+        "Annual rent and travel exemption claims are zero, so the non-metro setting has no effect.",
+        "Annual salary and rent entries and summary investment entries replace monthly and detailed inputs.",
+        "The engine applies the supplied financial year's standard deduction, Section 87A rebate and 4 percent cess rules."
+      ]
+    },
+    "observed": 0
+  },
+  {
+    "id": 3,
+    "repo": "umasankarmali55-byte/INCOME-TAX-CALCULATOR",
+    "sha": "e502b23788eec5db8f5869d9593c648cdd60f049",
+    "question": "How much income tax on 50000?",
+    "operation": {
+      "path": "src/utils/taxEngine.ts",
+      "symbol": "calculateRegimeTax",
+      "line": 220,
+      "question": "How much income tax on 50000?",
+      "mode": "module",
+      "args": [
+        "new",
+        50000
+      ],
+      "state": {},
+      "receiver": {},
+      "helpers": [],
+      "capture": "",
+      "field": [
+        "totalTax"
+      ],
+      "meaning": "Annual Indian income tax in rupees after rebate and cess",
+      "assumptions": [
+        "The 50000 is annual taxable income in Indian rupees after deductions.",
+        "The example uses the calculator's default new regime and FY 2026/27 employee context.",
+        "The engine uses fixed Union Budget 2025 slabs regardless of the selected year.",
+        "The calculation includes the Section 87A rebate and 4 percent cess, before any Section 89 relief or tax already paid."
+      ]
+    },
+    "observed": 0
+  },
+  {
+    "id": 4,
+    "repo": "behm/mortgage-calculator",
+    "sha": "68e8aebd95e4dd984b9fe935c1f79919cf13f7d7",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "operation": {
+      "path": "src/lib/mortgage.ts",
+      "symbol": "calcPayment",
+      "line": 17,
+      "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+      "mode": "module",
+      "args": [
+        200000,
+        5,
+        30
+      ],
+      "state": {},
+      "receiver": {},
+      "helpers": [],
+      "capture": "",
+      "field": [],
+      "meaning": "Monthly mortgage principal and interest payment in USD",
+      "assumptions": [
+        "The loan principal is 200000 US dollars.",
+        "The fixed annual interest rate is 5 percent, entered as 5.",
+        "The term is 30 years with 360 monthly payments.",
+        "Optional property taxes and homeowners insurance are excluded."
+      ]
+    },
+    "observed": 1073.6432460242795
+  },
+  {
+    "id": 5,
+    "repo": "dboland77/mortgage-calculator",
+    "sha": "c251feaab1c7ff1f568f52e9e6ab7419da59717e",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "operation": {
+      "path": "src/utilities/mortgage-calc.ts",
+      "symbol": "monthly_payment",
+      "line": 9,
+      "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+      "mode": "module",
+      "args": [
+        200000,
+        0.004166666666666667,
+        360
+      ],
+      "state": {},
+      "receiver": {},
+      "helpers": [],
+      "capture": "",
+      "field": [],
+      "meaning": "Monthly principal and interest payment",
+      "assumptions": [
+        "The principal is 200000 in unspecified currency units.",
+        "The fixed annual rate of 5 percent is converted to a monthly decimal rate by dividing 0.05 by 12.",
+        "The 30-year term is converted to 360 monthly payments.",
+        "The calculation excludes taxes, insurance and fees."
+      ]
+    },
+    "observed": 1073.6432460242795
+  },
+  {
+    "id": 6,
+    "repo": "GaurangGhadiya/EMI-Calculator",
+    "sha": "a20af7e172aa6742f1f70c02c6f5a8d77c6fcd4f",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "operation": null,
+    "observed": null
+  },
+  {
+    "id": 7,
+    "repo": "SAhnawaj763/emi-calculator",
+    "sha": "8812609a2a9f0e1b2df7a01b079ef28a1f4d27cf",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "operation": null,
+    "observed": null
+  },
+  {
+    "id": 8,
+    "repo": "halilirmak/expense-approval",
+    "sha": "285cef5ef5a979f3a5573a6d9efd1a74f63a6c72",
+    "question": "Can a manager approve an expense?",
+    "operation": null,
+    "observed": null
+  },
+  {
+    "id": 9,
+    "repo": "rajasekar0108/ExpenseApproval",
+    "sha": "c2dc44987a1158203aa93cb87b6dbfa57273b21d",
+    "question": "Can a manager approve an expense?",
+    "operation": null,
+    "observed": null
+  },
+  {
+    "id": 10,
+    "repo": "ayushm-debug/ExpenseApproval.Inc",
+    "sha": "c900fbdfdd803ae92083a10201f78f8892b7542d",
+    "question": "Can a manager approve an expense?",
+    "operation": null,
+    "observed": null
+  }
+]

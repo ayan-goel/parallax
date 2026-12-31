@@ -54,6 +54,8 @@ For an explicitly configured closed function, a failed check of the requested in
 
 The [ten-project Codex harness trial](benchmarks/rulebook/agent/README.md) is experimental evidence only. Four additional correct answers fell short of the preselected threshold. Automated agent onboarding remains unvalidated.
 
+[Personal Codex fallback](docs/decisions/0141-personal-planner.md) is available for unanswered finance questions in a paired public-repository preview. The agent proposes a call. A human reviews the stand-ins, the sandbox supplies a tested result and a separate decision can save an exact expectation. [Independent review](benchmarks/rulebook/automatic/README.md) accepted two of ten cases outright and one conditionally. It flagged a misleading interpretation. Broad automatic onboarding remains unvalidated.
+
 ## 2. Current implementation
 
 Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cli`, `parallax-rust` and `parallax-agents`. The executable is `parallax`. The [name change](docs/decisions/0011-parallax.md) preserves model and report v1, CLI flags, exit codes and proof behavior. The [migration](docs/milestone-0.md) retires previous commands and evidence. The [current interface](README.md) supports local models and restricted Rust pairs.
@@ -606,3 +608,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0138](docs/decisions/0138-test-discovery.md) | Check a bounded set of further source files from a pinned map and retain active rule scenarios through refresh. |
 | [0139](docs/decisions/0139-first-use.md) | Rank observed behavior, separate source clues from results and replay a chosen input against a pinned module before accepting its rule. |
 | [0140](docs/decisions/0140-assumptions.md) | Recheck fully specified calculations, ask for missing inputs and mark simulated decisions separately from live application behavior. |
+| [0141](docs/decisions/0141-personal-planner.md) | Require explicit review and isolated execution of agent-proposed calls and retain the exact mapping in version 5 rules. |
