@@ -1,0 +1,482 @@
+[
+  {
+    "id": 1,
+    "repo": "SirJohnGabriel/IncomeTaxCalculator",
+    "sha": "b222c51510883c8d11758dc6d2b86d64e5bd00e2",
+    "path": "src/features/taxCalculator/hooks/UseTaxCalculator.tsx",
+    "symbol": "UseTaxCalculator.BirCalculator",
+    "scope": "Default employed person, monthly basic salary in Philippine pesos, zero untaxable income. Observe the monthly BIR tax component. Annual income would be a different input.",
+    "standIns": [
+      "The raw CSV import is served from the real table at the same revision. No deductions or rates are mocked."
+    ],
+    "line": 13,
+    "checks": [
+      "pinned source",
+      "entry for each input",
+      "fresh forward/reverse guests",
+      "trace parity",
+      "body knockout",
+      "contrast input",
+      "target return intervention"
+    ],
+    "rows": [
+      {
+        "purpose": "question",
+        "input": {
+          "monthlySalary": 50000
+        },
+        "observation": 5208.333333333333
+      },
+      {
+        "purpose": "control",
+        "input": {
+          "monthlySalary": 10000
+        },
+        "observation": 0
+      },
+      {
+        "purpose": "control",
+        "input": {
+          "monthlySalary": 60000
+        },
+        "observation": 7208.333333333333
+      }
+    ],
+    "label": "Tested"
+  },
+  {
+    "id": 2,
+    "repo": "mandnArgiTech/IncomeTaxCalculator",
+    "sha": "278200c0844b5b924fd4ba4df9afb22b384e2809",
+    "path": "server/src/taxCalc.ts",
+    "symbol": "computeTax",
+    "scope": "Indian tax year 2026–27. Annual salary in rupees, both regimes, project defaults including age 30, resident, no other income or additional deductions. Observe total_tax.",
+    "standIns": [],
+    "line": 218,
+    "checks": [
+      "pinned source",
+      "entry for each input",
+      "fresh forward/reverse guests",
+      "trace parity",
+      "body knockout",
+      "contrast input",
+      "target return intervention"
+    ],
+    "rows": [
+      {
+        "purpose": "question",
+        "input": {
+          "salary": 50000,
+          "regime": "new"
+        },
+        "observation": 0
+      },
+      {
+        "purpose": "question",
+        "input": {
+          "salary": 50000,
+          "regime": "old"
+        },
+        "observation": 0
+      },
+      {
+        "purpose": "control",
+        "input": {
+          "salary": 2075000,
+          "regime": "new"
+        },
+        "observation": 208000
+      },
+      {
+        "purpose": "control",
+        "input": {
+          "salary": 2000000,
+          "regime": "old"
+        },
+        "observation": 413400
+      }
+    ],
+    "label": "Tested"
+  },
+  {
+    "id": 3,
+    "repo": "osadchiiserhii/IncomeTaxCalculatorFEAngular",
+    "sha": "24f1a11079541ef7dd2a9d736644e415ba8b0ffc",
+    "path": "src/app/services/tax-calculator.service.ts",
+    "symbol": "TaxCalculatorService.calculateTax",
+    "scope": "Gross annual salary reaches an HTTP client. The tax computation is outside this TypeScript project.",
+    "standIns": [
+      "A transport that records an attempted handoff and never supplies a remote result.",
+      "The original method runs on a synthetic class receiver. Angular injection and the UI are omitted."
+    ],
+    "line": 14,
+    "checks": [
+      "pinned source",
+      "entry for each input",
+      "fresh forward/reverse guests",
+      "trace parity",
+      "body knockout"
+    ],
+    "rows": [
+      {
+        "purpose": "question",
+        "input": {
+          "grossAnnualSalary": 50000
+        },
+        "observation": {
+          "threw": "Error External tax service required"
+        }
+      }
+    ],
+    "label": "Not checked"
+  },
+  {
+    "id": 4,
+    "repo": "nikivavlt/mortgage-loan-calculator",
+    "sha": "7f173b8531737e658933d7e5d217b6247ce8c1d7",
+    "path": "src/app/services/monthly-payment-calc.service.ts",
+    "symbol": "MonthlyPaymentCalcService.sendCalculatorData",
+    "scope": "A sample home price and down payment make the loan amount concrete. The TypeScript client forwards the form to a separate payment service.",
+    "standIns": [
+      "A transport that records an attempted handoff and never supplies a remote result.",
+      "Synthetic Angular receiver and form, 250000 home price and 50000 down payment, 20 percent. No backend response."
+    ],
+    "line": 17,
+    "checks": [
+      "pinned source",
+      "entry for each input",
+      "fresh forward/reverse guests",
+      "trace parity",
+      "body knockout"
+    ],
+    "rows": [
+      {
+        "purpose": "question",
+        "input": {
+          "mortgageAmount": 200000,
+          "interestRate": 5,
+          "mortgageTerm": 30
+        },
+        "observation": {
+          "threw": "Error External mortgage service required"
+        }
+      }
+    ],
+    "label": "Not checked"
+  },
+  {
+    "id": 5,
+    "repo": "swoogie/fe-mortgage-calculator",
+    "sha": "ed97ae14b17932267d90676ac4a3e09c65033144",
+    "path": "src/app/services/maxcalculations.service.ts",
+    "symbol": "MaxcalculationsService.calculateAnnuityTotal",
+    "scope": "Level annuity monthly payment, rounded by the service.",
+    "standIns": [
+      "Angular injection decorator is inert. A synthetic form supplies the requested euro principal, annual percentage and term in years. UI validation and rate selection are skipped."
+    ],
+    "line": 48,
+    "checks": [
+      "pinned source",
+      "entry for each input",
+      "fresh forward/reverse guests",
+      "trace parity",
+      "body knockout",
+      "contrast input",
+      "target return intervention"
+    ],
+    "rows": [
+      {
+        "purpose": "question",
+        "input": {
+          "loanAmount": 200000,
+          "interestRate": 5,
+          "loanTerm": 30
+        },
+        "observation": 1074
+      },
+      {
+        "purpose": "control",
+        "input": {
+          "loanAmount": 180000,
+          "interestRate": 5,
+          "loanTerm": 30
+        },
+        "observation": 966
+      }
+    ],
+    "label": "Tested"
+  },
+  {
+    "id": 5,
+    "repo": "swoogie/fe-mortgage-calculator",
+    "sha": "ed97ae14b17932267d90676ac4a3e09c65033144",
+    "path": "src/app/services/maxcalculations.service.ts",
+    "symbol": "MaxcalculationsService.calculateLinearTotal",
+    "scope": "Linear schedule, first month only.",
+    "standIns": [
+      "Angular injection decorator is inert. A synthetic form supplies the requested euro principal, annual percentage and term in years. UI validation and rate selection are skipped."
+    ],
+    "line": 27,
+    "checks": [
+      "pinned source",
+      "entry for each input",
+      "fresh forward/reverse guests",
+      "trace parity",
+      "body knockout",
+      "contrast input",
+      "target return intervention"
+    ],
+    "rows": [
+      {
+        "purpose": "question",
+        "input": {
+          "loanAmount": 200000,
+          "interestRate": 5,
+          "loanTerm": 30
+        },
+        "observation": 1389
+      },
+      {
+        "purpose": "control",
+        "input": {
+          "loanAmount": 180000,
+          "interestRate": 5,
+          "loanTerm": 30
+        },
+        "observation": 1250
+      }
+    ],
+    "label": "Tested"
+  },
+  {
+    "id": 6,
+    "repo": "cpnsingh7011-tech/emi-calculator",
+    "sha": "db874b6facc80be53ab7577ec35798b533444c5c",
+    "path": "src/lib/calculation.ts",
+    "symbol": "calculateEMI",
+    "scope": "Principal, annual percent and 60 monthly periods. Observe the rounded monthly instalment.",
+    "standIns": [],
+    "line": 15,
+    "checks": [
+      "pinned source",
+      "entry for each input",
+      "fresh forward/reverse guests",
+      "trace parity",
+      "body knockout",
+      "contrast input",
+      "target return intervention"
+    ],
+    "rows": [
+      {
+        "purpose": "question",
+        "input": {
+          "principal": 100000,
+          "annualPercent": 8,
+          "months": 60
+        },
+        "observation": 2028
+      },
+      {
+        "purpose": "control",
+        "input": {
+          "principal": 200000,
+          "annualPercent": 8,
+          "months": 60
+        },
+        "observation": 4055
+      },
+      {
+        "purpose": "control",
+        "input": {
+          "principal": 100000,
+          "annualPercent": 8,
+          "months": 48
+        },
+        "observation": 2441
+      }
+    ],
+    "label": "Tested"
+  },
+  {
+    "id": 7,
+    "repo": "amit-k-yadav/EMI-Calculator",
+    "sha": "4c582655047fc1b6348af5984d52d8cbe48f181c",
+    "path": "src/app/emi-form/emi-form.component.ts",
+    "symbol": "EmiFormComponent.calculateTotalAmount",
+    "scope": "Only the five annual chart totals. A monthly instalment cannot be inferred from these.",
+    "standIns": [
+      "Synthetic receiver with a 100000 bike price, zero down payment, empty model, five-year tenure and inert logging. No Angular UI."
+    ],
+    "line": 72,
+    "checks": [
+      "pinned source",
+      "entry for each input",
+      "fresh forward/reverse guests",
+      "trace parity",
+      "body knockout"
+    ],
+    "rows": [
+      {
+        "purpose": "question",
+        "input": {
+          "price": 100000,
+          "annualPercent": 8
+        },
+        "observation": [
+          108000,
+          116000,
+          124000,
+          132000,
+          140000
+        ]
+      },
+      {
+        "purpose": "control",
+        "input": {
+          "price": 100000,
+          "annualPercent": 10
+        },
+        "observation": [
+          110000,
+          120000,
+          130000,
+          140000,
+          150000
+        ]
+      }
+    ],
+    "label": "Not checked"
+  },
+  {
+    "id": 8,
+    "repo": "ksysctl/expense-approval",
+    "sha": "ac4a04313273d030dcb857dacfe08357d4691c70",
+    "path": "src/backend/api/decide-report.ts",
+    "symbol": "DecideReport.answer",
+    "scope": "Synthetic manager submitting an approval of another person’s pending expense report. The local handler accepts and dispatches the decision. No assertion of live access, durable completion or payment.",
+    "standIns": [
+      "Inert handler base, logger, configuration and infrastructure imports. The original role parser, manager check, body parser and decision validation are linked.",
+      "A synthetic user context replaces upstream identity verification. The in-memory store has one pending report and a placeholder workflow handle. The workflow client records a send and does no network I/O. Time is excluded from the projection."
+    ],
+    "line": 72,
+    "checks": [
+      "pinned source",
+      "entry for each input",
+      "fresh forward/reverse guests",
+      "trace parity",
+      "body knockout",
+      "contrast input",
+      "target return intervention",
+      "dependency knockout requireManager",
+      "dependency knockout readUser",
+      "dependency knockout parseDecision"
+    ],
+    "rows": [
+      {
+        "purpose": "question",
+        "input": {
+          "group": "managers",
+          "employee": "colleague"
+        },
+        "observation": {
+          "record": {
+            "status": 202,
+            "decision": "APPROVED",
+            "dispatch": "APPROVED"
+          }
+        }
+      },
+      {
+        "purpose": "control",
+        "input": {
+          "group": "managers",
+          "employee": "reviewer"
+        },
+        "observation": {
+          "record": {
+            "status": 403,
+            "dispatch": "none"
+          }
+        }
+      },
+      {
+        "purpose": "control",
+        "input": {
+          "group": "employees",
+          "employee": "colleague"
+        },
+        "observation": {
+          "record": {
+            "status": 403,
+            "dispatch": "none"
+          }
+        }
+      }
+    ],
+    "label": "Tested"
+  },
+  {
+    "id": 9,
+    "repo": "Leeuhyuk/expense-approval",
+    "sha": "537b2ed1134ef72111544562e243acd4be73337f",
+    "path": "src/domain/rolePolicy.ts",
+    "symbol": "rolePolicyByCode",
+    "scope": "Return the defined APPROVER role from the default policy. No MANAGER role or established mapping from a job title. No live authorization or decision is inferred.",
+    "standIns": [],
+    "line": 53,
+    "checks": [
+      "pinned source",
+      "entry for each input",
+      "fresh forward/reverse guests",
+      "trace parity",
+      "body knockout"
+    ],
+    "rows": [
+      {
+        "purpose": "question",
+        "input": {
+          "role": "APPROVER"
+        },
+        "observation": "APPROVER"
+      },
+      {
+        "purpose": "control",
+        "input": {
+          "role": "REQUESTER"
+        },
+        "observation": "REQUESTER"
+      }
+    ],
+    "label": "Not checked"
+  },
+  {
+    "id": 10,
+    "repo": "nehabalani27/Expense-Approval",
+    "sha": "a58d61f7f25cde5a4add54f75ede10315377675f",
+    "path": "frontend/app/page.tsx",
+    "symbol": "Home.approveExpense",
+    "scope": "The client attempts an approval request. The decision belongs to a separate Python backend outside this TypeScript trial.",
+    "standIns": [
+      "A transport that records an attempted handoff and never supplies a remote result.",
+      "Isolated original event handler, fictional item, empty client state, inert UI refresh and a captured message. No account or real service."
+    ],
+    "line": 133,
+    "checks": [
+      "pinned source",
+      "entry for each input",
+      "fresh forward/reverse guests",
+      "trace parity",
+      "body knockout"
+    ],
+    "rows": [
+      {
+        "purpose": "question",
+        "input": {
+          "exampleId": 1
+        },
+        "observation": "Cannot connect to backend"
+      }
+    ],
+    "label": "Not checked"
+  }
+]

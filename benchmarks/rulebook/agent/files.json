@@ -1,0 +1,53 @@
+[
+  {
+    "src/features/taxCalculator/hooks/UseTaxCalculator.tsx": "14a14786034251df161a19b704656975f3fd57396111053713a5376f05de3d7f",
+    "src/features/taxCalculator/TaxDashboard.tsx": "291f865dfd2a6b979f033967ce6dc9b91b230338f9214157bfb2dc2eab0bc545",
+    "src/features/taxCalculator/components/InputCard.tsx": "d12de24517e08328f7dab98954b0c7e9f2142b04d190ac90ffe426b940b44765",
+    "src/assets/sss.csv": "ba77879f275f7e5fa5c48eb329097837b0b227e0fa1820ecb24aafa5b4ee188a"
+  },
+  {
+    "server/src/taxCalc.ts": "7420bf52de80b77e4a112e5b7016ce2cc10eaf174225f8011409c61bce9263c0",
+    "server/test/taxCalc.test.ts": "42e2d83f7ebde7b0a433d64b58635d6ea7b1b071ecbbe95b6fb761203a21b1e5"
+  },
+  {
+    "src/app/services/tax-calculator.service.ts": "5e2cecd86331afb711cb58ce232664dbd83f93d2bd896aca09bdedf55e021dfb"
+  },
+  {
+    "src/app/services/monthly-payment-calc.service.ts": "aee085e8ece5b4559741d3d59e4cd70452b114da802d99f29e1488ee34a16280",
+    "src/app/components/monthly-payment-calc/monthly-payment-calc.component.ts": "c817d040e77218c8479ffd233dc59ffd56458c252efd9493684eb9fa2a63d726"
+  },
+  {
+    "src/app/services/maxcalculations.service.ts": "012c0052d19bb6169b3f29975aefd0f839e449f896330e21aa7027d46a7c8476",
+    "src/app/max-calc/max-calc.component.ts": "241f193f83965d0c5df1e9313a937947e43f9c6c69eb7f4613d5b0c02aad7661",
+    "src/app/max-calc/max-calc.component.html": "dbc5afcfa88d081d5efbdc9e924ab495632fc854299f2a47238d18a602f8684c"
+  },
+  {
+    "src/lib/calculation.ts": "ab8e1208906ef1a8402843d22cde245d3f62739b0f80ee10763c5fbedc162884"
+  },
+  {
+    "src/app/emi-form/emi-form.component.ts": "55cd894f465476d1674dfc68d3c30f48839d880537d327b70eabf453b005554d",
+    "src/app/emi-form/emi-form.component.html": "6fadd4f712be22d2ade635d1713124643fd40f7350ff8ab53a84d286c5654bde",
+    "src/app/emi/emi.component.ts": "343ea6fa0d9b0a05694f4f64cb870a389a16e9429593681e435fe4999187af72",
+    "src/app/emi/emi.component.html": "ae8de3e0f593fb41b7e925d977f9cacc967fc5863d120309bdff7db6fd21b183"
+  },
+  {
+    "src/backend/api/decide-report.ts": "0857d286faab0756cf82441eec1593a4b69e54ff8f16bbc6bc9f4b3ecedb620c",
+    "src/libs/decisions.ts": "d7129c19732add1662c562d5e33ba524c339988a2c70902eb0c6459ec614f243",
+    "src/libs/users.ts": "56fa1955dd87703223b04b11c11904bbfa584afdf0ab97e53fa73cd155e77686",
+    "src/libs/http.ts": "8584fde01180d54e9ec3450766c61d93dfda6fbe0596a79803aefde452500113",
+    "src/types/index.ts": "dfc7b17ed3ec492d38c66e3966602f0537622d8007deb8978263c5137ad51b12",
+    "src/types/guards.ts": "9d2d278641ab4fb7c69783ba8c3aecd00c18150ee67189559d15d1b6f3e251ed",
+    "src/types/http.ts": "aa597097e188465c870e8826240bf18d851277e4bff80138e4435d721d81f34f",
+    "src/types/decision.ts": "be755e5e8b3447071d064db2168317d15e09b041bd027b66b2531753d7fd60bd",
+    "src/types/expense.ts": "088fb01bf53a61a144a4e8d0378e816e664f27b8eb3f5b3f010b9a3d760010c8",
+    "src/types/user.ts": "aefc4a89f9a45bfb4bf39089dab23e1284ba0a4a43c61dae01552b54d7965c2b",
+    "src/types/report.ts": "e2f06758e1d3d4993b2b6a3b3b9a1fbd92938af0dcb075b27d50c885ebb47697"
+  },
+  {
+    "src/domain/rolePolicy.ts": "b39cbec0545582aeac546a265fe434dbf14fbb2f27b4f9a19e6845e317f00089",
+    "src/types.ts": "8add19b86a6e0a9f3f9aa0ec1ae10346ba55cde847ced4ae12f74a43ff6ebb56"
+  },
+  {
+    "frontend/app/page.tsx": "5e065ded815b08953ba53a7c90df8cadbdf0ff23e3e7568cc576e9df9a5aa79f"
+  }
+]

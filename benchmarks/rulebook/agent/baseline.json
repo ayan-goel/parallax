@@ -1,0 +1,172 @@
+[
+  {
+    "repo": "SirJohnGabriel/IncomeTaxCalculator",
+    "sha": "b222c51510883c8d11758dc6d2b86d64e5bd00e2",
+    "outcome": "unanswered",
+    "inspected": [
+      "src/features/taxCalculator/utils.ts",
+      "src/features/taxCalculator/types/Salary.types.ts",
+      "src/features/taxCalculator/TaxDashboard.tsx",
+      "src/features/taxCalculator/components/BreakdownChartCard.tsx",
+      "src/features/taxCalculator/components/DeductionsCard.tsx",
+      "src/features/taxCalculator/components/DetailRow.tsx"
+    ],
+    "asked": [],
+    "gaps": []
+  },
+  {
+    "repo": "mandnArgiTech/IncomeTaxCalculator",
+    "sha": "278200c0844b5b924fd4ba4df9afb22b384e2809",
+    "outcome": "unanswered",
+    "inspected": [
+      "server/src/taxCalc.ts",
+      "web/src/api.ts",
+      "server/src/accounts.ts",
+      "server/src/documents.ts",
+      "server/src/equity.ts",
+      "server/src/importers.ts"
+    ],
+    "asked": [],
+    "gaps": []
+  },
+  {
+    "repo": "osadchiiserhii/IncomeTaxCalculatorFEAngular",
+    "sha": "24f1a11079541ef7dd2a9d736644e415ba8b0ffc",
+    "outcome": "unanswered",
+    "inspected": [
+      "src/app/services/tax-calculator.service.ts",
+      "src/app/tax-calculator/tax-calculator.component.ts",
+      "src/app/models/salary.model.ts",
+      "src/app/app-routing.module.ts",
+      "src/app/app.component.ts",
+      "src/app/app.module.ts"
+    ],
+    "asked": [],
+    "gaps": []
+  },
+  {
+    "repo": "nikivavlt/mortgage-loan-calculator",
+    "sha": "7f173b8531737e658933d7e5d217b6247ce8c1d7",
+    "outcome": "unanswered",
+    "inspected": [
+      "src/app/interfaces/monthly-payment-calc-response.ts",
+      "src/app/components/max-loan-calculator/manual-validators.ts",
+      "src/app/components/max-loan-calculator/max-loan-calculator.component.ts",
+      "src/app/components/monthly-payment-calc/manual-validators.ts",
+      "src/app/components/monthly-payment-calc/monthly-payment-calc.component.ts",
+      "src/app/services/monthly-payment-calc.service.ts"
+    ],
+    "asked": [],
+    "gaps": []
+  },
+  {
+    "repo": "swoogie/fe-mortgage-calculator",
+    "sha": "ed97ae14b17932267d90676ac4a3e09c65033144",
+    "outcome": "unanswered",
+    "inspected": [
+      "src/app/max-calc/max-calc.component.ts",
+      "src/app/monthly-calc/monthly-calc.component.ts",
+      "src/app/adminpage-applications/adminpage-applications.component.ts",
+      "src/app/adminpage-constants/adminpage-constants.component.ts",
+      "src/app/adminpage/adminpage.component.ts",
+      "src/app/app-routing.module.ts"
+    ],
+    "asked": [],
+    "gaps": [
+      "This public archive exceeds the size limit. The map reads selected files from its GitHub tree. Pick a file for a deeper dependency check."
+    ]
+  },
+  {
+    "repo": "cpnsingh7011-tech/emi-calculator",
+    "sha": "db874b6facc80be53ab7577ec35798b533444c5c",
+    "outcome": "answered",
+    "inspected": [
+      "src/lib/calculation.ts",
+      "next.config.ts",
+      "src/app/layout.tsx",
+      "src/app/page.tsx",
+      "src/components/Calculator/AmortizationTable.tsx",
+      "src/components/Calculator/EMIChart.tsx"
+    ],
+    "source": "src/lib/calculation.ts",
+    "operation": "calculateEMI",
+    "field": "emi",
+    "rows": [
+      {
+        "input": {
+          "principal": 100000,
+          "rate": 8,
+          "tenureMonths": 60
+        },
+        "value": {
+          "record": {
+            "emi": 2028,
+            "totalInterest": 21658,
+            "totalAmount": 121658
+          }
+        }
+      }
+    ],
+    "asked": [
+      []
+    ],
+    "gaps": []
+  },
+  {
+    "repo": "amit-k-yadav/EMI-Calculator",
+    "sha": "4c582655047fc1b6348af5984d52d8cbe48f181c",
+    "outcome": "unanswered",
+    "inspected": [
+      "src/app/bike.ts",
+      "src/environments/environment.prod.ts",
+      "e2e/src/app.po.ts",
+      "src/app/app.component.ts",
+      "src/app/app.module.ts",
+      "src/app/bikes.ts"
+    ],
+    "asked": [],
+    "gaps": []
+  },
+  {
+    "repo": "ksysctl/expense-approval",
+    "sha": "ac4a04313273d030dcb857dacfe08357d4691c70",
+    "outcome": "unanswered",
+    "inspected": [
+      "src/backend/step-functions/request-approval.ts",
+      "src/stack/expense-approval-stack.ts",
+      "src/libs/env.ts",
+      "src/stack/naming.ts",
+      "src/web/dom.ts",
+      "src/libs/cursors.ts"
+    ],
+    "asked": [],
+    "gaps": []
+  },
+  {
+    "repo": "Leeuhyuk/expense-approval",
+    "sha": "537b2ed1134ef72111544562e243acd4be73337f",
+    "outcome": "unanswered",
+    "inspected": [
+      "backend/src/security/rateLimit.ts",
+      "src/domain/securityRules.ts",
+      "backend/src/routes/rowUtils.ts",
+      "backend/src/utils/response.ts",
+      "backend/src/auth/session.ts",
+      "backend/src/routes/approvals.ts"
+    ],
+    "asked": [],
+    "gaps": []
+  },
+  {
+    "repo": "nehabalani27/Expense-Approval",
+    "sha": "a58d61f7f25cde5a4add54f75ede10315377675f",
+    "outcome": "unanswered",
+    "inspected": [
+      "frontend/app/layout.tsx",
+      "frontend/app/page.tsx",
+      "frontend/next.config.ts"
+    ],
+    "asked": [],
+    "gaps": []
+  }
+]

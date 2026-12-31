@@ -52,6 +52,8 @@ A result covers a particular claim, translation, input domain, environment and a
 
 For an explicitly configured closed function, a failed check of the requested inputs cannot be replaced by a smaller automatic grid. Preserve its units and show the missing result.
 
+The [ten-project Codex harness trial](benchmarks/rulebook/agent/README.md) is experimental evidence only. Four additional correct answers fell short of the preselected threshold. Automated agent onboarding remains unvalidated.
+
 ## 2. Current implementation
 
 Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cli`, `parallax-rust` and `parallax-agents`. The executable is `parallax`. The [name change](docs/decisions/0011-parallax.md) preserves model and report v1, CLI flags, exit codes and proof behavior. The [migration](docs/milestone-0.md) retires previous commands and evidence. The [current interface](README.md) supports local models and restricted Rust pairs.
