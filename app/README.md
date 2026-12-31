@@ -2,6 +2,10 @@
 
 Use Node 24.22.1 from this folder. Run `npm ci --ignore-scripts`, `npm test`, then `npm run dev` and visit http://localhost:4173. For the compiled interface run `npm run build` followed by `npm start`. No login or AI key is needed for the playground.
 
+## Guided loan demo
+
+Choose **Try the 90-second loan demo** on the sample Map or open [the local walkthrough](http://localhost:4173/#tour). The [script and setup checklist](../docs/loan-demo.md) cover the fixed public revision, editable loan terms, approval, rule export and reversible change. The demo uses the version 5 checker without contacting a planner. It does not affect your other projects.
+
 ## Map, Ask and Rulebook
 
 Start on Map. Paste a public GitHub URL in the home page or choose Add repository from an existing map. The map reads up to six files initially, prioritizes likely quantitative functions, lists remaining TypeScript paths and lets you inspect them on demand. Refresh to check the current revision. Public archives are limited to 16 MB compressed and 96 MB expanded. Oversized repositories can use the [public tree and selected files](../docs/decisions/0135-large-maps.md) at the same pinned revision. For very large trees the map shows only the selected subtrees and explicitly marks the missing scope. Availability depends on GitHub access and rate limits. Only regular source files are read. Maps show the source path, flag likely tests and examples and let you choose between similarly named operations. The private path requires an installation. Subscribe to push events for default-branch refreshes as well as the PR events below.

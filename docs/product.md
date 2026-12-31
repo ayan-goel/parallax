@@ -18,6 +18,8 @@ The current [question and rule workflow](decisions/0139-first-use.md) can replay
 
 The [private Codex preview](decisions/0141-personal-planner.md) can propose a specific call for an unanswered question. The reader must see and approve every substitute before execution. Keep a tested value separate from a proposed business interpretation. The [unattended trial](../benchmarks/rulebook/automatic/README.md) shows why both are needed.
 
+The [guided loan demo](loan-demo.md) shows one complete decision on a fixed public calculation. The input mapping and later edit are prepared. Approval, execution, rule creation and replay are live. The [walkthrough contract](decisions/0142-loan-demo.md) keeps the example separate from a team’s rulebook.
+
 ## Who needs this
 
 A payments engineer changes a fee threshold. The diff is one character. A reviewer needs to know which customers pay a different amount, whether an unrelated price changed and why the previous team chose that boundary. The answer may be scattered across a ticket, a test and a conversation with someone who left. The next AI rewrite can erase that decision in seconds.

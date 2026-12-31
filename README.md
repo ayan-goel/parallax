@@ -4,6 +4,8 @@
 
 [Product direction](docs/product.md) · [Staged roadmap](docs/roadmap.md) · [First experiment](docs/rulebook-experiment.md)
 
+[Show the 90-second loan demo](docs/loan-demo.md). Connect a public calculator, review the inputs, save a quote and check whether a rounding edit changes the monthly payment. No pairing required.
+
 Start with the [web preview](app/README.md). Browse current behavior, ask questions and turn examples or verified limits into rules. Ask about an input to see its current result beside any matching active rules. Check them again during a GitHub review or with the [optional Codex hook](app/README.md#optional-codex-stop-hook). The [evidence guide](docs/decisions/0128-partial-observations.md) explains which inputs could be checked. See [discovery through tests](app/README.md#discover-more-from-tests), [stateful examples](app/README.md#stateful-examples), [rounding and exact integer tests](docs/decisions/0134-boundary-inputs.md), [structured examples from tests](docs/decisions/0133-literal-inputs.md), [specific numeric limits](docs/decisions/0132-numeric-limits.md) and [real repository coverage](benchmarks/rulebook/maps/README.md). Large public repositories can use [pinned file reads](docs/decisions/0135-large-maps.md). The hosted service has not been deployed.
 
 [Try a real repository](app/README.md#try-a-real-repository). Compare two delivery orders, save one expectation or run another amount on a supported calculator. See [what worked and what stayed unchecked](benchmarks/rulebook/usability/README.md) across public finance projects.

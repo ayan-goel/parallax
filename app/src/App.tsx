@@ -18,6 +18,7 @@ import '@fontsource/ibm-plex-mono/500.css'
 import './style.css'
 import './theme.css'
 import { Playground } from './Playground.tsx'
+import { LoanTour } from './LoanTour.tsx'
 import { Portal } from './Portal.tsx'
 import type { Rule } from '../engine/rules.ts'
 import { display } from '../engine/types.ts'
@@ -49,6 +50,7 @@ export function App() {
     localStorage.setItem('parallax:demo', JSON.stringify(next))
     set(next)
   }
+  if (page === 'tour' || page.startsWith('tour/')) return <LoanTour key={page} id={page.split('/')[1]} />
   return (
     <>
       <header className="top">

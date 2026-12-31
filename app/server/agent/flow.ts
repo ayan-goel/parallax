@@ -2,9 +2,10 @@ import { createHash } from 'node:crypto'
 import { buildQuestion } from '../../engine/questions.ts'
 import { answerQuestion } from '../../engine/briefs.ts'
 import { eligiblePath, eligibleQuestion, rank } from '../../engine/agent/packet.ts'
-import { parsePlan, type Plan } from '../../engine/agent/plan.ts'
+import { scenarioFor } from '../../engine/agent/replay.ts'
+import { parsePlan, type Plan, type Outcome } from '../../engine/agent/plan.ts'
 import { prompt } from '../../engine/agent/prompt.ts'
-import type { Catalog } from '../../engine/catalog.ts'
+import type { Behavior, Catalog } from '../../engine/catalog.ts'
 import { publicArchive } from '../archive.ts'
 import { snapshot } from '../snapshot.ts'
 import { agentContext, agentExample } from '../run.ts'
@@ -69,4 +70,22 @@ export async function runApproved(plan: Plan, hash: string, read: Read) {
   if (createHash('sha256').update(src.files[plan.path]).digest('hex') !== hash)
     throw Error('The reviewed source changed.')
   return agentExample(src, plan)
+}
+
+// The same verified observation must produce the same exact rule in a
+// prepared walkthrough and in a live planner session. Neither earns a proof.
+export function checkedExample(p: Plan, outcome: Outcome): Behavior {
+  return {
+    name: p.symbol,
+    label: p.meaning,
+    path: p.path,
+    unit: 'plain',
+    language: 'typescript',
+    summary: 'One tested example with reviewed inputs.',
+    count: 1,
+    fixture: scenarioFor(p),
+    facts: [],
+    domains: { example: { values: [1] } },
+    examples: [{ input: { example: 1 }, value: outcome.value }],
+  }
 }

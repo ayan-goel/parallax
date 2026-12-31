@@ -18,8 +18,8 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { status, type Space, type Review } from '../engine/review.ts'
-import { exportVersion, type Rule } from '../engine/rules.ts'
-import { request } from './client.ts'
+import type { Rule } from '../engine/rules.ts'
+import { download, request } from './client.ts'
 import { Report } from './Report.tsx'
 import { Decision } from './Decision.tsx'
 import { Dialog } from './Dialog.tsx'
@@ -311,23 +311,6 @@ function Pull({ pr, space, update, id }: { pr: Review; space: Space; update: Upd
       )}
     </>
   )
-}
-function download(space: Space) {
-  // Older agents assume all limits are upper bounds on standalone functions.
-  // Require the newer reader if the export would change that interpretation.
-  const data = {
-    version: exportVersion(space.rules),
-    repository: space.name,
-    revision: space.version,
-    rules: space.rules.filter((r) => r.active),
-  }
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(
-    new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-  )
-  link.download = 'parallax-rules.json'
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 5000)
 }
 export function Portal({
   path,

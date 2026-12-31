@@ -176,7 +176,12 @@ export function MapPage({
             {sample ? 'What does your code do?' : view === 'ask' ? 'Ask your rulebook' : 'Behavior map'}
           </h1>
           {sample ? (
-            <p>Run an example, then save the result you want future changes to preserve.</p>
+            <>
+              <p>Run an example, then save the result you want future changes to preserve.</p>
+              <a className="link tourLink" href="#tour">
+                Try the 90-second loan demo <ArrowRight />
+              </a>
+            </>
           ) : (
             <p>
               {space.name}

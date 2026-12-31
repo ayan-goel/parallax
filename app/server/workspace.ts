@@ -1,3 +1,4 @@
+import { tourRoutes } from './tour.ts'
 import { agentRoutes, paired, type Assistant } from './agent/routes.ts'
 import { previewPoint } from './preview-point.ts'
 import type { Catalog } from '../engine/catalog.ts'
@@ -225,6 +226,7 @@ export function startJobs(db: Store, gh: Gateway) {
 }
 export function workspace(db: Store, gh?: Gateway, assistant?: Assistant) {
   const router = express.Router()
+  tourRoutes(router, db, (req, res) => session(req, res, db).id)
   if (assistant) agentRoutes(router, db, assistant, (req, res) => session(req, res, db).id)
   if (gh) {
     router.get('/auth/login', (req, res) => {

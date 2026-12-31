@@ -2,11 +2,10 @@ import { createHash, randomBytes } from 'node:crypto'
 import type express from 'express'
 import type { Store } from '../store.ts'
 import { current, createRule, saveMap } from '../catalog.ts'
-import type { Behavior, Catalog } from '../../engine/catalog.ts'
+import type { Catalog } from '../../engine/catalog.ts'
 import type { Plan, Outcome } from '../../engine/agent/plan.ts'
-import { scenarioFor } from '../../engine/agent/replay.ts'
 import { equal } from '../../engine/types.ts'
-import { needsPlanner, propose, publicReader, runApproved, type Read } from './flow.ts'
+import { checkedExample, needsPlanner, propose, publicReader, runApproved, type Read } from './flow.ts'
 import type { Planner } from './codex.ts'
 
 export type Assistant = { planner: Planner; reader?: (name: string, map: Catalog) => Promise<Read> }
@@ -29,23 +28,6 @@ export function issueLink(db: Store) {
 }
 export function paired(db: Store, id: string) {
   return db.get('agent-owner:' + id) === true
-}
-function checked(t: Ticket): Behavior {
-  const { plan: p, outcome } = t
-  if (!outcome) throw Error('Review and run the example first.')
-  return {
-    name: p.symbol,
-    label: p.meaning,
-    path: p.path,
-    unit: 'plain',
-    language: 'typescript',
-    summary: 'One tested example with reviewed inputs.',
-    count: 1,
-    fixture: scenarioFor(p),
-    facts: [],
-    domains: { example: { values: [1] } },
-    examples: [{ input: { example: 1 }, value: outcome.value }],
-  }
 }
 type Viewer = (req: express.Request, res: express.Response) => string
 export function agentRoutes(router: express.Router, db: Store, assistant: Assistant, viewer: Viewer) {
@@ -165,7 +147,7 @@ export function agentRoutes(router: express.Router, db: Store, assistant: Assist
     }
     if (!before || !equal(before.value, ticket.outcome.value))
       throw Error('The observed value changed. Review again.')
-    const item = checked(ticket)
+    const item = checkedExample(ticket.plan, ticket.outcome)
     if (space.rules.some((r) => r.active && r.path === item.path && r.operation === item.name))
       throw Error('A rule already watches this operation. Review it before changing the call setup.')
     createRule(
