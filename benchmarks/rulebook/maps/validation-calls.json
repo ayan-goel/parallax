@@ -1,0 +1,508 @@
+[
+  {
+    "repo": "aurelia/aurelia",
+    "sha": "09035e08291da3444462fb37b7d111a0520e42a4",
+    "paths": 1070,
+    "selected": [
+      "packages-tooling/plugin-conventions/src/path-utils.ts",
+      "packages/expression-parser/src/utilities.ts",
+      "packages/fetch-client/src/utilities-fetch-client.ts",
+      "packages/router-direct/src/utilities/utils.ts",
+      "examples/doc-example/src/animations.ts",
+      "examples/router-direct-animation/src/animations.ts"
+    ],
+    "empty": [],
+    "gaps": [],
+    "counts": {
+      "bodies": 26,
+      "observed": 8,
+      "proven": 0,
+      "answers": 8
+    },
+    "entries": [
+      {
+        "path": "packages-tooling/plugin-conventions/src/path-utils.ts",
+        "name": "basename",
+        "line": 1,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages-tooling/plugin-conventions/src/path-utils.ts",
+        "name": "dirname",
+        "line": 11,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages-tooling/plugin-conventions/src/path-utils.ts",
+        "name": "extname",
+        "line": 23,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages-tooling/plugin-conventions/src/path-utils.ts",
+        "name": "normalize",
+        "line": 29,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/expression-parser/src/utilities.ts",
+        "name": "createError",
+        "line": 2,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "No common representable results. Try a scenario with a simpler output."
+      },
+      {
+        "path": "packages/expression-parser/src/utilities.ts",
+        "name": "isString",
+        "line": 5,
+        "top": true,
+        "tier": "Tested",
+        "calls": 9,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/expression-parser/src/utilities.ts",
+        "name": "createLookup",
+        "line": 10,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "packages/fetch-client/src/utilities-fetch-client.ts",
+        "name": "json",
+        "line": 8,
+        "top": true,
+        "tier": "Tested",
+        "calls": 9,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/router-direct/src/utilities/utils.ts",
+        "name": "arrayRemove",
+        "line": 12,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for func ((value: T, index?: number, obj?: T[]) => boolean)."
+      },
+      {
+        "path": "packages/router-direct/src/utilities/utils.ts",
+        "name": "arrayAddUnique",
+        "line": 25,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for values (T | T[])."
+      },
+      {
+        "path": "packages/router-direct/src/utilities/utils.ts",
+        "name": "arrayUnique",
+        "line": 40,
+        "top": true,
+        "tier": "Tested",
+        "calls": 12,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/router-direct/src/utilities/utils.ts",
+        "name": "arrayUnique.callback",
+        "line": 41,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Reached through arrayUnique on both revisions. Shared return comparison only, no independent assertion."
+      },
+      {
+        "path": "packages/router-direct/src/utilities/utils.ts",
+        "name": "resolvePossiblePromise",
+        "line": 47,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for value (T | Promise<T>)."
+      },
+      {
+        "path": "packages/router-direct/src/utilities/utils.ts",
+        "name": "resolvePossiblePromise.callback",
+        "line": 50,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "packages/router-direct/src/utilities/utils.ts",
+        "name": "deprecationWarning",
+        "line": 65,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "packages/router-direct/src/utilities/utils.ts",
+        "name": "tryStringify",
+        "line": 71,
+        "top": true,
+        "tier": "Tested",
+        "calls": 9,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "examples/doc-example/src/animations.ts",
+        "name": "promiseAnimation",
+        "line": 1,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for element (Element)."
+      },
+      {
+        "path": "examples/doc-example/src/animations.ts",
+        "name": "promiseAnimation.callback",
+        "line": 3,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "examples/doc-example/src/animations.ts",
+        "name": "promiseAnimation.callback #2",
+        "line": 5,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "examples/doc-example/src/animations.ts",
+        "name": "slideIn",
+        "line": 9,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for element (Element)."
+      },
+      {
+        "path": "examples/doc-example/src/animations.ts",
+        "name": "slideOut",
+        "line": 13,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for element (Element)."
+      },
+      {
+        "path": "examples/router-direct-animation/src/animations.ts",
+        "name": "promiseAnimation",
+        "line": 1,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for element (Element)."
+      },
+      {
+        "path": "examples/router-direct-animation/src/animations.ts",
+        "name": "promiseAnimation.callback",
+        "line": 3,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "examples/router-direct-animation/src/animations.ts",
+        "name": "promiseAnimation.callback #2",
+        "line": 5,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "examples/router-direct-animation/src/animations.ts",
+        "name": "slideIn",
+        "line": 9,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for element (Element)."
+      },
+      {
+        "path": "examples/router-direct-animation/src/animations.ts",
+        "name": "slideOut",
+        "line": 13,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for element (Element)."
+      }
+    ]
+  },
+  {
+    "repo": "chakra-ui/zag",
+    "gap": "Archive over 16 MB. Use a local checkout or the GitHub App."
+  },
+  {
+    "repo": "mathjs/mathjs",
+    "gap": "Public source is unavailable. Check the repository name or connect the GitHub App."
+  },
+  {
+    "repo": "standard-schema/standard-schema",
+    "sha": "d1bedc0baf1e74b3321818f1ff4b888415a00bfc",
+    "paths": 29,
+    "selected": [
+      "packages/utils/src/SchemaError/index.ts",
+      "packages/utils/src/getDotPath/index.ts",
+      "packages/utils/src/index.ts",
+      "packages/examples/integrate.ts",
+      "packages/examples/json-integrate.ts",
+      "packages/utils/src/SchemaError/SchemaError.ts"
+    ],
+    "empty": [
+      {
+        "path": "packages/utils/src/SchemaError/index.ts",
+        "gap": "No body"
+      },
+      {
+        "path": "packages/utils/src/getDotPath/index.ts",
+        "gap": "No body"
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "gap": "No body"
+      }
+    ],
+    "gaps": [],
+    "counts": {
+      "bodies": 4,
+      "observed": 0,
+      "proven": 0,
+      "answers": 0
+    },
+    "entries": [
+      {
+        "path": "packages/examples/integrate.ts",
+        "name": "standardValidate",
+        "line": 10,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Async dependencies need a recorded environment."
+      },
+      {
+        "path": "packages/examples/json-integrate.ts",
+        "name": "acceptSchema",
+        "line": 5,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for schema (StandardJSONSchemaV1)."
+      },
+      {
+        "path": "packages/examples/json-integrate.ts",
+        "name": "parseData",
+        "line": 12,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for schema (T)."
+      },
+      {
+        "path": "packages/utils/src/SchemaError/SchemaError.ts",
+        "name": "SchemaError.constructor",
+        "line": 17,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      }
+    ]
+  },
+  {
+    "repo": "date-fns/tz",
+    "sha": "9f391a0c7c167277c4bcf9f8d185e21b1dbe8944",
+    "paths": 19,
+    "selected": [
+      "src/tzOffset/index.ts",
+      "src/tz/index.ts",
+      "src/constants/index.ts",
+      "src/index.ts",
+      "src/tzName/index.ts",
+      "benchmark.ts"
+    ],
+    "empty": [
+      {
+        "path": "src/constants/index.ts",
+        "gap": "No body"
+      },
+      {
+        "path": "src/index.ts",
+        "gap": "No body"
+      }
+    ],
+    "gaps": [],
+    "counts": {
+      "bodies": 7,
+      "observed": 0,
+      "proven": 0,
+      "answers": 0
+    },
+    "entries": [
+      {
+        "path": "src/tzOffset/index.ts",
+        "name": "tzOffset",
+        "line": 18,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "No common representable results. Try a scenario with a simpler output."
+      },
+      {
+        "path": "src/tzOffset/index.ts",
+        "name": "calcOffset",
+        "line": 42,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for values (string[])."
+      },
+      {
+        "path": "src/tz/index.ts",
+        "name": "tz",
+        "line": 12,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Dependency unavailable in the isolated snapshot: ../date/index.js"
+      },
+      {
+        "path": "src/tz/index.ts",
+        "name": "tz.callback",
+        "line": 12,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/tzName/index.ts",
+        "name": "tzName",
+        "line": 29,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "benchmark.ts",
+        "name": "callback",
+        "line": 11,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "benchmark.ts",
+        "name": "callback #2",
+        "line": 15,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      }
+    ]
+  }
+]

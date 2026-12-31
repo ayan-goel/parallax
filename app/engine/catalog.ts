@@ -13,6 +13,7 @@ export type Fact = {
 }
 export type Behavior = {
   language?: string
+  defaultExport?: boolean
   omitted?: Example['input'][]
   fixture?: import('./rules.ts').Rule['fixture']
   path: string

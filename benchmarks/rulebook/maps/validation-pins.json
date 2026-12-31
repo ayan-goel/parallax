@@ -1,0 +1,25 @@
+[
+  {
+    "repo": "aurelia/aurelia",
+    "sha": "09035e08291da3444462fb37b7d111a0520e42a4",
+    "sha256": "7533ea4f49109cd4b4230b0f8d43c712896e2b7b06f6b4fbe03e935072373364"
+  },
+  {
+    "repo": "chakra-ui/zag",
+    "gap": "Archive over 16 MB. Use a local checkout or the GitHub App."
+  },
+  {
+    "repo": "mathjs/mathjs",
+    "gap": "Public source is unavailable. Check the repository name or connect the GitHub App."
+  },
+  {
+    "repo": "standard-schema/standard-schema",
+    "sha": "d1bedc0baf1e74b3321818f1ff4b888415a00bfc",
+    "sha256": "6d989a45b12479f139ab0553ec4cb93526770ad8a6c1b286c0668681a6de13bb"
+  },
+  {
+    "repo": "date-fns/tz",
+    "sha": "9f391a0c7c167277c4bcf9f8d185e21b1dbe8944",
+    "sha256": "3af0f242b43286105349e75b8e4a1714a908bd5ef81575b97ccfab30b6766cb4"
+  }
+]

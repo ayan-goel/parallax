@@ -1,3 +1,5 @@
+import { recordShape } from './imported.ts'
+import { halfSteps, boundaries, usesRounding } from './rounding.ts'
 import ts from 'typescript'
 import type { Atom } from '../types.ts'
 import type { Scenario } from './scenarios.ts'
@@ -127,7 +129,11 @@ export function declaredInputs(p: ts.ParameterDeclaration) {
 class Shape {
   aliases: Fields
   columns = new Map<string, Atom[]>()
-  constructor(aliases: Fields) {
+  shape: ReturnType<typeof recordShape>
+  round: boolean
+  constructor(aliases: Fields, shape: ReturnType<typeof recordShape>, round = false) {
+    this.shape = shape
+    this.round = round
     this.aliases = aliases
   }
   axis(key: string, values: Atom[]) {
@@ -142,7 +148,10 @@ class Shape {
     )
       throw Error()
     const i = this.columns.size
-    this.columns.set(key, values)
+    this.columns.set(
+      key,
+      this.round && values === numbers ? [...new Set([...values, ...halfSteps])] : values,
+    )
     return 'p' + i
   }
   argument(key: string, t?: ts.TypeNode, init?: ts.Expression): string {
@@ -154,11 +163,9 @@ class Shape {
       if ([ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(init.kind))
         return this.axis(key, [true, false])
     }
-    const kind =
-      t && ts.isTypeReferenceNode(t) && !t.typeArguments ? this.aliases.get(t.typeName.getText()) : t
-    if (!kind || !(ts.isTypeLiteralNode(kind) || ts.isInterfaceDeclaration(kind))) throw Error()
+    if (!t) throw Error()
     const props = []
-    for (const p of kind.members) {
+    for (const p of this.shape(t)) {
       if (!ts.isPropertySignature(p) || !ts.isIdentifier(p.name) || !simple(p.name.text)) throw Error()
       if (p.questionToken) continue
       props.push(
@@ -190,7 +197,7 @@ class Shape {
     // Select evenly spaced indices without building the cross product.
     const size = axes.reduce((n, a) => n * a.length, 1)
     const count = Math.min(size, 64)
-    const inputs = Array.from({ length: count }, (_, i) => {
+    let inputs = Array.from({ length: count }, (_, i) => {
       let j = Math.floor((i * size) / count)
       return Object.fromEntries(
         names.map((k, t) => {
@@ -200,6 +207,14 @@ class Shape {
         }),
       )
     })
+    if (this.round) {
+      const domains = Object.fromEntries(names.map((k, i) => [k, { values: axes[i] }]))
+      inputs = boundaries(
+        domains,
+        inputs.map((row) => names.map((k) => row[k])),
+        64,
+      ).map((row) => Object.fromEntries(names.map((k, i) => [k, row[i]])))
+    }
     return {
       symbol,
       title,
@@ -217,6 +232,7 @@ export function proposals(snapshot: Snapshot, targets: Set<string>) {
   if (!src) return out
   const file = ts.createSourceFile(snapshot.path, src, ts.ScriptTarget.ES2022, true)
   const aliases = fields(file)
+  const resolve = recordShape(snapshot, file)
   for (const node of file.statements) {
     if (
       ts.isClassDeclaration(node) &&
@@ -253,7 +269,7 @@ export function proposals(snapshot: Snapshot, targets: Set<string>) {
         if (!fn?.body) continue
         try {
           const stat = mods.some((x) => x.kind === ts.SyntaxKind.StaticKeyword)
-          const shape = new Shape(aliases)
+          const shape = new Shape(aliases, resolve, usesRounding(fn.body.getText()))
           const receiver = stat
             ? name
             : 'new ' + name + '(' + shape.args(ctor?.parameters ?? [], 'initial_') + ')'
@@ -273,24 +289,26 @@ export function proposals(snapshot: Snapshot, targets: Set<string>) {
         }
       }
     }
-    if (
-      ts.isFunctionDeclaration(node) &&
-      node.name &&
-      node.body &&
-      simple(node.name.text) &&
-      targets.has(node.name.text)
-    ) {
-      try {
-        const shape = new Shape(aliases)
-        const symbol = node.name.text
-        const call = symbol + '(' + shape.args(node.parameters) + ')'
-        out.set(
-          symbol,
-          shape.build(symbol, call, 'Generated from declared argument types. Optional fields omitted'),
-        )
-      } catch {
-        /* Leave opaque and service inputs unchecked. */
-      }
+    const d =
+      ts.isVariableStatement(node) && node.declarationList.declarations.length === 1
+        ? node.declarationList.declarations[0]
+        : undefined
+    const fn = ts.isFunctionDeclaration(node)
+      ? node
+      : d?.initializer && ts.isArrowFunction(d.initializer)
+        ? d.initializer
+        : undefined
+    const symbol = (fn?.name ?? d?.name)?.getText()
+    if (!fn?.body || !symbol || !simple(symbol) || !targets.has(symbol)) continue
+    try {
+      const shape = new Shape(aliases, resolve, usesRounding(fn.body.getText()))
+      const call = symbol + '(' + shape.args(fn.parameters) + ')'
+      out.set(
+        symbol,
+        shape.build(symbol, call, 'Generated from declared argument types. Optional fields omitted'),
+      )
+    } catch {
+      /* Keep missing fields visible rather than calling a partial object. */
     }
   }
   return out

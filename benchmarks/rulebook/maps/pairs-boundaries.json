@@ -1,0 +1,292 @@
+[
+  {
+    "repo": "omgovich/colord",
+    "paths": [
+      "src/colorModels/hsl.ts",
+      "src/colorModels/hsv.ts",
+      "src/colorModels/lab.ts",
+      "src/colorModels/oklab.ts",
+      "src/colord.ts",
+      "src/extend.ts",
+      "src/helpers.ts",
+      "src/manipulate/mix.ts",
+      "src/plugins/mix.ts"
+    ],
+    "findings": [
+      {
+        "language": "typescript",
+        "path": "src/colorModels/hsl.ts",
+        "symbol": "roundHsla",
+        "line": 12,
+        "tier": "tested",
+        "reason": "Generated from declared argument types. Optional fields omitted · observed through the probe · 64 shared inputs",
+        "reached": 64
+      },
+      {
+        "language": "typescript",
+        "path": "src/colorModels/hsv.ts",
+        "symbol": "roundHsva",
+        "line": 11,
+        "tier": "tested",
+        "reason": "Generated from declared argument types. Optional fields omitted · observed through the probe · 64 shared inputs",
+        "reached": 64
+      },
+      {
+        "language": "typescript",
+        "path": "src/colorModels/lab.ts",
+        "symbol": "rgbaToLaba",
+        "line": 50,
+        "tier": "tested",
+        "reason": "Generated from declared argument types. Optional fields omitted · observed through the probe · 64 shared inputs",
+        "reached": 64
+      },
+      {
+        "language": "typescript",
+        "path": "src/colorModels/lab.ts",
+        "symbol": "labaToRgba",
+        "line": 76,
+        "tier": "tested",
+        "reason": "Generated from declared argument types. Optional fields omitted · observed through the probe · 64 shared inputs",
+        "reached": 64
+      },
+      {
+        "language": "typescript",
+        "path": "src/colorModels/oklab.ts",
+        "symbol": "oklabaToRgba",
+        "line": 87,
+        "tier": "tested",
+        "reason": "Generated from declared argument types. Optional fields omitted · observed through the probe · 64 shared inputs",
+        "reached": 64
+      },
+      {
+        "language": "typescript",
+        "path": "src/colord.ts",
+        "symbol": "Colord.brightness",
+        "line": 45,
+        "tier": "unchecked",
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "language": "typescript",
+        "path": "src/extend.ts",
+        "symbol": "extend",
+        "line": 9,
+        "tier": "unchecked",
+        "reason": "Supply a concrete fixture for plugins (Plugin[])."
+      },
+      {
+        "language": "typescript",
+        "path": "src/extend.ts",
+        "symbol": "extend.callback",
+        "line": 10,
+        "tier": "unchecked",
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "language": "typescript",
+        "path": "src/helpers.ts",
+        "symbol": "roundHue",
+        "line": 70,
+        "tier": "tested",
+        "reason": "196 generated comparisons. 60 of 256 generated inputs could not be compared because at least one result was unsupported. First omitted input {\"degrees\":1,\"digits\":1000}. Other inputs remain unchecked."
+      },
+      {
+        "language": "typescript",
+        "path": "src/manipulate/mix.ts",
+        "symbol": "mix",
+        "line": 6,
+        "tier": "unchecked",
+        "reason": "Supply a concrete fixture for rgba1 (RgbaColor)."
+      },
+      {
+        "language": "typescript",
+        "path": "src/manipulate/mix.ts",
+        "symbol": "mix.channel",
+        "line": 22,
+        "tier": "unchecked",
+        "reason": "Added function. No prior implementation."
+      },
+      {
+        "language": "typescript",
+        "path": "src/plugins/mix.ts",
+        "symbol": "mixPlugin",
+        "line": 36,
+        "tier": "unchecked",
+        "reason": "Supply a concrete fixture for ColordClass (unknown type)."
+      },
+      {
+        "language": "typescript",
+        "path": "src/plugins/mix.ts",
+        "symbol": "mixPlugin.mixPalette",
+        "line": 47,
+        "tier": "unchecked",
+        "reason": "Needs an enclosing instance or callback fixture."
+      }
+    ],
+    "gaps": [
+      "src/helpers.ts · roundHue · 60 of 256 generated inputs could not be compared because at least one result was unsupported. First omitted input {\"degrees\":1,\"digits\":1000}."
+    ],
+    "examples": [
+      {
+        "path": "src/colorModels/hsl.ts",
+        "name": "roundHsla",
+        "checked": 64,
+        "changed": 13,
+        "first": {
+          "input": {
+            "hsla_h": 0.49999999999999994,
+            "hsla_s": 0,
+            "hsla_l": 0,
+            "hsla_a": 0
+          },
+          "before": {
+            "record": {
+              "h": 0,
+              "s": 0,
+              "l": 0,
+              "a": 0
+            }
+          },
+          "after": {
+            "record": {
+              "h": 1,
+              "s": 0,
+              "l": 0,
+              "a": 0
+            }
+          }
+        }
+      },
+      {
+        "path": "src/colorModels/hsv.ts",
+        "name": "roundHsva",
+        "checked": 64,
+        "changed": 13,
+        "first": {
+          "input": {
+            "hsva_h": 0.49999999999999994,
+            "hsva_s": 0,
+            "hsva_v": 0,
+            "hsva_a": 0
+          },
+          "before": {
+            "record": {
+              "h": 0,
+              "s": 0,
+              "v": 0,
+              "a": 0
+            }
+          },
+          "after": {
+            "record": {
+              "h": 1,
+              "s": 0,
+              "v": 0,
+              "a": 0
+            }
+          }
+        }
+      },
+      {
+        "path": "src/colorModels/lab.ts",
+        "name": "rgbaToLaba",
+        "checked": 64,
+        "changed": 0
+      },
+      {
+        "path": "src/colorModels/lab.ts",
+        "name": "labaToRgba",
+        "checked": 64,
+        "changed": 0
+      },
+      {
+        "path": "src/colorModels/oklab.ts",
+        "name": "oklabaToRgba",
+        "checked": 64,
+        "changed": 0
+      },
+      {
+        "path": "src/helpers.ts",
+        "name": "roundHue",
+        "checked": 196,
+        "changed": 2,
+        "first": {
+          "input": {
+            "degrees": 0.49999999999999994,
+            "digits": 0
+          },
+          "before": 0,
+          "after": 1
+        }
+      }
+    ]
+  },
+  {
+    "repo": "visgl/math.gl",
+    "gap": "Outside history scope"
+  },
+  {
+    "repo": "js-temporal/temporal-polyfill",
+    "paths": [
+      "lib/intl.ts"
+    ],
+    "findings": [
+      {
+        "language": "typescript",
+        "path": "lib/intl.ts",
+        "symbol": "createDateTimeFormat",
+        "line": 65,
+        "tier": "unchecked",
+        "reason": "Supply a concrete fixture for dtf (DateTimeFormatImpl)."
+      },
+      {
+        "language": "typescript",
+        "path": "lib/intl.ts",
+        "symbol": "ModifiedIntlDurationFormatPrototypeFormat",
+        "line": 740,
+        "tier": "unchecked",
+        "reason": "Supply a concrete fixture for this (Intl.DurationFormat)."
+      },
+      {
+        "language": "typescript",
+        "path": "lib/intl.ts",
+        "symbol": "formatToParts #2",
+        "line": 752,
+        "tier": "unchecked",
+        "reason": "Needs an enclosing instance or callback fixture."
+      }
+    ],
+    "gaps": [],
+    "examples": []
+  },
+  {
+    "repo": "josdejong/fraction.js",
+    "gap": "No TypeScript implementation paths"
+  },
+  {
+    "repo": "TanStack/virtual",
+    "paths": [
+      "packages/virtual-core/src/index.ts"
+    ],
+    "findings": [
+      {
+        "language": "typescript",
+        "path": "packages/virtual-core/src/index.ts",
+        "symbol": "Virtualizer.getOffsetForAlignment",
+        "line": 882,
+        "tier": "unchecked",
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "language": "typescript",
+        "path": "packages/virtual-core/src/index.ts",
+        "symbol": "Virtualizer.getOffsetForIndex",
+        "line": 916,
+        "tier": "unchecked",
+        "reason": "Needs an enclosing instance or callback fixture."
+      }
+    ],
+    "gaps": [],
+    "examples": []
+  }
+]

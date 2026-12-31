@@ -1,3 +1,4 @@
+import { halfSteps, boundaries, usesRounding } from './rounding.ts'
 import { literalCalls } from './literalCalls.ts'
 import { numericSource } from './numeric.ts'
 import { proposals, declaredInputs } from './receivers.ts'
@@ -24,6 +25,7 @@ type FunctionInfo = {
   parameters: ts.NodeArray<ts.ParameterDeclaration>
   async: boolean
   generator: boolean
+  defaultExport: boolean
 }
 export function inventory(path: string, text: string) {
   if (text.length > 240000) throw Error('File exceeds the inspection budget.')
@@ -36,9 +38,17 @@ export function inventory(path: string, text: string) {
     if (ts.isClassDeclaration(n)) next = scope + (n.name?.text ?? 'class') + '.'
     if (ts.isFunctionLike(n) && 'body' in n && n.body) {
       const variable = ts.isVariableDeclaration(n.parent) ? n.parent : undefined
+      const defaultExport =
+        ts.isExportAssignment(n.parent) && !n.parent.isExportEquals && ts.isSourceFile(n.parent.parent)
+      const stem = path
+        .split('/')
+        .at(-1)!
+        .replace(/\.[cm]?tsx?$/, '')
+        .replace(/[^a-zA-Z0-9_$]/g, '_')
       const label =
         n.name?.getText() ??
         variable?.name.getText() ??
+        (defaultExport ? stem : undefined) ??
         (ts.isPropertyAssignment(n.parent) || ts.isPropertyDeclaration(n.parent)
           ? n.parent.name.getText()
           : undefined) ??
@@ -49,12 +59,14 @@ export function inventory(path: string, text: string) {
       next = symbol + '.'
       const root = variable?.parent.parent ?? n
       const standalone =
-        ts.isSourceFile(root.parent) && !!(variable || n.name) && /^[a-zA-Z_$][\w$]*$/.test(symbol)
+        (defaultExport || (ts.isSourceFile(root.parent) && !!(variable || n.name))) &&
+        /^[a-zA-Z_$][\w$]*$/.test(symbol)
       const source =
         variable && ts.isVariableStatement(root) && root.declarationList.declarations.length === 1
           ? root.getText()
           : n.getText()
       results.set(symbol, {
+        defaultExport,
         body: [n.body.getStart(), n.body.end, ts.isBlock(n.body)],
         symbol,
         source,
@@ -88,6 +100,20 @@ function argumentsFor(f: FunctionInfo) {
     let values: Atom[]
     if (t === 'number' || (p.initializer && ts.isNumericLiteral(p.initializer)))
       values = [...new Set(numbers)].slice(0, 32)
+    else if (t === 'bigint')
+      values = [
+        '0',
+        '1',
+        '-1',
+        '2',
+        '3',
+        '10',
+        '100',
+        '-100',
+        '1000',
+        '9007199254740993',
+        '-9007199254740993',
+      ].map((bigint) => ({ bigint }))
     else if (t === 'Date') values = [0, 946684800000, 1704153600000, 1709208000000]
     else if (t === 'boolean' || (p.initializer && ['true', 'false'].includes(p.initializer.getText())))
       values = [false, true]
@@ -109,7 +135,14 @@ function argumentsFor(f: FunctionInfo) {
         'D',
         '[a]',
       ]
-    else if (/^(readonly )?(number|T)\[\]$/.test(t))
+    else if (
+      /^(readonly )?(number|T)\[\]$/.test(t) ||
+      (ts.isFunctionLike(p.parent) &&
+        p.parent.typeParameters?.some(
+          (v) =>
+            !v.constraint && (t === v.name.text + '[]' || t === 'ReadonlyArray<' + v.name.text + '>'),
+        ))
+    )
       values = [[], [0], [1], [1, 2, 3], [-1, 0, 2], [0.1, 0.2]]
     else if (
       p.type &&
@@ -182,10 +215,12 @@ async function scan(job: Job): Promise<Scan> {
           !a ? 'Added function. No prior implementation.' : 'Removed function. No new implementation.',
         )
       if (!a.standalone || !b.standalone) throw Error('Needs an enclosing instance or callback fixture.')
+      if (a.defaultExport !== b.defaultExport) throw Error('The export binding changed.')
       if (a.async || b.async) throw Error('Async dependencies need a recorded environment.')
       if (a.generator || b.generator) throw Error('A generator needs an iteration and stop policy.')
       const domains = argumentsFor(b)
       if (++attempted > 12) throw Error('Per-file execution budget exhausted.')
+      const rounding = usesRounding(a.source) || usesRounding(b.source)
       const seeds = testSeeds(job.head.files, symbol)
       for (const [i, key] of Object.keys(domains).entries()) {
         const d = domains[key]
@@ -198,7 +233,11 @@ async function scan(job: Job): Promise<Scan> {
                 typeof v === typeof d.values[0] &&
                 Array.isArray(v) === Array.isArray(d.values[0]),
             )
-          const values = [...d.values, ...additions]
+          const values = [
+            ...d.values,
+            ...(rounding && d.values.every((v) => typeof v === 'number') ? halfSteps : []),
+            ...additions,
+          ]
           if (typeof values[0] === 'string')
             for (const value of d.values)
               for (const match of String(value).matchAll(/([a-zA-Z])\1+/g))
@@ -222,14 +261,21 @@ async function scan(job: Job): Promise<Scan> {
         }
       }
       if (!result) {
-        const proposed = samples(domains)
+        const proposed = rounding ? boundaries(domains, samples(domains), 256) : samples(domains)
         async function build(snapshot: Job['base'], f: FunctionInfo, isolated: boolean) {
+          const bigints = f.parameters.flatMap((p, i) => (p.type?.getText() === 'bigint' ? [i] : []))
           const dates = f.parameters.flatMap((p, i) => (p.type?.getText() === 'Date' ? [i] : []))
           if (isolated) {
+            if (f.defaultExport) throw Error()
             const source = declarationSlice(snapshot.path, snapshot.files[snapshot.path], symbol)
             snapshot = { path: snapshot.path, files: { [snapshot.path]: source } }
           }
-          return { ...(await compileOperation(snapshot, symbol, params)), dates, isolated }
+          return {
+            ...(await compileOperation(snapshot, symbol, params, undefined, undefined, f.defaultExport)),
+            dates,
+            bigints,
+            isolated,
+          }
         }
         async function both(isolated: boolean) {
           const left = await build(job.base, a!, isolated)
@@ -283,7 +329,11 @@ async function scan(job: Job): Promise<Scan> {
         }
         const isolated = !!runner.isolated,
           dates = runner.dates ?? []
-        if (left.isolated === runner.isolated || !!left.isolated === isolated)
+        if (
+          !runner.bigints.length &&
+          !b.defaultExport &&
+          (left.isolated === runner.isolated || !!left.isolated === isolated)
+        )
           traces.push(() =>
             traceChildren(
               job,

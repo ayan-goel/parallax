@@ -24,6 +24,8 @@ export type Job = {
 export type Executable = {
   language: string
   symbol: string
+  defaultExport?: boolean
+  bigints?: number[]
   numericSource?: string
   artifact: string
   parameters: string[]

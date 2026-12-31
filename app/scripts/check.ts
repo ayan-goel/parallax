@@ -9,7 +9,7 @@ import { parseArgs } from 'node:util'
 import { snapshot } from '../server/snapshot.ts'
 import { collect } from '../server/collect.ts'
 import { scan, check } from '../server/run.ts'
-import type { Rule } from '../engine/rules.ts'
+import { requiresV3, type Rule } from '../engine/rules.ts'
 import { equal } from '../engine/types.ts'
 
 async function main() {
@@ -50,7 +50,7 @@ async function main() {
   if (raw.length > 8000000) throw Error('Export is too large.')
   const policy = JSON.parse(raw)
   if (
-    ![1, 2].includes(policy.version) ||
+    ![1, 2, 3].includes(policy.version) ||
     !Array.isArray(policy.rules) ||
     !policy.rules.length ||
     policy.rules.some(
@@ -60,10 +60,11 @@ async function main() {
         !r.path ||
         !r.operation ||
         (r.lang && r.lang !== 'typescript') ||
+        (policy.version < 3 && requiresV3(r)) ||
         (policy.version === 1 && (r.limit?.direction === 'lower' || r.limit?.isolated)),
     )
   )
-    throw Error('Expected an active TypeScript rule export, version 1 or 2.')
+    throw Error('Expected an active TypeScript rule export, version 1, 2 or 3.')
   const rules: Rule[] = policy.rules
   const changed = new Set(
     [

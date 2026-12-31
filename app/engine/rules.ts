@@ -7,6 +7,7 @@ export type Assertion = { input: Row['input']; expected: Atom }
 export type Rule = {
   limit?: Bound
   lang?: string
+  defaultExport?: boolean
   fixture?: Scenario
   pr?: number
   pending?: boolean
@@ -29,6 +30,16 @@ export type Violation = {
   checked: number
   first?: Assertion & { actual: Atom }
   gap?: string
+}
+export function requiresV3(r: Rule) {
+  return (
+    !!r.defaultExport ||
+    r.points.some((p) =>
+      [...Object.values(p.input), p.expected].some(
+        (v) => typeof v === 'object' && v !== null && ('bigint' in v || 'record' in v),
+      ),
+    )
+  )
 }
 export function assertions(rows: Row[], decision: Decision) {
   return rows.map((r) => ({ input: r.input, expected: decision === 'Intended' ? r.after : r.before }))

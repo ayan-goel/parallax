@@ -228,6 +228,7 @@ export function createRule(space: Space, map: Catalog, body: any, actor: string,
   const rule: Rule = {
     id: randomUUID(),
     path: item.path,
+    defaultExport: item.defaultExport,
     fixture: item.fixture,
     operation: item.name,
     decision: 'Intended',

@@ -11,6 +11,7 @@ export function enforce(source: string, rules: Rule[], runner?: Executable): Vio
         if (
           !r.points.length ||
           r.operation !== runner.symbol ||
+          !!r.defaultExport !== !!runner.defaultExport ||
           JSON.stringify(r.fixture) !== JSON.stringify(runner.fixture) ||
           r.points.some(
             (a) =>
@@ -50,6 +51,7 @@ export function enforce(source: string, rules: Rule[], runner?: Executable): Vio
       const failure = { id: r.id, failed: 0, checked: 0 }
       if (
         r.fixture ||
+        r.defaultExport ||
         r.operation !== p.name ||
         !r.points.length ||
         r.points.some(

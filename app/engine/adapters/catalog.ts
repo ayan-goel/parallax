@@ -106,6 +106,7 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
     const item: Behavior = {
       name: f.symbol,
       language: f.language,
+      defaultExport: found.runner?.defaultExport,
       label: title(f.symbol),
       path,
       fixture: found.runner?.fixture,

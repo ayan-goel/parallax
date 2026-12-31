@@ -36,6 +36,8 @@ A result covers a particular claim, translation, input domain, environment and a
 
 [Structured test inputs](docs/decisions/0133-literal-inputs.md) · Replay documented literal argument trees with exact scenario identity and bounded record observations.
 
+[Boundaries and exact integer calls](docs/decisions/0134-boundary-inputs.md) · Check adjacent rounding values, imported records, anonymous defaults and exact BigInt arguments.
+
 ## 2. Current implementation
 
 Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cli`, `parallax-rust` and `parallax-agents`. The executable is `parallax`. The [name change](docs/decisions/0011-parallax.md) preserves model and report v1, CLI flags, exit codes and proof behavior. The [migration](docs/milestone-0.md) retires previous commands and evidence. The [current interface](README.md) supports local models and restricted Rust pairs.
@@ -581,3 +583,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0131](docs/decisions/0131-typed-calls.md) | Use bounded, traced receiver and record examples while retaining unresolved inputs. |
 | [0132](docs/decisions/0132-numeric-limits.md) | Distinguish tested inputs and lower or upper bounds on an isolated integer declaration. |
 | [0133](docs/decisions/0133-literal-inputs.md) | Replay documented literal argument trees with exact scenario identity and bounded record observations. |
+| [0134](docs/decisions/0134-boundary-inputs.md) | Check adjacent rounding values, imported records, anonymous defaults and exact BigInt arguments. |

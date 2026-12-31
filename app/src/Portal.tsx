@@ -17,7 +17,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { status, type Space, type Review } from '../engine/review.ts'
-import type { Rule } from '../engine/rules.ts'
+import { requiresV3, type Rule } from '../engine/rules.ts'
 import { request } from './client.ts'
 import { Report } from './Report.tsx'
 import { Decision } from './Decision.tsx'
@@ -309,9 +309,11 @@ function download(space: Space) {
   // Older agents assume all limits are upper bounds on standalone functions.
   // Require the newer reader if the export would change that interpretation.
   const data = {
-    version: space.rules.some((r) => r.active && (r.limit?.direction === 'lower' || r.limit?.isolated))
-      ? 2
-      : 1,
+    version: space.rules.some((r) => r.active && requiresV3(r))
+      ? 3
+      : space.rules.some((r) => r.active && (r.limit?.direction === 'lower' || r.limit?.isolated))
+        ? 2
+        : 1,
     repository: space.name,
     revision: space.version,
     rules: space.rules.filter((r) => r.active),

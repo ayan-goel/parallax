@@ -5,6 +5,7 @@ export type Atom =
   | number[]
   | string[]
   | { threw: string }
+  | { bigint: string }
   | { record: Record<string, number | string | boolean | null> }
 export type Domain = { min: number; max: number } | { values: Atom[] }
 export type Options = { domains?: Record<string, Domain>; unit?: string }
@@ -29,7 +30,20 @@ export type Result = {
   examples: Row[]
 }
 export type Pair = { before: string; after: string; options?: Options }
+// Transport exact integers separately. A double would silently round the
+// first value beyond Number.MAX_SAFE_INTEGER and lose real differences.
+export function exactInteger(x: unknown): x is { bigint: string } {
+  return (
+    !!x &&
+    typeof x === 'object' &&
+    'bigint' in x &&
+    Object.keys(x).length === 1 &&
+    typeof x.bigint === 'string' &&
+    /^(?:0|-?[1-9]\d{0,127})$/.test(x.bigint)
+  )
+}
 export function display(value: Atom, unit: string) {
+  if (exactInteger(value)) return value.bigint + 'n'
   if (Array.isArray(value)) return JSON.stringify(value)
   if (typeof value === 'object')
     return 'record' in value ? JSON.stringify(value.record) : 'Error: ' + value.threw

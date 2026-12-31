@@ -13,6 +13,7 @@ export function sameOperation(item: Behavior, rule: Rule) {
     rule.operation === item.name &&
     rule.path === item.path &&
     rule.unit === item.unit &&
+    !!rule.defaultExport === !!item.defaultExport &&
     (rule.lang ?? 'typescript') === (item.language ?? 'typescript') &&
     JSON.stringify(rule.fixture) === JSON.stringify(item.fixture)
   )

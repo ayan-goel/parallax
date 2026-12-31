@@ -1,0 +1,697 @@
+[
+  {
+    "repo": "xxczaki/cashify",
+    "sha": "7bc00713ff7430235ec349558c91764ca42eb0f8",
+    "paths": 7,
+    "selected": [
+      "src/utils/parser.ts",
+      "src/lib/get-rate.ts",
+      "src/cashify.ts",
+      "src/convert.ts",
+      "src/index.ts",
+      "src/lib/options.ts"
+    ],
+    "empty": [
+      {
+        "path": "src/index.ts",
+        "gap": "No body"
+      },
+      {
+        "path": "src/lib/options.ts",
+        "gap": "No body"
+      }
+    ],
+    "gaps": [],
+    "counts": {
+      "bodies": 5,
+      "observed": 3,
+      "proven": 0,
+      "answers": 3
+    },
+    "entries": [
+      {
+        "path": "src/utils/parser.ts",
+        "name": "parse",
+        "line": 9,
+        "top": true,
+        "tier": "Tested",
+        "calls": 4,
+        "omitted": 24,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/lib/get-rate.ts",
+        "name": "getRate",
+        "line": 10,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Destructuring or rest parameters need a fixture."
+      },
+      {
+        "path": "src/cashify.ts",
+        "name": "Cashify.constructor",
+        "line": 7,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/cashify.ts",
+        "name": "Cashify.convert",
+        "line": 11,
+        "top": false,
+        "tier": "Tested",
+        "calls": 1,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Literal call shape from test.ts. Replayed in isolation without test setup"
+      },
+      {
+        "path": "src/convert.ts",
+        "name": "convert",
+        "line": 5,
+        "top": true,
+        "tier": "Tested",
+        "calls": 9,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Literal call shape from test.ts. Replayed in isolation without test setup"
+      }
+    ]
+  },
+  {
+    "repo": "saleor/storefront",
+    "sha": "e6d340a5173a0bad79f5105698b6d22a0fa96feb",
+    "paths": 793,
+    "selected": [
+      "src/lib/auth/auth-rate-limit.ts",
+      "src/ui/components/account/form-utils.ts",
+      "src/checkout/hooks/use-shipping-deliveries.ts",
+      "src/checkout/lib/marketing-consent/keys.ts",
+      "src/checkout/lib/payment/format-checkout-complete-error.ts",
+      "src/checkout/lib/payment/stripe-transaction-storage.ts"
+    ],
+    "empty": [],
+    "gaps": [],
+    "counts": {
+      "bodies": 16,
+      "observed": 2,
+      "proven": 0,
+      "answers": 2
+    },
+    "entries": [
+      {
+        "path": "src/lib/auth/auth-rate-limit.ts",
+        "name": "checkRateLimit",
+        "line": 20,
+        "top": true,
+        "tier": "Tested",
+        "calls": 1,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Literal call shape from src/lib/auth/auth-rate-limit.test.ts. Replayed in isolation without test setup"
+      },
+      {
+        "path": "src/lib/auth/auth-rate-limit.ts",
+        "name": "getClientIp",
+        "line": 43,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for request (Request)."
+      },
+      {
+        "path": "src/lib/auth/auth-rate-limit.ts",
+        "name": "rateLimitResponse",
+        "line": 52,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "src/lib/auth/auth-rate-limit.ts",
+        "name": "rejectIfRateLimited",
+        "line": 70,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for request (Request)."
+      },
+      {
+        "path": "src/ui/components/account/form-utils.ts",
+        "name": "getFormString",
+        "line": 5,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for fd (FormData)."
+      },
+      {
+        "path": "src/ui/components/account/form-utils.ts",
+        "name": "getFormStringOptional",
+        "line": 17,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for fd (FormData)."
+      },
+      {
+        "path": "src/checkout/hooks/use-shipping-deliveries.ts",
+        "name": "useShippingDeliveries",
+        "line": 8,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for checkout (ServerCheckout | null)."
+      },
+      {
+        "path": "src/checkout/hooks/use-shipping-deliveries.ts",
+        "name": "useShippingDeliveries.callback",
+        "line": 17,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/checkout/hooks/use-shipping-deliveries.ts",
+        "name": "useShippingDeliveries.callback #2",
+        "line": 39,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/checkout/hooks/use-shipping-deliveries.ts",
+        "name": "useShippingDeliveries.callback #3",
+        "line": 44,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/checkout/lib/marketing-consent/keys.ts",
+        "name": "buildMarketingConsentMetadata",
+        "line": 15,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "src/checkout/lib/payment/format-checkout-complete-error.ts",
+        "name": "formatCheckoutCompleteError",
+        "line": 7,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/checkout/lib/payment/stripe-transaction-storage.ts",
+        "name": "storeStripeTransactionId",
+        "line": 10,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "src/checkout/lib/payment/stripe-transaction-storage.ts",
+        "name": "clearStripeTransactionId",
+        "line": 19,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/checkout/lib/payment/stripe-transaction-storage.ts",
+        "name": "getStoredStripeTransactionId",
+        "line": 28,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/checkout/lib/payment/stripe-transaction-storage.ts",
+        "name": "getOrphanedStripeTransactionId",
+        "line": 37,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      }
+    ]
+  },
+  {
+    "repo": "sindresorhus/slugify",
+    "sha": "99b35c2b0d6ccfad2b96ba9ce6997c6365b9a4b7",
+    "paths": 0,
+    "selected": [],
+    "empty": [],
+    "gaps": [
+      "No supported TypeScript paths found on this branch."
+    ],
+    "counts": {
+      "bodies": 0,
+      "observed": 0,
+      "proven": 0,
+      "answers": 0
+    },
+    "entries": []
+  },
+  {
+    "repo": "popmotion/popmotion",
+    "sha": "adf681efd8568ada018ce68082dbd585f25c4c7d",
+    "paths": 113,
+    "selected": [
+      "packages/popmotion/src/animations/utils/elapsed.ts",
+      "packages/popmotion/src/utils/apply-offset.ts",
+      "packages/popmotion/src/utils/clamp.ts",
+      "packages/popmotion/src/utils/degrees-to-radians.ts",
+      "packages/popmotion/src/utils/mix.ts",
+      "packages/popmotion/src/utils/progress.ts"
+    ],
+    "empty": [],
+    "gaps": [],
+    "counts": {
+      "bodies": 9,
+      "observed": 7,
+      "proven": 1,
+      "answers": 7
+    },
+    "entries": [
+      {
+        "path": "packages/popmotion/src/animations/utils/elapsed.ts",
+        "name": "loopElapsed",
+        "line": 1,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "packages/popmotion/src/animations/utils/elapsed.ts",
+        "name": "reverseElapsed",
+        "line": 5,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "packages/popmotion/src/animations/utils/elapsed.ts",
+        "name": "hasRepeatDelayElapsed",
+        "line": 16,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/popmotion/src/utils/apply-offset.ts",
+        "name": "applyOffset",
+        "line": 9,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "packages/popmotion/src/utils/apply-offset.ts",
+        "name": "applyOffset.callback",
+        "line": 16,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "packages/popmotion/src/utils/clamp.ts",
+        "name": "clamp",
+        "line": 1,
+        "top": true,
+        "tier": "Proven limit",
+        "calls": 11638,
+        "omitted": 0,
+        "answer": true,
+        "proof": [
+          {
+            "field": "max",
+            "direction": "upper",
+            "domains": {
+              "min": {
+                "min": 0,
+                "max": 1000
+              },
+              "max": {
+                "min": 0,
+                "max": 1000
+              },
+              "v": {
+                "min": 0,
+                "max": 1000
+              }
+            },
+            "scope": "Return value is at most max for the selected integers and Booleans.",
+            "queries": 2,
+            "model": "2e83dddafcb56e62f2acce9d47721dd07f5ae367d5c36f3fa6ce825fb736e470"
+          }
+        ]
+      },
+      {
+        "path": "packages/popmotion/src/utils/degrees-to-radians.ts",
+        "name": "degreesToRadians",
+        "line": 7,
+        "top": true,
+        "tier": "Tested",
+        "calls": 18,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "packages/popmotion/src/utils/mix.ts",
+        "name": "mix",
+        "line": 22,
+        "top": true,
+        "tier": "Tested",
+        "calls": 11638,
+        "omitted": 0,
+        "answer": true,
+        "reason": "No upper or lower bound on the first three arguments qualified for proof."
+      },
+      {
+        "path": "packages/popmotion/src/utils/progress.ts",
+        "name": "progress",
+        "line": 13,
+        "top": true,
+        "tier": "Tested",
+        "calls": 241,
+        "omitted": 15,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      }
+    ]
+  },
+  {
+    "repo": "formkit/auto-animate",
+    "sha": "cdaef5660220f562770f84fec6733a13b97438e8",
+    "paths": 64,
+    "selected": [
+      "docs/src/utils/prism-marko.ts",
+      "src/debug-utils.ts",
+      "build/nuxt-playground/nuxt.config.ts",
+      "docs/src/examples/config/index.ts",
+      "docs/src/examples/installation/index.ts",
+      "build/build-nuxt.ts"
+    ],
+    "empty": [
+      {
+        "path": "build/nuxt-playground/nuxt.config.ts",
+        "gap": "No body"
+      },
+      {
+        "path": "docs/src/examples/config/index.ts",
+        "gap": "No body"
+      },
+      {
+        "path": "docs/src/examples/installation/index.ts",
+        "gap": "No body"
+      }
+    ],
+    "gaps": [],
+    "counts": {
+      "bodies": 19,
+      "observed": 1,
+      "proven": 0,
+      "answers": 1
+    },
+    "entries": [
+      {
+        "path": "docs/src/utils/prism-marko.ts",
+        "name": "registerMarko",
+        "line": 10,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/debug-utils.ts",
+        "name": "raw",
+        "line": 1,
+        "top": true,
+        "tier": "Tested",
+        "calls": 25,
+        "omitted": 2,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/debug-utils.ts",
+        "name": "drawMargins",
+        "line": 14,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for observer (IntersectionObserver)."
+      },
+      {
+        "path": "src/debug-utils.ts",
+        "name": "drawMargins.callback",
+        "line": 20,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/debug-utils.ts",
+        "name": "drawMargins.callback #2",
+        "line": 27,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/debug-utils.ts",
+        "name": "drawMargins.callback #3",
+        "line": 28,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "build/build-nuxt.ts",
+        "name": "buildModule",
+        "line": 18,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: fs"
+      },
+      {
+        "path": "build/build-nuxt.ts",
+        "name": "buildModule.\"rollup:done\"",
+        "line": 51,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "build/build-nuxt.ts",
+        "name": "readModuleMeta",
+        "line": 87,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: fs"
+      },
+      {
+        "path": "build/build-nuxt.ts",
+        "name": "readModuleMeta.callback",
+        "line": 91,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "build/build-nuxt.ts",
+        "name": "writeTypes",
+        "line": 114,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Async dependencies need a recorded environment."
+      },
+      {
+        "path": "build/build-nuxt.ts",
+        "name": "writeTypes.callback",
+        "line": 125,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "build/build-nuxt.ts",
+        "name": "writeTypes.callback #2",
+        "line": 128,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "build/build-nuxt.ts",
+        "name": "writeTypes.callback #3",
+        "line": 138,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "build/build-nuxt.ts",
+        "name": "writeTypes.callback #3.callback",
+        "line": 139,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "build/build-nuxt.ts",
+        "name": "writeTypes.hasTypeExport",
+        "line": 142,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "build/build-nuxt.ts",
+        "name": "writeTypes.hasTypeExport.callback",
+        "line": 143,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "build/build-nuxt.ts",
+        "name": "writeTypes.callback #4",
+        "line": 193,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "build/build-nuxt.ts",
+        "name": "writeCJSStub",
+        "line": 206,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: fs"
+      }
+    ]
+  }
+]

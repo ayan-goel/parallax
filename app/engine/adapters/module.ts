@@ -5,7 +5,7 @@ import { build } from 'esbuild'
 import path from 'node:path/posix'
 import { getQuickJS } from 'quickjs-emscripten'
 import type { Snapshot, Executable } from './contract.ts'
-import type { Atom } from '../types.ts'
+import { exactInteger, type Atom } from '../types.ts'
 const vm = await getQuickJS()
 export function candidates(spec: string, origin: string) {
   if (!spec.startsWith('.')) return []
@@ -28,6 +28,7 @@ export async function compileOperation(
   parameters: string[],
   scenario?: Scenario,
   trace?: [number, number, boolean],
+  defaultExport = false,
 ): Promise<Executable> {
   if (!/^[A-Za-z_$][\w$]*$/.test(symbol)) throw Error('Operation cannot be bound to an entry point.')
   const used = new Set<string>()
@@ -87,7 +88,10 @@ export async function compileOperation(
             return {
               loader: e.path.endsWith('x') ? 'tsx' : 'ts',
               contents:
-                source + (e.path === snapshot.path ? '\nexport { ' + symbol + ' as __parallax };' : ''),
+                source +
+                (!defaultExport && e.path === snapshot.path
+                  ? '\nexport { ' + symbol + ' as __parallax };'
+                  : ''),
             }
           })
         },
@@ -101,6 +105,7 @@ export async function compileOperation(
   return {
     language: 'typescript',
     symbol: scenario?.symbol ?? symbol,
+    defaultExport,
     traced: !!trace,
     probe: !!scenario,
     artifact,
@@ -176,6 +181,9 @@ function observe(
   allowMissing: boolean,
   hits?: boolean[],
 ): (Atom | null)[] {
+  for (const row of inputs)
+    if (row.some((x, i) => exactInteger(x) !== !!program.bigints?.includes(i)))
+      throw Error('Integer input binding changed.')
   // Separate WASM heaps have no Node bindings or network. Repeat in reverse
   // order to reject ordinary clock, randomness and module-state dependence.
   function run(points: Atom[][]) {
@@ -190,9 +198,10 @@ function observe(
           '\n;globalThis.__px_hit=false;globalThis.__answer=null;globalThis.__failed=false;' +
           `(async()=>{const values=[];for(const p of ${JSON.stringify(points)}){
  for(const index of ${JSON.stringify(program.dates ?? [])})p[index]=new Date(p[index]);
+ for(const index of ${JSON.stringify(program.bigints ?? [])})p[index]=BigInt(p[index].bigint);
  globalThis.__px_hit=false;
  let result;
- try{result=await parallaxGuest.__parallax(...p)}catch(e){
+ try{result=await parallaxGuest.${program.defaultExport ? 'default' : '__parallax'}(...p)}catch(e){
  if(e instanceof Error&&e.name!=='ReferenceError'&&e.message.length<=100){values.push([__px_hit,{threw:e.name+' '+e.message}]);continue}
  throw e}
  function finite(x){return Number.isFinite(x)&&!Object.is(x,-0)}
@@ -211,7 +220,8 @@ function observe(
    }
    return {record:out}
  }
- if(finite(result)||typeof result==='boolean'||typeof result==='string'&&result.length<=128||Array.isArray(result)&&result.length<=64&&(Array.from(result).every(finite)||Array.from(result).every(v=>typeof v==='string'&&v.length<=128)))values.push([__px_hit,result])
+ if(typeof result==='bigint'&&result.toString().replace('-','').length<=128)values.push([__px_hit,{bigint:result.toString()}])
+ else if(finite(result)||typeof result==='boolean'||typeof result==='string'&&result.length<=128||Array.isArray(result)&&result.length<=64&&(Array.from(result).every(finite)||Array.from(result).every(v=>typeof v==='string'&&v.length<=128)))values.push([__px_hit,result])
  else {const value=record(result);if(value||${allowMissing})values.push([__px_hit,value]);else throw Error("Nonportable result")}
  }globalThis.__answer=JSON.stringify(values)})().catch(()=>{globalThis.__failed=true})`,
       )
@@ -254,6 +264,7 @@ function observe(
               (x.every(Number.isFinite) ||
                 x.every((v: unknown) => typeof v === 'string' && v.length <= 128))) ||
             validRecord(x) ||
+            exactInteger(x) ||
             (x && typeof x.threw === 'string' && Object.keys(x).length === 1)
           )
         )
