@@ -1,0 +1,27 @@
+[
+  {
+    "repo": "xxczaki/cashify",
+    "sha": "7bc00713ff7430235ec349558c91764ca42eb0f8",
+    "sha256": "179233e80466cc4064f329b09b08e8d9f982c35cf307c8c4ac246fda26a9d186"
+  },
+  {
+    "repo": "saleor/storefront",
+    "sha": "e6d340a5173a0bad79f5105698b6d22a0fa96feb",
+    "sha256": "a38632eb8ac226836e9de46ca33f0f2b65d36914bf538bb3a9b96d8e6f64229b"
+  },
+  {
+    "repo": "sindresorhus/slugify",
+    "sha": "99b35c2b0d6ccfad2b96ba9ce6997c6365b9a4b7",
+    "sha256": "6cb14ba5c6fda22035f2705fa9c82a969ee86e9a4468e36b0986019259d5ec1a"
+  },
+  {
+    "repo": "popmotion/popmotion",
+    "sha": "adf681efd8568ada018ce68082dbd585f25c4c7d",
+    "sha256": "fe411834373e8cb87284a367ee02823c62e1b8ae1959ae5d2bb364058753fd11"
+  },
+  {
+    "repo": "formkit/auto-animate",
+    "sha": "cdaef5660220f562770f84fec6733a13b97438e8",
+    "sha256": "77cfc30c514d3d4ca72b9f72d888a70271e09dd0df0dddc754c826f41c403701"
+  }
+]

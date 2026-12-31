@@ -5,14 +5,19 @@ import type { Atom } from '../types.ts'
 import type { Scenario } from './scenarios.ts'
 import type { Snapshot } from './contract.ts'
 
+// A signed zero or nonfinite seed would arrive as another value over JSON.
+// Use the parser's normalized digits, including separators in array literals.
+function numeric(n: number) {
+  return Number.isFinite(n) && !Object.is(n, -0) ? n : undefined
+}
 export function constants(expr: ts.Expression): Atom | undefined {
-  if (ts.isNumericLiteral(expr)) return Number(expr.text)
+  if (ts.isNumericLiteral(expr)) return numeric(Number(expr.text))
   if (
     ts.isPrefixUnaryExpression(expr) &&
     expr.operator === ts.SyntaxKind.MinusToken &&
     ts.isNumericLiteral(expr.operand)
   )
-    return -Number(expr.operand.text)
+    return numeric(-Number(expr.operand.text))
   if (ts.isStringLiteral(expr)) return expr.text
   if (expr.kind === ts.SyntaxKind.TrueKeyword || expr.kind === ts.SyntaxKind.FalseKeyword)
     return expr.kind === ts.SyntaxKind.TrueKeyword
@@ -20,8 +25,10 @@ export function constants(expr: ts.Expression): Atom | undefined {
     ts.isArrayLiteralExpression(expr) &&
     expr.elements.length <= 32 &&
     expr.elements.every(ts.isNumericLiteral)
-  )
-    return expr.elements.map((v) => Number(v.getText()))
+  ) {
+    const numbers = expr.elements.map((v) => (ts.isNumericLiteral(v) ? Number(v.text) : NaN))
+    if (numbers.every(Number.isFinite)) return numbers
+  }
 }
 export function testSeeds(files: Record<string, string>, symbol: string) {
   const examples: Atom[][] = []

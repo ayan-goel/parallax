@@ -1,3 +1,5 @@
+import { observations } from './numeric.ts'
+import { relation, within, violates } from '../bounds.ts'
 import type { Behavior, Example } from '../catalog.ts'
 import { title, readable } from '../catalog.ts'
 import type { Snapshot } from './contract.ts'
@@ -80,33 +82,7 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
       facts: [],
       summary: summary(p.name, points, result.unit),
     }
-    for (const key of names.slice(0, 3)) {
-      if (
-        !points.every(
-          (x) =>
-            typeof x.input[key] === 'number' && typeof x.value === 'number' && x.value <= x.input[key],
-        )
-      )
-        continue
-      const comparison = { ...result, proof: undefined as Result['proof'] }
-      await proveEqual(source, source, comparison, key)
-      if (comparison.proof) {
-        const witness =
-          points.find(
-            (x) =>
-              Number(x.input[key]) > 0 &&
-              x.value === x.input[key] &&
-              Object.values(x.input).some((v) => Number(v) > Number(x.value)),
-          ) ?? points.at(-1)!
-        item.facts.push({ field: key, proof: comparison.proof, example: witness })
-      }
-    }
-    if (item.facts.length)
-      item.summary =
-        title(p.name) +
-        ' never exceeds ' +
-        item.facts.map((f) => readable(f.field)).join(' or ') +
-        ' within the selected range.'
+    await discoverLimits(source, item, result, points, false)
     return [item]
   } catch {
     /* Richer modules must earn tested status through real isolated calls. */
@@ -117,12 +93,17 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
     watch: [...all.keys()],
     baseline: true,
   })
-  return scan.findings.map((f) => {
+  const items: Behavior[] = []
+  let attempts = 0
+  for (const f of scan.findings) {
     const found = scan.comparisons.find((c) => c.result.name === f.symbol)
-    if (!found) return unknown(path, f.symbol, f.reason)
+    if (!found) {
+      items.push(unknown(path, f.symbol, f.reason))
+      continue
+    }
     const r = found.result
     const examples = (r.mapRows ?? r.examples).map((v) => ({ input: v.input, value: v.after }))
-    return {
+    const item: Behavior = {
       name: f.symbol,
       language: f.language,
       label: title(f.symbol),
@@ -139,5 +120,75 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
       facts: [],
       context: f.reason,
     }
-  })
+    item.proofGap = item.fixture
+      ? 'Only the outcome of a scenario was observed.'
+      : item.omitted?.length
+        ? 'One or more generated results could not be represented.'
+        : !item.examples.every((x) => typeof x.value === 'number')
+          ? 'Numeric limits require a numeric result on every input.'
+          : 'This module has no supported closed numeric selection for this operation.'
+    const model = found.runner?.numericSource
+    if (model && attempts++ < 3) {
+      try {
+        const { result, rows } = observations(model, undefined, found.runner)
+        await discoverLimits(model, item, result, rows, true)
+      } catch {
+        item.proofGap = 'The isolated declaration and module could not be checked together.'
+      }
+    }
+    if (model && attempts > 3) item.proofGap = 'The three-operation proof budget for this file ran out.'
+    items.push(item)
+  }
+  return items
+}
+
+// Examples reject candidate relationships cheaply. Only a fresh Rust proof
+// plus solver replay may add a fact. Retain existing runtime observations
+// separately when a numeric projection has a narrower input domain.
+async function discoverLimits(
+  source: string,
+  item: Behavior,
+  result: Result,
+  points: Example[],
+  isolated: boolean,
+) {
+  item.proofGap = points.some((p) => typeof p.value !== 'number')
+    ? 'Numeric limits require a numeric result on every input.'
+    : 'No upper or lower bound on the first three arguments qualified for proof.'
+  for (const key of result.parameters.slice(0, 3)) {
+    if (points.some((p) => typeof p.input[key] !== 'number' || typeof p.value !== 'number')) continue
+    const direction = points.every((x) => !violates('upper', x.value, x.input[key])) ? 'upper' : 'lower'
+    if (points.some((x) => violates(direction, x.value, x.input[key]))) continue
+    const eligible = item.examples.filter((x) => within(result.domains, x.input))
+    if (!eligible.length || eligible.some((x) => violates(direction, x.value, x.input[key]))) continue
+    const comparison = { ...result, proof: undefined as Result['proof'] }
+    await proveEqual(source, source, comparison, key, direction === 'lower', isolated)
+    if (!comparison.proof) {
+      item.proofGap = 'The translation or solver could not establish a numeric limit on this range.'
+      continue
+    }
+    const witness =
+      eligible.find(
+        (x) =>
+          Number(x.input[key]) > 0 &&
+          x.value === x.input[key] &&
+          Object.values(x.input).some((v) => Number(v) > Number(x.value)),
+      ) ?? eligible.at(-1)!
+    item.facts.push({
+      field: key,
+      proof: comparison.proof,
+      example: witness,
+      direction,
+      domains: isolated ? result.domains : undefined,
+      isolated,
+    })
+  }
+  if (item.facts.length) delete item.proofGap
+  if (item.facts.length)
+    item.summary =
+      title(item.name) +
+      ' returns ' +
+      item.facts.map((f) => relation(f.direction) + ' ' + readable(f.field)).join(' and ') +
+      ' within the verified range.' +
+      (isolated ? ' Isolated declaration with all arguments supplied.' : '')
 }

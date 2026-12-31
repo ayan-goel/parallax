@@ -1,3 +1,4 @@
+import { within, violates } from './bounds.ts'
 import { sameOperation } from './commitments.ts'
 import type { Catalog } from './catalog.ts'
 import { inputKey, type Rule } from './rules.ts'
@@ -35,20 +36,35 @@ export function health(map: Catalog | undefined, r: Rule): Health {
   // domain, and require all stored point values for an example-only rule.
   if (r.limit) {
     const limit = r.limit
-    if (JSON.stringify(limit.domains) !== JSON.stringify(item.domains))
+    const fact = item.facts.find(
+      (f) =>
+        f.field === limit.field &&
+        f.proof &&
+        (f.direction ?? 'upper') === (limit.direction ?? 'upper') &&
+        !!f.isolated === !!limit.isolated,
+    )
+    if (
+      (!limit.isolated && JSON.stringify(limit.domains) !== JSON.stringify(item.domains)) ||
+      (limit.isolated && !!fact && !fact.domains)
+    )
       return gap('The domain differs from the reviewed inputs.')
     const bad = item.examples.find(
-      (p) => typeof p.value === 'number' && p.value > Number(p.input[limit.field]),
+      (p) => within(limit.domains, p.input) && violates(limit.direction, p.value, p.input[limit.field]),
     )
     if (bad)
       return {
         status: 'Broken',
-        description: 'For ' + inputs(bad.input) + ' the return value exceeded ' + limit.field + '.',
+        description:
+          'For ' +
+          inputs(bad.input) +
+          ' the return value ' +
+          (limit.direction === 'lower' ? 'fell below ' : 'exceeded ') +
+          limit.field +
+          '.',
       }
-    const fact = item.facts.find((f) => f.field === limit.field && f.proof)
-    return fact
+    return fact && JSON.stringify(fact.domains ?? item.domains) === JSON.stringify(limit.domains)
       ? { status: 'Proven', description: fact.proof!.scope }
-      : gap('No verified upper bound for this revision.')
+      : gap('No verified bound for this revision.')
   }
   if (!r.points.length) return gap('No recorded expectations.')
   const examples =

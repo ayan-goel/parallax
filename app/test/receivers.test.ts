@@ -106,3 +106,23 @@ test('a failed unrelated initializer allows an explicitly isolated operation onl
   assert.ok(items.find((i) => i.name === 'addOne')?.context?.includes('Isolated'))
   assert.ok(items.find((i) => i.name === 'addUnknown')?.gap)
 })
+
+test('generic constraints and literal templates generate real values without treating constraints as proofs', async () => {
+  const s = moduleAt(`
+ type Side = "left"|"right"
+ type Axis = "start"|"end"
+ type Placement = \`\${Side}-\${Axis}\`
+ export function split<T extends string>(value?:T){return (value??"").split("-")}
+ export function side(position:Placement){return position.split("-")[0]}
+ export const asText = <T extends string | number>(n:T)=>String(n)
+ `)
+  const out = await mapFile(s)
+  assert.ok(
+    out
+      .find((i) => i.name === 'split')
+      ?.examples.some((x) => Array.isArray(x.value) && typeof x.value[0] === 'string'),
+  )
+  assert.equal(out.find((i) => i.name === 'side')?.count, 4)
+  assert.ok(out.find((i) => i.name === 'asText')?.count)
+  assert.ok(out.every((i) => !i.facts.length))
+})

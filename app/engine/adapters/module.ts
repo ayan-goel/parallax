@@ -174,7 +174,7 @@ function observe(
  if(e instanceof Error&&e.name!=='ReferenceError'&&e.message.length<=100){values.push([__px_hit,{threw:e.name+' '+e.message}]);continue}
  throw e}
  function finite(x){return Number.isFinite(x)&&!Object.is(x,-0)}
- if(finite(result)||typeof result==='boolean'||typeof result==='string'&&result.length<=128||Array.isArray(result)&&result.length<=64&&Array.from(result).every(finite))values.push([__px_hit,result])
+ if(finite(result)||typeof result==='boolean'||typeof result==='string'&&result.length<=128||Array.isArray(result)&&result.length<=64&&(Array.from(result).every(finite)||Array.from(result).every(v=>typeof v==='string'&&v.length<=128)))values.push([__px_hit,result])
  else if(${allowMissing})values.push([__px_hit,null]);else throw Error("Nonportable result")
  }globalThis.__answer=JSON.stringify(values)})().catch(()=>{globalThis.__failed=true})`,
       )
@@ -212,7 +212,10 @@ function observe(
             typeof x === 'boolean' ||
             (typeof x === 'string' && x.length <= 128) ||
             Number.isFinite(x) ||
-            (Array.isArray(x) && x.length <= 64 && x.every(Number.isFinite)) ||
+            (Array.isArray(x) &&
+              x.length <= 64 &&
+              (x.every(Number.isFinite) ||
+                x.every((v: unknown) => typeof v === 'string' && v.length <= 128))) ||
             (x && typeof x.threw === 'string' && Object.keys(x).length === 1)
           )
         )

@@ -25,3 +25,13 @@ node scripts/maps.ts discovery "$cache" run
 ```
 
 The baseline is the release in selection.json plus the measurement script and archive injection point only. Earlier result files freeze that version. No sources or dependencies from examined repositories are included. The selection file digest before capture was 11c078a9c4f8c9766eaf253150c0cbd116673dd87c4a594d4ff66ad4db0961c3. This is an internal record, without an external timestamp.
+
+## Second round
+
+The next adapter change handles constrained primitive generics, a narrow set of mapped and template literal types, and bounded string arrays. On [discovery](discovery-bounds.json) the total remained 52 of 253. On [replication after tuning](replication-bounds.json) it rose from 43 to 60 of 230, including two lower bounds. The extra proof metadata counts operations with a specific theorem **within** the observed count. Those operations are not wholly verified.
+
+On five new repositories the [transfer baseline](transfer-baseline.json) and [updated map](transfer-bounds.json) each had 9 observations across 49 bodies. Three of five repositories offered any answer. One was a JavaScript project with no eligible TypeScript paths. The new build proved one upper bound in Popmotion. This is a failed transfer for example coverage even though the proof machinery carried over. The biggest remaining problems include class collaborators, structured call inputs, callbacks, browser-specific dependencies and applications that require state. Utility helpers account for some successes in commerce projects.
+
+All three new facts concern clamps. On the displayed integer domain, Floating UI and maath returned at least the first lower bound they apply. Popmotion returned at most its upper argument. All arguments varied independently from 0 to 1,000. There is no ordering assumption on the two endpoints. An unconditional bound in the other direction would be wrong for inverted endpoints. [Decision 0132](../../../docs/decisions/0132-numeric-limits.md) explains the limited claim, source assumptions and the difference between a model proof and a checked example.
+
+An [additional group](additional.json) was named only after seeing these results. Its SHA-256 before capture is a94e9a46063f753e8d55d2ec7923dc71beccc950eb64bccdafa40597d7b04549. These five are for evaluating a follow-up to the transfer failure. Keep their scores separate from the first fifteen.

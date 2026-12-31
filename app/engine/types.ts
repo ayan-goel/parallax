@@ -1,4 +1,4 @@
-export type Atom = number | string | boolean | number[] | { threw: string }
+export type Atom = number | string | boolean | number[] | string[] | { threw: string }
 export type Domain = { min: number; max: number } | { values: Atom[] }
 export type Options = { domains?: Record<string, Domain>; unit?: string }
 export type Row = { input: Record<string, Atom>; before: Atom; after: Atom }

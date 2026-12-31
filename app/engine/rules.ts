@@ -1,10 +1,11 @@
+import { type Bound, within, violates } from './bounds.ts'
 import type { Scenario } from './adapters/scenarios.ts'
 import { equal } from './types.ts'
 import type { Atom, Result, Row } from './types.ts'
 export type Decision = 'Intended' | 'Bug'
 export type Assertion = { input: Row['input']; expected: Atom }
 export type Rule = {
-  limit?: { field: string; domains: Record<string, import('./types.ts').Domain> }
+  limit?: Bound
   lang?: string
   fixture?: Scenario
   pr?: number
@@ -46,7 +47,8 @@ export function conflict(rules: Rule[], candidate: Rule) {
           (!r.limit &&
             r.points.some(
               (p) =>
-                typeof p.expected === 'number' && p.expected > Number(p.input[candidate.limit!.field]),
+                within(candidate.limit!.domains, p.input) &&
+                violates(candidate.limit!.direction, p.expected, p.input[candidate.limit!.field]),
             ))),
     )
   const index = new Map(candidate.points.map((a) => [inputKey(a), a.expected]))
@@ -57,7 +59,9 @@ export function conflict(rules: Rule[], candidate: Rule) {
       r.path === candidate.path &&
       (r.limit
         ? candidate.points.some(
-            (p) => typeof p.expected === 'number' && p.expected > Number(p.input[r.limit!.field]),
+            (p) =>
+              within(r.limit!.domains, p.input) &&
+              violates(r.limit!.direction, p.expected, p.input[r.limit!.field]),
           )
         : r.points.some((a) => index.has(inputKey(a)) && !equal(index.get(inputKey(a)), a.expected))),
   )

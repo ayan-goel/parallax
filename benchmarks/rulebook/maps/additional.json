@@ -1,0 +1,3 @@
+{
+  "additional": ["frolovdev/easymoney", "bpierre/dnum", "vercel/ms", "react-hook-form/react-hook-form", "fp-ts/fp-ts"]
+}

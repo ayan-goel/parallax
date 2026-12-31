@@ -1,4 +1,5 @@
-import { proposals, witnesses } from './receivers.ts'
+import { numericSource } from './numeric.ts'
+import { proposals, declaredInputs } from './receivers.ts'
 import { structural, collectionFixtures } from './structural.ts'
 import { traceChildren } from './trace.ts'
 import { inferredScenario, selfBindings, testSeeds } from './mining.ts'
@@ -82,6 +83,7 @@ function argumentsFor(f: FunctionInfo) {
       t = p.type?.getText() ?? ''
     if (!/^[\w$]+$/.test(key) || ['__proto__', 'constructor', 'prototype'].includes(key))
       throw Error('Unsupported parameter name.')
+    const declared = declaredInputs(p)
     let values: Atom[]
     if (t === 'number' || (p.initializer && ts.isNumericLiteral(p.initializer)))
       values = [...new Set(numbers)].slice(0, 32)
@@ -119,7 +121,7 @@ function argumentsFor(f: FunctionInfo) {
       p.parent.typeParameters?.some((v) => !v.constraint && v.name.text === t)
     )
       values = [0, 1, '', 'a', false, true, [], [1, 2]]
-    else if (witnesses(p.type).length) values = witnesses(p.type)
+    else if (declared.length) values = declared
     else if (p.initializer || p.questionToken) {
       if (f.parameters.slice(f.parameters.indexOf(p)).some((q) => !q.questionToken && !q.initializer))
         throw Error('Required inputs follow an unsupported optional argument.')
@@ -248,6 +250,7 @@ async function scan(job: Job): Promise<Scan> {
         })
         const { left, points, old, next, skipped } = paired
         runner = paired.right
+        runner.numericSource = numericSource(job.head.files[path], b.source)
         if (
           old.every((v) => typeof v === 'object' && !Array.isArray(v)) ||
           next.every((v) => typeof v === 'object' && !Array.isArray(v))

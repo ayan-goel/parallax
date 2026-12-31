@@ -9,7 +9,6 @@ import { Gateway, type AppConfig } from '../server/github.ts'
 import { publicArchive } from '../server/archive.ts'
 import { ask, tier } from '../engine/catalog.ts'
 import { inventory } from '../engine/adapters/typescript.ts'
-import { parse } from '../engine/runtime.ts'
 
 const [stage, folder, mode] = process.argv.slice(2)
 const dir = '../benchmarks/rulebook/maps/'
@@ -79,28 +78,19 @@ for (const repo of list) {
       }
       for (const [name, op] of ops) {
         const item = map.items.find((i) => i.name === name && i.path === path)
-        const proof = item?.facts.filter((f) => f.proof).map((f) => f.field)
+        const proof = item?.facts
+          .filter((f) => f.proof)
+          .map((f) => ({
+            field: f.field,
+            direction: f.direction ?? 'upper',
+            domains: f.domains ?? item.domains,
+            scope: f.proof?.scope,
+            queries: f.proof?.queries,
+            model: f.proof?.model,
+          }))
         let reason = item?.gap
         if (!item) reason = 'No operation record'
-        else if (!reason && !proof?.length) {
-          try {
-            const p = parse(text)
-            reason = !p.params.some((p) => p.kind === 'number')
-              ? 'No numeric input bound'
-              : !p.params.some((p) =>
-                    item.examples.every(
-                      (e) =>
-                        typeof e.value === 'number' &&
-                        typeof e.input[p.name] === 'number' &&
-                        e.value <= Number(e.input[p.name]),
-                    ),
-                  )
-                ? 'No supported bound fits observed outputs'
-                : 'Translation, domain or solver unavailable'
-          } catch (e) {
-            reason = 'Formal translation unavailable. ' + (e as Error).message.slice(0, 115)
-          }
-        }
+        else if (!reason && !proof?.length) reason = item.proofGap ?? 'No restricted numeric proof'
         const answer = ask(map.items, 'How does ' + name + ' work?')
         entries.push({
           path,

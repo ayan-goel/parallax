@@ -1,3 +1,4 @@
+import { relation } from '../engine/bounds.ts'
 import { publicArchive } from './archive.ts'
 import { randomUUID } from 'node:crypto'
 import { presets } from '../engine/examples.ts'
@@ -212,8 +213,10 @@ export function createRule(space: Space, map: Catalog, body: any, actor: string,
     body.reason.length > 320
   )
     throw Error('Choose an example and give a reason.')
-  if (field !== undefined && !item.facts.some((f) => f.field === field && f.proof))
-    throw Error('This limit has no supporting proof.')
+  const fact = item.facts.find(
+    (f) => f.field === field && (f.direction ?? 'upper') === (body.direction ?? 'upper') && f.proof,
+  )
+  if (field !== undefined && !fact) throw Error('This limit has no supporting proof.')
   const expected = body.expected ?? example.value
   if (
     typeof expected !== typeof example.value ||
@@ -229,16 +232,27 @@ export function createRule(space: Space, map: Catalog, body: any, actor: string,
     operation: item.name,
     decision: 'Intended',
     reason: body.reason.trim(),
-    scope: field ? 'Return value must not exceed ' + field : JSON.stringify(example.input),
+    scope: field
+      ? 'Return value must be ' + relation(fact?.direction) + ' ' + field
+      : JSON.stringify(example.input),
     owner: actor,
     created: new Date().toISOString(),
-    points: [{ input: example.input, expected }],
+    points: fact
+      ? [{ input: fact.example.input, expected: fact.example.value }]
+      : [{ input: example.input, expected }],
     unit: item.unit,
     active: local,
     pending: !local,
     source: map.sha,
     lang: item.language ?? 'typescript',
-    limit: field ? { field, domains: item.domains } : undefined,
+    limit: fact
+      ? {
+          field: fact.field,
+          direction: fact.direction,
+          domains: fact.domains ?? item.domains,
+          isolated: fact.isolated,
+        }
+      : undefined,
   }
   const previous = conflict(space.rules, rule)
   if (previous) throw Error('Conflicts with “' + previous.reason + '”. Review the current rule first.')

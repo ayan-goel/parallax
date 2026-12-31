@@ -1,0 +1,2715 @@
+[
+  {
+    "repo": "stripe/stripe-node",
+    "sha": "82fcffbb9d570af555a919c449a485c17cbbf265",
+    "paths": 339,
+    "selected": [
+      "src/utils.ts",
+      "src/autoPagination.ts",
+      "src/resources/TaxDeductedAtSources.ts",
+      "src/resources/V2/V2Amounts.ts",
+      "examples/webhook-signing/nestjs/config.ts",
+      "src/StripeContext.ts"
+    ],
+    "empty": [
+      {
+        "path": "src/resources/TaxDeductedAtSources.ts",
+        "gap": "No body"
+      },
+      {
+        "path": "src/resources/V2/V2Amounts.ts",
+        "gap": "No body"
+      }
+    ],
+    "gaps": [],
+    "counts": {
+      "bodies": 100,
+      "observed": 12,
+      "proven": 0,
+      "answers": 12
+    },
+    "entries": [
+      {
+        "path": "src/utils.ts",
+        "name": "isOptionsHash",
+        "line": 42,
+        "top": true,
+        "tier": "Tested",
+        "calls": 9,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "isOptionsHash.callback",
+        "line": 46,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Reached through isOptionsHash on both revisions. Shared return comparison only, no independent assertion."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "queryStringifyRequestData",
+        "line": 54,
+        "top": true,
+        "tier": "Tested",
+        "calls": 13,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "encodeQueryValue",
+        "line": 62,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "valueToString",
+        "line": 81,
+        "top": true,
+        "tier": "Tested",
+        "calls": 9,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "stringifyRequestData",
+        "line": 95,
+        "top": true,
+        "tier": "Tested",
+        "calls": 13,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "stringifyRequestData.encode",
+        "line": 98,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "callback",
+        "line": 143,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "callback.callback",
+        "line": 150,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "callback.callback.callback",
+        "line": 151,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "callback.callback.callback #2",
+        "line": 152,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "callback.callback.callback #2.callback",
+        "line": 153,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "isValidEncodeUriComponentType",
+        "line": 163,
+        "top": true,
+        "tier": "Tested",
+        "calls": 9,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "extractUrlParams",
+        "line": 169,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "extractUrlParams.callback",
+        "line": 175,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "validateApiBase",
+        "line": 181,
+        "top": true,
+        "tier": "Tested",
+        "calls": 9,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "processOptions",
+        "line": 196,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for options (RequestOptions | undefined)."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "removeNullish",
+        "line": 260,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for obj (T)."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "removeNullish.callback",
+        "line": 265,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "normalizeHeaders",
+        "line": 279,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for obj (RequestHeaders | null)."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "normalizeHeaders.callback",
+        "line": 286,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "normalizeHeader",
+        "line": 296,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "normalizeHeader.callback",
+        "line": 299,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Reached through normalizeHeader on both revisions. Shared return comparison only, no independent assertion."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "pascalToCamelCase",
+        "line": 306,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "isObject",
+        "line": 314,
+        "top": true,
+        "tier": "Tested",
+        "calls": 9,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "flattenAndStringify",
+        "line": 320,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for data (MultipartRequestData)."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "flattenAndStringify.step",
+        "line": 325,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "flattenAndStringify.step.callback",
+        "line": 326,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "validateInteger",
+        "line": 356,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "detectAIAgent",
+        "line": 389,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for env (Record<string, string | undefined>)."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "detectRuntime",
+        "line": 405,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "createApiKeyAuthenticator",
+        "line": 426,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "createApiKeyAuthenticator.callback",
+        "line": 429,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "concat",
+        "line": 438,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for arrays (Array<Uint8Array>)."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "concat.callback",
+        "line": 439,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "concat.callback #2",
+        "line": 443,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "dateTimeReplacer",
+        "line": 454,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "jsonStringifyRequestData",
+        "line": 465,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "validatePath",
+        "line": 491,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "validatePath.callback",
+        "line": 505,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "getAPIMode",
+        "line": 523,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "parseHttpHeaderAsString",
+        "line": 530,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for header (RequestHeaders[K])."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "parseHeadersForFetch",
+        "line": 539,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for headers (RequestHeaders)."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "parseHeadersForFetch.callback",
+        "line": 542,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "decodePayload",
+        "line": 553,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "parsePayload",
+        "line": 562,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "isBlankWebhookSecret",
+        "line": 568,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "maybeExtractFromCloudProviderEnvelope",
+        "line": 572,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/utils.ts",
+        "name": "attachCallSiteToError",
+        "line": 604,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for err (Error)."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V1Iterator.constructor",
+        "line": 55,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V1Iterator.iterate",
+        "line": 75,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V1Iterator.getNextPage",
+        "line": 108,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V1Iterator._next",
+        "line": 112,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V1Iterator.next",
+        "line": 116,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V1Iterator.next.callback",
+        "line": 126,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V1ListIterator.getNextPage",
+        "line": 139,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V1SearchIterator.getNextPage",
+        "line": 157,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V2ListIterator.constructor",
+        "line": 187,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V2ListIterator.initFirstPage",
+        "line": 215,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V2ListIterator.turnPage",
+        "line": 223,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V2ListIterator._next",
+        "line": 236,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V2ListIterator.nextFromNewPage",
+        "line": 244,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V2ListIterator.next",
+        "line": 254,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "V2ListIterator.next.callback",
+        "line": 264,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPaginationMethods",
+        "line": 278,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for stripeResource (StripeResourceObject)."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPaginationMethodsFromIterator",
+        "line": 335,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for iterator (AsyncIterator<T>)."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPaginationMethodsFromIterator.callback",
+        "line": 338,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPaginationMethodsFromIterator.next",
+        "line": 348,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPaginationMethodsFromIterator.return",
+        "line": 349,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPaginationMethodsFromIterator.[getAsyncIteratorSymbol()]",
+        "line": 353,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "getAsyncIteratorSymbol",
+        "line": 366,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "getDoneCallback",
+        "line": 374,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for args (Array<any>)."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "getItemCallback",
+        "line": 398,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for args (Array<any>)."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "getItemCallback._onItem",
+        "line": 426,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "getLastId",
+        "line": 432,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for listResult (PageResult<T>)."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPagingEach",
+        "line": 447,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for asyncIteratorNext (() => Promise<IteratorResult<T>>)."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPagingEach.autoPagingEach",
+        "line": 450,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPagingEach.autoPagingEach.callback",
+        "line": 468,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPagingEach.autoPagingEach.callback #2",
+        "line": 474,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPagingEach.autoPagingEach.callback #3",
+        "line": 475,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPagingToArray",
+        "line": 482,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for autoPagingEach (AutoPagingEach<T>)."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPagingToArray.autoPagingToArray",
+        "line": 485,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPagingToArray.autoPagingToArray.callback",
+        "line": 501,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPagingToArray.autoPagingToArray.callback.callback",
+        "line": 503,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPagingToArray.autoPagingToArray.callback.callback #2",
+        "line": 509,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPagingToArray.autoPagingToArray.callback.callback #3",
+        "line": 512,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPagingToArray.autoPagingToArray.callback #2",
+        "line": 519,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "makeAutoPagingToArray.autoPagingToArray.callback #3",
+        "line": 520,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "wrapAsyncIteratorWithCallback",
+        "line": 527,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for asyncIteratorNext (() => Promise<IteratorResult<T>>)."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "wrapAsyncIteratorWithCallback.callback",
+        "line": 531,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "wrapAsyncIteratorWithCallback.callback.handleIteration",
+        "line": 532,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "wrapAsyncIteratorWithCallback.callback.handleIteration.callback",
+        "line": 541,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/autoPagination.ts",
+        "name": "wrapAsyncIteratorWithCallback.callback.handleIteration.callback #2",
+        "line": 546,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "examples/webhook-signing/nestjs/config.ts",
+        "name": "config",
+        "line": 8,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/StripeContext.ts",
+        "name": "StripeContext.constructor",
+        "line": 11,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/StripeContext.ts",
+        "name": "StripeContext.segments",
+        "line": 18,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/StripeContext.ts",
+        "name": "StripeContext.push",
+        "line": 25,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/StripeContext.ts",
+        "name": "StripeContext.pop",
+        "line": 36,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/StripeContext.ts",
+        "name": "StripeContext.toString",
+        "line": 46,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/StripeContext.ts",
+        "name": "StripeContext.parse",
+        "line": 53,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      }
+    ]
+  },
+  {
+    "repo": "Shopify/quilt",
+    "sha": "d98672060fc724f3fe7af9a25a0845b8d7c0774a",
+    "paths": 772,
+    "selected": [
+      "packages/admin-graphql-api-utilities/src/index.ts",
+      "packages/name/src/utilities/languageFromLocale.ts",
+      "packages/react-google-analytics/src/utilities.ts",
+      "packages/react-html/src/utilities.ts",
+      "packages/react-i18n/src/utilities/string.ts",
+      "packages/dates/src/deprecated-timezones.ts"
+    ],
+    "empty": [
+      {
+        "path": "packages/dates/src/deprecated-timezones.ts",
+        "gap": "No body"
+      }
+    ],
+    "gaps": [],
+    "counts": {
+      "bodies": 24,
+      "observed": 4,
+      "proven": 0,
+      "answers": 4
+    },
+    "entries": [
+      {
+        "path": "packages/admin-graphql-api-utilities/src/index.ts",
+        "name": "parseGidType",
+        "line": 16,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. No successful observations for this fixture."
+      },
+      {
+        "path": "packages/admin-graphql-api-utilities/src/index.ts",
+        "name": "parseGid",
+        "line": 25,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/admin-graphql-api-utilities/src/index.ts",
+        "name": "parseGidWithParams",
+        "line": 35,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "packages/admin-graphql-api-utilities/src/index.ts",
+        "name": "composeGidFactory",
+        "line": 53,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "No common representable results. Try a scenario with a simpler output."
+      },
+      {
+        "path": "packages/admin-graphql-api-utilities/src/index.ts",
+        "name": "composeGidFactory.composeGid",
+        "line": 54,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "packages/admin-graphql-api-utilities/src/index.ts",
+        "name": "isGidFactory",
+        "line": 73,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "No common representable results. Try a scenario with a simpler output."
+      },
+      {
+        "path": "packages/admin-graphql-api-utilities/src/index.ts",
+        "name": "isGidFactory.isGid",
+        "line": 74,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "packages/admin-graphql-api-utilities/src/index.ts",
+        "name": "nodesFromEdges",
+        "line": 102,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for edges (Edge<T>[])."
+      },
+      {
+        "path": "packages/admin-graphql-api-utilities/src/index.ts",
+        "name": "nodesFromEdges.callback",
+        "line": 103,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "packages/admin-graphql-api-utilities/src/index.ts",
+        "name": "keyFromEdges",
+        "line": 106,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for edges (Edge<T>[])."
+      },
+      {
+        "path": "packages/admin-graphql-api-utilities/src/index.ts",
+        "name": "keyFromEdges.callback",
+        "line": 110,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "packages/admin-graphql-api-utilities/src/index.ts",
+        "name": "fromEntries",
+        "line": 114,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for entries (IterableIterator<[K, T]>)."
+      },
+      {
+        "path": "packages/name/src/utilities/languageFromLocale.ts",
+        "name": "languageFromLocale",
+        "line": 1,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/react-google-analytics/src/utilities.ts",
+        "name": "getRootDomain",
+        "line": 4,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/react-google-analytics/src/utilities.ts",
+        "name": "noop",
+        "line": 11,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "packages/react-html/src/utilities.ts",
+        "name": "getSerializationsFromDocument",
+        "line": 4,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "packages/react-html/src/utilities.ts",
+        "name": "getSerializedFromNode",
+        "line": 21,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for node (Element)."
+      },
+      {
+        "path": "packages/react-html/src/utilities.ts",
+        "name": "getSerialized",
+        "line": 31,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "packages/react-html/src/utilities.ts",
+        "name": "showPage",
+        "line": 44,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "packages/react-html/src/utilities.ts",
+        "name": "showPage.callback",
+        "line": 48,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "packages/react-html/src/utilities.ts",
+        "name": "showPage.callback.callback",
+        "line": 49,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "packages/react-html/src/utilities.ts",
+        "name": "removeDuplicate",
+        "line": 57,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for metas (React.HTMLProps<HTMLMetaElement>[])."
+      },
+      {
+        "path": "packages/react-html/src/utilities.ts",
+        "name": "removeDuplicate.callback",
+        "line": 61,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "packages/react-i18n/src/utilities/string.ts",
+        "name": "convertFirstSpaceToNonBreakingSpace",
+        "line": 1,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      }
+    ]
+  },
+  {
+    "repo": "unjs/scule",
+    "sha": "5bc68048caad7c0e7de35842c83a510e8e1a7c4f",
+    "paths": 4,
+    "selected": [
+      "src/types.ts",
+      "src/index.ts",
+      "test/scule.test.ts",
+      "test/types.test-d.ts"
+    ],
+    "empty": [
+      {
+        "path": "src/types.ts",
+        "gap": "No body"
+      }
+    ],
+    "gaps": [],
+    "counts": {
+      "bodies": 52,
+      "observed": 11,
+      "proven": 0,
+      "answers": 11
+    },
+    "entries": [
+      {
+        "path": "src/index.ts",
+        "name": "isUppercase",
+        "line": 15,
+        "top": true,
+        "tier": "Tested",
+        "calls": 24,
+        "omitted": 3,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "splitByCase",
+        "line": 27,
+        "top": true,
+        "tier": "Tested",
+        "calls": 13,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "upperFirst",
+        "line": 83,
+        "top": true,
+        "tier": "Tested",
+        "calls": 13,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "lowerFirst",
+        "line": 87,
+        "top": true,
+        "tier": "Tested",
+        "calls": 13,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "pascalCase",
+        "line": 96,
+        "top": true,
+        "tier": "Tested",
+        "calls": 13,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "pascalCase.callback",
+        "line": 102,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Reached through pascalCase on both revisions. Shared return comparison only, no independent assertion."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "camelCase",
+        "line": 112,
+        "top": true,
+        "tier": "Tested",
+        "calls": 13,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "kebabCase",
+        "line": 130,
+        "top": true,
+        "tier": "Tested",
+        "calls": 169,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "kebabCase.callback",
+        "line": 136,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Reached through kebabCase on both revisions. Shared return comparison only, no independent assertion."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "snakeCase",
+        "line": 145,
+        "top": true,
+        "tier": "Tested",
+        "calls": 13,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "flatCase",
+        "line": 153,
+        "top": true,
+        "tier": "Tested",
+        "calls": 13,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "trainCase",
+        "line": 162,
+        "top": true,
+        "tier": "Tested",
+        "calls": 13,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "trainCase.callback",
+        "line": 168,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Reached through trainCase on both revisions. Shared return comparison only, no independent assertion."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "titleCase",
+        "line": 183,
+        "top": true,
+        "tier": "Tested",
+        "calls": 13,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "titleCase.callback",
+        "line": 189,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Reached through titleCase on both revisions. Shared return comparison only, no independent assertion."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback",
+        "line": 15,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback.callback",
+        "line": 35,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #2",
+        "line": 44,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #2.callback",
+        "line": 53,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #3",
+        "line": 58,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #3.callback",
+        "line": 62,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #4",
+        "line": 67,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #4.callback",
+        "line": 77,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #5",
+        "line": 82,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #5.callback",
+        "line": 86,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #6",
+        "line": 91,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #6.callback",
+        "line": 96,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #7",
+        "line": 101,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #7.callback",
+        "line": 106,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #8",
+        "line": 111,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #8.callback",
+        "line": 123,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #8.callback #2",
+        "line": 131,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #9",
+        "line": 136,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #9.callback",
+        "line": 143,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #10",
+        "line": 148,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/scule.test.ts",
+        "name": "callback #10.callback",
+        "line": 157,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback",
+        "line": 9,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback.callback",
+        "line": 10,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback.callback #2",
+        "line": 14,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback.callback #3",
+        "line": 27,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback #2",
+        "line": 39,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback #2.callback",
+        "line": 40,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback #2.callback #2",
+        "line": 45,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback #2.callback #3",
+        "line": 55,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback #3",
+        "line": 63,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback #3.callback",
+        "line": 64,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback #3.callback #2",
+        "line": 69,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback #3.callback #3",
+        "line": 77,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback #4",
+        "line": 82,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback #4.callback",
+        "line": 83,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback #4.callback #2",
+        "line": 88,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/types.test-d.ts",
+        "name": "callback #4.callback #3",
+        "line": 95,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      }
+    ]
+  },
+  {
+    "repo": "floating-ui/floating-ui",
+    "sha": "267c995f139f2beabf9d38a2e3c5fa2f02ddaddd",
+    "paths": 315,
+    "selected": [
+      "packages/react/src/utils/createAttribute.ts",
+      "packages/react/src/utils/log.ts",
+      "packages/utils/src/index.ts",
+      "packages/react-dom/src/utils/roundByDPR.ts",
+      "packages/vue/src/utils/roundByDPR.ts",
+      "extension/src/utils/constants.ts"
+    ],
+    "empty": [
+      {
+        "path": "extension/src/utils/constants.ts",
+        "gap": "No body"
+      }
+    ],
+    "gaps": [],
+    "counts": {
+      "bodies": 25,
+      "observed": 11,
+      "proven": 1,
+      "answers": 11
+    },
+    "entries": [
+      {
+        "path": "packages/react/src/utils/createAttribute.ts",
+        "name": "createAttribute",
+        "line": 1,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/react/src/utils/log.ts",
+        "name": "warn",
+        "line": 6,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Destructuring or rest parameters need a fixture."
+      },
+      {
+        "path": "packages/react/src/utils/log.ts",
+        "name": "error",
+        "line": 14,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Destructuring or rest parameters need a fixture."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "callback",
+        "line": 37,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "createCoords",
+        "line": 45,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "No common representable results. Try a scenario with a simpler output."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "clamp",
+        "line": 54,
+        "top": true,
+        "tier": "Proven limit",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "proof": [
+          {
+            "field": "start",
+            "direction": "lower",
+            "domains": {
+              "start": {
+                "min": 0,
+                "max": 1000
+              },
+              "value": {
+                "min": 0,
+                "max": 1000
+              },
+              "end": {
+                "min": 0,
+                "max": 1000
+              }
+            },
+            "scope": "Return value is at least start for the selected integers and Booleans. Isolated declaration, native Math, all arguments supplied. Excludes initialization.",
+            "queries": 2,
+            "model": "5f926b967e2eb8bb78453eef9a1c5097b1760c1303a7b78a9e933f273eb4032c"
+          }
+        ]
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "evaluate",
+        "line": 58,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for value (T | ((param: P) => T))."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "getSide",
+        "line": 64,
+        "top": true,
+        "tier": "Tested",
+        "calls": 6,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "getAlignment",
+        "line": 68,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "getOppositeAxis",
+        "line": 72,
+        "top": true,
+        "tier": "Tested",
+        "calls": 2,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "getAxisLength",
+        "line": 76,
+        "top": true,
+        "tier": "Tested",
+        "calls": 2,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "getSideAxis",
+        "line": 80,
+        "top": true,
+        "tier": "Tested",
+        "calls": 6,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "getAlignmentAxis",
+        "line": 85,
+        "top": true,
+        "tier": "Tested",
+        "calls": 6,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "getAlignmentSides",
+        "line": 89,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for rects (ElementRects)."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "getExpandedPlacements",
+        "line": 114,
+        "top": true,
+        "tier": "Tested",
+        "calls": 6,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "getOppositeAlignmentPlacement",
+        "line": 124,
+        "top": true,
+        "tier": "Tested",
+        "calls": 13,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "getSideList",
+        "line": 132,
+        "top": true,
+        "tier": "Tested",
+        "calls": 24,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "getOppositeAxisPlacements",
+        "line": 144,
+        "top": true,
+        "tier": "Tested",
+        "calls": 72,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "getOppositeAxisPlacements.callback",
+        "line": 154,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "getOppositePlacement",
+        "line": 164,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "expandPaddingObject",
+        "line": 169,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for padding (Exclude<Padding, number>)."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "getPaddingObject",
+        "line": 180,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "packages/utils/src/index.ts",
+        "name": "rectToClientRect",
+        "line": 186,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for rect (Rect)."
+      },
+      {
+        "path": "packages/react-dom/src/utils/roundByDPR.ts",
+        "name": "roundByDPR",
+        "line": 3,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for element (Element)."
+      },
+      {
+        "path": "packages/vue/src/utils/roundByDPR.ts",
+        "name": "roundByDPR",
+        "line": 3,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for element (Element)."
+      }
+    ]
+  },
+  {
+    "repo": "pmndrs/maath",
+    "sha": "f8fbddcf2d0760214a971673e3b3d47128110fad",
+    "paths": 195,
+    "selected": [
+      "examples/src/common/theme.ts",
+      "src/core/angle.ts",
+      "src/core/scalar.ts",
+      "src/geometry/quickhull2.ts",
+      "src/noise/permutation.ts",
+      "src/random/mulberry32.ts"
+    ],
+    "empty": [],
+    "gaps": [],
+    "counts": {
+      "bodies": 29,
+      "observed": 22,
+      "proven": 1,
+      "answers": 22
+    },
+    "entries": [
+      {
+        "path": "examples/src/common/theme.ts",
+        "name": "rgb",
+        "line": 22,
+        "top": true,
+        "tier": "Tested",
+        "calls": 1,
+        "omitted": 26,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "examples/src/common/theme.ts",
+        "name": "toneAt",
+        "line": 30,
+        "top": true,
+        "tier": "Tested",
+        "calls": 9,
+        "omitted": 247,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "examples/src/common/theme.ts",
+        "name": "greyAt",
+        "line": 37,
+        "top": true,
+        "tier": "Tested",
+        "calls": 15,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/core/angle.ts",
+        "name": "degreesToRadians",
+        "line": 12,
+        "top": true,
+        "tier": "Tested",
+        "calls": 15,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/core/angle.ts",
+        "name": "radiansToDegrees",
+        "line": 21,
+        "top": true,
+        "tier": "Tested",
+        "calls": 15,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/core/angle.ts",
+        "name": "wrapAngle",
+        "line": 38,
+        "top": true,
+        "tier": "Tested",
+        "calls": 15,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/core/angle.ts",
+        "name": "deltaAngle",
+        "line": 53,
+        "top": true,
+        "tier": "Tested",
+        "calls": 225,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/core/scalar.ts",
+        "name": "round",
+        "line": 9,
+        "top": true,
+        "tier": "Tested",
+        "calls": 15,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/core/scalar.ts",
+        "name": "equals",
+        "line": 22,
+        "top": true,
+        "tier": "Tested",
+        "calls": 225,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/core/scalar.ts",
+        "name": "fade",
+        "line": 34,
+        "top": true,
+        "tier": "Tested",
+        "calls": 23,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/core/scalar.ts",
+        "name": "lerp",
+        "line": 47,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/core/scalar.ts",
+        "name": "lagrange",
+        "line": 62,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/core/scalar.ts",
+        "name": "binomial",
+        "line": 75,
+        "top": true,
+        "tier": "Tested",
+        "calls": 223,
+        "omitted": 2,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/core/scalar.ts",
+        "name": "clamp",
+        "line": 90,
+        "top": true,
+        "tier": "Proven limit",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "proof": [
+          {
+            "field": "min",
+            "direction": "lower",
+            "domains": {
+              "value": {
+                "min": 0,
+                "max": 1000
+              },
+              "min": {
+                "min": 0,
+                "max": 1000
+              },
+              "max": {
+                "min": 0,
+                "max": 1000
+              }
+            },
+            "scope": "Return value is at least min for the selected integers and Booleans. Isolated declaration, native Math, all arguments supplied. Excludes initialization.",
+            "queries": 2,
+            "model": "7fc7804dba9fd79f39b1e11eef5126b9ce5309f943415a0a225c5478b00e90f1"
+          }
+        ]
+      },
+      {
+        "path": "src/core/scalar.ts",
+        "name": "repeat",
+        "line": 104,
+        "top": true,
+        "tier": "Tested",
+        "calls": 210,
+        "omitted": 15,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/core/scalar.ts",
+        "name": "wrap",
+        "line": 127,
+        "top": true,
+        "tier": "Tested",
+        "calls": 240,
+        "omitted": 16,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/core/scalar.ts",
+        "name": "remap",
+        "line": 136,
+        "top": true,
+        "tier": "Tested",
+        "calls": 240,
+        "omitted": 16,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/core/scalar.ts",
+        "name": "remapClamp",
+        "line": 145,
+        "top": true,
+        "tier": "Tested",
+        "calls": 254,
+        "omitted": 2,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/core/scalar.ts",
+        "name": "smoothstep",
+        "line": 157,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/core/scalar.ts",
+        "name": "smootherstep",
+        "line": 169,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/geometry/quickhull2.ts",
+        "name": "quickhull2",
+        "line": 12,
+        "top": true,
+        "tier": "Tested",
+        "calls": 6,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/geometry/quickhull2.ts",
+        "name": "quickhull2.callback",
+        "line": 14,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Reached through quickhull2 on both revisions. Shared return comparison only, no independent assertion."
+      },
+      {
+        "path": "src/geometry/quickhull2.ts",
+        "name": "findHull",
+        "line": 72,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "src/geometry/quickhull2.ts",
+        "name": "crossProduct",
+        "line": 126,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "src/noise/permutation.ts",
+        "name": "createPermutation",
+        "line": 101,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "src/random/mulberry32.ts",
+        "name": "create",
+        "line": 19,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "src/random/mulberry32.ts",
+        "name": "next",
+        "line": 33,
+        "top": true,
+        "tier": "Tested",
+        "calls": 10,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Generated from declared argument types. Optional fields omitted"
+      },
+      {
+        "path": "src/random/mulberry32.ts",
+        "name": "sample",
+        "line": 47,
+        "top": true,
+        "tier": "Tested",
+        "calls": 10,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Generated from declared argument types. Optional fields omitted"
+      },
+      {
+        "path": "src/random/mulberry32.ts",
+        "name": "seed",
+        "line": 55,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      }
+    ]
+  }
+]

@@ -8,12 +8,64 @@ const simple = (s: string) =>
   /^[a-zA-Z_$][\w$]*$/.test(s) &&
   !['__proto__', 'constructor', 'prototype', 'observe', 'globalThis'].includes(s)
 const numbers = [0, 1, 2, 10, 99, 100, 101, -1, 0.5, 1000]
-const strings = ['', 'a', 'USD', '0', 'test', 'a b', 'x/y', '/start', 'item?q=2']
+const strings = [
+  'one-two',
+  'two words',
+  'priceUSD',
+  'A/B',
+  '',
+  'a',
+  'USD',
+  '0',
+  'test',
+  'a b',
+  'x/y',
+  '/start',
+  'item?q=2',
+]
 
 // Choose actual members of unions. No assertion about all members follows,
 // and opaque service objects have no fabricated implementation here.
 export function witnesses(node?: ts.TypeNode, aliases: Fields = new Map(), depth = 0): Atom[] {
-  if (!node || depth > 4) return []
+  if (!node || depth > 6) return []
+  if (ts.isTemplateLiteralTypeNode(node)) {
+    // Preserve the actual literal fragments and limit expansion before
+    // materializing a cross product. No unmatched string is assumed valid.
+    let values = [node.head.text]
+    if (node.templateSpans.length > 4) return []
+    for (const span of node.templateSpans) {
+      const choices = witnesses(span.type, aliases, depth + 1).filter(
+        (v) => typeof v === 'string' || typeof v === 'number',
+      )
+      if (!choices.length) return []
+      values = values
+        .flatMap((v) => choices.map((c) => v + c + span.literal.text))
+        .filter((v) => v.length <= 80)
+        .slice(0, 32)
+    }
+    return values
+  }
+  if (ts.isTypeReferenceNode(node) && node.typeArguments?.length === 1) {
+    const mapped = aliases.get(node.typeName.getText())?.parent
+    if (mapped && ts.isTypeAliasDeclaration(mapped) && mapped.typeParameters?.length === 1) {
+      const param = mapped.typeParameters[0].name.text
+      const body = mapped.type
+      const first =
+        ts.isIntersectionTypeNode(body) &&
+        body.types.length === 2 &&
+        ts.isTypeLiteralNode(body.types[1]) &&
+        !body.types[1].members.length
+          ? body.types[0]
+          : body
+      if (
+        ts.isMappedTypeNode(first) &&
+        first.typeParameter.constraint?.getText() === 'keyof ' + param &&
+        first.type?.getText() === param + '[' + first.typeParameter.name.text + ']' &&
+        !first.nameType
+      )
+        return witnesses(node.typeArguments[0], aliases, depth + 1)
+    }
+  }
   if (ts.isUnionTypeNode(node))
     return node.types
       .slice(0, 8)
@@ -41,17 +93,35 @@ export function witnesses(node?: ts.TypeNode, aliases: Fields = new Map(), depth
     return [[], [0], [1, 2, 3], [-1, 0, 2]]
   if (ts.isTypeReferenceNode(node) && !node.typeArguments) {
     const t = aliases.get(node.typeName.getText())
-    if (t && !ts.isInterfaceDeclaration(t)) return witnesses(t, aliases, depth + 1)
+    if (
+      t &&
+      !ts.isInterfaceDeclaration(t) &&
+      !(ts.isTypeAliasDeclaration(t.parent) && t.parent.typeParameters)
+    )
+      return witnesses(t, aliases, depth + 1)
   }
   return []
 }
 function fields(file: ts.SourceFile) {
   const out: Fields = new Map()
   for (const s of file.statements) {
-    if (ts.isTypeAliasDeclaration(s) && !s.typeParameters) out.set(s.name.text, s.type)
+    if (ts.isTypeAliasDeclaration(s)) out.set(s.name.text, s.type)
     if (ts.isInterfaceDeclaration(s) && !s.heritageClauses && !s.typeParameters) out.set(s.name.text, s)
   }
   return out
+}
+
+const byFile = new WeakMap<ts.SourceFile, Fields>()
+export function declaredInputs(p: ts.ParameterDeclaration) {
+  if (!p.type) return []
+  const file = p.getSourceFile()
+  const aliases = byFile.get(file) ?? fields(file)
+  byFile.set(file, aliases)
+  if (ts.isFunctionLike(p.parent)) {
+    const generic = p.parent.typeParameters?.find((t) => t.name.text === p.type!.getText())
+    if (generic) return witnesses(generic.constraint, aliases)
+  }
+  return witnesses(p.type, aliases)
 }
 
 class Shape {

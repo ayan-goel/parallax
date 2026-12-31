@@ -306,8 +306,12 @@ function Pull({ pr, space, update, id }: { pr: Review; space: Space; update: Upd
   )
 }
 function download(space: Space) {
+  // Older agents assume all limits are upper bounds on standalone functions.
+  // Require the newer reader if the export would change that interpretation.
   const data = {
-    version: 1,
+    version: space.rules.some((r) => r.active && (r.limit?.direction === 'lower' || r.limit?.isolated))
+      ? 2
+      : 1,
     repository: space.name,
     revision: space.version,
     rules: space.rules.filter((r) => r.active),

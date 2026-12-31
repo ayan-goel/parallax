@@ -17,9 +17,17 @@ function unsupported(): never {
 const bool = (value: unknown): Term => ({ kind: 'bool', value })
 function lower(source: string, names: Map<string, Term>): Term {
   const file = ts.createSourceFile('op.ts', source, ts.ScriptTarget.ES2022, true)
-  const fn = file.statements[0]
-  if (!ts.isFunctionDeclaration(fn) || !fn.body || fn.parameters.some((p) => p.initializer))
-    return unsupported()
+  const item = file.statements[0]
+  const arrow = ts.isVariableStatement(item)
+    ? item.declarationList.declarations[0].initializer
+    : undefined
+  const fn = ts.isFunctionDeclaration(item)
+    ? item
+    : arrow && ts.isArrowFunction(arrow)
+      ? arrow
+      : undefined
+  if (!fn?.body || fn.parameters.some((p) => p.initializer)) return unsupported()
+  let selections = 0
   function expression(e: ts.Expression): Term {
     if (ts.isParenthesizedExpression(e)) return expression(e.expression)
     if (ts.isIdentifier(e)) return names.get(e.text) ?? unsupported()
@@ -32,6 +40,20 @@ function lower(source: string, names: Map<string, Term>): Term {
     if (ts.isPrefixUnaryExpression(e) && e.operator === ts.SyntaxKind.ExclamationToken) {
       const x = expression(e.operand)
       return x.kind === 'bool' ? bool({ not: x.value }) : unsupported()
+    }
+    if (
+      ts.isCallExpression(e) &&
+      e.arguments.length === 2 &&
+      ['Math.min', 'Math.max'].includes(e.expression.getText())
+    ) {
+      if (++selections > 6) return unsupported()
+      const a = expression(e.arguments[0]),
+        b = expression(e.arguments[1])
+      if (a.kind !== 'u64' || b.kind !== 'u64') return unsupported()
+      // On nonnegative safe integers there is no NaN or signed zero.
+      // Selection is exact. Keep nested expressions bounded before expanding.
+      const lo = e.expression.getText() === 'Math.min'
+      return choose(bool({ le: [a.value, b.value] }), lo ? a : b, lo ? b : a)
     }
     if (!ts.isBinaryExpression(e)) return unsupported()
     const a = expression(e.left),
@@ -69,13 +91,20 @@ function lower(source: string, names: Map<string, Term>): Term {
     }
     return unsupported()
   }
-  return body(fn.body.statements)
+  return ts.isBlock(fn.body) ? body(fn.body.statements) : expression(fn.body)
 }
 
 const exec = promisify(execFile)
 const binary =
   process.env.PARALLAX_BIN || fileURLToPath(new URL('../../../target/release/parallax', import.meta.url))
-export async function proveEqual(before: string, after: string, r: Result, ceiling?: string) {
+export async function proveEqual(
+  before: string,
+  after: string,
+  r: Result,
+  ceiling?: string,
+  lowerBound = false,
+  isolated = false,
+) {
   if (r.changed || !r.checked) return
   let tmp: string | undefined
   try {
@@ -115,22 +144,32 @@ export async function proveEqual(before: string, after: string, r: Result, ceili
     const spec = {
       version: 1,
       scope: ceiling
-        ? 'Return value is at most ' + ceiling + ' for the selected integer and Boolean domain.'
+        ? 'Return value is at ' +
+          (lowerBound ? 'least ' : 'most ') +
+          ceiling +
+          ' for the selected integers and Booleans.' +
+          (isolated
+            ? ' Isolated declaration, native Math, all arguments supplied. Excludes initialization.'
+            : '')
         : 'Equality inside the displayed nonnegative integer and Boolean domain only.',
       inputs,
       outputs: ['old', 'next'].map((name) => ({ name, type: left.kind })),
       requirements: [
         {
-          id: ceiling ? 'ceiling' : 'same',
+          id: ceiling ? (lowerBound ? 'floor' : 'ceiling') : 'same',
           description: ceiling
-            ? 'Upper bound on the return value'
+            ? (lowerBound ? 'Lower' : 'Upper') + ' bound on the return value'
             : 'Equal return values throughout the selected domain',
           revision: 1,
           required: true,
           approved: false,
           when: guard,
           assert: ceiling
-            ? { le: [{ ref: 'next' }, names.get(ceiling)!.value] }
+            ? {
+                le: lowerBound
+                  ? [names.get(ceiling)!.value, { ref: 'next' }]
+                  : [{ ref: 'next' }, names.get(ceiling)!.value],
+              }
             : { eq: [{ ref: 'old' }, { ref: 'next' }] },
         },
       ],

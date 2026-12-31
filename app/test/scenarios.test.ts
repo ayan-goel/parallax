@@ -79,3 +79,11 @@ test('a nested callback needs a common reached input across both versions', asyn
   const scan = await typescript.scan({ base: file('>'), head: file('<') })
   assert.equal(scan.findings.find((f) => f.symbol === 'rate.apply')?.tier, 'unchecked')
 })
+
+test('literal seeds cannot change value under the guest JSON transport', () => {
+  const examples = testSeeds(
+    { 'x.test.ts': 'price(-0);price(1e999);price([1e999]);price(1_000);price([2_000]);' },
+    'price',
+  )
+  assert.deepEqual(examples, [[1000], [[2000]]])
+})

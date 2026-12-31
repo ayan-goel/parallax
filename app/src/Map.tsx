@@ -1,3 +1,4 @@
+import { relation } from '../engine/bounds.ts'
 import { commitments } from '../engine/commitments.ts'
 import { Commitments } from './Commitments.tsx'
 import { Explore } from './Explore.tsx'
@@ -40,13 +41,14 @@ function Proof({ item, field }: { item: Behavior; field?: string }) {
         <p>{item.gap}</p>
       ) : (
         <>
-          <p>{scope(item)}</p>
+          <p>Test inputs · {scope(item)}</p>
           <p>
             {item.count.toLocaleString()} {item.count === 1 ? 'input ran' : 'inputs ran'} in isolated
             JavaScript. Only return values and supported errors are observed. External effects and other
             inputs remain unchecked.
           </p>
           {item.context && <p>{item.context}</p>}
+          {item.proofGap && <p>{item.proofGap}</p>}
           {item.omitted?.length && (
             <details>
               <summary>Inputs with unsupported results ({item.omitted.length})</summary>
@@ -62,8 +64,9 @@ function Proof({ item, field }: { item: Behavior; field?: string }) {
           {fact?.proof && (
             <>
               <p>
-                {fact.proof.scope} Verified by {fact.proof.solver} with two replayed solver queries. This
-                proof assumes the TypeScript translation matches the original function.
+                {scope(item, fact.field)} · {fact.proof.scope} Verified by {fact.proof.solver} with two
+                replayed solver queries. This proof assumes the TypeScript translation matches the
+                original function.
               </p>
               <code>{fact.proof.model}</code>
             </>
@@ -118,7 +121,15 @@ function NewRule({
   const [limit, setLimit] = useState(field ?? '')
   const point = item.examples[example]
   const [expected, setExpected] = useState(editValue(point.value))
-  const [reason, set] = useState(field ? title(item.name) + ' must never exceed ' + field : '')
+  const expectation = (key: string) =>
+    key
+      ? title(item.name) +
+        ' must be ' +
+        relation(item.facts.find((f) => f.field === key)?.direction) +
+        ' ' +
+        key
+      : ''
+  const [reason, set] = useState(expectation(field ?? ''))
   const [error, fail] = useState(''),
     [busy, wait] = useState(false)
   const local = id === 'demo' || id.startsWith('public-')
@@ -152,6 +163,7 @@ function NewRule({
               index: map.items.indexOf(item),
               example,
               field: limit || undefined,
+              direction: item.facts.find((f) => f.field === limit)?.direction,
               expected: !limit && typeof point.value !== 'object' ? value : undefined,
               reason,
               sha: map.sha,
@@ -172,13 +184,13 @@ function NewRule({
             value={limit}
             onChange={(e) => {
               setLimit(e.target.value)
-              set(e.target.value ? title(item.name) + ' must never exceed ' + e.target.value : '')
+              set(expectation(e.target.value))
             }}
           >
             <option value="">Keep an exact result for one input</option>
             {item.facts.map((f) => (
               <option key={f.field} value={f.field}>
-                Result must never exceed {f.field}
+                Result must be {relation(f.direction)} {f.field}
               </option>
             ))}
           </select>
@@ -186,7 +198,8 @@ function NewRule({
         {limit ? (
           <div className="notice">
             Every value in this range is protected. Future checks must prove the bound again.
-            <p>{scope(item)}</p>
+            <p>{scope(item, limit)}</p>
+            <p>{item.facts.find((f) => f.field === limit)?.proof?.scope}</p>
           </div>
         ) : (
           <>
@@ -322,7 +335,9 @@ export function MapPage({
       ? commitments(
           response.item,
           space.rules,
-          response.field ? { field: response.field } : { point: response.example },
+          response.field
+            ? { field: response.field, direction: response.direction }
+            : { point: response.example },
         )
       : []
   const hasRule = matches.some((m) => (response && response.field ? !!m.rule.limit : !m.rule.limit))
@@ -330,10 +345,15 @@ export function MapPage({
     ...new Set(
       items
         .filter((i) => !i.gap && items.filter((other) => other.name === i.name).length === 1)
+        .sort((a, b) => Number(!!b.facts.length) - Number(!!a.facts.length))
         .slice(0, 3)
         .map((i) =>
           i.facts.length
-            ? 'Can a ' + i.name + ' exceed the ' + i.facts[i.facts.length - 1].field + '?'
+            ? 'Can a ' +
+              i.name +
+              (i.facts.at(-1)?.direction === 'lower' ? ' fall below the ' : ' exceed the ') +
+              i.facts[i.facts.length - 1].field +
+              '?'
             : i.name === 'shipping' && i.unit === 'usd'
               ? 'What does shipping cost for a member at $100?'
               : 'How does ' + i.name + ' work?',
@@ -439,12 +459,22 @@ export function MapPage({
                 <h2>{response.text}</h2>
                 {response.item && (
                   <>
-                    {response.field && <p>{scope(response.item)}</p>}
+                    {response.field && (
+                      <p>
+                        {scope(
+                          response.item,
+                          response.tier === 'Proven limit' ? response.field : undefined,
+                        )}
+                      </p>
+                    )}
                     {response.item.omitted?.length && (
                       <p>{unsupportedCount(response.item.omitted.length)}</p>
                     )}
                     {response.example && <Values item={response.item} example={response.example} />}
-                    <Proof item={response.item} field={response.field} />
+                    <Proof
+                      item={response.item}
+                      field={response.tier === 'Proven limit' ? response.field : undefined}
+                    />
                     <Commitments matches={matches} id={id} />
                     {response.example && !response.item.gap && !hasRule && (
                       <button
@@ -550,7 +580,10 @@ export function MapPage({
                 </p>
               )}
               {selected.facts.map((f) => (
-                <p key={f.field}>✓ Return value ≤ {f.field}</p>
+                <p key={f.field}>
+                  Return value {f.direction === 'lower' ? '≥' : '≤'} {f.field} ·{' '}
+                  {scope(selected, f.field)}
+                </p>
               ))}
               <Proof item={selected} field={selected.facts[0]?.field} />
               {!selected.gap && !!selected.examples.length && (

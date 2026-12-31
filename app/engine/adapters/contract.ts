@@ -24,6 +24,7 @@ export type Job = {
 export type Executable = {
   language: string
   symbol: string
+  numericSource?: string
   artifact: string
   parameters: string[]
   dependencies: string[]

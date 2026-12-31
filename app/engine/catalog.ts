@@ -1,8 +1,16 @@
+import { relation, type Direction } from './bounds.ts'
 // Operation records can outlive the code that supplied them. A proof is
 // always attached to one explicit claim, never to the whole operation.
 import { display, equal, type Atom, type Domain, type Result } from './types.ts'
 export type Example = { input: Record<string, Atom>; value: Atom }
-export type Fact = { field: string; proof: Result['proof']; example: Example }
+export type Fact = {
+  direction?: Direction
+  domains?: Record<string, Domain>
+  isolated?: boolean
+  field: string
+  proof: Result['proof']
+  example: Example
+}
 export type Behavior = {
   language?: string
   omitted?: Example['input'][]
@@ -18,6 +26,7 @@ export type Behavior = {
   facts: Fact[]
   gap?: string
   context?: string
+  proofGap?: string
 }
 export type Catalog = {
   sha: string
@@ -39,8 +48,8 @@ export const title = (text: string) => readable(text).replace(/^./, (x) => x.toU
 export function tier(b: Behavior) {
   return b.gap ? 'Not checked' : b.facts.some((f) => f.proof) ? 'Proven limit' : 'Tested'
 }
-export function scope(b: Behavior) {
-  return Object.entries(b.domains)
+export function scope(b: Behavior, field?: string) {
+  return Object.entries(b.facts.find((f) => f.field === field)?.domains ?? b.domains)
     .map(
       ([k, d]) =>
         readable(k) +
@@ -51,7 +60,14 @@ export function scope(b: Behavior) {
     )
     .join(' · ')
 }
-export type Answer = { item?: Behavior; tier: string; text: string; field?: string; example?: Example }
+export type Answer = {
+  direction?: Direction
+  item?: Behavior
+  tier: string
+  text: string
+  field?: string
+  example?: Example
+}
 function mentions(q: string, term: string) {
   return (' ' + q + ' ').includes(' ' + readable(term) + ' ')
 }
@@ -93,6 +109,7 @@ export function ask(items: Behavior[], query: string): Answer {
       text: item.summary,
       example: item.facts[0]?.example ?? item.examples[0],
       field: item.facts[0]?.field,
+      direction: item.facts[0]?.direction,
     }
   }
   // A probe can project just one field or inject doubles. Do not interpret
@@ -118,37 +135,52 @@ export function ask(items: Behavior[], query: string): Answer {
         '.',
     }
   const prefix = ['can a ', 'can an ', 'can ', 'could a ', 'could ', 'does a ', 'does ']
+  const lower = q.includes(' fall below ') || q.includes(' be less than ')
+  const direction = lower ? 'lower' : 'upper'
   const valid = Object.keys(item.domains).find((f) =>
     prefix.some((start) =>
-      [' exceed ', ' be greater than ', ' ever exceed ', ' be larger than '].some((op) =>
+      (lower
+        ? [' fall below ', ' be less than ']
+        : [' exceed ', ' be greater than ', ' ever exceed ', ' be larger than ']
+      ).some((op) =>
         ['the ', ''].some((the) => q === start + readable(item.name) + op + the + readable(f)),
       ),
     ),
   )
   if (!valid) return { ...missing, item }
-  const fact = item.facts.find((x) => x.field === valid)
+  const fact = item.facts.find((x) => x.field === valid && (x.direction ?? 'upper') === direction)
   if (fact?.proof)
     return {
       item,
       field: valid,
+      direction,
       tier: 'Proven limit',
       text:
-        'No. The ' +
+        'No. In this range, ' +
         readable(item.name) +
-        ' never exceeds the ' +
+        ' always returns ' +
+        relation(direction) +
+        ' ' +
         readable(valid) +
-        ' within this range.',
+        '. ' +
+        (fact.isolated
+          ? 'All arguments must be supplied. The proof covers the isolated declaration.'
+          : ''),
       example: fact.example,
     }
   const yes = item.examples.find(
-    (x) => typeof x.value === 'number' && typeof x.input[valid] === 'number' && x.value > x.input[valid],
+    (x) =>
+      typeof x.value === 'number' &&
+      typeof x.input[valid] === 'number' &&
+      (lower ? x.value < Number(x.input[valid]) : x.value > Number(x.input[valid])),
   )
   if (yes)
     return {
       item,
       field: valid,
+      direction,
       tier: 'Tested',
-      text: 'Yes. This actual input returned more than ' + readable(valid) + '.',
+      text: 'Yes. This input returned ' + (lower ? 'less' : 'more') + ' than ' + readable(valid) + '.',
       example: yes,
     }
   if (!item.examples.every((x) => typeof x.value === 'number' && typeof x.input[valid] === 'number'))
@@ -156,9 +188,10 @@ export function ask(items: Behavior[], query: string): Answer {
   return {
     item,
     field: valid,
+    direction,
     tier: 'Tested',
     text:
-      'No example exceeded ' +
+      (lower ? 'No example fell below ' : 'No example exceeded ') +
       readable(valid) +
       ' in ' +
       item.examples.length +
