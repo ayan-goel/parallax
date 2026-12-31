@@ -39,7 +39,7 @@ function Badge({ pr }: { pr: Review }) {
         'badge ' +
         (label === 'Changes requested'
           ? 'red'
-          : label === 'Needs review' || label === 'Incomplete'
+          : label === 'Needs review' || label === 'Incomplete' || label === 'Samples reviewed'
             ? 'warn'
             : '')
       }
@@ -52,16 +52,16 @@ function Connect({ account }: { account: Account }) {
   return (
     <div className="panel setup">
       <span className="eyebrow">Repository access</span>
-      <h2>Bring Parallax into a pull request</h2>
+      <h2>Start with your default branch</h2>
       <p>
-        Pick repositories on GitHub. Parallax compares changed functions and posts a check with a link
-        back here. You decide which outcomes to keep.
+        Choose repositories to map their current behavior. Save the outcomes your team relies on, then
+        check them when code changes.
       </p>
       {!account.configured ? (
         <>
           <div className="notice">
-            GitHub is not connected on this server. You can try the entire review in a private sample
-            workspace.
+            This preview has no GitHub App credentials. You can explore a public repository from Map or
+            try the sample workspace.
           </div>
           <details>
             <summary>What does setup require?</summary>
@@ -117,6 +117,12 @@ function Pull({ pr, space, update, id }: { pr: Review; space: Space; update: Upd
         </div>
         <Badge pr={pr} />
       </div>
+      {label === 'Samples reviewed' && (
+        <p className="notice">
+          The generated examples have been reviewed. Other inputs remain unchecked. GitHub still requires
+          attention.
+        </p>
+      )}
       {id === 'demo' && (
         <div className="panel demo">
           <div>
@@ -590,6 +596,8 @@ export function Portal({
         </div>
       ) : (
         <Records
+          project={id}
+          key={id}
           approve={(rule) => update({ action: 'approve', id: rule.id })}
           rules={rules}
           retire={(rule) => {

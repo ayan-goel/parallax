@@ -1,23 +1,54 @@
-import { useState } from 'react'
+import { health } from '../engine/health.ts'
+import type { Catalog } from '../engine/catalog.ts'
+import { request } from './client.ts'
+import { useState, useEffect, useMemo } from 'react'
 import { ArrowRight, BookOpen, ChevronRight, Trash2 } from 'lucide-react'
 import { Dialog } from './Dialog.tsx'
 import { display } from '../engine/types.ts'
 import type { Rule } from '../engine/rules.ts'
 export function Records({
+  project,
   rules,
   retire,
   approve,
 }: {
+  project: string
   rules: Rule[]
   approve: (r: Rule) => Promise<unknown>
   retire: (r: Rule) => void
 }) {
+  const [map, currentMap] = useState<Catalog>()
+  const [state, filter] = useState('All')
+  const needsMap = rules.some((r) => r.active && r.source !== 'playground')
+  useEffect(() => {
+    let live = true
+    if (needsMap)
+      request<Catalog>('map/' + project, {})
+        .then((m) => {
+          if (live) currentMap(m)
+        })
+        .catch(() => {
+          if (live) currentMap(undefined)
+        })
+    return () => {
+      live = false
+    }
+  }, [project, needsMap])
   const [focus, set] = useState<Rule>()
   const [query, search] = useState('')
   const current = rules.filter((r) => r.active || r.pending)
-  const visible = current.filter((r) =>
-    [r.reason, r.operation, r.path, r.owner].join(' ').toLowerCase().includes(query.toLowerCase()),
+  const statuses = useMemo(
+    () => new Map(rules.filter((r) => r.active || r.pending).map((r) => [r.id, health(map, r)])),
+    [map, rules],
   )
+  const visible = current
+    .filter((r) => state === 'All' || statuses.get(r.id)?.status === state)
+    .filter((r) =>
+      [r.reason, r.operation, r.path, r.owner].join(' ').toLowerCase().includes(query.toLowerCase()),
+    )
+  useEffect(() => {
+    if (![...statuses.values()].some((v) => v.status === state)) filter('All')
+  }, [statuses, state])
   if (!current.length)
     return (
       <div className="zero">
@@ -39,18 +70,45 @@ export function Records({
         value={query}
         onChange={(e) => search(e.target.value)}
       />
+      {map && (
+        <p className="hint">
+          Compared with {map.branch} · {map.sha.slice(0, 8)} · {new Date(map.updated).toLocaleString()}.
+          Refresh on the map for newer changes.
+        </p>
+      )}
+      <div className="filters">
+        {['All', ...new Set([...statuses.values()].map((v) => v.status))].map((k) => (
+          <button key={k} aria-pressed={k === state} onClick={() => filter(k)}>
+            {k}{' '}
+            <span>
+              {k === 'All'
+                ? current.length
+                : [...statuses.values()].filter((x) => x.status === k).length}
+            </span>
+          </button>
+        ))}
+      </div>
       <div className="records">
         {visible.map((r) => (
           <button key={r.id} onClick={() => set(r)}>
-            <span className={'badge ' + (r.pending ? 'warn' : r.decision === 'Bug' ? 'red' : '')}>
-              {r.pending ? 'Pending' : r.decision}
+            <span
+              className={
+                'badge ' +
+                (statuses.get(r.id)?.status === 'Broken'
+                  ? 'red'
+                  : statuses.get(r.id)?.status === 'Proven'
+                    ? ''
+                    : 'neutral')
+              }
+            >
+              {statuses.get(r.id)?.status}
             </span>
             <div>
               <b>{r.reason}</b>
               <small>
                 {r.path} · {r.operation} ·{' '}
                 {r.limit
-                  ? 'Verified limit'
+                  ? 'Upper bound'
                   : r.points.length + (r.points.length === 1 ? ' input' : ' inputs')}{' '}
                 · {r.owner}
               </small>
@@ -62,6 +120,11 @@ export function Records({
       {!visible.length && <div className="empty">No matching rules</div>}
       {focus && (
         <Dialog title={focus.reason} close={() => set(undefined)}>
+          {statuses.has(focus.id) && (
+            <div className={statuses.get(focus.id)?.status === 'Broken' ? 'error' : 'preview'}>
+              {statuses.get(focus.id)?.description}
+            </div>
+          )}
           <p>
             {focus.path} · {focus.operation} · {focus.owner}
           </p>
@@ -69,7 +132,8 @@ export function Records({
             {focus.scope} ·{' '}
             {focus.limit
               ? 'Proof required on every change'
-              : focus.points.length + ' exact expectations'}
+              : focus.points.length +
+                (focus.points.length === 1 ? ' exact expectation' : ' exact expectations')}
           </p>
           <p>
             {focus.pending
@@ -80,6 +144,12 @@ export function Records({
                 ? 'Private to this browser.'
                 : 'Active in this workspace.'}
           </p>
+          {focus.fixture && (
+            <details>
+              <summary>Test scenario · {focus.fixture.title}</summary>
+              <pre>{JSON.stringify(focus.fixture, null, 2)}</pre>
+            </details>
+          )}
           {focus.limit && (
             <p>
               Applies to{' '}

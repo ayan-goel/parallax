@@ -62,3 +62,34 @@ test('webhook signature binds exact request bytes', () => {
   assert.ok(!verified(Buffer.from(' {}'), header, secret))
   assert.ok(!verified(data, '', secret))
 })
+
+test('a fully reviewed sample protects its observations without a general pass', async () => {
+  const db = new Store(':memory:')
+  const s = db.load('sampled', 'checkout')
+  await demo(s, 'start')
+  const pr = s.reviews[0]
+  pr.files[0].result.sampled = true
+  for (const [index] of pr.files[0].result.changes.entries()) {
+    decide(
+      s,
+      {
+        number: 42,
+        head: pr.head,
+        index,
+        file: 0,
+        reason: 'Keep this observed price',
+        decision: 'Intended',
+      },
+      'You',
+      'price-' + index,
+    )
+  }
+  assert.equal(status(pr), 'Samples reviewed')
+  const { closeReview } = await import('../engine/review.ts')
+  closeReview(s, pr, true, 'GitHub')
+  assert.equal(
+    s.rules.every((r) => r.active),
+    true,
+  )
+  db.db.close()
+})

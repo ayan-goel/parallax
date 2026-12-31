@@ -65,10 +65,8 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
       input: Object.fromEntries(names.map((n, j) => [n, point[j]])),
       value: values[i],
     }))
-    const examples =
-      points.length <= 512
-        ? points
-        : Array.from({ length: 512 }, (_, i) => points[Math.floor((i * (points.length - 1)) / 511)])
+    // Preserve the actual checked points on compact domains, especially
+    // exact boundaries a reviewer may later want to pin as a rule.
     const item: Behavior = {
       path,
       name: p.name,
@@ -76,7 +74,7 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
       unit: result.unit,
       domains: result.domains,
       count: points.length,
-      examples,
+      examples: points,
       facts: [],
       summary: summary(p.name, points, result.unit),
     }
@@ -92,12 +90,12 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
       await proveEqual(source, source, comparison, key)
       if (comparison.proof) {
         const witness =
-          examples.find(
+          points.find(
             (x) =>
               Number(x.input[key]) > 0 &&
               x.value === x.input[key] &&
               Object.values(x.input).some((v) => Number(v) > Number(x.value)),
-          ) ?? examples.at(-1)!
+          ) ?? points.at(-1)!
         item.facts.push({ field: key, proof: comparison.proof, example: witness })
       }
     }
@@ -126,7 +124,10 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
       name: f.symbol,
       label: title(f.symbol),
       path,
-      summary: summary(f.symbol, examples, r.unit),
+      fixture: found.runner?.fixture,
+      summary: found.runner?.fixture
+        ? 'Scenario only. ' + found.runner.fixture.title + '.'
+        : summary(f.symbol, examples, r.unit),
       unit: r.unit,
       domains: r.domains,
       examples,

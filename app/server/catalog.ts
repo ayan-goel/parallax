@@ -60,7 +60,11 @@ export async function demoMap(db: Store, key: string, space: Space, refresh = fa
     const [b] = await inspectFile({ path, files: { [path]: file?.after ?? op.source } }, op.options)
     b.label = op.label
     if (op.description && !file) b.summary = op.description
-    if (file) b.summary = 'Shipping is $6, except members pay $8 at $100 and nothing above it.'
+    if (file && op.name === 'shipping' && !b.gap) {
+      const boundary = b.examples.find((x) => x.input.subtotal === 100 && x.input.member === true)
+      if (boundary && typeof boundary.value === 'number')
+        b.summary = 'On a $100 order, members pay $' + boundary.value + ' for shipping.'
+    }
     if (op.name === 'payout') {
       b.gap = 'The bank call needs a recorded provider response. No payout was sent.'
       b.summary = b.gap
@@ -204,6 +208,7 @@ export function createRule(space: Space, map: Catalog, body: any, actor: string,
   const expected = body.expected ?? example.value
   if (
     typeof expected !== typeof example.value ||
+    (typeof expected === 'number' && (!Number.isFinite(expected) || Object.is(expected, -0))) ||
     (typeof expected === 'object' && body.expected !== undefined) ||
     (typeof expected === 'string' && expected.length > 128)
   )
@@ -211,6 +216,7 @@ export function createRule(space: Space, map: Catalog, body: any, actor: string,
   const rule: Rule = {
     id: randomUUID(),
     path: item.path,
+    fixture: item.fixture,
     operation: item.name,
     decision: 'Intended',
     reason: body.reason.trim(),

@@ -350,3 +350,50 @@
     letter-spacing: -0.2px;
   }
 }
+.explore {
+  border-radius: 10px;
+  background: #f6f2e9;
+  padding: 14px 16px;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.parameters,
+.reading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.parameters label {
+  flex: 1;
+  min-width: 80px;
+  overflow-wrap: anywhere;
+}
+.reading {
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.reading b {
+  font: 500 14px var(--mono);
+}
+.reading .link {
+  font-size: 12px;
+}
+
+dialog details pre,
+.answer details pre {
+  font: 12px/1.5 var(--mono);
+  max-height: 240px;
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 710px) {
+  dialog input,
+  dialog select,
+  dialog textarea,
+  .question input,
+  input.search {
+    font-size: 16px;
+  }
+}

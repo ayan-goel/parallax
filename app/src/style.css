@@ -610,7 +610,6 @@ dialog {
 }
 dialog::backdrop {
   background: #12271f59;
-  backdrop-filter: blur(2px);
 }
 dialog section {
   padding: 23px;

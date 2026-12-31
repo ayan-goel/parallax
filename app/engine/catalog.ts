@@ -1,9 +1,10 @@
 // Operation records can outlive the code that supplied them. A proof is
 // always attached to one explicit claim, never to the whole operation.
-import type { Atom, Domain, Result } from './types.ts'
+import { display, equal, type Atom, type Domain, type Result } from './types.ts'
 export type Example = { input: Record<string, Atom>; value: Atom }
 export type Fact = { field: string; proof: Result['proof']; example: Example }
 export type Behavior = {
+  fixture?: import('./rules.ts').Rule['fixture']
   path: string
   name: string
   label: string
@@ -77,8 +78,36 @@ export function ask(items: Behavior[], query: string): Answer {
       readable(item.name),
     ].includes(q)
   ) {
-    return { item, tier: 'Tested', text: item.summary, example: item.examples[0] }
+    return {
+      item,
+      tier: tier(item),
+      text: item.summary,
+      example: item.facts[0]?.example ?? item.examples[0],
+      field: item.facts[0]?.field,
+    }
   }
+  // A probe can project just one field or inject doubles. Do not interpret
+  // that projected result as the original operation's return value.
+  if (item.fixture)
+    return {
+      ...missing,
+      item,
+      text: 'This example uses a test scenario. Open its evidence to see what was measured.',
+    }
+  const point = lookup(item, query)
+  if (point)
+    return {
+      item,
+      example: point,
+      tier: 'Tested',
+      text:
+        'For that input, ' +
+        readable(item.name) +
+        (typeof point.value === 'object' && !Array.isArray(point.value)
+          ? ' raised ' + point.value.threw
+          : ' returned ' + display(point.value, item.unit)) +
+        '.',
+    }
   const prefix = ['can a ', 'can an ', 'can ', 'could a ', 'could ', 'does a ', 'does ']
   const valid = Object.keys(item.domains).find((f) =>
     prefix.some((start) =>
@@ -127,4 +156,51 @@ export function ask(items: Behavior[], query: string): Answer {
       ' displayed tests. That does not rule it out elsewhere.',
     example: item.examples[0],
   }
+}
+
+// Preserve punctuation in values. Stripping a decimal point or sign would
+// turn an unsupported question into a confident answer about another input.
+function lookup(item: Behavior, query: string): Example | undefined {
+  const q = query
+    .trim()
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/[?]$/, '')
+  const request = q.match(/^what (?:is|does) ([a-z ]+?) (?:cost |return )?for (.+)$/)
+  if (!request || request[1] !== readable(item.name)) return
+  const keys = Object.keys(item.domains)
+  const values = new Map<string, Atom>()
+  function amount(key: string, raw: string) {
+    if (!/^(?:\$)?-?(?:0|[1-9]\d*)$/.test(raw) || (raw.startsWith('$') && item.unit !== 'usd')) return
+    const n = Number(raw.replace('$', ''))
+    if (Number.isSafeInteger(n) && !Object.is(n, -0)) values.set(key, n)
+  }
+  const member = request[2].match(/^(a member|a non[- ]member|members|non[- ]members) at (.+)$/)
+  if (member && keys.length === 2 && keys.includes('member')) {
+    values.set('member', !member[1].includes('non'))
+    amount(
+      keys.find((k) => k !== 'member')!,
+      member[2],
+    )
+  } else if (keys.length === 1 && /^[0-9$-]/.test(request[2])) {
+    amount(keys[0], request[2])
+  } else {
+    const parts = request[2].split(' and ')
+    if (parts.length !== keys.length) return
+    for (const part of parts) {
+      const match = part.match(/^([a-z ]+?) (?:is )?([^ ]+)$/)
+      if (!match) return
+      const names = keys.filter((k) => readable(k) === match[1])
+      if (names.length !== 1 || values.has(names[0])) return
+      if (['true', 'false'].includes(match[2])) values.set(names[0], match[2] === 'true')
+      else amount(names[0], match[2])
+    }
+  }
+  if (!keys.length || values.size !== keys.length) return
+  return item.examples.find(
+    (x) =>
+      Object.keys(x.input).length === keys.length &&
+      keys.every((k) => equal(x.input[k], values.get(k)!)),
+  )
 }

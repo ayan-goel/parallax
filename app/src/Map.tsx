@@ -1,3 +1,4 @@
+import { Explore } from './Explore.tsx'
 import { useEffect, useState } from 'react'
 import {
   ArrowUp,
@@ -16,7 +17,7 @@ import {
   ScanLine,
 } from 'lucide-react'
 import { ask, scope, tier, title, type Behavior, type Catalog, type Example } from '../engine/catalog.ts'
-import { display } from '../engine/types.ts'
+import { display, type Atom } from '../engine/types.ts'
 import type { Space } from '../engine/review.ts'
 import { request } from './client.ts'
 import { Dialog } from './Dialog.tsx'
@@ -40,6 +41,12 @@ function Proof({ item, field }: { item: Behavior; field?: string }) {
             supported errors are observed. External effects and other inputs remain unchecked.
           </p>
           {item.context && <p>{item.context}</p>}
+          {item.fixture && (
+            <details>
+              <summary>Test scenario</summary>
+              <pre>{JSON.stringify(item.fixture, null, 2)}</pre>
+            </details>
+          )}
           {fact?.proof && (
             <>
               <p>
@@ -70,10 +77,12 @@ function Values({ item, example }: { item: Behavior; example: Example }) {
   )
 }
 type Update = (body: Record<string, unknown>) => Promise<Space>
+function editValue(value: Atom) {
+  return typeof value === 'string' ? value : JSON.stringify(value)
+}
 function NewRule({
   item,
   map,
-  space,
   id,
   close,
   update,
@@ -82,7 +91,6 @@ function NewRule({
 }: {
   item: Behavior
   map: Catalog
-  space: Space
   id: string
   close: () => void
   update: Update
@@ -97,7 +105,7 @@ function NewRule({
   )
   const [limit, setLimit] = useState(field ?? '')
   const point = item.examples[example]
-  const [expected, setExpected] = useState(JSON.stringify(point.value))
+  const [expected, setExpected] = useState(editValue(point.value))
   const [reason, set] = useState(field ? title(item.name) + ' must never exceed ' + field : '')
   const [error, fail] = useState(''),
     [busy, wait] = useState(false)
@@ -107,12 +115,25 @@ function NewRule({
       <p>
         {item.label} · {item.path}
       </p>
+      {item.fixture && (
+        <p className="notice">
+          This rule covers one observation in a test scenario. {item.fixture.title}
+        </p>
+      )}
       <form
         onSubmit={async (e) => {
           e.preventDefault()
           wait(true)
           try {
-            const value = JSON.parse(expected)
+            const value = limit
+              ? point.value
+              : typeof point.value === 'number'
+                ? Number(expected)
+                : typeof point.value === 'string'
+                  ? expected
+                  : JSON.parse(expected)
+            if (typeof value === 'number' && (!Number.isFinite(value) || Object.is(value, -0)))
+              throw Error('Use a finite number without signed zero.')
             if (!limit && typeof value !== typeof point.value) throw Error('Use the same result type.')
             await update({
               action: 'create',
@@ -122,6 +143,7 @@ function NewRule({
               expected: !limit && typeof point.value !== 'object' ? value : undefined,
               reason,
               sha: map.sha,
+              mapVersion: map.updated,
             })
             close()
             location.hash = 'rulebook/' + id
@@ -163,28 +185,48 @@ function NewRule({
                 onChange={(e) => {
                   const i = Number(e.target.value)
                   choose(i)
-                  setExpected(JSON.stringify(item.examples[i].value))
+                  setExpected(editValue(item.examples[i].value))
                 }}
               >
-                {item.examples.map((v, i) => (
-                  <option key={i} value={i}>
-                    {Object.entries(v.input)
-                      .map(([key, x]) => key + ' = ' + display(x, item.unit))
-                      .join(', ')}
-                  </option>
-                ))}
+                {item.examples
+                  .map((v, i) => ({ v, i }))
+                  .filter(({ i }) => i === example || i < 100)
+                  .map(({ v, i }) => (
+                    <option key={i} value={i}>
+                      {Object.entries(v.input)
+                        .map(([key, x]) => key + ' = ' + display(x, item.unit))
+                        .join(', ')}
+                    </option>
+                  ))}
               </select>
             </label>
             <Values item={item} example={point} />
             <label>
-              Required result · JSON value
-              <input
-                value={expected}
-                disabled={typeof point.value === 'object'}
-                onChange={(e) => setExpected(e.target.value)}
-              />
+              Required result
+              {typeof point.value === 'number' && item.unit === 'usd'
+                ? ' in dollars'
+                : typeof point.value === 'number' && item.unit === 'cents'
+                  ? ' in cents'
+                  : ''}
+              {typeof point.value === 'boolean' ? (
+                <select value={expected} onChange={(e) => setExpected(e.target.value)}>
+                  <option value="true">True</option>
+                  <option value="false">False</option>
+                </select>
+              ) : typeof point.value === 'object' ? (
+                <output>{display(point.value, item.unit)}</output>
+              ) : (
+                <input
+                  type={typeof point.value === 'number' ? 'number' : 'text'}
+                  step={typeof point.value === 'number' ? 'any' : undefined}
+                  maxLength={128}
+                  required={typeof point.value === 'number'}
+                  value={expected}
+                  onChange={(e) => setExpected(e.target.value)}
+                />
+              )}
             </label>
-            {expected !== JSON.stringify(point.value) && (
+            {expected !== editValue(point.value) && (
               <p className="notice">
                 This proposed result differs from today’s example. Current code may already violate the
                 rule.
@@ -247,6 +289,7 @@ export function MapPage({
     fail('')
     try {
       setMap(await request<Catalog>('map/' + id, body))
+      create(undefined)
       answer('')
       show(undefined)
     } catch (e) {
@@ -260,14 +303,20 @@ export function MapPage({
   }, [id])
   const items = map?.items ?? []
   const response = submitted && ask(items, submitted)
-  const suggestions = items
-    .filter((i) => !i.gap)
-    .slice(0, 3)
-    .map((i) =>
-      i.facts.length
-        ? 'Can a ' + i.name + ' exceed the ' + i.facts[i.facts.length - 1].field + '?'
-        : 'How does ' + i.name + ' work?',
-    )
+  const suggestions = [
+    ...new Set(
+      items
+        .filter((i) => !i.gap && items.filter((other) => other.name === i.name).length === 1)
+        .slice(0, 3)
+        .map((i) =>
+          i.facts.length
+            ? 'Can a ' + i.name + ' exceed the ' + i.facts[i.facts.length - 1].field + '?'
+            : i.name === 'shipping' && i.unit === 'usd'
+              ? 'What does shipping cost for a member at $100?'
+              : 'How does ' + i.name + ' work?',
+        ),
+    ),
+  ]
   const visible = items.filter(
     (item) =>
       (filter === 'All' || tier(item) === filter) &&
@@ -300,6 +349,7 @@ export function MapPage({
             className="secondary icon"
             title="Refresh map"
             aria-label="Refresh map"
+            disabled={busy}
             onClick={() => void load({ refresh: true })}
           >
             <RefreshCw className={busy ? 'spin' : ''} />
@@ -358,7 +408,7 @@ export function MapPage({
                     {response.field && <p>{scope(response.item)}</p>}
                     {response.example && <Values item={response.item} example={response.example} />}
                     <Proof item={response.item} field={response.field} />
-                    {!response.item.gap && (
+                    {response.example && !response.item.gap && (
                       <button
                         className="link"
                         onClick={() =>
@@ -453,9 +503,15 @@ export function MapPage({
                 <p key={f.field}>✓ Return value ≤ {f.field}</p>
               ))}
               <Proof item={selected} field={selected.facts[0]?.field} />
-              {selected.examples.slice(0, 4).map((e, i) => (
-                <Values item={selected} example={e} key={i} />
-              ))}
+              {!selected.gap && !!selected.examples.length && (
+                <Explore
+                  item={selected}
+                  protect={(start) => {
+                    create({ item: selected, start })
+                    show(undefined)
+                  }}
+                />
+              )}
               {!selected.gap && (
                 <footer>
                   <button
@@ -473,14 +529,7 @@ export function MapPage({
             </Dialog>
           )}
           {creating && (
-            <NewRule
-              {...creating}
-              map={map}
-              space={space}
-              id={id}
-              update={update}
-              close={() => create(undefined)}
-            />
+            <NewRule {...creating} map={map} id={id} update={update} close={() => create(undefined)} />
           )}
         </>
       )}

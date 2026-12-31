@@ -173,5 +173,6 @@
 | [0124 · Language adapters](decisions/0124-language-adapters.md) | Separate model proofs, replayed examples and unverified operations |
 | [0125 · Scenario replay](decisions/0125-scenario-replay.md) | Separate shared execution reach from distinct observations and rule decisions |
 | [0126 · Current behavior](decisions/0126-current-behavior.md) | Make the map, evidence-backed questions and independent rules available before a pull request |
+| [0127 · Snapshot rule status](decisions/0127-snapshot-health.md) | Compare approved expectations with a mapped revision and preserve scenario scope |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

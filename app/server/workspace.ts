@@ -324,6 +324,8 @@ export function workspace(db: Store, gh?: Gateway) {
         if (latest.sha !== snapshot.sha)
           throw Error('The branch changed. Refresh and review the new map.')
       }
+      if (action === 'create' && body.mapVersion !== snapshot.updated)
+        throw Error('Refresh the current map before saving.')
       if (action === 'create') createRule(space, snapshot, body, actor, !i)
       else approveRule(space, snapshot, body, actor)
     } else if (action === 'decide') {

@@ -33,7 +33,13 @@ export interface Space {
   events: Event[]
 }
 export type Status =
-  'Changes requested' | 'Incomplete' | 'Needs review' | 'Checks passed' | 'Merged' | 'Closed'
+  | 'Changes requested'
+  | 'Incomplete'
+  | 'Needs review'
+  | 'Samples reviewed'
+  | 'Checks passed'
+  | 'Merged'
+  | 'Closed'
 export const status = (pr: Review): Status => {
   if (pr.state !== 'open') return pr.state === 'merged' ? 'Merged' : 'Closed'
   if (pr.violations.some((v) => v.failed) || Object.values(pr.decisions).includes('Bug'))
@@ -48,6 +54,9 @@ export const status = (pr: Review): Status => {
     return 'Incomplete'
   if (pr.files.some((file, i) => file.result.changes.some((_, j) => !pr.decisions[i + '.' + j])))
     return 'Needs review'
+  // Completing review of generated inputs must not turn their synthetic
+  // domain into an assertion that the full operation has been covered.
+  if (pr.files.some((f) => f.result.sampled && !f.result.proof)) return 'Samples reviewed'
   return 'Checks passed'
 }
 export function record(
@@ -166,7 +175,7 @@ export function revokePending(space: Space, pr: Review, actor: string) {
 }
 export function closeReview(space: Space, pr: Review, merged: boolean, actor: string) {
   if (pr.state !== 'open') return
-  if (merged && status(pr) === 'Checks passed') {
+  if (merged && ['Checks passed', 'Samples reviewed'].includes(status(pr))) {
     const pending = space.rules.filter((r) => r.pr === pr.number && r.source === pr.head && r.pending)
     for (const rule of pending) {
       if (conflict(space.rules, rule))
