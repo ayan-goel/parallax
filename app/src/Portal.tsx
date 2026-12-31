@@ -428,8 +428,15 @@ export function Portal({
   if (view === 'map' || view === 'ask')
     return (
       <main>
-        {bars}
-        <MapPage key={id} view={view} update={update} space={space} id={id} />
+        {problem && <div className="error">{problem}</div>}
+        <MapPage
+          key={id}
+          selector={account.repos.length ? projectSelect : null}
+          view={view}
+          update={update}
+          space={space}
+          id={id}
+        />
       </main>
     )
   if (view === 'connect')

@@ -64,12 +64,22 @@ export async function applyScenario(job: Job, scenario: Scenario, report: Scan) 
     if (!node) throw Error('One revision has no matching declaration.')
     const plain = await compileOperation(side, 'observe', names, scenario)
     const raw = replayModule(plain, data)
-    const traced = await compileOperation(side, 'observe', names, scenario, node.body)
+    const contexts: (Record<string, Atom> | undefined)[] | undefined =
+      job.baseline && scenario.steps ? [] : undefined
+    const traced = await compileOperation(
+      side,
+      'observe',
+      names,
+      scenario,
+      node.body,
+      false,
+      contexts ? node.parameters.map((p) => p.name.getText()) : undefined,
+    )
     const reached: boolean[] = []
-    const check = replayModule(traced, data, reached)
+    const check = replayModule(traced, data, reached, contexts)
     if (JSON.stringify(check) !== JSON.stringify(raw))
       throw Error('Instrumentation changed the outcome.')
-    return { raw, plain, source: node.source, reached }
+    return { raw, plain, source: node.source, reached, contexts }
   }
   const a = await prep(job.base),
     b = await prep(job.head)
@@ -134,5 +144,15 @@ export async function applyScenario(job: Job, scenario: Scenario, report: Scan) 
   if (scenario.steps) b.plain.reachedSteps = indices.map((i) => Number(scenario.inputs[i].step))
   b.plain.fixture = scenario
   // Storing the exact bundle permits later replay of the same scenario.
-  report.comparisons.push({ before: a.source, after: b.source, path: f.path, result, runner: b.plain })
+  const contexts = b.contexts
+    ? Object.fromEntries(indices.map((i) => [String(scenario.inputs[i].step), b.contexts![i]]))
+    : undefined
+  report.comparisons.push({
+    contexts,
+    before: a.source,
+    after: b.source,
+    path: f.path,
+    result,
+    runner: b.plain,
+  })
 }

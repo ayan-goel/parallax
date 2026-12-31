@@ -27,6 +27,7 @@ type FunctionInfo = {
   async: boolean
   generator: boolean
   defaultExport: boolean
+  dynamicStep?: boolean
 }
 export function inventory(path: string, text: string) {
   if (text.length > 240000) throw Error('File exceeds the inspection budget.')
@@ -35,6 +36,34 @@ export function inventory(path: string, text: string) {
     throw Error('Cannot parse this TypeScript revision.')
   const results = new Map<string, FunctionInfo>()
   function visit(n: ts.Node, scope: string) {
+    // A generated zero or reversed step can prevent progress and exhaust
+    // the guest. Keep dynamic additive strides out of automatic grids.
+    if (ts.isForStatement(n) && n.incrementor && ts.isBinaryExpression(n.incrementor)) {
+      const step = n.incrementor
+      const owner = results.get(scope.slice(0, -1))
+      if (
+        owner &&
+        ['+=', '-='].includes(step.operatorToken.getText()) &&
+        (!ts.isNumericLiteral(step.right) || Number(step.right.text) === 0)
+      ) {
+        // Bounded generator probes omit every optional argument. Allow
+        // only a positive literal default moving toward an upper bound.
+        const value = owner.parameters.find(
+          (p) => p.name.getText() === step.right.getText(),
+        )?.initializer
+        const fixed =
+          owner.generator &&
+          value &&
+          ts.isNumericLiteral(value) &&
+          Number(value.text) > 0 &&
+          step.operatorToken.getText() === '+=' &&
+          n.condition &&
+          ts.isBinaryExpression(n.condition) &&
+          n.condition.left.getText() === step.left.getText() &&
+          ['<', '<='].includes(n.condition.operatorToken.getText())
+        if (!fixed) owner.dynamicStep = true
+      }
+    }
     let next = scope
     if (ts.isClassDeclaration(n)) next = scope + (n.name?.text ?? 'class') + '.'
     if (ts.isFunctionLike(n) && 'body' in n && n.body) {
@@ -215,6 +244,8 @@ async function scan(job: Job): Promise<Scan> {
         throw Error(
           !a ? 'Added function. No prior implementation.' : 'Removed function. No new implementation.',
         )
+      if (a.dynamicStep || b.dynamicStep)
+        throw Error('The loop step needs a checked example before replay.')
       if (!a.standalone || !b.standalone) throw Error('Needs an enclosing instance or callback fixture.')
       if (a.defaultExport !== b.defaultExport) throw Error('The export binding changed.')
       if (a.async || b.async) throw Error('Async dependencies need a recorded environment.')
@@ -383,7 +414,14 @@ async function scan(job: Job): Promise<Scan> {
     for (const f of findings.filter((v) => v.tier === 'unchecked').slice(0, 12)) {
       const a = before.get(f.symbol),
         b = after.get(f.symbol)
-      if (!a?.standalone || !b?.standalone || job.scenarios?.some((s) => s.symbol === f.symbol)) continue
+      if (
+        !a?.standalone ||
+        !b?.standalone ||
+        a.dynamicStep ||
+        b.dynamicStep ||
+        job.scenarios?.some((s) => s.symbol === f.symbol)
+      )
+        continue
       const suggested = inferredScenario(
         f.symbol,
         b.parameters,
@@ -454,6 +492,8 @@ async function scan(job: Job): Promise<Scan> {
       }
     }
     for (const symbol of overBudget) unresolved.delete(symbol)
+    for (const symbol of unresolved)
+      if (before.get(symbol)?.dynamicStep || after.get(symbol)?.dynamicStep) unresolved.delete(symbol)
     const left = proposals(job.base, unresolved),
       right = proposals(job.head, unresolved)
     for (const [symbol, recipe] of [...right].slice(0, 12)) {

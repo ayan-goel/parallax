@@ -3,7 +3,7 @@ import { relation, type Direction } from './bounds.ts'
 // Operation records can outlive the code that supplied them. A proof is
 // always attached to one explicit claim, never to the whole operation.
 import { display, equal, type Atom, type Domain, type Result } from './types.ts'
-export type Example = { input: Record<string, Atom>; value: Atom }
+export type Example = { context?: Record<string, Atom>; input: Record<string, Atom>; value: Atom }
 export type Fact = {
   direction?: Direction
   domains?: Record<string, Domain>
@@ -12,7 +12,18 @@ export type Fact = {
   proof: Result['proof']
   example: Example
 }
+export type SourceHint = {
+  line: number
+  parameters: string[]
+  imports: string[]
+  storage: boolean
+  state: boolean
+  network: boolean
+}
 export type Behavior = {
+  editable?: import('./trials.ts').Controls
+  additional?: Example[]
+  sourceHint?: SourceHint
   language?: string
   defaultExport?: boolean
   omitted?: Example['input'][]
@@ -103,6 +114,7 @@ export function quoteQuestion(item: Behavior) {
 }
 export type TestLink = { path: string; by: 'import' | 'name' | 're-export'; tests: string[] }
 export type Catalog = {
+  otherPaths?: string[]
   suggested?: TestLink[]
   extra?: string[]
   treeOnly?: boolean

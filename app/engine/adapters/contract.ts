@@ -37,7 +37,12 @@ export type Executable = {
   probe?: boolean
   traced?: boolean
 }
-export type Comparison = Pair & { path: string; result: Result; runner?: Executable }
+export type Comparison = Pair & {
+  contexts?: Record<string, Record<string, Atom> | undefined>
+  path: string
+  result: Result
+  runner?: Executable
+}
 export type Scan = { findings: Finding[]; comparisons: Comparison[]; gaps: string[] }
 export interface Adapter {
   language: string

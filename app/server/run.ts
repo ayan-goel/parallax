@@ -1,8 +1,15 @@
-import type { Behavior } from '../engine/catalog.ts'
+import type { TrialInput } from '../engine/trials.ts'
+import type { Behavior, Example } from '../engine/catalog.ts'
 import type { Snapshot } from '../engine/adapters/contract.ts'
 import type { Options } from '../engine/types.ts'
-export const inspectFile = (source: Snapshot, options?: Options, scenarios?: Job['scenarios']) =>
-  schedule<Behavior[]>({ type: 'map', source, options, scenarios })
+export const testPoint = (source: Snapshot, item: Behavior, input: Example['input']) =>
+  schedule<Example | undefined>({ type: 'point', source, item, input })
+export const inspectFile = (
+  source: Snapshot,
+  options?: Options,
+  scenarios?: Job['scenarios'],
+  requests?: TrialInput[],
+) => schedule<Behavior[]>({ type: 'map', source, options, scenarios, requests })
 import type { Executable, Scan, Job } from '../engine/adapters/contract.ts'
 import { Worker } from 'node:worker_threads'
 import type { Rule, Violation } from '../engine/rules.ts'

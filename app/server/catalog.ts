@@ -5,7 +5,7 @@ import { relation } from '../engine/bounds.ts'
 import { ArchiveCapacity, publicArchive, type Archive } from './archive.ts'
 import { randomUUID } from 'node:crypto'
 import { presets } from '../engine/examples.ts'
-import type { Behavior, Catalog } from '../engine/catalog.ts'
+import type { Behavior, Catalog, Example } from '../engine/catalog.ts'
 import { unknown } from '../engine/adapters/catalog.ts'
 import type { Space } from '../engine/review.ts'
 import { conflict, type Rule } from '../engine/rules.ts'
@@ -22,21 +22,21 @@ export const demoOperations = [
       'export function refund(requested: number, charge: number) { return requested > charge ? charge : requested }',
     options: { unit: 'usd', domains: { requested: { min: 0, max: 100 }, charge: { min: 0, max: 100 } } },
     label: 'Refunds',
-    description: 'A customer who asks for more than they paid gets the original charge back.',
+    description: 'In the checked range of $0 to $100, a refund never exceeded the original charge.',
   },
   {
     name: 'shipping',
     source: presets['Shipping fees'].before,
     options: presets['Shipping fees'].options,
     label: 'Shipping costs',
-    description: 'Shipping costs $8. Members pay nothing on orders above $100.',
+    description: 'For a member, shipping cost $8 on a $100 order and $0 on a $101 order.',
   },
   {
     name: 'transfer',
     source: presets['Transfer limit'].before,
     options: presets['Transfer limit'].options,
     label: 'Transfer limits',
-    description: 'Transfers of $1 to $500 are approved. Larger amounts are declined.',
+    description: 'The sample approved a transfer of 500 and declined 501.',
   },
   {
     name: 'payout',
@@ -226,7 +226,13 @@ export async function mapRepository(
       // the program being checked should change, never the reviewed setup.
       const fixed = active.flatMap((r) => (r.path === path && r.fixture ? [r.fixture] : []))
       const scenarios = [...new Map(fixed.map((f) => [JSON.stringify(f), f])).values()].slice(0, 8)
-      const tests = await inspectFile(data, configured.get(path), scenarios)
+      // Keep user-requested cases outside discovery totals. Re-run up to
+      // eight single expectations per file before reporting a saved match.
+      const points = active
+        .filter((r) => r.path === path && !r.limit && !r.fixture && r.points.length === 1)
+        .slice(0, 8)
+        .map((r) => ({ name: r.operation, input: r.points[0].input }))
+      const tests = await inspectFile(data, configured.get(path), scenarios, points)
       if (tests.some((t) => t.gap) && (selected || archived || expand || scenarios.length > 0)) {
         try {
           const preferred = saved?.suggested?.find((x) => x.path === path)?.tests ?? []
@@ -237,7 +243,7 @@ export async function mapRepository(
             read,
             preferred,
           )
-          const rich = await inspectFile(linked, configured.get(path), scenarios)
+          const rich = await inspectFile(linked, configured.get(path), scenarios, points)
           items.push(
             ...tests.map((t) => (t.gap ? (rich.find((r) => r.name === t.name && !r.gap) ?? t) : t)),
           )
@@ -285,6 +291,11 @@ export async function mapRepository(
     suggested: suggest(archived?.files, paths.slice(0, 5000), scanned),
     extra: expand ? chosen : reuse?.extra,
     paths: paths.slice(0, 5000),
+    // Show a bounded list of excluded implementation files as navigation
+    // hints. Never offer them as executable targets or count them as tested.
+    otherPaths: all
+      .filter((p) => /\.[cm]?jsx?$/.test(p) && !p.includes('node_modules/') && p.length <= 512)
+      .slice(0, 500),
     scanned: [...scanned],
     gaps,
     updated: new Date().toISOString(),
@@ -304,11 +315,20 @@ function score(path: string) {
       : 0
 }
 
-export function createRule(space: Space, map: Catalog, body: any, actor: string, local: boolean) {
+export function createRule(
+  space: Space,
+  map: Catalog,
+  body: any,
+  actor: string,
+  local: boolean,
+  trial?: Example,
+) {
   if (!map || body.sha !== map.sha) throw Error('The map changed. Review this operation again.')
   const item = map.items[body.index]
   if (!item || item.gap || !Number.isInteger(body.index)) throw Error('Choose a checked operation.')
-  const example = item.examples[body.example]
+  if (trial && (!item.editable || body.field !== undefined))
+    throw Error('An extra input can only protect one example.')
+  const example = trial ?? item.examples[body.example]
   const field = body.field
   if (
     !example ||
@@ -363,6 +383,14 @@ export function createRule(space: Space, map: Catalog, body: any, actor: string,
   const previous = conflict(space.rules, rule)
   if (previous) throw Error('Conflicts with “' + previous.reason + '”. Review the current rule first.')
   if (space.rules.length >= 500) throw Error('Rulebook limit reached.')
+  if (trial) {
+    // Indexing a saved example does not add a proof or increase the
+    // automatic sample count. Keep older rule and catalog formats valid.
+    const previous = (item.additional ?? []).filter(
+      (x) => JSON.stringify(x.input) !== JSON.stringify(trial.input),
+    )
+    item.additional = [trial, ...previous].slice(0, 8)
+  }
   space.rules.unshift(rule)
   space.events.unshift({
     at: rule.created,

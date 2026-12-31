@@ -1,3 +1,8 @@
+import { compileOperation, replayModule } from './module.ts'
+import { attachTrials } from './trials.ts'
+import type { TrialInput } from '../trials.ts'
+import { sourceHints } from './source-hints.ts'
+import ts from 'typescript'
 import { recordSummary } from '../record-answer.ts'
 import { observations } from './numeric.ts'
 import { relation, within, violates } from '../bounds.ts'
@@ -49,6 +54,7 @@ export async function mapFile(
   snapshot: Snapshot,
   options: Options = {},
   scenarios: import('./scenarios.ts').Scenario[] = [],
+  requests: TrialInput[] = [],
 ): Promise<Behavior[]> {
   const { path, files } = snapshot,
     source = files[path]
@@ -89,6 +95,11 @@ export async function mapFile(
       summary: summary(p.name, points, result.unit),
     }
     await discoverLimits(source, item, result, points, false)
+    const target = all.get(item.name)
+    if (target?.standalone && !target.dynamicStep)
+      attachTrials(item, target.parameters, { parameters: names }, requests.slice(0, 8), (rows) =>
+        evaluate(p, rows),
+      )
     return [item]
   } catch {
     /* Richer modules must earn tested status through real isolated calls. */
@@ -101,15 +112,24 @@ export async function mapFile(
     scenarios,
   })
   const items: Behavior[] = []
+  const hints = sourceHints(ts.createSourceFile(path, source, ts.ScriptTarget.ES2022, true))
   let attempts = 0
   for (const f of scan.findings) {
     const found = scan.comparisons.find((c) => c.result.name === f.symbol)
     if (!found) {
-      items.push(unknown(path, f.symbol, f.reason))
+      const node = all.get(f.symbol)
+      items.push({
+        ...unknown(path, f.symbol, f.reason),
+        sourceHint: node ? hints.get(node.body[0]) : undefined,
+      })
       continue
     }
     const r = found.result
-    const examples = (r.mapRows ?? r.examples).map((v) => ({ input: v.input, value: v.after }))
+    const examples = (r.mapRows ?? r.examples).map((v) => ({
+      input: v.input,
+      value: v.after,
+      context: found.contexts?.[String(v.input.step)],
+    }))
     const item: Behavior = {
       name: f.symbol,
       language: f.language,
@@ -168,6 +188,11 @@ export async function mapFile(
     }
     if (model && attempts > 3) item.proofGap = 'The three-operation proof budget for this file ran out.'
     item.summary = recordSummary(item) ?? item.summary
+    const target = all.get(item.name)
+    if (target?.standalone && !target.dynamicStep && found.runner)
+      attachTrials(item, target.parameters, found.runner, requests.slice(0, 8), (rows) =>
+        replayModule(found.runner!, rows),
+      )
     items.push(item)
   }
   return items
@@ -222,4 +247,30 @@ async function discoverLimits(
       item.facts.map((f) => relation(f.direction) + ' ' + readable(f.field)).join(' and ') +
       ' within the verified range.' +
       (isolated ? ' Isolated declaration with all arguments supplied.' : '')
+}
+
+// Rebuild only the selected declaration's module for interactive runs.
+// Use the same snapshot linker and reject changes to any input binding.
+export async function replayPoint(source: Snapshot, item: Behavior, input: Example['input']) {
+  const target = inventory(source.path, source.files[source.path]).get(item.name)
+  if (
+    !target?.standalone ||
+    target.async ||
+    target.generator ||
+    target.defaultExport ||
+    target.dynamicStep ||
+    item.path !== source.path ||
+    item.fixture ||
+    !item.editable ||
+    item.gap
+  )
+    throw Error('This calculation is not available for direct calls.')
+  const fresh: Behavior = { ...item, additional: undefined, editable: undefined }
+  const parameters = target.parameters.map((p) => p.name.getText())
+  const runner = await compileOperation(source, item.name, parameters)
+  attachTrials(fresh, target.parameters, runner, [{ name: item.name, input }], (rows) =>
+    replayModule(runner, rows),
+  )
+  if (JSON.stringify(item.editable) !== JSON.stringify(fresh.editable)) return
+  return fresh.additional?.[0]
 }

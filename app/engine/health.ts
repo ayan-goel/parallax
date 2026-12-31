@@ -68,8 +68,13 @@ export function health(map: Catalog | undefined, r: Rule): Health {
   }
   if (!r.points.length) return gap('No recorded expectations.')
   const examples =
-    cache.get(item) ??
-    new Map(item.examples.map((p) => [inputKey({ input: p.input, expected: p.value }), p.value]))
+    (item.additional?.length ? undefined : cache.get(item)) ??
+    new Map(
+      [...item.examples, ...(item.additional ?? [])].map((p) => [
+        inputKey({ input: p.input, expected: p.value }),
+        p.value,
+      ]),
+    )
   cache.set(item, examples)
   let missing = 0
   for (const point of r.points) {

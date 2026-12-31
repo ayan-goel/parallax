@@ -6,6 +6,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { ArrowRight, BookOpen, ChevronRight, Trash2 } from 'lucide-react'
 import { Dialog } from './Dialog.tsx'
 import { display } from '../engine/types.ts'
+import { readable } from '../engine/catalog.ts'
 import type { Rule } from '../engine/rules.ts'
 export function Records({
   project,
@@ -114,7 +115,9 @@ export function Records({
               <small>
                 {r.path} · {r.operation} ·{' '}
                 {r.limit
-                  ? 'Upper bound'
+                  ? r.limit.direction === 'lower'
+                    ? 'Lower bound'
+                    : 'Upper bound'
                   : r.points.length + (r.points.length === 1 ? ' input' : ' inputs')}{' '}
                 · {r.owner}
               </small>
@@ -142,7 +145,7 @@ export function Records({
             Recorded {new Date(focus.created).toLocaleString()} · {focus.source.slice(0, 8)}
           </p>
           <p>
-            {focus.scope} ·{' '}
+            {focus.fixture?.steps ? 'Saved test setup' : focus.scope} ·{' '}
             {focus.limit
               ? 'Proof required on every change'
               : focus.points.length +
@@ -155,7 +158,9 @@ export function Records({
                 : 'Awaiting a second maintainer.'
               : focus.source === 'playground'
                 ? 'Private to this browser.'
-                : 'Active in this workspace.'}
+                : project.startsWith('public-') || project === 'demo'
+                  ? 'Personal preview rule. GitHub is unchanged.'
+                  : 'Active in this workspace.'}
           </p>
           {focus.fixture && (
             <details>
@@ -178,7 +183,21 @@ export function Records({
           <div className="scroll">
             {focus.points.map((p, i) => (
               <div className="evidenceRow" key={i}>
-                <code>{JSON.stringify(p.input)}</code>
+                <span>
+                  {focus.fixture?.steps?.some((s) => s.step === p.input.step) ? (
+                    <>
+                      <b>Test case {String(p.input.step)}</b>
+                      <small className="entrySource">
+                        {focus.fixture.steps.find((s) => s.step === p.input.step)?.path} · line{' '}
+                        {focus.fixture.steps.find((s) => s.step === p.input.step)?.line}
+                      </small>
+                    </>
+                  ) : (
+                    Object.entries(p.input)
+                      .map(([key, value]) => readable(key) + ' ' + display(value, focus.unit))
+                      .join(' · ')
+                  )}
+                </span>
                 {typeof p.expected === 'object' && 'record' in p.expected ? (
                   <RecordFields value={p.expected} />
                 ) : (

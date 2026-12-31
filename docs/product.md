@@ -12,6 +12,8 @@
 4. **Enforce.** A coding agent can check a worktree before showing an edit. GitHub can check a PR. Both should identify the same active obligations. [Decision 0126](decisions/0126-current-behavior.md) defines the initial map and standalone approvals.
 5. **Later.** Compare redacted production observations with active rules under an explicit event mapping and alert on drift. Verify rewrites against the same operations across adapters. Runtime examples alone can neither promote policy nor prove equivalence.
 
+The current [question and rule workflow](decisions/0139-first-use.md) can replay one new input on a supported calculator. A returned record, a user-approved expectation and a clue from an unchecked source file are distinct. The [first-use trials](../benchmarks/rulebook/usability/README.md) track questions that remained unanswered.
+
 ## Who needs this
 
 A payments engineer changes a fee threshold. The diff is one character. A reviewer needs to know which customers pay a different amount, whether an unrelated price changed and why the previous team chose that boundary. The answer may be scattered across a ticket, a test and a conversation with someone who left. The next AI rewrite can erase that decision in seconds.

@@ -1,4 +1,13 @@
-import { current as catalog, demoMap, mapRepository, createRule, approveRule } from './catalog.ts'
+import { previewPoint } from './preview-point.ts'
+import type { Catalog } from '../engine/catalog.ts'
+import {
+  current as catalog,
+  demoMap,
+  mapRepository,
+  createRule,
+  approveRule,
+  saveMap,
+} from './catalog.ts'
 import { publicReview } from './public.ts'
 import { createHash } from 'node:crypto'
 import express from 'express'
@@ -289,6 +298,21 @@ export function workspace(db: Store, gh?: Gateway) {
     db.put('recent:' + s.id, recent, 12 * 3600000)
     res.json({ id })
   })
+  router.post('/map/:id/try', async (req, res) => {
+    const { key, space, i, token } = await authorize(req, res, db, gh)
+    const current = catalog(db, key)
+    if (key.startsWith('demo:') || !current) throw Error('Choose an inspected repository first.')
+    const point = await previewPoint(
+      current,
+      req.body,
+      i ?? { repo: space.name, id: key, installation: 0 },
+      token ?? '',
+      gh ?? new Gateway({} as import('./github.ts').AppConfig),
+    )
+    if (catalog(db, key)?.updated !== current.updated)
+      throw Error('The map changed. Try again on the new revision.')
+    res.json(point)
+  })
   router.post('/map/:id', async (req, res) => {
     const { space, key, token, i } = await authorize(req, res, db, gh)
     if (key.startsWith('demo:')) {
@@ -313,11 +337,31 @@ export function workspace(db: Store, gh?: Gateway) {
   router.post('/projects/:id', async (req, res) => {
     const { space, actor, key, i, token } = await authorize(req, res, db, gh)
     const { action, version, ...body } = req.body
+    let extra: Catalog | undefined
     if (version !== space.version) throw Error('Review changed. Refresh before deciding.')
     if (action === 'demo' && key.startsWith('demo:')) await demo(space, body.operation)
     else if (action === 'create' || action === 'approve') {
       const snapshot = catalog(db, key)
       if (!snapshot) throw Error('Refresh the map before making a decision.')
+      // A preview from another session or a modified browser response
+      // cannot authorize a point. Recompute before accepting the decision.
+      const point =
+        action === 'create' && body.trial !== undefined
+          ? await previewPoint(
+              snapshot,
+              {
+                index: body.index,
+                sha: body.sha,
+                mapVersion: body.mapVersion,
+                input: body.trial?.input,
+              },
+              i ?? { repo: space.name, id: key, installation: 0 },
+              token ?? '',
+              gh ?? new Gateway({} as import('./github.ts').AppConfig),
+            )
+          : undefined
+      if (point && !equal(point.value, body.trial?.value))
+        throw Error('This result changed. Check it again before saving.')
       if (i && token && gh) {
         const latest = await gh.api(
           token,
@@ -328,8 +372,10 @@ export function workspace(db: Store, gh?: Gateway) {
       }
       if (action === 'create' && body.mapVersion !== snapshot.updated)
         throw Error('Refresh the current map before saving.')
-      if (action === 'create') createRule(space, snapshot, body, actor, !i)
-      else approveRule(space, snapshot, body, actor)
+      if (action === 'create') {
+        createRule(space, snapshot, body, actor, !i, point)
+        if (point) extra = snapshot
+      } else approveRule(space, snapshot, body, actor)
     } else if (action === 'decide') {
       const prior = space.reviews.find((p) => p.number === body.number)
       if (i && token && gh && prior) {
@@ -356,7 +402,13 @@ export function workspace(db: Store, gh?: Gateway) {
       return
     } else throw Error('Unsupported action.')
     await updateAll(space)
+    if (
+      extra &&
+      (catalog(db, key)?.updated !== extra.updated || JSON.stringify(extra).length > 12000000)
+    )
+      throw Error('The map changed or reached its size limit. Refresh before saving.')
     db.save(key, space)
+    if (extra) saveMap(db, key, extra)
     if (i && token && gh)
       for (const pr of space.reviews)
         if (pr.state === 'open') {

@@ -1,3 +1,4 @@
+import { captureInGuest, readContext, type ObservationContext } from './context.ts'
 import type { Scenario } from './scenarios.ts'
 // Resolve only the supplied snapshot. The bundler has no filesystem fallback,
 // no project config, no package scripts and no URL or native module loader.
@@ -32,6 +33,7 @@ export async function compileOperation(
   scenario?: Scenario,
   trace?: [number, number, boolean],
   defaultExport = false,
+  capture?: string[],
 ): Promise<Executable> {
   if (!/^[A-Za-z_$][\w$]*$/.test(symbol)) throw Error('Operation cannot be bound to an entry point.')
   const used = new Set<string>()
@@ -82,7 +84,17 @@ export async function compileOperation(
             if (e.path === snapshot.path && scenario) {
               if (trace) {
                 const [start, end, block] = trace
-                const marker = 'globalThis.__px_hit=true'
+                const marker =
+                  'globalThis.__px_hit=true' +
+                  (capture?.length &&
+                  capture.length <= 6 &&
+                  capture.every((k) => /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(k))
+                    ? ',globalThis.__px_observe(' +
+                      JSON.stringify(capture) +
+                      ',[' +
+                      capture.join(',') +
+                      '])'
+                    : '')
                 source = block
                   ? source.slice(0, start + 1) + marker + ';' + source.slice(start + 1)
                   : source.slice(0, start) +
@@ -124,8 +136,13 @@ export async function compileOperation(
     dependencies: [...used],
   }
 }
-export function replayModule(program: Executable, inputs: Atom[][], hits?: boolean[]): Atom[] {
-  const observed = observe(program, inputs, false, hits)
+export function replayModule(
+  program: Executable,
+  inputs: Atom[][],
+  hits?: boolean[],
+  contexts?: (ObservationContext | undefined)[],
+): Atom[] {
+  const observed = observe(program, inputs, false, hits, contexts)
   return observed.map((value) => {
     if (value === null) throw Error('Unsupported result in strict replay.')
     return value
@@ -191,6 +208,7 @@ function observe(
   inputs: Atom[][],
   allowMissing: boolean,
   hits?: boolean[],
+  contexts?: (ObservationContext | undefined)[],
 ): (Atom | null)[] {
   for (const row of inputs)
     if (row.some((x, i) => exactInteger(x) !== !!program.bigints?.includes(i)))
@@ -207,13 +225,15 @@ function observe(
       const start = ctx.evalCode(
         program.artifact +
           '\n;globalThis.__px_hit=false;globalThis.__answer=null;globalThis.__failed=false;' +
+          (contexts ? captureInGuest : '') +
           `(async()=>{const values=[];for(const p of ${JSON.stringify(points)}){
  for(const index of ${JSON.stringify(program.dates ?? [])})p[index]=new Date(p[index]);
  for(const index of ${JSON.stringify(program.bigints ?? [])})p[index]=BigInt(p[index].bigint);
- globalThis.__px_hit=false;
+ globalThis.__px_hit=false;globalThis.__px_args=undefined;
+ function save(v){values.push([__px_hit,v,${contexts ? 'globalThis.__px_args' : 'null'}])}
  let result;
  try{result=await parallaxGuest.${program.defaultExport ? 'default' : '__parallax'}(...p)}catch(e){
- if(e instanceof Error&&e.name!=='ReferenceError'&&e.message.length<=100){values.push([__px_hit,{threw:e.name+' '+e.message}]);continue}
+ if(e instanceof Error&&e.name!=='ReferenceError'&&e.message.length<=100){save({threw:e.name+' '+e.message});continue}
  throw e}
  function finite(x){return Number.isFinite(x)&&!Object.is(x,-0)}
  function record(x){
@@ -231,9 +251,9 @@ function observe(
    }
    return {record:out}
  }
- if(typeof result==='bigint'&&result.toString().replace('-','').length<=128)values.push([__px_hit,{bigint:result.toString()}])
- else if(finite(result)||typeof result==='boolean'||typeof result==='string'&&result.length<=128||Array.isArray(result)&&result.length<=64&&(Array.from(result).every(finite)||Array.from(result).every(v=>typeof v==='string'&&v.length<=128)))values.push([__px_hit,result])
- else {const value=record(result);if(value||${allowMissing})values.push([__px_hit,value]);else throw Error("Nonportable result")}
+ if(typeof result==='bigint'&&result.toString().replace('-','').length<=128)save({bigint:result.toString()})
+ else if(finite(result)||typeof result==='boolean'||typeof result==='string'&&result.length<=128||Array.isArray(result)&&result.length<=64&&(Array.from(result).every(finite)||Array.from(result).every(v=>typeof v==='string'&&v.length<=128)))save(result)
+ else {const value=record(result);if(value||${allowMissing})save(value);else throw Error("Nonportable result")}
  }globalThis.__answer=JSON.stringify(values)})().catch(()=>{globalThis.__failed=true})`,
       )
       if (start.error) {
@@ -263,7 +283,7 @@ function observe(
         const x = row?.[1]
         if (
           !Array.isArray(row) ||
-          row.length !== 2 ||
+          row.length !== 3 ||
           typeof row[0] !== 'boolean' ||
           !(
             (allowMissing && x === null) ||
@@ -281,7 +301,7 @@ function observe(
         )
           throw Error('Invalid sandbox result.')
       }
-      return values as [boolean, Atom | null][]
+      return values as [boolean, Atom | null, unknown][]
     } finally {
       ctx.dispose()
     }
@@ -290,6 +310,7 @@ function observe(
   if (JSON.stringify(output) !== JSON.stringify(run([...inputs].reverse()).reverse()))
     throw Error('Output depends on call order or runtime state.')
   if (program.traced && !output.some(([reached]) => reached)) throw Error('Probe missed its target.')
+  contexts?.push(...output.map((row) => readContext(row[2])))
   hits?.push(...output.map(([reached]) => reached))
   return output.map(([, value]) => value)
 }

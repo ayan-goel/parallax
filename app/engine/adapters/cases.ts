@@ -75,6 +75,9 @@ function selected(expr: ts.Expression, prior: ts.Statement[], targets: Set<strin
     if (ts.isIdentifier(n) && names.has(n.text)) return visit(names.get(n.text)!, depth + 1)
     if (ts.isAsExpression(n) || ts.isParenthesizedExpression(n) || ts.isNonNullExpression(n))
       return visit(n.expression, depth + 1)
+    // Tests often call a local wrapper that fills in defaults before
+    // invoking an imported function. Require trace entry as for direct calls.
+    if (ts.isArrowFunction(n) && !ts.isBlock(n.body)) return visit(n.body, depth + 1)
     if (ts.isCallExpression(n) || ts.isNewExpression(n)) {
       visit(n.expression, depth + 1)
       for (const arg of n.arguments ?? [])
@@ -292,7 +295,7 @@ function cases(path: string, text: string, snapshot: Snapshot, targets: Set<stri
           e && ts.isCallExpression(e) ? valueOf(e, cb.parameters[0]?.name.getText()) : undefined
         if (actual) {
           if (!portable(actual) || actual.getWidth() > 1000) break
-          const symbol = selected(actual, prior, targets)
+          const symbol = selected(actual, [...context, ...prior], targets)
           if (symbol)
             for (const row of expanded(loop, prior, actual)) {
               const prelude = [

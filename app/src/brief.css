@@ -1,0 +1,576 @@
+.maphead > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.maphead p {
+  flex-wrap: wrap;
+}
+.inlineRepo {
+  width: min(480px, 100%);
+}
+.repoEntry label {
+  font-weight: 600;
+  margin: 0 0 7px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.repoInput {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--white);
+  border: 1px solid #dcd4c7;
+  padding: 5px 5px 5px 14px;
+  border-radius: 12px;
+}
+.repoInput > svg {
+  color: var(--muted);
+}
+.repoInput:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px #d98d691f;
+}
+.repoInput input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  margin: 0;
+  outline: none;
+  padding: 6px 0;
+  font-size: 14px;
+}
+.repoEntry small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.repoEntry button {
+  flex-shrink: 0;
+  min-height: 35px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.caseRows {
+  margin: 20px 0;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.caseLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.caseLine b {
+  font-weight: 560;
+}
+.caseLine small,
+.rulePoint small,
+.pathLeads small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.caseName {
+  font-size: 16px;
+}
+.caseName small {
+  margin-top: 3px;
+}
+.caseLine .caseOutput b {
+  display: block;
+  color: var(--ink);
+  font: 520 25px/1.14 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.03em;
+}
+.caseOutput small {
+  margin-bottom: 3px;
+}
+.caseLine button {
+  font-size: 13px;
+  min-height: 35px;
+  justify-self: start;
+}
+.caseLine button svg {
+  color: var(--brand);
+}
+.caseLine .commitments {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.caseContext,
+.answerScope,
+.pathLeads small {
+  margin-top: 6px;
+  line-height: 1.55;
+  color: #625d54;
+  overflow-wrap: anywhere;
+}
+.caseContext {
+  font-size: 13px;
+  margin-top: 12px;
+}
+.answerScope {
+  font-size: 14px;
+  max-width: 73ch;
+}
+.caseLine:has(.commitments) .caseOutput {
+  grid-column: 2/-1;
+}
+.rulePoint {
+  padding: 15px;
+  border-radius: 9px;
+  background: #f5f1e8;
+  margin-top: 15px;
+}
+.rulePoint > b {
+  display: block;
+  margin: 3px 0 0;
+  font-weight: 550;
+}
+.rulePoint p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.rulePoint p b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.rulePoint details {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+.ruleSource {
+  font-size: 13px;
+}
+dialog .caseLine {
+  grid-template-columns: minmax(0, 1fr) minmax(88px, auto);
+  gap: 9px;
+}
+dialog .caseLine .caseOutput,
+dialog .caseLine:has(.commitments) .caseOutput {
+  justify-self: end;
+  text-align: right;
+  max-width: 130px;
+}
+dialog .caseLine button {
+  grid-column: 1/-1;
+}
+dialog .caseName {
+  font-size: 14px;
+}
+dialog .caseLine .caseOutput b {
+  font-size: 21px;
+}
+dialog small {
+  line-height: 1.5;
+  color: #61594d;
+}
+.firstGap {
+  background: var(--white);
+  padding: 22px 24px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 30px;
+}
+.firstGap h2 {
+  margin-top: 11px;
+}
+.firstGap p {
+  max-width: 70ch;
+  line-height: 1.5;
+  margin: 6px 0;
+}
+.firstGap > button {
+  margin: 10px 0;
+}
+.pathLeads {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.pathLeads > small {
+  margin: 4px 0 12px;
+}
+.pathLeads > div {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.pathLeads > div small {
+  margin-top: 2px;
+}
+.pathLeads .link {
+  margin: 0;
+  flex-shrink: 0;
+  font-size: 13px;
+  min-height: 34px;
+}
+.pathLeads .link svg {
+  width: 15px;
+}
+.openGaps,
+.operations .expandMap {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--brand);
+  padding: 15px 0;
+}
+.operations .expandMap > svg {
+  transform: rotate(90deg);
+  color: inherit;
+}
+.operations .expandMap:hover {
+  display: flex;
+}
+.operations .entrySource {
+  margin-top: 6px;
+}
+.question .suggestions:empty,
+.operations:empty {
+  display: none;
+}
+.question .answer h2 {
+  overflow-wrap: anywhere;
+}
+.question .answer .badge.neutral,
+.badge.neutral {
+  background: #eeece7;
+  color: #524f48;
+}
+.question .answer .badge.warn {
+  color: #8c440c;
+}
+@media (max-width: 820px) {
+  .repoEntry.inlineRepo {
+    width: 100%;
+  }
+  .caseLine {
+    grid-template-columns: minmax(0, 1fr) minmax(90px, auto);
+    gap: 9px;
+  }
+  .caseLine .caseOutput {
+    justify-self: end;
+    text-align: right;
+    max-width: 132px;
+  }
+  .caseLine button {
+    grid-column: 1/-1;
+  }
+  .caseName {
+    font-size: 14px;
+  }
+  .caseLine .caseOutput b {
+    font-size: 22px;
+  }
+  .firstGap {
+    padding: 16px;
+  }
+  .firstGap h2,
+  .question .answer h2 {
+    font-size: 23px;
+  }
+  .caseRows {
+    margin: 14px 0;
+  }
+  .caseContext {
+    font-size: 12px;
+  }
+  .answerScope,
+  .firstGap p {
+    font-size: 13px;
+  }
+}
+@media (max-width: 500px) {
+  .repoInput {
+    gap: 7px;
+    padding-left: 10px;
+  }
+  .repoInput input {
+    font-size: 16px;
+  }
+  .repoInput button.primary {
+    padding: 0 9px;
+  }
+  .repoInput > svg,
+  .repoInput button svg:not(.spin) {
+    display: none;
+  }
+  .pathLeads > div {
+    display: block;
+  }
+  .pathLeads .link {
+    margin-top: 3px;
+  }
+  .operations .expandMap {
+    display: flex;
+  }
+  .maphead .buttons {
+    gap: 8px;
+  }
+}
+.sourceLeads {
+  margin: 16px 0;
+}
+.sourceLead {
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+.sourceLead b {
+  font-weight: 600;
+}
+.sourceLead small {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: 12px;
+}
+.sourceLead p {
+  margin: 5px 0 0;
+  line-height: 1.45;
+  font-size: 14px;
+}
+.sourceLead .link {
+  font-size: 13px;
+  margin: 9px 0 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.sourceLead .link svg {
+  width: 14px;
+}
+.sourceLead details,
+.firstGap details {
+  font-size: 13px;
+  margin: 8px 0;
+}
+.sourceLead code {
+  color: var(--muted);
+}
+.question h2,
+.firstGap h2 {
+  text-wrap: balance;
+}
+.answerChoices small {
+  display: block;
+  line-height: 1.4;
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 4px;
+}
+.answerChoices span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.answerChoices b {
+  font-weight: 550;
+}
+.evidenceRow > span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.tryInputs {
+  background: #f6f2ea;
+  border: 1px solid #eae5da;
+  padding: 16px;
+  border-radius: 13px;
+  margin: 15px 0;
+}
+.tryInputs h3 {
+  font-size: 17px;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  margin: 0;
+}
+.tryInputs p {
+  font-size: 14px;
+  margin: 4px 0 12px;
+  line-height: 1.5;
+}
+.exampleForm {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.exampleForm label {
+  margin: 0;
+  min-width: 0;
+}
+.exampleForm .primary {
+  margin: 0;
+}
+.exampleForm input,
+.exampleForm select {
+  background: var(--white);
+  min-width: 0;
+}
+.tryInputs .trialAnswer {
+  border-top: 1px solid #ded7c8;
+  padding-top: 14px;
+  margin-top: 15px;
+}
+.trialAnswer p {
+  font-size: 16px;
+  color: var(--ink);
+  margin: 10px 0 6px;
+}
+.trialAnswer .link {
+  margin-top: 16px;
+}
+.trialAnswer details {
+  margin: 7px 0;
+  font-size: 13px;
+}
+.trialAnswer small {
+  display: block;
+}
+.checkAnother {
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 500;
+  margin-left: 12px;
+}
+.sampleHead > div:first-child {
+  max-width: 470px;
+}
+.sampleHead h1 {
+  text-wrap: balance;
+}
+.sampleHead p {
+  max-width: 400px;
+  color: #5c574e;
+  line-height: 1.5;
+  margin-top: 10px;
+  font-size: 16px;
+}
+.sampleDivider {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 32px 0 0;
+  color: #766c60;
+  font-size: 13px;
+}
+.sampleDivider:after {
+  content: '';
+  background: var(--line);
+  height: 1px;
+  flex: 1;
+}
+.sampleDivider + .question {
+  margin-top: 13px;
+}
+.maphead .project,
+.sampleDivider .project {
+  margin-bottom: 0;
+  min-width: 0;
+}
+.maphead .project select,
+.sampleDivider select {
+  width: auto;
+  max-width: min(260px, 100%);
+}
+.maphead .buttons {
+  flex-wrap: wrap;
+  min-width: 0;
+  margin: 0;
+}
+.repoEntry small[role='status'] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.repoEntry small .link {
+  padding: 0;
+  font-size: 12px;
+  min-height: 0;
+}
+@media (max-width: 1020px) {
+  .sampleHead > div:first-child,
+  .sampleHead p {
+    max-width: none;
+  }
+  .inlineRepo {
+    width: 100%;
+  }
+  .maphead .project {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 620px) {
+  .maphead .buttons .project {
+    flex-basis: auto;
+    flex: 1;
+  }
+  .maphead .project select {
+    text-overflow: ellipsis;
+  }
+  .sampleHead p {
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  .sampleDivider {
+    margin-top: 22px;
+    gap: 8px;
+  }
+  .sampleDivider span {
+    flex: none;
+  }
+  .sampleDivider .project {
+    flex: 1;
+  }
+  .sampleDivider:has(.project):after {
+    display: none;
+  }
+  .sampleDivider + .question {
+    margin-top: 10px;
+  }
+  .maphead .buttons {
+    width: 100%;
+  }
+  .maphead .buttons .secondary {
+    padding: 0 9px;
+  }
+  .maphead .buttons .icon {
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .maphead .buttons .addRepo span span {
+    display: none;
+  }
+  .maphead .buttons .addRepo {
+    gap: 4px;
+  }
+  .maphead .buttons .project select {
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 450px) {
+  .caseName small > span {
+    display: none;
+  }
+  .sampleHead h1 {
+    font-size: 30px;
+  }
+  .caseLine button {
+    min-height: 38px;
+  }
+}

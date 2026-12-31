@@ -12,16 +12,20 @@ import { display, equal, type Atom } from '../engine/types.ts'
 // silently snap a user's requested boundary to a nearby example.
 export function Explore({
   item,
+  initial,
   protect,
   id,
   rules,
 }: {
   item: Behavior
+  initial?: Example
   protect: (point: Example) => void
   id: string
   rules: Rule[]
 }) {
-  const [values, select] = useState(item.facts.at(-1)?.example.input ?? item.examples[0].input)
+  const [values, select] = useState(
+    item.facts.at(-1)?.example.input ?? initial?.input ?? item.examples[0].input,
+  )
   const row = item.examples.find((x) => Object.entries(values).every(([k, v]) => equal(x.input[k], v)))
   const step = row ? testStep(item, row) : undefined
   const matches = row ? commitments(item, rules, { point: row }) : []

@@ -1,0 +1,270 @@
+import { suggestion } from '../engine/trials.ts'
+import { authorization } from '../engine/leads.ts'
+import { useMemo } from 'react'
+import { ArrowRight, ArrowUp, BookOpen, ChevronRight, Search } from 'lucide-react'
+import { answerQuestion, type businessView } from '../engine/briefs.ts'
+import {
+  inputLabel,
+  readable,
+  scope,
+  type Catalog,
+  type Behavior,
+  type Example,
+} from '../engine/catalog.ts'
+import { commitments } from '../engine/commitments.ts'
+import { display } from '../engine/types.ts'
+import type { Space } from '../engine/review.ts'
+import { Leads } from './Leads.tsx'
+import { CaseRows } from './CaseRows.tsx'
+import { Values } from './Expectation.tsx'
+import { Commitments } from './Commitments.tsx'
+import { Proof, unsupportedCount } from './Evidence.tsx'
+
+export const badge = (tier: string) =>
+  'badge ' + (tier === 'Not checked' ? 'warn' : tier === 'Tested' ? 'neutral' : '')
+export type Draft = { item: Behavior; field?: string; start?: Example; trial?: Example }
+
+export function Questions({
+  map,
+  guide,
+  space,
+  id,
+  question,
+  type,
+  submitted,
+  answer,
+  show,
+  create,
+  busy,
+  inspect,
+}: {
+  map: Catalog
+  guide: ReturnType<typeof businessView>
+  space: Space
+  id: string
+  question: string
+  type: (s: string) => void
+  submitted: string
+  answer: (s: string) => void
+  show: (item: Behavior, query?: string) => void
+  create: (draft: Draft) => void
+  busy: boolean
+  inspect: (p: string) => void
+}) {
+  const repo = space.name
+  const response = useMemo(
+    () => submitted && answerQuestion(map, submitted, guide),
+    [map, submitted, guide],
+  )
+  // A suggested question should resolve to the intended operation in this
+  // snapshot. Suppress prompts for inaccessible or ambiguous helpers.
+  const suggestions = useMemo(() => {
+    const found = new Set<string>()
+    for (const card of (guide.featured.length ? guide.featured : guide.cards).slice(0, 8)) {
+      const q = card.question
+      if (q.length > 105 || card.weight < 0 || (!guide.featured.length && guide.approval.length))
+        continue
+      const answer = answerQuestion(map, q, guide)
+      if (answer.item === card.item && answer.tier !== 'Not checked') found.add(q)
+      if (found.size === 3) break
+    }
+    if (
+      found.size > 0 &&
+      found.size < 3 &&
+      guide.approval.length &&
+      ![...found].some((q) => authorization.test(q))
+    )
+      found.add('Who can approve a request?')
+    return [...found]
+  }, [map, guide])
+  // Link only rules for the precise assertion. The example attached to a
+  // verified limit cannot establish an independently approved upper bound.
+  const matches =
+    response && response.item && response.example
+      ? commitments(
+          response.item,
+          space.rules,
+          response.field
+            ? { field: response.field, direction: response.direction }
+            : { point: response.example },
+        )
+      : []
+  const hasRule = matches.some((m) => (response && response.field ? !!m.rule.limit : !m.rule.limit))
+  return (
+    <section className="question">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          answer(question)
+        }}
+      >
+        <Search aria-hidden />
+        <textarea
+          rows={1}
+          aria-label="Ask about behavior"
+          value={question}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault()
+              if (question.trim()) e.currentTarget.form?.requestSubmit()
+            }
+          }}
+          onChange={(e) => {
+            type(e.target.value)
+            // Avoid pairing a changed amount or qualifier with the previous answer.
+            answer('')
+          }}
+          placeholder={
+            guide.cards.length ? 'Ask about a result or a limit' : 'Ask where to look in this repository'
+          }
+          maxLength={180}
+        />
+        <button aria-label="Ask" className="ask" type="submit" disabled={!question.trim()}>
+          <ArrowUp />
+        </button>
+      </form>
+      <div className="suggestions" aria-label="Try a question">
+        {suggestions.map((q) => (
+          <button
+            key={q}
+            onClick={() => {
+              type(q)
+              answer(q)
+            }}
+          >
+            {q}
+          </button>
+        ))}
+      </div>
+      {response && (
+        <div className="answer" role="status">
+          <span className={badge(response.tier)}>{response.tier}</span>
+          <h2>{response.text}</h2>
+          {response.note && <p className="answerScope">{response.note}</p>}
+          {response.paths || response.leads?.length ? (
+            <Leads
+              paths={response.paths ?? []}
+              items={response.leads}
+              policy={authorization.test(submitted)}
+              {...{ map, repo, busy, inspect }}
+            />
+          ) : null}
+          {response.item && response.rows && (
+            <>
+              <CaseRows
+                item={response.item}
+                rows={response.rows}
+                rules={space.rules}
+                id={id}
+                protect={(start) => create({ item: response.item!, start })}
+              />
+              <Proof item={response.item} />
+            </>
+          )}
+          {response.choices && (
+            <div className="answerChoices">
+              {response.choices.slice(0, 12).map((item) => (
+                <button key={item.path + ':' + item.name} onClick={() => show(item, submitted)}>
+                  <span>
+                    <b>{guide.byItem.get(item)?.heading ?? item.label}</b>
+                    {suggestion(submitted, item) && (
+                      <strong className="checkAnother">
+                        Try{' '}
+                        {suggestion(submitted, item)!.value.toLocaleString('en-US', {
+                          maximumFractionDigits: 8,
+                        })}
+                      </strong>
+                    )}
+                    <small>
+                      {suggestion(submitted, item)
+                        ? 'Review the inputs and run this calculation.'
+                        : (guide.byItem.get(item)?.summary ?? item.path)}
+                    </small>
+                  </span>
+                  <ChevronRight />
+                </button>
+              ))}
+              {response.choices.length > 12 && <p>Use Find behavior to narrow the list.</p>}
+            </div>
+          )}
+          {response.item && !response.rows && (
+            <>
+              {response.field && (
+                <p>
+                  {scope(response.item, response.tier === 'Proven limit' ? response.field : undefined)}
+                </p>
+              )}
+              {response.item.omitted?.length && <p>{unsupportedCount(response.item.omitted.length)}</p>}
+              {response.alternatives && (
+                <div className="setupValues">
+                  {response.alternatives.map((choice) => (
+                    <button
+                      key={choice.question}
+                      onClick={() => {
+                        type(choice.question)
+                        answer(choice.question)
+                      }}
+                    >
+                      <code>
+                        {Object.entries(choice.row.input)
+                          .map(
+                            ([k, v]) =>
+                              readable(inputLabel(response.item!, k)) +
+                              ' ' +
+                              display(v, response.item!.unit),
+                          )
+                          .join(' · ')}
+                      </code>
+                      <span>
+                        <ArrowRight />
+                        {choice.result}
+                      </span>
+                    </button>
+                  ))}
+                  <small>Choose a row to see the full result and keep it as a rule.</small>
+                </div>
+              )}
+              {!!response.item.fixture?.steps && response.tier !== 'Not checked' && (
+                <CaseRows
+                  item={response.item}
+                  rows={response.item.examples}
+                  rules={space.rules}
+                  id={id}
+                  protect={(start) => create({ item: response.item!, start })}
+                />
+              )}
+              {response.example && !response.item.fixture?.steps && (
+                <Values item={response.item} example={response.example} />
+              )}
+              <Proof
+                item={response.item}
+                field={response.tier === 'Proven limit' ? response.field : undefined}
+              />
+              {!response.item.fixture?.steps && <Commitments matches={matches} id={id} />}
+              {response.example && !response.item.fixture?.steps && !response.item.gap && !hasRule && (
+                <button
+                  className="link"
+                  onClick={() =>
+                    create({
+                      item: response.item!,
+                      field: response.tier === 'Proven limit' ? response.field : undefined,
+                      start: response.example,
+                      trial: response.item?.additional?.includes(response.example!)
+                        ? response.example
+                        : undefined,
+                    })
+                  }
+                >
+                  <BookOpen />
+                  {response.field && response.tier !== 'Proven limit'
+                    ? 'Protect this example only'
+                    : 'Turn this into a rule'}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
