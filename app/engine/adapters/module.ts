@@ -59,6 +59,12 @@ export async function compileOperation(
               return { namespace: 'double', path: e.path }
             if (e.kind !== 'entry-point' && scenario?.aliases && Object.hasOwn(scenario.aliases, e.path))
               return { namespace: 'memory', path: scenario.aliases[e.path] }
+            if (
+              e.kind !== 'entry-point' &&
+              snapshot.bindings &&
+              Object.hasOwn(snapshot.bindings, e.path)
+            )
+              return { namespace: 'memory', path: snapshot.bindings[e.path] }
             const file =
               e.kind === 'entry-point'
                 ? snapshot.path

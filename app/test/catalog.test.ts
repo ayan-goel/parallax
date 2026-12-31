@@ -172,3 +172,16 @@ test('empty or nonfinite results do not hide other recorded examples or become v
   assert.equal(item.examples.length, item.count)
   assert.equal(item.facts.length, 0)
 })
+
+test('a failed explicit range cannot turn into a smaller generated grid or acquire a different unit', async () => {
+  const { mapFile } = await import('../engine/adapters/catalog.ts')
+  const path = 'rate.ts'
+  const source = { path, files: { [path]: 'export function rate(n:number){return 1/n}' } }
+  const [failed] = await mapFile(source, { unit: 'usd', domains: { n: { min: 0, max: 2 } } })
+  assert.equal(failed.count, 0)
+  assert.match(failed.gap ?? '', /requested inputs/)
+  assert.equal(failed.facts.length, 0)
+  const [success] = await mapFile(source, { unit: 'usd', domains: { n: { min: 1, max: 2 } } })
+  assert.equal(success.count, 2)
+  assert.equal(success.unit, 'usd')
+})

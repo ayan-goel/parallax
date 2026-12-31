@@ -1,3 +1,4 @@
+import { simulation } from '../engine/questions.ts'
 import { useState } from 'react'
 import { ArrowRight, BookPlus, LoaderCircle } from 'lucide-react'
 import type { Behavior, Example, Catalog } from '../engine/catalog.ts'
@@ -57,6 +58,7 @@ export function TryInputs({
           ? 'I filled in the amount. Review the other values from a recorded example before running it.'
           : 'Use sample values only. This runs one calculation in isolation.'}
       </p>
+      {item.assumptions && <p>{item.assumptions}</p>}
       <form
         className="exampleForm"
         onSubmit={async (e) => {
@@ -69,9 +71,11 @@ export function TryInputs({
             const input = Object.fromEntries(
               fields.map(([key, kind]) => {
                 const value =
-                  kind === 'number'
-                    ? parseNumber(draft[key])
-                    : kind.find((v) => String(v) === draft[key])
+                  kind === 'date'
+                    ? draft[key]
+                    : kind === 'number'
+                      ? parseNumber(draft[key])
+                      : kind.find((v) => String(v) === draft[key])
                 if (value === undefined)
                   throw Error(
                     'Enter ' +
@@ -99,10 +103,10 @@ export function TryInputs({
         {fields.map(([key, kind]) => (
           <label key={key}>
             {title(key)}
-            {kind === 'number' ? (
+            {kind === 'number' || kind === 'date' ? (
               <input
-                type="text"
-                inputMode="decimal"
+                type={kind === 'date' ? 'date' : 'text'}
+                inputMode={kind === 'date' ? undefined : 'decimal'}
                 required
                 maxLength={18}
                 value={draft[key]}
@@ -132,7 +136,7 @@ export function TryInputs({
       )}
       {row && (
         <div className="trialAnswer" role="status">
-          <span className="badge neutral">Tested</span>
+          <span className="badge neutral">Tested{simulation(item) ? ' · ' + simulation(item) : ''}</span>
           {typeof row.value === 'object' && 'record' in row.value ? (
             <>
               <p>{recordHighlight(item, row)?.summary ?? 'The calculation returned these values.'}</p>

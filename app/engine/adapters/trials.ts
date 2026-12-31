@@ -1,3 +1,6 @@
+import { conventions } from './percent.ts'
+import { literalChoices } from './choices.ts'
+import type { Snapshot } from './contract.ts'
 import ts from 'typescript'
 import type { Behavior } from '../catalog.ts'
 import { inputFor, type TrialInput, type Controls } from '../trials.ts'
@@ -10,7 +13,12 @@ type Signature = Pick<
   Executable,
   'parameters' | 'isolated' | 'probe' | 'defaultExport' | 'dates' | 'bigints'
 >
-function controls(params: readonly ts.ParameterDeclaration[], runner: Signature, item: Behavior) {
+function controls(
+  params: readonly ts.ParameterDeclaration[],
+  runner: Signature,
+  item: Behavior,
+  snapshot: Snapshot,
+) {
   if (
     item.unit !== 'plain' ||
     item.fixture ||
@@ -55,21 +63,37 @@ function controls(params: readonly ts.ParameterDeclaration[], runner: Signature,
         choices.push(t.literal.text)
       }
       fields[key] = choices
+    } else if (ts.isTypeReferenceNode(p.type)) {
+      const names = literalChoices(p.type, snapshot)
+      if (!names.length) return
+      fields[key] = names
     } else return
   }
   if (Object.values(fields).includes('number')) return fields
 }
 
 export function attachTrials(
+  snapshot: Snapshot,
   item: Behavior,
   params: readonly ts.ParameterDeclaration[],
   runner: Signature,
   requests: TrialInput[],
   run: (rows: Atom[][]) => Atom[],
 ) {
-  const form = controls(params, runner, item)
+  const form = controls(params, runner, item, snapshot)
   if (!form) return
   item.editable = form
+  const fn = params[0].parent
+  if (ts.isFunctionLike(fn) && 'body' in fn && fn.body)
+    Object.assign(item, conventions(fn.body, Object.keys(form)))
+  replayRequests(item, runner, requests, run)
+}
+export function replayRequests(
+  item: Behavior,
+  runner: Signature,
+  requests: TrialInput[],
+  run: (rows: Atom[][]) => Atom[],
+) {
   const wanted = requests.filter((r) => r.name === item.name)
   if (!wanted.length) return
   // Replay separately from the generated grid. Require the same result

@@ -113,6 +113,9 @@ export function Records({
             <div>
               <b>{r.reason}</b>
               <small>
+                {r.fixture?.recipe === 'form' && 'Simulated form · '}
+                {r.fixture?.recipe === 'setting' && 'Simulated setting · '}
+                {r.fixture?.recipe === 'schedule' && 'Totals only · '}
                 {r.path} · {r.operation} ·{' '}
                 {r.limit
                   ? r.limit.direction === 'lower'

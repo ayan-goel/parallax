@@ -186,5 +186,6 @@
 | [0137 · Local offline dependency replay](decisions/0137-native-cases.md) | Replay a reviewed package pack in an isolated owner-selected container with no release authority |
 | [0138 · Test-linked operation discovery](decisions/0138-test-discovery.md) | Check a bounded set of further source files from a pinned map and retain active rule scenarios through refresh |
 | [0139 · From a question to one checked rule](decisions/0139-first-use.md) | Rank observed behavior, separate source clues from results and replay a chosen input against a pinned module before accepting its rule |
+| [0140 · Questions with missing inputs](decisions/0140-assumptions.md) | Recheck fully specified calculations, ask for missing inputs and mark simulated decisions separately from live application behavior |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

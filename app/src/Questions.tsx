@@ -1,3 +1,6 @@
+import { Clarify } from './Clarify.tsx'
+import { buildQuestion, askable } from '../engine/questions.ts'
+import { DecisionCases } from './DecisionCases.tsx'
 import { suggestion } from '../engine/trials.ts'
 import { authorization } from '../engine/leads.ts'
 import { useMemo } from 'react'
@@ -56,16 +59,39 @@ export function Questions({
     () => submitted && answerQuestion(map, submitted, guide),
     [map, submitted, guide],
   )
+  const plans = useMemo(
+    () =>
+      submitted && id !== 'demo' && response && response.tier === 'Not checked'
+        ? buildQuestion(map, submitted)
+        : [],
+    [map, submitted, id, response],
+  )
   // A suggested question should resolve to the intended operation in this
   // snapshot. Suppress prompts for inaccessible or ambiguous helpers.
   const suggestions = useMemo(() => {
     const found = new Set<string>()
     for (const card of (guide.featured.length ? guide.featured : guide.cards).slice(0, 8)) {
+      const example = id === 'demo' ? undefined : askable(card.item)
+      if (example && buildQuestion(map, example).some((c) => c.item === card.item)) {
+        found.add(example)
+        if (found.size === 3) break
+        continue
+      }
+      if (
+        !card.item.approval &&
+        guide.cards.some((c) => c.item.approval) &&
+        authorization.test(card.heading)
+      )
+        continue
       const q = card.question
       if (q.length > 105 || card.weight < 0 || (!guide.featured.length && guide.approval.length))
         continue
       const answer = answerQuestion(map, q, guide)
-      if (answer.item === card.item && answer.tier !== 'Not checked') found.add(q)
+      if (
+        (answer.item === card.item || answer.checks?.some((check) => check.item === card.item)) &&
+        answer.tier !== 'Not checked'
+      )
+        found.add(q)
       if (found.size === 3) break
     }
     if (
@@ -76,7 +102,7 @@ export function Questions({
     )
       found.add('Who can approve a request?')
     return [...found]
-  }, [map, guide])
+  }, [map, guide, id])
   // Link only rules for the precise assertion. The example attached to a
   // verified limit cannot establish an independently approved upper bound.
   const matches =
@@ -136,134 +162,155 @@ export function Questions({
           </button>
         ))}
       </div>
-      {response && (
-        <div className="answer" role="status">
-          <span className={badge(response.tier)}>{response.tier}</span>
-          <h2>{response.text}</h2>
-          {response.note && <p className="answerScope">{response.note}</p>}
-          {response.paths || response.leads?.length ? (
-            <Leads
-              paths={response.paths ?? []}
-              items={response.leads}
-              policy={authorization.test(submitted)}
-              {...{ map, repo, busy, inspect }}
-            />
-          ) : null}
-          {response.item && response.rows && (
-            <>
-              <CaseRows
-                item={response.item}
-                rows={response.rows}
-                rules={space.rules}
-                id={id}
-                protect={(start) => create({ item: response.item!, start })}
+      {plans.length ? (
+        <Clarify
+          key={JSON.stringify([map.updated, submitted])}
+          id={id}
+          map={map}
+          plans={plans}
+          create={create}
+          rules={space.rules}
+        />
+      ) : (
+        response && (
+          <div className="answer" role="status">
+            <span className={badge(response.tier)}>{response.tier}</span>
+            <h2>{response.text}</h2>
+            {response.note && <p className="answerScope">{response.note}</p>}
+            {response.paths || response.leads?.length ? (
+              <Leads
+                paths={response.paths ?? []}
+                items={response.leads}
+                policy={authorization.test(submitted)}
+                {...{ map, repo, busy, inspect }}
               />
-              <Proof item={response.item} />
-            </>
-          )}
-          {response.choices && (
-            <div className="answerChoices">
-              {response.choices.slice(0, 12).map((item) => (
-                <button key={item.path + ':' + item.name} onClick={() => show(item, submitted)}>
-                  <span>
-                    <b>{guide.byItem.get(item)?.heading ?? item.label}</b>
-                    {suggestion(submitted, item) && (
-                      <strong className="checkAnother">
-                        Try{' '}
-                        {suggestion(submitted, item)!.value.toLocaleString('en-US', {
-                          maximumFractionDigits: 8,
-                        })}
-                      </strong>
-                    )}
-                    <small>
-                      {suggestion(submitted, item)
-                        ? 'Review the inputs and run this calculation.'
-                        : (guide.byItem.get(item)?.summary ?? item.path)}
-                    </small>
-                  </span>
-                  <ChevronRight />
-                </button>
-              ))}
-              {response.choices.length > 12 && <p>Use Find behavior to narrow the list.</p>}
-            </div>
-          )}
-          {response.item && !response.rows && (
-            <>
-              {response.field && (
-                <p>
-                  {scope(response.item, response.tier === 'Proven limit' ? response.field : undefined)}
-                </p>
-              )}
-              {response.item.omitted?.length && <p>{unsupportedCount(response.item.omitted.length)}</p>}
-              {response.alternatives && (
-                <div className="setupValues">
-                  {response.alternatives.map((choice) => (
-                    <button
-                      key={choice.question}
-                      onClick={() => {
-                        type(choice.question)
-                        answer(choice.question)
-                      }}
-                    >
-                      <code>
-                        {Object.entries(choice.row.input)
-                          .map(
-                            ([k, v]) =>
-                              readable(inputLabel(response.item!, k)) +
-                              ' ' +
-                              display(v, response.item!.unit),
-                          )
-                          .join(' · ')}
-                      </code>
-                      <span>
-                        <ArrowRight />
-                        {choice.result}
-                      </span>
-                    </button>
-                  ))}
-                  <small>Choose a row to see the full result and keep it as a rule.</small>
-                </div>
-              )}
-              {!!response.item.fixture?.steps && response.tier !== 'Not checked' && (
+            ) : null}
+            {response.item && response.rows && (
+              <>
                 <CaseRows
                   item={response.item}
-                  rows={response.item.examples}
+                  rows={response.rows}
                   rules={space.rules}
                   id={id}
                   protect={(start) => create({ item: response.item!, start })}
                 />
-              )}
-              {response.example && !response.item.fixture?.steps && (
-                <Values item={response.item} example={response.example} />
-              )}
-              <Proof
-                item={response.item}
-                field={response.tier === 'Proven limit' ? response.field : undefined}
+                <Proof item={response.item} />
+              </>
+            )}
+            {response.choices && (
+              <div className="answerChoices">
+                {response.choices.slice(0, 12).map((item) => (
+                  <button key={item.path + ':' + item.name} onClick={() => show(item, submitted)}>
+                    <span>
+                      <b>{guide.byItem.get(item)?.heading ?? item.label}</b>
+                      {suggestion(submitted, item) && (
+                        <strong className="checkAnother">
+                          Try{' '}
+                          {suggestion(submitted, item)!.value.toLocaleString('en-US', {
+                            maximumFractionDigits: 8,
+                          })}
+                        </strong>
+                      )}
+                      <small>
+                        {suggestion(submitted, item)
+                          ? 'Review the inputs and run this calculation.'
+                          : (guide.byItem.get(item)?.summary ?? item.path)}
+                      </small>
+                    </span>
+                    <ChevronRight />
+                  </button>
+                ))}
+                {response.choices.length > 12 && <p>Use Find behavior to narrow the list.</p>}
+              </div>
+            )}
+            {response.checks && (
+              <DecisionCases
+                checks={response.checks}
+                id={id}
+                rules={space.rules}
+                protect={(item, start) => create({ item, start })}
               />
-              {!response.item.fixture?.steps && <Commitments matches={matches} id={id} />}
-              {response.example && !response.item.fixture?.steps && !response.item.gap && !hasRule && (
-                <button
-                  className="link"
-                  onClick={() =>
-                    create({
-                      item: response.item!,
-                      field: response.tier === 'Proven limit' ? response.field : undefined,
-                      start: response.example,
-                      trial: response.item?.additional?.includes(response.example!)
-                        ? response.example
-                        : undefined,
-                    })
-                  }
-                >
-                  <BookOpen />
-                  {response.field && response.tier !== 'Proven limit'
-                    ? 'Protect this example only'
-                    : 'Turn this into a rule'}
-                </button>
-              )}
-            </>
-          )}
-        </div>
+            )}
+            {response.item && !response.rows && !response.checks && (
+              <>
+                {response.field && (
+                  <p>
+                    {scope(response.item, response.tier === 'Proven limit' ? response.field : undefined)}
+                  </p>
+                )}
+                {response.item.omitted?.length && (
+                  <p>{unsupportedCount(response.item.omitted.length)}</p>
+                )}
+                {response.alternatives && (
+                  <div className="setupValues">
+                    {response.alternatives.map((choice) => (
+                      <button
+                        key={choice.question}
+                        onClick={() => {
+                          type(choice.question)
+                          answer(choice.question)
+                        }}
+                      >
+                        <code>
+                          {Object.entries(choice.row.input)
+                            .map(
+                              ([k, v]) =>
+                                readable(inputLabel(response.item!, k)) +
+                                ' ' +
+                                display(v, response.item!.unit),
+                            )
+                            .join(' · ')}
+                        </code>
+                        <span>
+                          <ArrowRight />
+                          {choice.result}
+                        </span>
+                      </button>
+                    ))}
+                    <small>Choose a row to see the full result and keep it as a rule.</small>
+                  </div>
+                )}
+                {!!response.item.fixture?.steps && response.tier !== 'Not checked' && (
+                  <CaseRows
+                    item={response.item}
+                    rows={response.item.examples}
+                    rules={space.rules}
+                    id={id}
+                    protect={(start) => create({ item: response.item!, start })}
+                  />
+                )}
+                {response.example && !response.item.fixture?.steps && (
+                  <Values item={response.item} example={response.example} />
+                )}
+                <Proof
+                  item={response.item}
+                  field={response.tier === 'Proven limit' ? response.field : undefined}
+                />
+                {!response.item.fixture?.steps && <Commitments matches={matches} id={id} />}
+                {response.example && !response.item.fixture?.steps && !response.item.gap && !hasRule && (
+                  <button
+                    className="link"
+                    onClick={() =>
+                      create({
+                        item: response.item!,
+                        field: response.tier === 'Proven limit' ? response.field : undefined,
+                        start: response.example,
+                        trial: response.item?.additional?.includes(response.example!)
+                          ? response.example
+                          : undefined,
+                      })
+                    }
+                  >
+                    <BookOpen />
+                    {response.field && response.tier !== 'Proven limit'
+                      ? 'Protect this example only'
+                      : 'Turn this into a rule'}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        )
       )}
     </section>
   )

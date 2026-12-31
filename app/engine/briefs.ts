@@ -1,3 +1,5 @@
+import { askable, simulation } from './questions.ts'
+import { approvalSummary, decisionAnswer, type DecisionExamples } from './decisions.ts'
 import { changeCard, changeAnswer } from './highlights.ts'
 import {
   savedRecord,
@@ -26,6 +28,7 @@ import { recordQuestion } from './record-answer.ts'
 import { display, type Atom } from './types.ts'
 
 export type GuidedAnswer = Answer & {
+  checks?: DecisionExamples[]
   rows?: Example[]
   paths?: string[]
   leads?: Behavior[]
@@ -193,6 +196,28 @@ function deliveryCard(item: Behavior): Card | undefined {
 }
 function makeCard(item: Behavior): Card | undefined {
   if (item.gap || !item.examples.length) return
+  if (item.approval)
+    return { item, ...approvalSummary(item), rows: item.examples, kind: 'ordinary', weight: 140 }
+  if (item.assumptions) {
+    const question = askable(item) ?? 'Show ' + readable(item.name)
+    const mode = simulation(item)
+    const name = item.name.split('.').at(-1)!
+    const heading =
+      item.fixture?.recipe === 'setting'
+        ? 'Fees with a stored setting'
+        : caption(name) === 'Result'
+          ? 'Payment calculation'
+          : caption(name)
+    const summary =
+      mode === 'Simulated browser setting'
+        ? 'Supply a sample rate to run the calculation without reading a browser.'
+        : mode === 'Simulated form'
+          ? 'Try the form calculation with your own values. Only the update from the handler was captured.'
+          : mode === 'Selected totals only'
+            ? 'Choose a term and a start date to check the returned totals. The schedule is outside this check.'
+            : 'Try the calculation using its declared inputs.'
+    return { item, question, heading, summary, weight: 95, kind: 'ordinary', rows: [item.examples[0]] }
+  }
   const specific = taxCard(item) ?? deliveryCard(item) ?? pairedCard(item) ?? changeCard(item)
   if (specific) return specific
   const term = plain(item.name),
@@ -306,6 +331,8 @@ export function answerQuestion(map: Catalog, query: string, view = businessView(
     const found = view.cards.filter((c) => c.kind === kind)
     return found.length === 1 ? found[0] : undefined
   }
+  const decision = decisionAnswer(map.items, q)
+  if (decision) return decision
   const fee = one('delivery')
   if (fee) {
     const free =

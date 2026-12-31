@@ -48,6 +48,10 @@ A result covers a particular claim, translation, input domain, environment and a
 
 [From a question to one checked rule](docs/decisions/0139-first-use.md) · Rank observed behavior, separate source clues from results and replay a chosen input against a pinned module before accepting its rule.
 
+[Questions with missing inputs](docs/decisions/0140-assumptions.md) · Recheck fully specified calculations, ask for missing inputs and mark simulated decisions separately from live application behavior.
+
+For an explicitly configured closed function, a failed check of the requested inputs cannot be replaced by a smaller automatic grid. Preserve its units and show the missing result.
+
 ## 2. Current implementation
 
 Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cli`, `parallax-rust` and `parallax-agents`. The executable is `parallax`. The [name change](docs/decisions/0011-parallax.md) preserves model and report v1, CLI flags, exit codes and proof behavior. The [migration](docs/milestone-0.md) retires previous commands and evidence. The [current interface](README.md) supports local models and restricted Rust pairs.
@@ -599,3 +603,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0137](docs/decisions/0137-native-cases.md) | Replay a reviewed package pack in an isolated owner-selected container with no release authority. |
 | [0138](docs/decisions/0138-test-discovery.md) | Check a bounded set of further source files from a pinned map and retain active rule scenarios through refresh. |
 | [0139](docs/decisions/0139-first-use.md) | Rank observed behavior, separate source clues from results and replay a chosen input against a pinned module before accepting its rule. |
+| [0140](docs/decisions/0140-assumptions.md) | Recheck fully specified calculations, ask for missing inputs and mark simulated decisions separately from live application behavior. |

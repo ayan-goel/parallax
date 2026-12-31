@@ -21,6 +21,11 @@ export type SourceHint = {
   network: boolean
 }
 export type Behavior = {
+  assumptions?: string
+  years?: string[]
+  months?: string[]
+  approval?: boolean
+  percentages?: string[]
   editable?: import('./trials.ts').Controls
   additional?: Example[]
   sourceHint?: SourceHint

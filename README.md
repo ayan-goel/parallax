@@ -8,6 +8,8 @@ Start with the [web preview](app/README.md). Browse current behavior, ask questi
 
 [Try a real repository](app/README.md#try-a-real-repository). Compare two delivery orders, save one expectation or run another amount on a supported calculator. See [what worked and what stayed unchecked](benchmarks/rulebook/usability/README.md) across public finance projects.
 
+The [guided question flow](app/README.md#questions-with-missing-inputs) can run a fully specified calculation or ask for missing inputs. See the [48-project first-question results](benchmarks/rulebook/questions/README.md) for the current limitations.
+
 When you change one rule, what else changes with it? Parallax checks that the new behavior matches an approved requirement where the change applies and preserves the old behavior everywhere else in scope.
 
 Supply two [standalone Rust functions](docs/decisions/0015-restricted-rust.md) in the [supported subset](docs/agents.md#inspect-the-implementation) or describe both calculations in a [typed model](docs/model-format.md). Parallax checks each claim with Z3, replays counterexamples in Rust and gives you a report you can inspect without an AI account.

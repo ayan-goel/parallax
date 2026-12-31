@@ -40,7 +40,7 @@ export function CaseRows({
             </div>
             <span className="caseOutput">
               <small>{label.output}</small>
-              <b>{shownValue(item, row)}</b>
+              <b>{item.approval ? (row.value ? 'Yes' : 'No') : shownValue(item, row)}</b>
             </span>
             {!matches.some((m) => !m.rule.limit) && (
               <button

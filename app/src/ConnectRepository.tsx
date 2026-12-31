@@ -70,20 +70,32 @@ export function ConnectRepository({ inline = false }: { inline?: boolean }) {
         {pending
           ? 'Checking up to six files for examples. This can take a moment.'
           : 'Read only. No login or pull request needed.'}
-        {inline && !pending && (
-          <button
-            type="button"
-            className="link"
-            onClick={() => {
-              write('tvntvn13/wolt-calculator')
-              fail('')
-              field.current?.focus()
-            }}
-          >
-            Try a delivery calculator
-          </button>
-        )}
       </small>
+      {inline && !pending && (
+        <div className="exampleRepos">
+          <span>Try</span>
+          {[
+            ['Delivery fees', 'tvntvn13/wolt-calculator'],
+            ['Loan payments', 'PraveenMarappan/Lend-Easy'],
+            ['Approvals', 'MohitSutharOfficial/odoo-expense-management'],
+          ].map(([label, repo]) => (
+            <button
+              key={repo}
+              type="button"
+              className="link"
+              aria-pressed={url === repo}
+              title={repo}
+              onClick={() => {
+                write(repo)
+                fail('')
+                field.current?.focus()
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {!inline && (
         <footer>
           <a className="link" href="#connect">

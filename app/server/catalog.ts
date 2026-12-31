@@ -63,7 +63,7 @@ export async function demoMap(db: Store, key: string, space: Space, refresh = fa
     const file = recent?.files.find((f) => f.path === path)
     const [b] = await inspectFile({ path, files: { [path]: file?.after ?? op.source } }, op.options)
     b.label = op.label
-    if (op.description && !file) b.summary = op.description
+    if (op.description && !file && !b.gap) b.summary = op.description
     if (file && op.name === 'shipping' && !b.gap) {
       const boundary = b.examples.find((x) => x.input.subtotal === 100 && x.input.member === true)
       if (boundary && typeof boundary.value === 'number')
@@ -157,18 +157,39 @@ export async function mapRepository(
     if (!text) throw Error('Source unavailable or over 240 KB.')
     return text
   }
-  const rank = (path: string) => {
+  const priority = (path: string) => {
     if (treeOnly) return pathPriority(path)
     const s = archived?.files.get(path) ?? ''
     return (
       score(path) +
+      // Reserve the first look for business calculations ahead of lexically
+      // earlier UI and configuration files. Names only influence discovery.
+      (/\b(?:calc|calculate|calculations?|calculator|pricing|approval|permissions)\b/i.test(
+        path.replace(/[_.-]/g, ' '),
+      ) && path.endsWith('.ts')
+        ? 8
+        : 0) +
+      (/\b(?:function|const)\s+(?:canApprove|calculate(?:Tax|Interest|Payment|Fee|EMI|Mortgage)|(?:compute|calc)\w*Tax)/i.test(
+        s.slice(0, 48000),
+      )
+        ? 7
+        : 0) +
       (/export (?:function|const) .{0,90}\w+: (?:number|boolean|string|readonly number\[\])/.test(s)
         ? 4
         : 0) +
       (!s.includes('import ') && s.length > 20 && s.length <= 8000 ? 2 : 0)
     )
   }
+  const ranked = new Map(first.map((p) => [p, priority(p)]))
+  const rank = (p: string) => ranked.get(p) ?? 0
   const gaps: string[] = []
+  if (archived?.invalidEncoding)
+    gaps.push(
+      archived.invalidEncoding +
+        ' source ' +
+        (archived.invalidEncoding === 1 ? 'file was' : 'files were') +
+        ' unreadable as UTF-8. Those contents could not be checked.',
+    )
   if (treeOnly)
     gaps.push(
       'This public archive exceeds the size limit. The map reads selected files from its GitHub tree. Pick a file for a deeper dependency check.',
@@ -229,7 +250,10 @@ export async function mapRepository(
       // Keep user-requested cases outside discovery totals. Re-run up to
       // eight single expectations per file before reporting a saved match.
       const points = active
-        .filter((r) => r.path === path && !r.limit && !r.fixture && r.points.length === 1)
+        .filter(
+          (r) =>
+            r.path === path && !r.limit && (!r.fixture || r.fixture.recipe) && r.points.length === 1,
+        )
         .slice(0, 8)
         .map((r) => ({ name: r.operation, input: r.points[0].input }))
       const tests = await inspectFile(data, configured.get(path), scenarios, points)

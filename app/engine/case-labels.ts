@@ -1,3 +1,4 @@
+import { contextLabel } from './decisions.ts'
 import { caption } from './highlights.ts'
 import { inputLabel, readable, testStep, title, type Behavior, type Example } from './catalog.ts'
 import { describeInput, shownValue } from './briefs.ts'
@@ -8,6 +9,7 @@ const integer = (v: number) => (Number.isSafeInteger(v) ? v.toLocaleString('en-U
 // Context labels describe the original execution. The saved rule checks the
 // selected scenario's observed result, not every call with these fields.
 export function caseLabel(item: Behavior, row: Example) {
+  if (item.approval) return { input: contextLabel(row.input), output: 'Helper result', omit: [] }
   const ctx = row.context
   const step = testStep(item, row)
   const projection = step?.expression.match(/\.([a-zA-Z_$][\w$]*)$/)?.[1]
@@ -57,6 +59,21 @@ export function ruleDraft(item: Behavior, row: Example, expected: Atom = row.val
       : info.output
   const value =
     typeof expected === 'object' ? 'the saved result' : shownValue(item, { ...row, value: expected })
+  if (item.approval)
+    return (expected ? 'Allow' : 'Decline') + ' this simulated approval · ' + info.input + '.'
+  if (item.fixture?.recipe) {
+    const context =
+      item.fixture.recipe === 'form'
+        ? 'simulated form'
+        : item.fixture.recipe === 'setting'
+          ? 'simulated browser setting'
+          : item.fixture.recipe === 'schedule'
+            ? 'selected totals'
+            : 'calculation'
+    const condition =
+      typeof expected === 'object' ? 'Keep the recorded values' : 'Keep the result at ' + value
+    return condition + ' for this ' + context + ' · ' + info.input + '.'
+  }
   const text = subject + ' should be ' + value + ' for ' + info.input + '.'
   const forStep =
     subject +

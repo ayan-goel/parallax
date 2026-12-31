@@ -14,6 +14,8 @@
 
 The current [question and rule workflow](decisions/0139-first-use.md) can replay one new input on a supported calculator. A returned record, a user-approved expectation and a clue from an unchecked source file are distinct. The [first-use trials](../benchmarks/rulebook/usability/README.md) track questions that remained unanswered.
 
+[Guided inputs](decisions/0140-assumptions.md) expose the conditions behind an example. A complete request can trigger a fresh test. A missing term, rate convention or jurisdiction should prompt a specific question. A simulated decision can support a narrow rule but cannot establish real production access. The [48-project check](../benchmarks/rulebook/questions/README.md) separates direct first answers from guided and post-development results.
+
 ## Who needs this
 
 A payments engineer changes a fee threshold. The diff is one character. A reviewer needs to know which customers pay a different amount, whether an unrelated price changed and why the previous team chose that boundary. The answer may be scattered across a ticket, a test and a conversation with someone who left. The next AI rewrite can erase that decision in seconds.

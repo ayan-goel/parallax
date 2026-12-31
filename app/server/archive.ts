@@ -3,7 +3,7 @@ import { gunzipSync } from 'node:zlib'
 // Only known capacity failures qualify for a smaller, path-based read.
 // Never turn a malformed or mismatched archive into a different revision.
 export class ArchiveCapacity extends Error {}
-export type Archive = { sha: string; files: Map<string, string> }
+export type Archive = { sha: string; files: Map<string, string>; invalidEncoding?: number }
 const cache = new Map<string, Archive>()
 export async function publicArchive(repo: string, sha?: string, transport = fetch) {
   if (!/^[\w-]+\/[\w-][\w.-]*$/.test(repo) || (sha && !/^[0-9a-f]{40}$/.test(sha)))
@@ -39,6 +39,7 @@ export async function publicArchive(repo: string, sha?: string, transport = fetc
   const parser = extract()
   const files = new Map<string, string>()
   parser.end(bytes)
+  let invalidEncoding = 0
   let count = 0,
     stored = 0
   for await (const entry of parser) {
@@ -48,7 +49,7 @@ export async function publicArchive(repo: string, sha?: string, transport = fetc
       entry.header.type === 'file' &&
       path.length <= 512 &&
       path.split('/').every((s) => s && s !== '.' && s !== '..') &&
-      (/\.[cm]?[jt]sx?$/.test(path) || path === '.parallax/typescript.json')
+      (/\.[cm]?[jt]sx?$/.test(path) || path === 'tsconfig.json' || path === '.parallax/typescript.json')
     const data: Buffer[] = []
     for await (const chunk of entry)
       if (keep && entry.header.size! <= 240000) data.push(Buffer.from(chunk as Uint8Array))
@@ -57,14 +58,19 @@ export async function publicArchive(repo: string, sha?: string, transport = fetc
     stored += entry.header.size ?? 0
     if (stored > 32000000)
       throw new ArchiveCapacity('Source inventory exceeds 32 MB. Use the GitHub App.')
-    files.set(
-      path,
-      entry.header.size! > 240000
-        ? ''
-        : new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(data)),
-    )
+    // Keep the path present so the map reports a gap. Never substitute
+    // replacement characters for source or discard independent files.
+    let text = ''
+    if (entry.header.size! <= 240000)
+      try {
+        text = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(data))
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'ERR_ENCODING_INVALID_ENCODED_DATA') throw e
+        invalidEncoding++
+      }
+    files.set(path, text)
   }
-  const archive = { sha: id, files }
+  const archive = { sha: id, files, invalidEncoding }
   if (cache.size >= 2) cache.delete(cache.keys().next().value!)
   cache.set(repo + id, archive)
   return archive

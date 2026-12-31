@@ -1,0 +1,136 @@
+.clarification .needed h2 {
+  margin: 12px 0 6px;
+}
+.question .clarification form.askInline {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  margin: 16px 0;
+}
+.askInline label {
+  flex: 1 1 180px;
+  margin: 0;
+  min-width: 0;
+}
+.askInline input,
+.askInline select {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 16px;
+}
+.clientRun {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding: 16px 0 8px;
+  overflow-wrap: anywhere;
+}
+.clientRun b,
+.approvalSource b {
+  font-weight: 550;
+}
+.clientRun small {
+  display: block;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.clientRun details {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 5px 0 0;
+}
+.clientRun .commitments {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.checkedNow {
+  padding-top: 4px;
+}
+.needed + .checkedNow {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.approvalSource {
+  margin: 20px 0 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.approvalSource p {
+  margin: 7px 0;
+}
+.approvalSource .caseRows {
+  margin: 10px 0;
+}
+.approvalSource .caseLine {
+  grid-template-columns: minmax(0, 1fr) 110px 132px;
+}
+.approvalSource .caseLine .caseName {
+  font-size: 15px;
+}
+.approvalSource .caseLine .caseOutput b {
+  font-size: 20px;
+}
+.running {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 720px) {
+  .clientRun {
+    grid-template-columns: 1fr;
+  }
+  .clientRun button {
+    justify-self: start;
+  }
+  .approvalSource .caseLine {
+    grid-template-columns: minmax(0, 1fr) minmax(64px, auto);
+  }
+}
+
+.caseKind {
+  margin-right: 8px;
+  color: #83422e;
+  font-size: 13px;
+  display: block;
+  margin-top: 6px;
+}
+
+.howChecked {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.howChecked p,
+.howChecked code {
+  display: block;
+  margin-top: 7px;
+}
+.valueOut {
+  display: block;
+  margin: 5px 0;
+  font: 520 24px/1.1 var(--serif);
+  letter-spacing: -0.04em;
+}
+.checkedNow .answerScope {
+  margin: 10px 0;
+}
+.needed + .checkedNow {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.askInline label:first-letter {
+  text-transform: uppercase;
+}
+.approvalSource > b {
+  display: block;
+  margin-top: 7px;
+}

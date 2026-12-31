@@ -138,3 +138,34 @@ test('an oversized recursive tree narrows to pinned source subtrees with explici
   assert.equal(paths.length, 5)
   db.db.close()
 })
+
+test('one non-UTF-8 source stays unavailable without erasing the rest of a verified archive', async () => {
+  const { pack } = await import('tar-stream')
+  const { gzipSync } = await import('node:zlib')
+  const { publicArchive } = await import('../server/archive.ts')
+  const archive = pack()
+  archive.entry(
+    { name: 'root/charge.ts', pax: { comment: sha } },
+    'export function charge(x:number){return x+1}',
+  )
+  archive.entry({ name: 'root/unknown.ts' }, Buffer.from([0xff, 0xfe, 0xf3]))
+  archive.finalize()
+  const chunks: Buffer[] = []
+  for await (const chunk of archive) {
+    assert.ok(Buffer.isBuffer(chunk))
+    chunks.push(chunk)
+  }
+  const result = await publicArchive(
+    'demo/billing',
+    undefined,
+    async () => new Response(gzipSync(Buffer.concat(chunks))),
+  )
+  assert.equal(result.sha, sha)
+  assert.equal(result.files.get('unknown.ts'), '')
+  const db = new Store(':memory:')
+  const map = await mapRepository(db, 'k', {} as Gateway, repo, '', undefined, async () => result)
+  assert.ok(map.gaps.some((g) => g.includes('UTF-8')))
+  assert.ok(map.items.find((i) => i.name === 'charge')?.count)
+  assert.ok(map.items.find((i) => i.path === 'unknown.ts')?.gap)
+  db.db.close()
+})

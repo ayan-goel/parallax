@@ -1,3 +1,4 @@
+import { plansFor } from './forms.ts'
 import { declarationSlice } from './slice.ts'
 // A fixture is reviewed data plus a probe, supplied only by the protected
 // base. Both revisions see the same probe and explicitly listed substitutes.
@@ -7,6 +8,7 @@ import { compileOperation, replayModule } from './module.ts'
 import { inventory } from './typescript.ts'
 import { summarize } from '../analyze.ts'
 export type Scenario = {
+  recipe?: 'form' | 'record' | 'setting' | 'schedule'
   literalTest?: string
   steps?: { step: number; path: string; line: number; expression: string; input?: string }[]
   title: string
@@ -44,6 +46,14 @@ export async function applyScenario(job: Job, scenario: Scenario, report: Scan) 
   if (!f || f.tier !== 'unchecked') return
   const { names, data, domains } = points(scenario)
   const prep = async (side: Job['base']) => {
+    if (scenario.recipe) {
+      // Reconstruct the original handler from each version. Never replay
+      // old arithmetic against a new display, receiver or parameter shape.
+      const recipe = plansFor(side, [symbol]).get(symbol)
+      if (!recipe || JSON.stringify(recipe.fixture) !== JSON.stringify(scenario))
+        throw Error('The simulated input binding changed.')
+      side = recipe.source
+    }
     if (scenario.isolate) {
       if (scenario.isolate !== symbol.split('.')[0]) throw Error('Unrelated fixture target')
       const entries = Object.entries(scenario.doubles ?? {})
@@ -89,10 +99,14 @@ export async function applyScenario(job: Job, scenario: Scenario, report: Scan) 
   // in a fresh guest rather than inheriting state from a discarded case.
   const threw = (v: Atom) => typeof v === 'object' && 'threw' in v
   const indices = data.flatMap((_, i) =>
-    a.reached[i] && b.reached[i] && !(scenario.steps && (threw(a.raw[i]) || threw(b.raw[i]))) ? [i] : [],
+    a.reached[i] &&
+    b.reached[i] &&
+    !((scenario.steps || scenario.recipe) && (threw(a.raw[i]) || threw(b.raw[i])))
+      ? [i]
+      : [],
   )
   if (!indices.length) throw Error('No common input reached both revisions.')
-  if (scenario.steps && indices.length !== data.length) {
+  if ((scenario.steps || scenario.recipe) && indices.length !== data.length) {
     for (const side of [a, b]) {
       const retained = replayModule(
         side.plain,

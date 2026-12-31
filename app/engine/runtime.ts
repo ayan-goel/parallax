@@ -309,8 +309,10 @@ export function evaluate(program: Program, points: Atom[][]): Atom[] {
   ctx.runtime.setMaxStackSize(256 * 1024)
   ctx.runtime.setInterruptHandler(() => Date.now() > until)
   try {
+    // Decode large input grids as data. Compiling thousands of separate
+    // array literals spends the interrupt budget before the first call.
     const result =
-      ctx.evalCode(`"use strict";\n${program.js}\nJSON.stringify(${JSON.stringify(points)}.map(p=>{
+      ctx.evalCode(`"use strict";\n${program.js}\nJSON.stringify(JSON.parse(${JSON.stringify(JSON.stringify(points))}).map(p=>{
  let out;
  try {out=${program.name}(...p)} catch(e){if(e instanceof Error&&e.name==="Error"&&e.message.length<=80)return {threw:e.message}; throw e}
  if(Array.isArray(out)&&out.length<=64&&out.every(x=>Number.isFinite(x)&&!Object.is(x,-0)))return out;

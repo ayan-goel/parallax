@@ -1,3 +1,4 @@
+import { literalChoices } from './choices.ts'
 import { testCases } from './cases.ts'
 import { halfSteps, boundaries, usesRounding } from './rounding.ts'
 import { literalCalls } from './literalCalls.ts'
@@ -75,8 +76,17 @@ export function inventory(path: string, text: string) {
         .at(-1)!
         .replace(/\.[cm]?tsx?$/, '')
         .replace(/[^a-zA-Z0-9_$]/g, '_')
+      const callbackName =
+        scope &&
+        ts.isCallExpression(n.parent) &&
+        n.parent.expression.getText() === 'useCallback' &&
+        n.parent.arguments[0] === n &&
+        ts.isVariableDeclaration(n.parent.parent)
+          ? n.parent.parent.name.getText()
+          : undefined
       const label =
         n.name?.getText() ??
+        callbackName ??
         variable?.name.getText() ??
         (defaultExport ? stem : undefined) ??
         (ts.isPropertyAssignment(n.parent) || ts.isPropertyDeclaration(n.parent)
@@ -97,6 +107,12 @@ export function inventory(path: string, text: string) {
           : n.getText()
       results.set(symbol, {
         defaultExport,
+        // Never expand a synthetic ten-thousand-year schedule. A bounded
+        // projection or a protected fixture can still exercise this case.
+        dynamicStep:
+          /\.push\s*\(/.test(source) &&
+          /\b(?:for|while)\s*\(/.test(source) &&
+          /\b(?:(?:loan)?tenure(?:in)?(?:months|years)?|totalmonths|loanterm|periods)\b/i.test(source),
         body: [n.body.getStart(), n.body.end, ts.isBlock(n.body)],
         symbol,
         source,
@@ -112,7 +128,7 @@ export function inventory(path: string, text: string) {
   visit(file, '')
   return results
 }
-function argumentsFor(f: FunctionInfo) {
+function argumentsFor(f: FunctionInfo, snapshot: Job['base']) {
   const axes: Record<string, Domain> = {}
   const numbers = [-1, 0, 1, 2, 3, 10, 99, 100, 101, 1000, 0.5, 1.25, 3.1, 10000, 10001]
   for (const m of f.source.matchAll(/\b\d[\d_]{0,9}\b/g)) {
@@ -127,6 +143,7 @@ function argumentsFor(f: FunctionInfo) {
     if (!/^[\w$]+$/.test(key) || ['__proto__', 'constructor', 'prototype'].includes(key))
       throw Error('Unsupported parameter name.')
     const declared = declaredInputs(p)
+    const choices = p.type && ts.isTypeReferenceNode(p.type) ? literalChoices(p.type, snapshot) : []
     let values: Atom[]
     if (t === 'number' || (p.initializer && ts.isNumericLiteral(p.initializer)))
       values = [...new Set(numbers)].slice(0, 32)
@@ -185,6 +202,7 @@ function argumentsFor(f: FunctionInfo) {
       p.parent.typeParameters?.some((v) => !v.constraint && v.name.text === t)
     )
       values = [0, 1, '', 'a', false, true, [], [1, 2]]
+    else if (choices.length) values = choices
     else if (declared.length) values = declared
     else if (p.initializer || p.questionToken) {
       if (f.parameters.slice(f.parameters.indexOf(p)).some((q) => !q.questionToken && !q.initializer))
@@ -245,12 +263,12 @@ async function scan(job: Job): Promise<Scan> {
           !a ? 'Added function. No prior implementation.' : 'Removed function. No new implementation.',
         )
       if (a.dynamicStep || b.dynamicStep)
-        throw Error('The loop step needs a checked example before replay.')
+        throw Error('The loop step or schedule length needs a bounded example before replay.')
       if (!a.standalone || !b.standalone) throw Error('Needs an enclosing instance or callback fixture.')
       if (a.defaultExport !== b.defaultExport) throw Error('The export binding changed.')
       if (a.async || b.async) throw Error('Async dependencies need a recorded environment.')
       if (a.generator || b.generator) throw Error('A generator needs an iteration and stop policy.')
-      const domains = argumentsFor(b)
+      const domains = argumentsFor(b, job.head)
       if (++attempted > 12) throw Error('Per-file execution budget exhausted.')
       const rounding = usesRounding(a.source) || usesRounding(b.source)
       const seeds = testSeeds(job.head.files, symbol)
@@ -278,7 +296,7 @@ async function scan(job: Job): Promise<Scan> {
         }
       }
       const params = Object.keys(domains)
-      if (JSON.stringify(Object.keys(argumentsFor(a))) !== JSON.stringify(params))
+      if (JSON.stringify(Object.keys(argumentsFor(a, job.base))) !== JSON.stringify(params))
         throw Error('Parameter mapping changed.')
       const pair = { path, before: a.source, after: b.source, options: { domains } }
       let result: import('../types.ts').Result | undefined, runner

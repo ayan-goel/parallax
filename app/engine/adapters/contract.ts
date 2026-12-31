@@ -13,7 +13,12 @@ export type Finding = {
   tier: Evidence
   reason: string
 }
-export type Snapshot = { path: string; files: Record<string, string>; localPackages?: string[] }
+export type Snapshot = {
+  bindings?: Record<string, string>
+  path: string
+  files: Record<string, string>
+  localPackages?: string[]
+}
 export type Job = {
   baseline?: boolean
   base: Snapshot

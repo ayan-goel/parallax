@@ -50,7 +50,7 @@ async function main() {
   if (raw.length > 8000000) throw Error('Export is too large.')
   const policy = JSON.parse(raw)
   if (
-    ![1, 2, 3].includes(policy.version) ||
+    ![1, 2, 3, 4].includes(policy.version) ||
     !Array.isArray(policy.rules) ||
     !policy.rules.length ||
     policy.rules.some(
@@ -60,11 +60,14 @@ async function main() {
         !r.path ||
         !r.operation ||
         (r.lang && r.lang !== 'typescript') ||
+        (r.fixture?.recipe &&
+          (policy.version < 4 ||
+            !['record', 'form', 'setting', 'schedule'].includes(r.fixture.recipe))) ||
         (policy.version < 3 && requiresV3(r)) ||
         (policy.version === 1 && (r.limit?.direction === 'lower' || r.limit?.isolated)),
     )
   )
-    throw Error('Expected an active TypeScript rule export, version 1, 2 or 3.')
+    throw Error('Expected an active TypeScript rule export, version 1, 2, 3 or 4.')
   const rules: Rule[] = policy.rules
   const changed = new Set(
     [

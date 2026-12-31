@@ -1,3 +1,6 @@
+import { plansFor } from './forms.ts'
+import { replayRequests } from './trials.ts'
+import { approvalProbe } from './approval.ts'
 import { compileOperation, replayModule } from './module.ts'
 import { attachTrials } from './trials.ts'
 import type { TrialInput } from '../trials.ts'
@@ -60,10 +63,12 @@ export async function mapFile(
     source = files[path]
   const all = inventory(path, source)
   if (!all.size) return [unknown(path, path.split('/').at(-1)!, 'No executable function bodies found.')]
+  let exactName: string | undefined
   try {
     if (scenarios.length) throw Error('An active rule requires its stored call setup.')
-    const p = parse(source),
-      axes = plan(p, options, p.thresholds)
+    const p = parse(source)
+    if (options.domains || options.unit) exactName = p.name
+    const axes = plan(p, options, p.thresholds)
     const rows = axes.points
     const values = evaluate(p, rows)
     const names = p.params.map((x) => x.name)
@@ -97,19 +102,51 @@ export async function mapFile(
     await discoverLimits(source, item, result, points, false)
     const target = all.get(item.name)
     if (target?.standalone && !target.dynamicStep)
-      attachTrials(item, target.parameters, { parameters: names }, requests.slice(0, 8), (rows) =>
-        evaluate(p, rows),
+      attachTrials(
+        snapshot,
+        item,
+        target.parameters,
+        { parameters: names },
+        requests.slice(0, 8),
+        (rows) => evaluate(p, rows),
       )
     return [item]
-  } catch {
+  } catch (e) {
+    // A module sampler has different input points and units. Once the
+    // selected operation was bound, a failed domain cannot fall through.
+    if (exactName)
+      return [
+        {
+          ...unknown(
+            path,
+            exactName,
+            'Could not check the requested inputs. ' +
+              (e instanceof Error ? e.message.slice(0, 160) : 'Check the domain and runtime limits.'),
+          ),
+          unit: options.unit ?? 'plain',
+        },
+      ]
     /* Richer modules must earn tested status through real isolated calls. */
   }
+  // Keep reviewed scenarios first. Suggestions only affect the map,
+  // never a comparison that already has a reviewed call shape.
+  const decisions = new Map<string, NonNullable<ReturnType<typeof approvalProbe>>>()
+  for (const [name, node] of all) {
+    if (!node.standalone || node.async || node.generator || node.dynamicStep || decisions.size >= 4)
+      continue
+    const proposal = approvalProbe(name, node.parameters, snapshot)
+    if (proposal) decisions.set(name, proposal)
+  }
+  const recipes = plansFor(snapshot, [...all.keys()])
+  const generated = [...decisions.values(), ...[...recipes.values()].map((x) => x.fixture)]
+    .filter((p) => !scenarios.some((s) => s.symbol === p.symbol))
+    .slice(0, Math.max(0, 8 - scenarios.length))
   const scan = await typescript.scan({
     base: snapshot,
     head: snapshot,
     watch: [...all.keys()],
     baseline: true,
-    scenarios,
+    scenarios: [...scenarios, ...generated],
   })
   const items: Behavior[] = []
   const hints = sourceHints(ts.createSourceFile(path, source, ts.ScriptTarget.ES2022, true))
@@ -147,6 +184,38 @@ export async function mapFile(
       count: r.checked,
       facts: [],
       context: [f.reason, ...scan.gaps.filter((g) => g.startsWith(f.symbol + ' · '))].join(' '),
+    }
+    const recipe = recipes.get(item.name)
+    if (
+      recipe &&
+      found.runner &&
+      JSON.stringify(recipe.fixture) === JSON.stringify(item.fixture) &&
+      item.examples.length === recipe.fixture.inputs.length
+    ) {
+      item.assumptions = recipe.fixture.title
+      item.editable = recipe.controls
+      item.percentages = recipe.percentages
+      item.years = recipe.years
+      item.months = recipe.months
+      replayRequests(item, found.runner, requests.slice(0, 8), (rows) =>
+        replayModule(found.runner!, rows),
+      )
+    }
+    const decision = decisions.get(item.name)
+    if (
+      decision &&
+      JSON.stringify(decision) === JSON.stringify(item.fixture) &&
+      item.examples.length === decision.inputs.length &&
+      item.examples.every((x) => typeof x.value === 'boolean')
+    )
+      item.approval = true
+    if (snapshot.bindings && found.runner && !found.runner.isolated) {
+      const linked = Object.entries(snapshot.bindings).filter(([, p]) =>
+        found.runner!.dependencies.includes(p),
+      )
+      if (linked.length)
+        item.context +=
+          ' Linked via root tsconfig paths: ' + linked.map(([a, b]) => a + ' → ' + b).join(', ') + '.'
     }
     if (item.fixture && item.examples.length) {
       const row = representative(item)
@@ -190,7 +259,7 @@ export async function mapFile(
     item.summary = recordSummary(item) ?? item.summary
     const target = all.get(item.name)
     if (target?.standalone && !target.dynamicStep && found.runner)
-      attachTrials(item, target.parameters, found.runner, requests.slice(0, 8), (rows) =>
+      attachTrials(snapshot, item, target.parameters, found.runner, requests.slice(0, 8), (rows) =>
         replayModule(found.runner!, rows),
       )
     items.push(item)
@@ -252,23 +321,46 @@ async function discoverLimits(
 // Rebuild only the selected declaration's module for interactive runs.
 // Use the same snapshot linker and reject changes to any input binding.
 export async function replayPoint(source: Snapshot, item: Behavior, input: Example['input']) {
+  const proposed = item.assumptions ? plansFor(source, [item.name]).get(item.name) : undefined
+  if (
+    item.assumptions &&
+    (!proposed || JSON.stringify(proposed.fixture) !== JSON.stringify(item.fixture))
+  )
+    return
+  if (proposed) source = proposed.source
   const target = inventory(source.path, source.files[source.path]).get(item.name)
   if (
-    !target?.standalone ||
+    !target ||
+    (!target.standalone && !proposed) ||
     target.async ||
     target.generator ||
     target.defaultExport ||
-    target.dynamicStep ||
+    (target.dynamicStep && proposed?.fixture.recipe !== 'schedule') ||
     item.path !== source.path ||
-    item.fixture ||
+    (item.fixture && !proposed) ||
     !item.editable ||
     item.gap
   )
     throw Error('This calculation is not available for direct calls.')
   const fresh: Behavior = { ...item, additional: undefined, editable: undefined }
+  if (proposed) {
+    const names = Object.keys(proposed.controls)
+    const plain = await compileOperation(source, 'observe', names, proposed.fixture)
+    const traced = await compileOperation(source, 'observe', names, proposed.fixture, target.body)
+    fresh.editable = proposed.controls
+    replayRequests(fresh, plain, [{ name: item.name, input }], (rows) => {
+      const raw = replayModule(plain, rows),
+        hits: boolean[] = []
+      const observed = replayModule(traced, rows, hits)
+      if (!hits.every(Boolean) || JSON.stringify(raw) !== JSON.stringify(observed))
+        throw Error('The original operation was not observed.')
+      return raw
+    })
+    return fresh.additional?.[0]
+  }
   const parameters = target.parameters.map((p) => p.name.getText())
   const runner = await compileOperation(source, item.name, parameters)
-  attachTrials(fresh, target.parameters, runner, [{ name: item.name, input }], (rows) =>
+  attachTrials(source, fresh, target.parameters, runner, [{ name: item.name, input }], (rows) =>
     replayModule(runner, rows),
   )
   if (JSON.stringify(item.editable) !== JSON.stringify(fresh.editable)) return

@@ -2,7 +2,7 @@ import { readable, type Behavior, type Example } from './catalog.ts'
 import { moneyInput, numberPattern } from './highlights.ts'
 import { relates } from './leads.ts'
 import type { Atom } from './types.ts'
-export type Controls = Record<string, 'number' | (string | boolean)[]>
+export type Controls = Record<string, 'number' | 'date' | (string | boolean)[]>
 export type TrialInput = { name: string; input: Example['input'] }
 
 // Limit custom runs to ordinary decimal inputs. Do not round an interest
@@ -15,11 +15,16 @@ export function parseNumber(s: string) {
   if (n.toFixed(decimals) !== s) return
   return n
 }
+export function dateField(s: unknown): s is string {
+  if (typeof s !== 'string' || !/^(19|20)\d{2}-\d{2}-\d{2}$/.test(s)) return false
+  const date = new Date(s + 'T00:00:00.000Z')
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === s
+}
 export function inputFor(item: Behavior, value: unknown) {
   const controls = item.editable
   if (
     !controls ||
-    item.fixture ||
+    (item.fixture && !item.assumptions) ||
     item.gap ||
     item.unit !== 'plain' ||
     !value ||
@@ -32,6 +37,12 @@ export function inputFor(item: Behavior, value: unknown) {
   const input: Record<string, Atom> = {}
   for (const [key, kind] of Object.entries(controls)) {
     const v = raw[key]
+    if (kind === 'date') {
+      if (!Object.hasOwn(value, key) || !dateField(v))
+        throw Error('Choose a valid date from 1900 to 2099.')
+      input[key] = v
+      continue
+    }
     if (
       !Object.hasOwn(value, key) ||
       !(kind === 'number'
@@ -43,6 +54,16 @@ export function inputFor(item: Behavior, value: unknown) {
     )
       throw Error('Use a listed choice or a number within the supported range.')
     input[key] = v as Atom
+  }
+  if (item.fixture?.recipe === 'schedule') {
+    // Bound the generated schedule before allocating a single guest row.
+    const term = Number(
+      input.tenure ?? input.tenureMonths ?? input.months ?? input.tenureYears ?? input.years,
+    )
+    const years =
+      (input.tenureType ?? input.tenureUnit) === 'years' || 'years' in input || 'tenureYears' in input
+    if (!Number.isSafeInteger(term) || term <= 0 || term > (years ? 50 : 600))
+      throw Error('Choose a whole term up to 50 years or 600 months.')
   }
   return input
 }

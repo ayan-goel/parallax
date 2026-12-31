@@ -40,7 +40,10 @@ export function enforce(source: string, rules: Rule[], runner?: Executable): Vio
             gap: 'Could not replay every saved input in this module.',
           }
         }
-        if (r.fixture?.steps && values.some((v) => typeof v === 'object' && 'threw' in v))
+        if (
+          (r.fixture?.steps || r.fixture?.recipe) &&
+          values.some((v) => typeof v === 'object' && 'threw' in v)
+        )
           return {
             id: r.id,
             checked: 0,

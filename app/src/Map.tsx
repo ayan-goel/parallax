@@ -1,3 +1,5 @@
+import { simulation } from '../engine/questions.ts'
+import { ApprovalPicker } from './DecisionCases.tsx'
 import { TryInputs } from './TryInputs.tsx'
 import { relatedPaths } from '../engine/leads.ts'
 import { suggestion } from '../engine/trials.ts'
@@ -147,7 +149,12 @@ export function MapPage({
   const current = selected && guide?.byItem.get(selected)
   const trying = selected && suggestion(trialQuery, selected)
   const explorer =
-    selected && !trying && !selected.gap && !selected.fixture?.steps && !!selected.examples.length ? (
+    selected &&
+    !selected.approval &&
+    !trying &&
+    !selected.gap &&
+    !selected.fixture?.steps &&
+    !!selected.examples.length ? (
       <Explore
         item={selected}
         initial={current?.rows[0]}
@@ -321,6 +328,7 @@ export function MapPage({
                         </small>
                       )}
 
+                      {simulation(item) && <small className="caseKind">{simulation(item)}</small>}
                       {item.fixture?.steps && (
                         <small>
                           {item.count} test {item.count === 1 ? 'case' : 'cases'} replayed
@@ -406,6 +414,17 @@ export function MapPage({
                   {scope(selected, f.field)}
                 </p>
               ))}
+              {selected.approval && (
+                <ApprovalPicker
+                  item={selected}
+                  id={id}
+                  rules={space.rules}
+                  protect={(start) => {
+                    create({ item: selected, start })
+                    show(undefined)
+                  }}
+                />
+              )}
               {selected.fixture?.steps && selected.examples.length > 0 && (
                 <>
                   <CaseRows

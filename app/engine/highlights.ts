@@ -15,6 +15,7 @@ const amountPrompt = new RegExp(
 )
 export function caption(n: string) {
   const term = plain(n)
+  if (term.startsWith('us ')) return 'US ' + term.slice(3).replace(/\bfica\b/, 'FICA')
   return term === 'vat'
     ? 'VAT'
     : term === 'emi'

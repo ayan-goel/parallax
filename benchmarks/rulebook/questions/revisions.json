@@ -1,0 +1,587 @@
+[
+  {
+    "round": 1,
+    "repo": "stevermeister/dutch-tax-income-calculator",
+    "sha": "f08585f5958ba5989b4195d9dd0028735999f1f4",
+    "question": "How much income tax on 50000?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 1,
+    "repo": "sarunas/income-tax-calculator",
+    "sha": "3cd21d0e75cc556f58e5e98b741b2f89f16cd370",
+    "question": "How much income tax on 50000?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 1,
+    "repo": "imrankhan158/income-tax-calculator",
+    "sha": "ecdd72041fa65bfe2791a27108bedf75f7679c67",
+    "question": "How much income tax on 50000?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 1,
+    "repo": "wuba/Taro-Mortgage-Calculator",
+    "sha": "efc2c93f0ce5f8ef0be786c62082bd2f04807e69",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 1,
+    "repo": "MiladJoodi/Mortgage_Calculator",
+    "sha": "c79a414c650659157b41857163de49c9e63c3726",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "answered",
+    "operation": "LoanCalculator.calculateEMI",
+    "scope": "Simulated form. The original handler ran with synthetic loanAmount (number), interestRate (number), loanTenure (number). Only the value sent to setEmi was observed. Rendering, other component code and effects were skipped.",
+    "observations": [
+      {
+        "input": {
+          "loanAmount": 200000,
+          "interestRate": 5,
+          "loanTenure": 30
+        },
+        "value": 1073.6432460242795
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "repo": "ofcyln/mortgage-expense-calculator",
+    "sha": "2d19d0da34b9846bf615cc783bfd815dcfa029b2",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 1,
+    "repo": "premmore3999/loan-emi-calculator",
+    "sha": "c1ca718f23817e25dfdbeb1e8515e4dee3839a66",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "answered",
+    "operation": "calculateEmi",
+    "scope": "Typed record with generated values. Optional fields omitted.",
+    "observations": [
+      {
+        "input": {
+          "amount": 100000,
+          "annualRate": 8,
+          "months": 60
+        },
+        "value": {
+          "record": {
+            "principal": 100000,
+            "monthlyEmi": 2027.64,
+            "totalInterest": 21658.37,
+            "totalPayment": 121658.37,
+            "months": 60
+          }
+        }
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "repo": "sudhar04/loan-EMI-calculator",
+    "sha": "3e9d5e354250eeef477935a8e79ef840393b0a1d",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "baseline": "Not checked",
+    "first": "answered",
+    "replay": "answered",
+    "operation": "calculateEMI",
+    "observations": [
+      {
+        "input": {
+          "principal": 100000,
+          "annualInterestRate": 8,
+          "tenureYears": 5
+        },
+        "value": {
+          "record": {
+            "monthlyEMI": 2027.639428841385,
+            "totalInterest": 21658.3657304831,
+            "totalPayment": 121658.3657304831
+          }
+        }
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "repo": "PraveenMarappan/Lend-Easy",
+    "sha": "a976563bbab3f4d698e6ff88c789b66d1d1428de",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "answered",
+    "operation": "EmiCalculator.calculateEMI",
+    "scope": "Simulated form. The original handler ran with synthetic loanAmount (text), interestRate (text), tenureMonths (text). Only the value sent to setEmiOutput was observed. Rendering, other component code and effects were skipped.",
+    "observations": [
+      {
+        "input": {
+          "loanAmount": 100000,
+          "interestRate": 8,
+          "tenureMonths": 60
+        },
+        "value": {
+          "record": {
+            "emi": 2027.6394288413846,
+            "totalPayment": 121658.36573048308,
+            "totalInterest": 21658.365730483085
+          }
+        }
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "repo": "anganpy-sketch/ClaimPilot-CodeRelay5.0",
+    "sha": "bf020604e8dd22153b172135482a4b7b82aae579",
+    "question": "Can a manager approve an expense?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 1,
+    "repo": "SwetPatel2706/expense-approval-system",
+    "sha": "59a02fa293bccd7bac277bf5f296d80920dcf2ca",
+    "question": "Can a manager approve an expense?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 1,
+    "repo": "S1A8H3I4L/Expense-Management",
+    "sha": "98882b76f9e7306aec0dc16443add541422b8184",
+    "question": "Can a manager approve an expense?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 2,
+    "repo": "kddnewton/taxes",
+    "sha": "93deabc0b807e411dc12c171b3c23d701958559a",
+    "question": "How much income tax on 50000?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 2,
+    "repo": "nyedr/income_calculator",
+    "sha": "83f661c07668078db022b5ba3ed6b5ec3d8f0034",
+    "question": "How much income tax on 50000?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 2,
+    "repo": "juliogarciag/income-tax-calculator",
+    "sha": "ba94f5fd608ff945a9b4830167b74c7482c30a83",
+    "question": "How much income tax on 50000?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 2,
+    "repo": "Artur-/mortgage-calculator",
+    "sha": "b783a20eb52aaf6e3c1c111599f4081de41b6207",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 2,
+    "repo": "JaychouGo/MortgagePrepaymentCalculator",
+    "sha": "6c29f4081f67ad7fbb38ec902f4082bc346829a2",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 2,
+    "repo": "AsadAli-1122/mortgage-calculator",
+    "sha": "819be02bd4e2922b5cb69f9e8082d2e6eac17b42",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "answered",
+    "operation": "Home.calculateResult",
+    "scope": "Simulated form. The original handler ran with synthetic record fields amount, term, rate, type. Only the value sent to setResult was observed. Rendering, other component code and effects were skipped.",
+    "observations": [
+      {
+        "input": {
+          "amount": 200000,
+          "term": 30,
+          "rate": 5,
+          "type": "repayment"
+        },
+        "value": {
+          "record": {
+            "monthly": 1073.64,
+            "total": 386511.57
+          }
+        }
+      },
+      {
+        "input": {
+          "amount": 200000,
+          "term": 30,
+          "rate": 5,
+          "type": "interestOnly"
+        },
+        "value": {
+          "record": {
+            "monthly": 833.33,
+            "total": 300000
+          }
+        }
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "repo": "kundan175/react-native-loan-EMI-Calculator",
+    "sha": "7720515483cff0fe4d4bcddfaaf3fa08b7500430",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "answered",
+    "operation": "calculateEMI",
+    "observations": [
+      {
+        "input": {
+          "principal": 100000,
+          "interestRate": 8,
+          "tenure": 5
+        },
+        "value": 2027.64
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "repo": "Ajinkya-Kardile/emi-calculator",
+    "sha": "43829b02f75b052c87f632f056616b365b5b1337",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "baseline": "archive unavailable",
+    "first": "archive unavailable",
+    "replay": "clarify",
+    "missing": [
+      "startDate"
+    ]
+  },
+  {
+    "round": 2,
+    "repo": "SandalaNithin/EMI-Calculator",
+    "sha": "d61b08f188cce78a010d227329744620ce69d3c6",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "answered",
+    "operation": "App.calculateEMI",
+    "scope": "Simulated form. The original handler ran with synthetic principal (text), interest (text), tenure (text). Only the value sent to setEmiDetails was observed. Rendering, other component code and effects were skipped.",
+    "observations": [
+      {
+        "input": {
+          "principal": 100000,
+          "interest": 8,
+          "tenure": 60
+        },
+        "value": {
+          "record": {
+            "emi": 2028,
+            "totalInterest": 21658,
+            "totalAmount": 121658
+          }
+        }
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "repo": "gopika-ramadass/Reimbursement-Management",
+    "sha": "95ce920bec62e5ac3176f293a06b7897404ea23b",
+    "question": "Can a manager approve an expense?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 2,
+    "repo": "lucaram/Expense-Approval-System",
+    "sha": "ed92cc0ab7ddbd78e0443b72e53c163c814ebf47",
+    "question": "Can a manager approve an expense?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 2,
+    "repo": "UniquePratham/ExpenseFlow",
+    "sha": "e40e109cfbc23ebbb85d9b43a9ee827b0cbb3e50",
+    "question": "Can a manager approve an expense?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 3,
+    "repo": "zunayeds/income-tax-calculator",
+    "sha": "7aaf77c779a7f7b2498c063418b392b77e872b15",
+    "question": "How much income tax on 50000?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 3,
+    "repo": "olegpy/income-tax-calculator",
+    "sha": "db5e426a9376528346578bc09f90db29838d4eda",
+    "question": "How much income tax on 50000?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 3,
+    "repo": "Joel-OConnor/income-tax-calculator",
+    "sha": "926fce095b739666edc735e357026b3656f8268f",
+    "question": "How much income tax on 50000?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 3,
+    "repo": "jcnz/MortgageCalculator",
+    "sha": "739bd5f5c0234a879dbc475491145f009052c199",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 3,
+    "repo": "AllenYu0118/mortgageCalculator",
+    "sha": "6f76525c4e7905565d35740de01524cd503a832c",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 3,
+    "repo": "AbrarAhmed111/mortgagehackr",
+    "sha": "26951ec51ed230f88f94151a5f6e6baef68e46eb",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "baseline": "archive unavailable",
+    "first": "archive unavailable",
+    "replay": "unanswered"
+  },
+  {
+    "round": 3,
+    "repo": "codeofrelevancy/emi-calculator",
+    "sha": "c449db7457d9429c3e69b2abb620f691a2e8d2d1",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 3,
+    "repo": "ArhanAnsari/emi-calculator",
+    "sha": "884a6f1ab42695a72d7a4c55eb9349ecc97a9259",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 3,
+    "repo": "AyushSingh360/EMI-Calculator",
+    "sha": "f209d51c9d83ae49c4bbb199c910bcd90f385821",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "baseline": "Not checked",
+    "first": "answered",
+    "replay": "answered",
+    "operation": "calculateEMI",
+    "observations": [
+      {
+        "input": {
+          "principal": 100000,
+          "annualRate": 8,
+          "months": 60
+        },
+        "value": 2027.639428841385
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "repo": "irfananasreen392-wq/corporate-travel-management",
+    "sha": "b5a0390ce6f1f065d4c8606b32896d65efa97580",
+    "question": "Can a manager approve an expense?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 3,
+    "repo": "nitin798563/expense_management",
+    "sha": "fab39d8346c15b66a6102d608bc2a5a202e22781",
+    "question": "Can a manager approve an expense?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 3,
+    "repo": "BabaYagashka/Expense-Voucher-Management-System",
+    "sha": "7711ede7290af665eb9f45d2b7622b3b61783feb",
+    "question": "Can a manager approve an expense?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 4,
+    "repo": "saul-atomrigs/income-tax-calculator",
+    "sha": "f1be1e5d18787a7b0197b44c6f99b795d2f338fd",
+    "question": "How much income tax on 50000?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 4,
+    "repo": "stephenzeng/angular-income-tax-calculator",
+    "sha": "a9e97b89ba531e11694e61726d69c0c61cea2e58",
+    "question": "How much income tax on 50000?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 4,
+    "repo": "OVoitiukEpam/IncomeTaxCalculator",
+    "sha": "54c9fdfed4cbc4f834a7c846fe197c6ef538ab2f",
+    "question": "How much income tax on 50000?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 4,
+    "repo": "plantree/mortgage-calculator",
+    "sha": "a52f0dbb72182c6d462280340f78bd7a6cdc49f8",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 4,
+    "repo": "khuludMN/mortgage-calculator",
+    "sha": "7f9486c993e49a1a472117bdb050197702152aad",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 4,
+    "repo": "liuzhenbin96/mortgage_calculator",
+    "sha": "7097645d6424baae3acff124aafcf1e585dc76f8",
+    "question": "What is the monthly payment on 200000 at 5% for 30 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 4,
+    "repo": "asma019/EMI-Calculator-usign-NexJS",
+    "sha": "7b24d6aac90a25855c9dbe6b74bdbecec1283ea4",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "baseline": "Not checked",
+    "first": "answered",
+    "replay": "answered",
+    "operation": "calculateEMI",
+    "observations": [
+      {
+        "input": {
+          "loanAmount": 100000,
+          "interestRate": 8,
+          "loanTenure": 5
+        },
+        "value": 2027.6394288413846
+      }
+    ]
+  },
+  {
+    "round": 4,
+    "repo": "THEBOSS0369/EMI-Calculator",
+    "sha": "733a560fd3a53d8d3e3a08afe85308d81ba6948d",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 4,
+    "repo": "gkhan205/emi-calculator",
+    "sha": "13f36892ec367b19eac0e6cf01d6806cbc8a861f",
+    "question": "How much is the EMI on 100000 at 8% for 5 years?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 4,
+    "repo": "jonasqasoftware/expense-approval-quality-lab",
+    "sha": "fb3522899358249b4deea02c9c1d8bb446dbaad5",
+    "question": "Can a manager approve an expense?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 4,
+    "repo": "koby012/expense-approval",
+    "sha": "a6d627bd399e3e350e2a9dad11451f526f698fac",
+    "question": "Can a manager approve an expense?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  },
+  {
+    "round": 4,
+    "repo": "valenciaparis82/expense-approval",
+    "sha": "ef73a6565874d3eecbf6b670df7c11c492718f5a",
+    "question": "Can a manager approve an expense?",
+    "baseline": "Not checked",
+    "first": "unanswered",
+    "replay": "unanswered"
+  }
+]
