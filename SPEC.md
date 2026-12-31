@@ -24,6 +24,8 @@ A result covers a particular claim, translation, input domain, environment and a
 
 [Snapshot rule status](docs/decisions/0127-snapshot-health.md) compares exact expectations and verified limits against the displayed map revision. A mismatch can be visible before any pull request. Missing examples, changed scenarios and unsupported claims stay unchecked. Reviewing all generated samples does not grant a general passing check.
 
+[Partial observations](docs/decisions/0128-partial-observations.md) retain common generated inputs only after strict subset replay. Report every omitted input as unchecked. No omitted input counts as agreement or satisfies an approved rule.
+
 ## 2. Current implementation
 
 Parallax 0.1.0 uses Rust 1.88 and four packages, `parallax-engine`, `parallax-cli`, `parallax-rust` and `parallax-agents`. The executable is `parallax`. The [name change](docs/decisions/0011-parallax.md) preserves model and report v1, CLI flags, exit codes and proof behavior. The [migration](docs/milestone-0.md) retires previous commands and evidence. The [current interface](README.md) supports local models and restricted Rust pairs.
@@ -563,3 +565,4 @@ Reconcile every change with this file and the [decision register](docs/README.md
 | [0125](docs/decisions/0125-scenario-replay.md) | Separate shared execution reach from distinct observations and rule decisions. |
 | [0126](docs/decisions/0126-current-behavior.md) | Make the map, evidence-backed questions and independent rules available before a pull request. |
 | [0127](docs/decisions/0127-snapshot-health.md) | Compare the rulebook with the mapped revision and distinguish reviewed samples from passing checks. |
+| [0128](docs/decisions/0128-partial-observations.md) | Keep common representable examples and report the remainder explicitly. |

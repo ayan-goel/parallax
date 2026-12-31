@@ -8,7 +8,7 @@ import { proveEqual } from './proof.ts'
 import ts from 'typescript'
 import { declarationSlice } from './slice.ts'
 import type { Finding, Job, Scan, Adapter } from './contract.ts'
-import { compileOperation, replayModule } from './module.ts'
+import { comparable, compileOperation, replayModule } from './module.ts'
 import { analyze, summarize } from '../analyze.ts'
 import type { Domain, Atom } from '../types.ts'
 
@@ -210,7 +210,7 @@ async function scan(job: Job): Promise<Scan> {
         }
       }
       if (!result) {
-        const points = samples(domains)
+        const proposed = samples(domains)
         const build = async (snapshot: Job['base'], f: FunctionInfo) => {
           const dates = f.parameters.flatMap((p, i) => (p.type?.getText() === 'Date' ? [i] : []))
           try {
@@ -235,14 +235,36 @@ async function scan(job: Job): Promise<Scan> {
         const left = await build(job.base, a)
         runner = await build(job.head, b)
         runner.isolated = runner.isolated || left.isolated
-        const old = replayModule(left, points),
-          next = replayModule(runner, points)
+        const { points, old, next, skipped } = comparable(left, runner, proposed)
         if (
           old.every((v) => typeof v === 'object' && !Array.isArray(v)) ||
           next.every((v) => typeof v === 'object' && !Array.isArray(v))
         )
           throw Error('Every input raised an error. Provide representative inputs.')
-        result = summarize(symbol, domains, points, old, next, points.length, 'plain')
+        result = summarize(symbol, domains, points, old, next, proposed.length, 'plain')
+        if (job.baseline)
+          result.mapRows = points.map((point, i) => ({
+            input: Object.fromEntries(params.map((name, j) => [name, point[j]])),
+            before: old[i],
+            after: next[i],
+          }))
+        if (skipped.length) {
+          result.omitted = skipped.map(({ point, before, after }) => ({
+            input: Object.fromEntries(params.map((name, i) => [name, point[i]])),
+            before,
+            after,
+          }))
+          const example = result.omitted[0].input
+          const message =
+            skipped.length +
+            ' of ' +
+            proposed.length +
+            ' generated inputs could not be compared because at least one result was unsupported. First omitted input ' +
+            JSON.stringify(example) +
+            '.'
+          result.gaps = [message]
+          gaps.push(path + ' · ' + symbol + ' · ' + message)
+        }
         const isolated = !!runner.isolated,
           dates = runner.dates ?? []
         if (left.isolated === runner.isolated || !!left.isolated === isolated)
@@ -266,6 +288,7 @@ async function scan(job: Job): Promise<Scan> {
       finding.reason =
         result.checked +
         ' generated comparisons. ' +
+        (result.exhaustive ? '' : result.gaps.join(' ') + ' ') +
         (runner?.isolated ? 'Isolated declarations only. Module initialization excluded. ' : '') +
         'Other inputs remain unchecked.'
       comparisons.push({ ...pair, result, runner })

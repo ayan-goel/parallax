@@ -9,6 +9,7 @@ export function enforce(source: string, rules: Rule[], runner?: Executable): Vio
       .filter((r) => r.active)
       .map((r) => {
         if (
+          !r.points.length ||
           r.operation !== runner.symbol ||
           JSON.stringify(r.fixture) !== JSON.stringify(runner.fixture) ||
           r.points.some(
@@ -18,10 +19,22 @@ export function enforce(source: string, rules: Rule[], runner?: Executable): Vio
           )
         )
           return { id: r.id, failed: 0, checked: 0, gap: 'Parameter mapping changed' }
-        const values = replayModule(
-          runner,
-          r.points.map((a) => runner.parameters.map((k) => a.input[k])),
-        )
+        // A failed saved input earns no credit. Keep checking independent
+        // rules so an unsupported return value cannot hide another failure.
+        let values
+        try {
+          values = replayModule(
+            runner,
+            r.points.map((a) => runner.parameters.map((k) => a.input[k])),
+          )
+        } catch {
+          return {
+            id: r.id,
+            failed: 0,
+            checked: 0,
+            gap: 'Could not replay every saved input in this module.',
+          }
+        }
         const bad = values.findIndex((x, i) => !equal(x, r.points[i].expected))
         return {
           id: r.id,

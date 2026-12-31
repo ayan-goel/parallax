@@ -107,3 +107,49 @@ test('proof status is only available for a rechecked formal equality', async () 
   await proveEqual(addition, addition, unsupported)
   assert.equal(unsupported.proof, undefined)
 })
+
+test('retain common portable samples while reporting asymmetric gaps and rejecting unsupported rules', async () => {
+  const unit = (expression: string) => ({
+    path: 'value.ts',
+    files: { 'value.ts': 'export function price(amount:number){return ' + expression + '}' },
+  })
+  const result = await typescript.scan({
+    base: unit('amount'),
+    head: unit('amount === 0 ? NaN : amount + 1'),
+  })
+  const pair = result.comparisons[0]
+  assert.ok(pair)
+  assert.equal(pair.result.sampled, true)
+  assert.equal(pair.result.exhaustive, false)
+  assert.equal(pair.result.changed, pair.result.checked)
+  assert.equal(pair.result.total, pair.result.checked + 1)
+  assert.equal(pair.result.proof, undefined)
+  assert.deepEqual(pair.result.omitted, [{ input: { amount: 0 }, before: false, after: true }])
+  assert.match(result.gaps.join(' '), /amount.*0/)
+  const rule: Rule = {
+    active: true,
+    path: 'value.ts',
+    scope: 'zero',
+    reason: 'Do not omit zero',
+    owner: 'test',
+    decision: 'Intended',
+    created: '2026-12-30T00:00:00Z',
+    unit: 'plain',
+    source: 'test',
+    id: 'zero',
+    operation: 'price',
+    points: [{ input: { amount: 0 }, expected: 0 }],
+  }
+  const known = { ...rule, id: 'one', points: [{ input: { amount: 1 }, expected: 1 }] }
+  const [unavailable, broken] = enforce(pair.after, [rule, known], pair.runner)
+  assert.equal(unavailable.checked, 0)
+  assert.ok(unavailable.gap)
+  assert.equal(broken.failed, 1)
+  const missing = await typescript.scan({ base: unit('amount'), head: unit('NaN') })
+  assert.equal(missing.findings[0].tier, 'unchecked')
+  const volatile = await typescript.scan({
+    base: unit('amount'),
+    head: unit('amount === 0 ? NaN : Math.random()'),
+  })
+  assert.equal(volatile.findings[0].tier, 'unchecked')
+})

@@ -119,12 +119,13 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
     const found = scan.comparisons.find((c) => c.result.name === f.symbol)
     if (!found) return unknown(path, f.symbol, f.reason)
     const r = found.result
-    const examples = r.examples.map((v) => ({ input: v.input, value: v.after }))
+    const examples = (r.mapRows ?? r.examples).map((v) => ({ input: v.input, value: v.after }))
     return {
       name: f.symbol,
       label: title(f.symbol),
       path,
       fixture: found.runner?.fixture,
+      omitted: r.omitted?.map((x) => x.input),
       summary: found.runner?.fixture
         ? 'Scenario only. ' + found.runner.fixture.title + '.'
         : summary(f.symbol, examples, r.unit),

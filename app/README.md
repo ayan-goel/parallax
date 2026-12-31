@@ -42,7 +42,7 @@ In Changes paste a public GitHub pull request URL to try a read-only review. No 
 
 - **Proven equal** requires the Rust release binary and Z3. Set PARALLAX_BIN to the trusted absolute executable if outside this repository. Currently covers only translated equality of Boolean and bounded nonnegative safe integer selections. It neither approves the rule nor proves arbitrary JavaScript. Without a solver, comparison remains available.
 - **Tested** means examples only. Automatic mode generates inputs from type hints, constants and nearby tests. It can isolate a declaration, excluding module initialization, when unrelated imports prevent whole-module replay.
-- **Not checked** means no reliable comparable result. A changed function may be a parent of another changed function. Nested counts do not mean independent assertions.
+- **Not checked** means no reliable comparable result. Expand Evidence & limits on a map entry or Unchecked inputs in a change to inspect [omitted generated inputs](../docs/decisions/0128-partial-observations.md). They count as gaps even if all displayed comparisons match. A changed function may be a parent of another changed function. Nested counts do not mean independent assertions.
 
 Automatic dependency access is bounded. Relative modules can be read up to depth three. For installed repositories only, an operator can opt in named packages via comma-separated PACKAGE_ALLOWLIST. A lockfile SHA-512 pin and the exact public registry archive are required. The prefetcher reads JS files in memory, never installs scripts and rejects custom registry URLs, export maps and large archives. Execution cannot fetch missing packages. Unsupported dependencies require a reviewed scenario or remain gaps.
 

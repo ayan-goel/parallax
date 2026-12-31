@@ -41,6 +41,12 @@ function Proof({ item, field }: { item: Behavior; field?: string }) {
             supported errors are observed. External effects and other inputs remain unchecked.
           </p>
           {item.context && <p>{item.context}</p>}
+          {item.omitted?.length && (
+            <details>
+              <summary>Inputs with unsupported results ({item.omitted.length})</summary>
+              <pre>{item.omitted.map((x) => JSON.stringify(x)).join('\n')}</pre>
+            </details>
+          )}
           {item.fixture && (
             <details>
               <summary>Test scenario</summary>
@@ -406,6 +412,9 @@ export function MapPage({
                 {response.item && (
                   <>
                     {response.field && <p>{scope(response.item)}</p>}
+                    {response.item.omitted?.length && (
+                      <p>{response.item.omitted.length} inputs had unsupported results.</p>
+                    )}
                     {response.example && <Values item={response.item} example={response.example} />}
                     <Proof item={response.item} field={response.field} />
                     {response.example && !response.item.gap && (
@@ -468,6 +477,11 @@ export function MapPage({
                   <div>
                     <b>{item.label}</b>
                     <p>{item.summary}</p>
+                    {item.omitted?.length && (
+                      <small>
+                        {item.count} tested · {item.omitted.length} unchecked due to unsupported results
+                      </small>
+                    )}
                   </div>
                   <span className={'badge ' + (item.gap ? 'warn' : item.facts.length ? '' : 'neutral')}>
                     {tier(item)}
@@ -499,6 +513,11 @@ export function MapPage({
             <Dialog title={selected.label} close={() => show(undefined)}>
               <span className="badge">{tier(selected)}</span>
               <p>{selected.summary}</p>
+              {selected.omitted?.length && (
+                <p className="notice">
+                  {selected.omitted.length} inputs had unsupported results. See Evidence &amp; limits.
+                </p>
+              )}
               {selected.facts.map((f) => (
                 <p key={f.field}>✓ Return value ≤ {f.field}</p>
               ))}

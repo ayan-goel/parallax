@@ -4,6 +4,7 @@ import { display, equal, type Atom, type Domain, type Result } from './types.ts'
 export type Example = { input: Record<string, Atom>; value: Atom }
 export type Fact = { field: string; proof: Result['proof']; example: Example }
 export type Behavior = {
+  omitted?: Example['input'][]
   fixture?: import('./rules.ts').Rule['fixture']
   path: string
   name: string

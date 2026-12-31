@@ -158,3 +158,17 @@ test('a map rule preserves its probe and refuses a different interpretation of t
   assert.equal((await check(op.after, [rule], op.runner))[0].failed, 1)
   db.db.close()
 })
+
+test('empty or nonfinite results do not hide other recorded examples or become valid rules', async () => {
+  const { mapFile } = await import('../engine/adapters/catalog.ts')
+  const path = 'average.ts'
+  const [item] = await mapFile({
+    path,
+    files: { [path]: 'export function average(xs:number[]){return xs.reduce((a,b)=>a+b,0)/xs.length}' },
+  })
+  assert.ok(item.count > 0)
+  assert.ok(item.omitted?.some((x) => Array.isArray(x.xs) && !x.xs.length))
+  assert.ok(item.examples.every((x) => Number.isFinite(x.value)))
+  assert.equal(item.examples.length, item.count)
+  assert.equal(item.facts.length, 0)
+})

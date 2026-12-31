@@ -109,6 +109,51 @@ export async function compileOperation(
   }
 }
 export function replayModule(program: Executable, inputs: Atom[][], hits?: boolean[]): Atom[] {
+  const observed = observe(program, inputs, false, hits)
+  return observed.map((value) => {
+    if (value === null) throw Error('Unsupported result in strict replay.')
+    return value
+  })
+}
+
+// Only generated samples may record an unrepresentable result as missing.
+// Recheck their common subset in strict mode to reject stateful dependencies
+// on a discarded call. Rules, tracing and authored probes always stay strict.
+export function comparable(left: Executable, right: Executable, inputs: Atom[][]) {
+  const a = observe(left, inputs, true),
+    b = observe(right, inputs, true)
+  const points: Atom[][] = [],
+    old: Atom[] = [],
+    next: Atom[] = [],
+    skipped: { point: Atom[]; before: boolean; after: boolean }[] = []
+  for (const [i, row] of inputs.entries()) {
+    const before = a[i],
+      after = b[i]
+    if (before === null || after === null) {
+      skipped.push({ point: row, before: before === null, after: after === null })
+      continue
+    }
+    points.push(row)
+    old.push(before)
+    next.push(after)
+  }
+  if (!points.length)
+    throw Error('No common representable results. Try a scenario with a simpler output.')
+  if (
+    skipped.length &&
+    (JSON.stringify(replayModule(left, points)) !== JSON.stringify(old) ||
+      JSON.stringify(replayModule(right, points)) !== JSON.stringify(next))
+  )
+    throw Error('Results depend on omitted calls.')
+  return { points, old, next, skipped }
+}
+
+function observe(
+  program: Executable,
+  inputs: Atom[][],
+  allowMissing: boolean,
+  hits?: boolean[],
+): (Atom | null)[] {
   // Separate WASM heaps have no Node bindings or network. Repeat in reverse
   // order to reject ordinary clock, randomness and module-state dependence.
   function run(points: Atom[][]) {
@@ -129,8 +174,8 @@ export function replayModule(program: Executable, inputs: Atom[][], hits?: boole
  if(e instanceof Error&&e.name!=='ReferenceError'&&e.message.length<=100){values.push([__px_hit,{threw:e.name+' '+e.message}]);continue}
  throw e}
  function finite(x){return Number.isFinite(x)&&!Object.is(x,-0)}
- if(finite(result)||typeof result==='boolean'||typeof result==='string'&&result.length<=128||Array.isArray(result)&&result.length<=64&&result.every(finite))values.push([__px_hit,result])
- else throw Error("Nonportable result")
+ if(finite(result)||typeof result==='boolean'||typeof result==='string'&&result.length<=128||Array.isArray(result)&&result.length<=64&&Array.from(result).every(finite))values.push([__px_hit,result])
+ else if(${allowMissing})values.push([__px_hit,null]);else throw Error("Nonportable result")
  }globalThis.__answer=JSON.stringify(values)})().catch(()=>{globalThis.__failed=true})`,
       )
       if (start.error) {
@@ -163,6 +208,7 @@ export function replayModule(program: Executable, inputs: Atom[][], hits?: boole
           row.length !== 2 ||
           typeof row[0] !== 'boolean' ||
           !(
+            (allowMissing && x === null) ||
             typeof x === 'boolean' ||
             (typeof x === 'string' && x.length <= 128) ||
             Number.isFinite(x) ||
@@ -172,7 +218,7 @@ export function replayModule(program: Executable, inputs: Atom[][], hits?: boole
         )
           throw Error('Invalid sandbox result.')
       }
-      return values as [boolean, Atom][]
+      return values as [boolean, Atom | null][]
     } finally {
       ctx.dispose()
     }

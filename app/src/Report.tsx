@@ -84,6 +84,23 @@ export function Report({
           {g}
         </div>
       ))}
+      {result.omitted?.length && (
+        <details>
+          <summary>Unchecked inputs ({result.omitted.length})</summary>
+          <p>
+            These results could not be represented. They are excluded from the comparison and all saved
+            examples.
+          </p>
+          <div className="scroll">
+            {result.omitted.map((row, i) => (
+              <div className="evidenceRow" key={i}>
+                <code>{JSON.stringify(row.input)}</code>
+                <b>{row.before && row.after ? 'Both versions' : row.before ? 'Before' : 'After'}</b>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
       {!result.sampled && <BehaviorMap result={result} select={select} decisions={decisions} />}
       {result.changes.map((c, i) => {
         const active = open === i,

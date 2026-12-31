@@ -3,7 +3,9 @@ export type Domain = { min: number; max: number } | { values: Atom[] }
 export type Options = { domains?: Record<string, Domain>; unit?: string }
 export type Row = { input: Record<string, Atom>; before: Atom; after: Atom }
 export type Change = { title: string; when: string; count: number; examples: Row[]; rows: Row[] }
+export type Omission = { input: Row['input']; before: boolean; after: boolean }
 export type Result = {
+  omitted?: Omission[]
   mapRows?: Row[]
   proof?: { solver: string; scope: string; model: string; queries: number }
   sampled?: boolean
