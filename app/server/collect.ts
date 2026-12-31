@@ -1,8 +1,10 @@
+import { candidates } from '../engine/adapters/module.ts'
+import ts from 'typescript'
 import type { Reader } from './snapshot.ts'
 import type { Snapshot } from '../engine/adapters/contract.ts'
 import { posix } from 'node:path'
 
-// Nearby tests supply literal inputs only. A library importing its own
+// Nearby tests can supply data and isolated setup steps. A library importing its own
 // barrel may bind a uniquely named source export for a labeled replay.
 export async function collect(snapshot: Snapshot, paths: string[], pkg: string, read: Reader) {
   const names = new Map<string, string[]>()
@@ -22,13 +24,51 @@ export async function collect(snapshot: Snapshot, paths: string[], pkg: string, 
         (stem === 'index' && posix.dirname(p) === posix.dirname(file))),
   )
   // Small libraries often put all examples in one root test module.
-  // Read only the normal two-file budget, preferring the nearest tests.
+  // Prefer colocated cases. Keep the previous 128 KB text budget even
+  // when an index module has a separate small test for each operation.
+  const available = new Set(paths)
+  const imports: string[] = []
+  let remaining = 128000
   const rootTests = paths.filter((p) => /^(?:test|spec)\.[cm]?[jt]sx?$/.test(p))
-  for (const p of [...new Set([...tests, ...rootTests])].slice(0, 2)) {
+  const nearby = paths
+    .filter(
+      (p) =>
+        (/(?:^|[./])(?:spec|test)\.[cm]?[jt]sx?$/.test(p) ||
+          /(?:^|\/)(?:test|tests|__tests__)\//.test(p)) &&
+        p !== file,
+    )
+    .sort((a, b) => Number(b.split('/').includes(stem)) - Number(a.split('/').includes(stem)))
+  for (const p of [...new Set([...tests, ...rootTests, ...nearby])]
+    .filter((p) => p !== file)
+    .slice(0, 12)) {
+    if (remaining < 128) break
     try {
-      snapshot.files[p] = (await read(p)).slice(0, 64000)
+      const text = (await read(p)).slice(0, Math.min(64000, remaining))
+      remaining -= text.length
+      snapshot.files[p] = text
+      for (const { fileName: id } of ts.preProcessFile(text, true, true).importedFiles) {
+        const dep = candidates(id, p).find((v) => available.has(v))
+        if (dep && !imports.includes(dep) && !snapshot.files[dep]) imports.push(dep)
+      }
     } catch {
       /* No test inputs are assumed. */
+    }
+  }
+  // Only named source files in this revision can complete a test import.
+  // Never resolve a test runner, external library or local filesystem path.
+  for (let at = 0; at < imports.length && at < 10; at++) {
+    const p = imports[at]
+    if (/(?:^|[./])(?:spec|test)\./.test(p)) continue
+    try {
+      const text = await read(p)
+      if (text.length > 64000) continue
+      snapshot.files[p] = text
+      for (const { fileName: id } of ts.preProcessFile(text, true, true).importedFiles) {
+        const dep = candidates(id, p).find((v) => available.has(v))
+        if (dep && !imports.includes(dep) && !snapshot.files[dep]) imports.push(dep)
+      }
+    } catch {
+      /* Report unresolved imports through the regular bundler. */
     }
   }
   snapshot.localPackages = [pkg]

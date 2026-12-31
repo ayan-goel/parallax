@@ -28,8 +28,13 @@ export type Behavior = {
   gap?: string
   context?: string
   proofGap?: string
+  sharedCases?: string[]
+}
+export function testStep(item: Behavior, example: Example) {
+  return item.fixture?.steps?.find((s) => s.step === example.input.step)
 }
 export function inputLabel(item: Behavior, key: string) {
+  if (item.fixture?.steps && key === 'step') return 'Test case'
   if (!item.fixture?.literalTest) return key
   return key
     .replace(

@@ -1,0 +1,27 @@
+[
+  {
+    "repo": "royNiladri/js-big-decimal",
+    "sha": "e2c9d053449da3ba6610ba1e328601639667cb29",
+    "sha256": "5ea0ba017faf065c7d9665766eae2277297d57aaefe71ddeddff0d8de0bbfd55"
+  },
+  {
+    "repo": "frappe/pesa",
+    "sha": "3485ca34c4f3bb6e0f6181ba27669bf1d113679e",
+    "sha256": "e596367a961c4381ba0a75134c80c0cfdb7b602d458cefc8ad80691eccb85d39"
+  },
+  {
+    "repo": "justinvos/money-fns",
+    "sha": "3004df8223b51960ed476552259c2f69d3025adc",
+    "sha256": "59964726990ed75cd5dcc6b94658c501207e8c992dcec5452261138a16cadf8b"
+  },
+  {
+    "repo": "half0wl/money.ts",
+    "sha": "303630b21e91a5752d27e83c479f625b60d0e54c",
+    "sha256": "babce80d4916d4ca17353eb109b87019ed8b1a96f29e661a04ac2b8bb7994921"
+  },
+  {
+    "repo": "givehug/money-lib",
+    "sha": "158f250413fb7ea9c439727963086810787227e8",
+    "sha256": "8808bfe6dc2a1d95a78a866f181d64f3bce9b4428685c881275dce968fc43827"
+  }
+]

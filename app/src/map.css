@@ -490,3 +490,61 @@ dialog details pre,
   width: 16px;
   flex: none;
 }
+
+.caseSource {
+  display: grid;
+  gap: 6px;
+  padding: 4px 0 12px;
+  overflow-wrap: anywhere;
+}
+.caseSource code,
+dialog details code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.5 var(--mono);
+}
+
+.setupValues {
+  display: grid;
+  margin: 16px 0;
+  font-size: 14px;
+  gap: 2px;
+}
+.setupValues button {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  background: transparent;
+  text-align: left;
+  padding: 12px 2px;
+  min-width: 0;
+}
+.setupValues button:hover {
+  background: #f6f2e9;
+}
+.setupValues button span {
+  color: #185b51;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 48%;
+  overflow-wrap: anywhere;
+  font: 500 13px var(--mono);
+}
+.setupValues svg {
+  width: 14px;
+  flex: none;
+}
+.setupValues code {
+  font: 13px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.setupValues small {
+  color: var(--muted);
+  margin-top: 8px;
+}

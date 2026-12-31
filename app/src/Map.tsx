@@ -23,6 +23,7 @@ import {
   title,
   quoteQuestion,
   inputLabel,
+  testStep,
   originLabel,
   rankEntries,
   type Behavior,
@@ -67,6 +68,22 @@ function Proof({ item, field }: { item: Behavior; field?: string }) {
               <pre>{item.omitted.map((x) => JSON.stringify(x)).join('\n')}</pre>
             </details>
           )}
+          {!!item.sharedCases?.length && (
+            <p>At least one observation is shared with {item.sharedCases.join(', ')}.</p>
+          )}
+          {item.fixture?.steps &&
+            item.examples.map((x, i) => {
+              const step = testStep(item, x)
+              return step ? (
+                <p key={i}>
+                  Case {step.step} · {step.path} · line {step.line}
+                  <br />
+                  <code>
+                    {step.expression} → {display(x.value, item.unit)}
+                  </code>
+                </p>
+              ) : null
+            })}
           {item.fixture && (
             <details>
               <summary>Test scenario</summary>
@@ -237,6 +254,12 @@ function NewRule({
                   ))}
               </select>
             </label>
+            {testStep(item, point) && (
+              <div className="caseSource">
+                <code>{testStep(item, point)?.input}</code>
+                <code>{testStep(item, point)?.expression}</code>
+              </div>
+            )}
             <Values item={item} example={point} />
             <label>
               Required result
@@ -495,29 +518,59 @@ export function MapPage({
                     {response.item.omitted?.length && (
                       <p>{unsupportedCount(response.item.omitted.length)}</p>
                     )}
-                    {response.example && <Values item={response.item} example={response.example} />}
+                    {!!response.item.fixture?.steps && (
+                      <div className="setupValues">
+                        <b>Recorded test examples</b>
+                        {response.item.examples.map((x) => {
+                          const step = testStep(response.item!, x)
+                          if (!step) return null
+                          return (
+                            <button
+                              key={step.step}
+                              onClick={() => create({ item: response.item!, start: x })}
+                            >
+                              <code>{step.input || step.expression}</code>
+                              <span>
+                                <ArrowRight />
+                                {display(x.value, response.item!.unit)}
+                              </span>
+                            </button>
+                          )
+                        })}
+                        <small>
+                          Select a row to keep that exact scenario. The output belongs to the full
+                          example.
+                        </small>
+                      </div>
+                    )}
+                    {response.example && !response.item.fixture?.steps && (
+                      <Values item={response.item} example={response.example} />
+                    )}
                     <Proof
                       item={response.item}
                       field={response.tier === 'Proven limit' ? response.field : undefined}
                     />
                     <Commitments matches={matches} id={id} />
-                    {response.example && !response.item.gap && !hasRule && (
-                      <button
-                        className="link"
-                        onClick={() =>
-                          create({
-                            item: response.item!,
-                            field: response.tier === 'Proven limit' ? response.field : undefined,
-                            start: response.example,
-                          })
-                        }
-                      >
-                        <BookOpen />
-                        {response.field && response.tier !== 'Proven limit'
-                          ? 'Protect this example only'
-                          : 'Turn this into a rule'}
-                      </button>
-                    )}
+                    {response.example &&
+                      !response.item.fixture?.steps &&
+                      !response.item.gap &&
+                      !hasRule && (
+                        <button
+                          className="link"
+                          onClick={() =>
+                            create({
+                              item: response.item!,
+                              field: response.tier === 'Proven limit' ? response.field : undefined,
+                              start: response.example,
+                            })
+                          }
+                        >
+                          <BookOpen />
+                          {response.field && response.tier !== 'Proven limit'
+                            ? 'Protect this example only'
+                            : 'Turn this into a rule'}
+                        </button>
+                      )}
                   </>
                 )}
               </div>
@@ -569,6 +622,12 @@ export function MapPage({
                       </small>
                     )}
                     <p>{item.summary}</p>
+                    {item.fixture?.steps && (
+                      <small>
+                        {item.count} test {item.count === 1 ? 'case' : 'cases'} replayed
+                        {!!item.sharedCases?.length ? ' · Shared evidence' : ''}
+                      </small>
+                    )}
                     {item.omitted?.length && (
                       <small>
                         {item.count} tested · {item.omitted.length} unchecked due to unsupported results

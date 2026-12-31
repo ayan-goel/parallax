@@ -30,6 +30,23 @@ export async function preparePackage(name: string, lock: string, transport = fet
     chunks.push(Buffer.from(chunk))
   }
   const downloaded = Buffer.concat(chunks)
+  return unpackGuest(name, item, downloaded)
+}
+
+// The local offline test worker may additionally supply an operator-selected
+// root entry. Hosted requests retain the stricter simple-main requirement.
+export async function unpackGuest(
+  name: string,
+  item: { version: string; integrity: string },
+  downloaded: Buffer,
+  rootEntry?: string,
+) {
+  if (
+    !/^(?:@[\w-]+\/)?[a-z0-9][\w.-]*$/i.test(name) ||
+    !/^\d+\.\d+\.\d+$/.test(item.version) ||
+    downloaded.length > 2_000_000
+  )
+    throw Error('Invalid package snapshot.')
   if ('sha512-' + createHash('sha512').update(downloaded).digest('base64') !== item.integrity)
     throw Error('Package integrity mismatch.')
   // Keep JS files only in memory. Never create archive paths or follow links.
@@ -56,13 +73,14 @@ export async function preparePackage(name: string, lock: string, transport = fet
   if (
     meta.name !== name ||
     meta.version !== item.version ||
-    meta.exports ||
+    (meta.exports && (!rootEntry || meta.exports?.['.']?.import !== './' + rootEntry)) ||
     meta.scripts?.install ||
     meta.scripts?.postinstall ||
     meta.scripts?.preinstall
   )
     throw Error('Package needs an unsupported installation or export map.')
-  const entry = String(meta.main || 'index.js').replace(/^\.\//, '')
+  const entry = String(meta.exports ? rootEntry : meta.main || 'index.js').replace(/^\.\//, '')
+  if (rootEntry && entry !== rootEntry) throw Error('Entry mismatch.')
   if (!files[root + entry]) throw Error('Missing JS entry point.')
   files[root + '__entry'] = root + entry
   return files

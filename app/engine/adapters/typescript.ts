@@ -1,3 +1,4 @@
+import { testCases } from './cases.ts'
 import { halfSteps, boundaries, usesRounding } from './rounding.ts'
 import { literalCalls } from './literalCalls.ts'
 import { numericSource } from './numeric.ts'
@@ -423,15 +424,18 @@ async function scan(job: Job): Promise<Scan> {
           f.tier === 'unchecked' &&
           !job.scenarios?.some((s) => s.symbol === f.symbol) &&
           before.has(f.symbol) &&
-          after.has(f.symbol) &&
-          !f.reason.startsWith('Per-file'),
+          after.has(f.symbol),
       )
       .map((f) => f.symbol),
   )
   if (unresolved.size) {
     // Select structured arguments from the base only. Changed tests cannot
     // replace the protected fixture or choose the observed operation.
-    for (const scenario of literalCalls(job.base, unresolved)) {
+    // A separate budget of ten recorded test probes can reach operations
+    // outside the first twelve generated grids. Do not enlarge either grid.
+    const overBudget = findings.filter((f) => f.reason.startsWith('Per-file')).map((f) => f.symbol)
+    const grid = new Set([...unresolved].filter((s) => !overBudget.includes(s)))
+    for (const scenario of literalCalls(job.base, grid)) {
       try {
         await applyScenario(job, scenario, report)
         if (findings.some((f) => f.symbol === scenario.symbol && f.tier === 'tested'))
@@ -440,6 +444,16 @@ async function scan(job: Job): Promise<Scan> {
         /* Preserve the gap or try an independently generated typed call. */
       }
     }
+    for (const scenario of testCases(job.base, unresolved)) {
+      try {
+        await applyScenario(job, scenario, report)
+        if (findings.some((f) => f.symbol === scenario.symbol && f.tier === 'tested'))
+          unresolved.delete(scenario.symbol)
+      } catch {
+        /* No partial assertion or missing setup counts as evidence. */
+      }
+    }
+    for (const symbol of overBudget) unresolved.delete(symbol)
     const left = proposals(job.base, unresolved),
       right = proposals(job.head, unresolved)
     for (const [symbol, recipe] of [...right].slice(0, 12)) {

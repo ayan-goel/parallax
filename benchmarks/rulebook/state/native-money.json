@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "scope": "Selected test setups and assertion expressions only",
+  "release_authority": false,
+  "path": "src/index.ts",
+  "base": "d1b9f56ae37b7f3d277e3d439f285b55a311f8ef",
+  "head": "d1b9f56ae37b7f3d277e3d439f285b55a311f8ef",
+  "image": "sha256:34bbd76454a0b510a637df7539c1583a54f1036fddbed691652b0bfffee644e1",
+  "manifest": "ac3d5c8d63812c736b32bf75c34515a74f3ee60b925343be96868512a35f3249",
+  "results": [
+    {
+      "symbol": "Money.add",
+      "tier": "tested",
+      "probe": "93705f3f408375a66f6a1b65c8c3c53266d1aeabf27a465239d900f2fbe3f29b",
+      "cases": [
+        {
+          "test": "test/money.test.ts",
+          "line": 10,
+          "before": "0.30",
+          "after": "0.30",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "symbol": "Money.toCurrency",
+      "tier": "tested",
+      "probe": "2d28f1272f5f03bf977a3e2378ab2a44bee44e1918c0bca1cf8435652d552f3e",
+      "cases": [
+        {
+          "test": "test/money.test.ts",
+          "line": 18,
+          "before": "17999.21",
+          "after": "17999.21",
+          "changed": false
+        },
+        {
+          "test": "test/money.test.ts",
+          "line": 36,
+          "before": "2",
+          "after": "2",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "symbol": "Money.of",
+      "tier": "tested",
+      "probe": "cb6b2d04ddcc25180b7d9a462a738ed358d1bede88ebe0954e77421f41d0c41f",
+      "cases": [
+        {
+          "test": "test/money.test.ts",
+          "line": 24,
+          "before": "8.17",
+          "after": "8.17",
+          "changed": false
+        },
+        {
+          "test": "test/money.test.ts",
+          "line": 30,
+          "before": "-2",
+          "after": "-2",
+          "changed": false
+        },
+        {
+          "test": "test/money.test.ts",
+          "line": 615,
+          "before": "2.50",
+          "after": "2.50",
+          "changed": false
+        },
+        {
+          "test": "test/money.test.ts",
+          "line": 620,
+          "before": "2.50",
+          "after": "2.50",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "symbol": "Money.fromPriceAndQuantity",
+      "tier": "tested",
+      "probe": "cf4a93ce9887921084e9c5aecc9fe605db13b07fa4bd3041c442e42ba69c8c8f",
+      "cases": [
+        {
+          "test": "test/money.test.ts",
+          "line": 41,
+          "before": "0.02",
+          "after": "0.02",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "symbol": "Money.multiply",
+      "tier": "tested",
+      "probe": "fdaf87125cbb26345298d4437a99026d4a10b825b7412337ddb0257a5dff69d6",
+      "cases": [
+        {
+          "test": "test/money.test.ts",
+          "line": 50,
+          "before": "0.0600000000",
+          "after": "0.0600000000",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "symbol": "Money.toNumber",
+      "tier": "tested",
+      "probe": "2304a7ebd46e4c32c810b6370f45b1355ab9744a5458f6da73219722043a2578",
+      "cases": [
+        {
+          "test": "test/money.test.ts",
+          "line": 69,
+          "before": 0.34,
+          "after": 0.34,
+          "changed": false
+        },
+        {
+          "test": "test/money.test.ts",
+          "line": 77,
+          "before": 16,
+          "after": 16,
+          "changed": false
+        },
+        {
+          "test": "test/money.test.ts",
+          "line": 86,
+          "before": -0.34,
+          "after": -0.34,
+          "changed": false
+        },
+        {
+          "test": "test/money.test.ts",
+          "line": 94,
+          "before": 1,
+          "after": 1,
+          "changed": false
+        },
+        {
+          "test": "test/money.test.ts",
+          "line": 102,
+          "before": 0.34,
+          "after": 0.34,
+          "changed": false
+        }
+      ]
+    },
+    {
+      "symbol": "Money.distributeBy",
+      "tier": "tested",
+      "probe": "d55806246852c020e930af3cc9492378b9c05a5e0ae16a3f895c3c1c94cc6873",
+      "cases": [
+        {
+          "test": "test/money.test.ts",
+          "line": 165,
+          "before": 2.69,
+          "after": 2.69,
+          "changed": false
+        },
+        {
+          "test": "test/money.test.ts",
+          "line": 184,
+          "before": -2.69,
+          "after": -2.69,
+          "changed": false
+        }
+      ]
+    },
+    {
+      "symbol": "Money.fromFractionlessAmount",
+      "tier": "tested",
+      "probe": "caac5f2695e4aed705c4883a2216dc6f7280cf1e5181cd761a6e88d8e55c4388",
+      "cases": [
+        {
+          "test": "test/money.test.ts",
+          "line": 198,
+          "before": "10.00",
+          "after": "10.00",
+          "changed": false
+        },
+        {
+          "test": "test/money.test.ts",
+          "line": 205,
+          "before": "1.000",
+          "after": "1.000",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "symbol": "Money.toFractionlessAmount",
+      "tier": "tested",
+      "probe": "94a2d83caad202d2b458b171d51f447a9bac2a37f02088b2ecc99963e178f1a6",
+      "cases": [
+        {
+          "test": "test/money.test.ts",
+          "line": 210,
+          "before": 1000,
+          "after": 1000,
+          "changed": false
+        },
+        {
+          "test": "test/money.test.ts",
+          "line": 217,
+          "before": 1000,
+          "after": 1000,
+          "changed": false
+        },
+        {
+          "test": "test/money.test.ts",
+          "line": 224,
+          "before": 100000,
+          "after": 100000,
+          "changed": false
+        }
+      ]
+    },
+    {
+      "symbol": "Money.toLocaleString",
+      "tier": "tested",
+      "probe": "638e89587cec904ae7e9de53d6dfb274eb6a811ac6e09500fd8473e8e2662ea7",
+      "cases": [
+        {
+          "test": "test/money.test.ts",
+          "line": 229,
+          "before": "5,50",
+          "after": "5,50",
+          "changed": false
+        },
+        {
+          "test": "test/money.test.ts",
+          "line": 236,
+          "before": "12,345,678,901,234,567.89",
+          "after": "12,345,678,901,234,567.89",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "unchecked": [
+    "currencyToDecimals",
+    "percentToMultiplier",
+    "percentToRate",
+    "escapeRegex",
+    "Money.constructor",
+    "Money.fromLocaleString",
+    "Money.fromLocaleString.callback",
+    "Money.fromLocaleString.callback #2",
+    "Money.fromPrice",
+    "Money.sum",
+    "Money.sum.callback",
+    "Money.max",
+    "Money.max.callback",
+    "Money.min",
+    "Money.min.callback",
+    "Money.compare",
+    "Money.merge",
+    "Money.getTags",
+    "Money.getTag",
+    "Money.setTag",
+    "Money.assertTag",
+    "Money.assertTag.callback",
+    "Money.assertSameCurrency",
+    "Money.amount",
+    "Money.currency",
+    "Money.toString",
+    "Money.toJSON",
+    "Money.getDecimals",
+    "Money.setDecimals",
+    "Money.resetDecimals",
+    "Money.round",
+    "Money.divide",
+    "Money.subtract",
+    "Money.abs",
+    "Money.equals",
+    "Money.greaterThan",
+    "Money.greaterThanOrEqual",
+    "Money.lessThan",
+    "Money.lessThanOrEqual",
+    "Money.isZero",
+    "Money.isPositive",
+    "Money.isNegative",
+    "Money.distribute",
+    "Money.distributeBy.callback",
+    "Money.distributeBy.callback #2",
+    "Money.distributeBy.callback #3",
+    "Money.distributeBy.callback #4",
+    "Money.addVat",
+    "Money.removeVat",
+    "Money.getVat"
+  ],
+  "gaps": []
+}

@@ -1,0 +1,6 @@
+{
+  "baseline":"1aa7cef09dbb86f6448c9ae12184d7dd15b61aac",
+  "money":["royNiladri/js-big-decimal","frappe/pesa","justinvos/money-fns","half0wl/money.ts","givehug/money-lib"],
+  "apps":["actualbudget/actual","venil7/assets","xMartin/grouptabs"],
+  "state":["nanostores/nanostores","pmndrs/valtio","effector/effector"]
+}

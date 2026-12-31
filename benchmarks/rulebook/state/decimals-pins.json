@@ -1,0 +1,27 @@
+[
+  {
+    "repo": "leebyron/decimalish",
+    "sha": "6175de17c98c2bab3c43ee6ccabc17d78dcd0102",
+    "sha256": "a255231b62263835101031f1454a45d74d7c7440a909bf5eb4cf52e85548912f"
+  },
+  {
+    "repo": "KelvinCampelo/zero-decimal-currencies",
+    "sha": "f1d976d02b754e8e622608e0c3583c7a8dd92e9b",
+    "sha256": "b43fb9fd5e3601482cf4ae89c85c310b978d8cc98ad26594edc630b60b77a750"
+  },
+  {
+    "repo": "react-component/mini-decimal",
+    "sha": "f0b75c33c6069938789462e61864b7f2f4af6551",
+    "sha256": "3486dedf2261733df27d61d9c9ec66a4125b9c256cd01e49bb02727ee34254d2"
+  },
+  {
+    "repo": "Agrora/decimal-js",
+    "sha": "47d3e55d9958b2e3608dabefa6e39fd123f8ef20",
+    "sha256": "09b0c504373373f1f225d06fb9d8bfcaea7f538b6b3e74e6b94e8001ae191a20"
+  },
+  {
+    "repo": "dm4t2/vue-currency-input",
+    "sha": "6ad69302c8517e602e4d5ed4a2b9026a0d7bb08d",
+    "sha256": "891644b59040dd380b56f1a69f9152ea68b7f4d12741e60595cd06a92a33b0e9"
+  }
+]

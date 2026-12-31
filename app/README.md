@@ -41,7 +41,7 @@ The example bounds are integer dollars. Use explicit lists for fractional inputs
 In Changes paste a public GitHub pull request URL to try a read-only review. For example, https://github.com/omgovich/colord/pull/199 shows a rounding change. Inspect the changed fields or expand the group to see exact before and after values. Long lists of unverified test callbacks remain available under Test files. No installation is needed. The service reads the two commit snapshots and never posts on public previews. URL review is subject to GitHub rate limits. Preview decisions are private to the browser session and cannot change the upstream repository. Installation-backed checks use the app token instead. Both paths inspect changed .ts, .tsx, .cts and .mts files automatically. A protected configuration is optional. The initial budget is 100 PR files, twelve automatic files and up to twelve top-level operations per file. A limit leaves explicit unchecked work.
 
 - **Proven equal** requires the Rust release binary and Z3. Set PARALLAX_BIN to the trusted absolute executable if outside this repository. Currently covers only translated equality of Boolean and bounded nonnegative safe integer selections. It neither approves the rule nor proves arbitrary JavaScript. Without a solver, comparison remains available.
-- **Tested** means examples only. Automatic mode generates inputs from type hints, constants and nearby tests. It can isolate a declaration, excluding module initialization, when unrelated imports prevent whole-module replay.
+- **Tested** means examples only. Automatic mode generates inputs from type hints, constants and nearby tests. Some observed values require [stateful examples](#stateful-examples). It can isolate a declaration, excluding module initialization, when unrelated imports prevent whole-module replay.
 - **Not checked** means no reliable comparable result. Expand Evidence & limits on a map entry or Unchecked inputs in a change to inspect [omitted generated inputs](../docs/decisions/0128-partial-observations.md). They count as gaps even if all displayed comparisons match. A changed function may be a parent of another changed function. Nested counts do not mean independent assertions.
 
 Automatic dependency access is bounded. Relative modules can be read up to depth three. For installed repositories only, an operator can opt in named packages via comma-separated PACKAGE_ALLOWLIST. A lockfile SHA-512 pin and the exact public registry archive are required. The prefetcher reads JS files in memory, never installs scripts and rejects custom registry URLs, export maps and large archives. Execution cannot fetch missing packages. Unsupported dependencies require a reviewed scenario or remain gaps.
@@ -97,3 +97,21 @@ For a real limit, try adding `popmotion/popmotion` and ask “Can clamp exceed m
 Try `xxczaki/cashify` on Map. At commit 7bc0071, “What does convert return for 12 from USD to GBP?” identifies a single test scenario. The amount, currencies and rate table are part of the evidence. The result uses a test fixture and is not a live exchange quote. The adapter reconstructs calls from literal argument data. It neither starts the repository test runner nor verifies everything asserted by the tests.
 
 Some generated calls exercise values on either side of a rounding boundary, imported input records and default exports. You can try `bpierre/dnum` for integer arithmetic. An output ending in `n` denotes a JavaScript BigInt. It is stored as exact decimal text for replay, and remains tested only. [Version 3](../docs/decisions/0134-boundary-inputs.md) is required for rules containing these values, plain record outputs or anonymous default bindings.
+
+## Stateful examples
+
+When a nearby repository test has an eligible setup, the map can replay the statements leading to a value check. Select a test case to inspect its observed output and write an expectation. Example cases can share a single underlying observation. The displayed output is the value of the selected expression. The operation being exercised may be one link in that sequence. The service does not run entire test frameworks. See [setup assumptions](../docs/decisions/0136-test-setups.md).
+
+Try `evert/bigint-money` and ask “How does Money.toFixed work?” Use the rows to inspect the supplied values and observed formatted strings. For a case derived from a previously released test, its original setup remains bound to any decision you save.
+
+### Local native worker
+
+The optional [offline runner](../docs/decisions/0137-native-cases.md) works on committed states. Use a trusted local Docker installation and an existing Linux Node 24 image with coreutils at a reviewed image ID. The runtime job has no network. This tool is separate from the hosted service. Do not mount a Docker socket into the API.
+
+From app/, set REPO to the repository root, PATH_IN_REPO to a TypeScript source path and IMAGE_ID to a local immutable sha256 image ID. BASE and HEAD_REV are local commit IDs. The checker never looks up remote branches.
+
+```bash
+node scripts/native-cases.ts --repo "$REPO" --path "$PATH_IN_REPO" --base "$BASE" --head "$HEAD_REV" --image "$IMAGE_ID"
+```
+
+Omit --head to inspect a single revision. If the operation requires packages, pass --pins and --cache from trusted paths outside the working repository. Prepare with --prepare separately to read the exact approved public registry archives. Use the same arguments without --prepare for offline replay. Pin every runtime dependency. The [reproduction guide](../benchmarks/rulebook/state/README.md) shows a complete example. Exit 2 means gaps, including functions outside supported test cases, and exit 3 means the worker failed. No rule approvals or release decision are made.

@@ -1,0 +1,37 @@
+[
+  {
+    "repo": "founderpathcom/finance.ts",
+    "sha": "7004d6d658a0a687373b1c97e11d5f207107b5d0",
+    "sha256": "dd100fefd20bf37d8bdb17da6ed08bece84e3b63ee696ce052d42838e0d65adc"
+  },
+  {
+    "repo": "geraldAp/minorly",
+    "sha": "7ede5f837796a9e8be7220563fe0fb3bc485f732",
+    "sha256": "f1212f7172e92db38e3a0f942212befd5655dc8e193b3ddeaf216b93003378fc"
+  },
+  {
+    "repo": "naoeosavio/fixed-precision",
+    "sha": "2e20c332ad1adbb660179cf42a15ceff0daa8bd1",
+    "sha256": "a6eca97b03eb40b93f85f9820e954c0a853ac67fb7a4f51e3ec617681e43f50e"
+  },
+  {
+    "repo": "zugobite/monetra",
+    "sha": "2c7201e46476ba71bf8fc34b88c2a9dacfcdf803",
+    "sha256": "989ddd1022419c27e706c35532dca74935c38e59ad4583c0f57de1b82c05cf14"
+  },
+  {
+    "repo": "moonlitusun/o-orange",
+    "sha": "95e31df952ecd26792ee8f6d6a6375c64f7c1cc4",
+    "sha256": "497c23ee0db0a23607976185c7998ed6cc35badb804ac165d5e757197b3a264b"
+  },
+  {
+    "repo": "nshiab/journalism-finance",
+    "sha": "34dba7670e01c0ef2b3760dd00ebf84dc138d035",
+    "sha256": "e62fdf871381a775793fa7c5c9f57544d4cf1a535fc2db910cfe04e124686245"
+  },
+  {
+    "repo": "iamezga/financial-fns",
+    "sha": "bd792558fb825a823d09948f0c0981307732f3d4",
+    "sha256": "30e1b47915a13bb7090d76575a1de9fb539c52c825571ed53c6239ac4019b49e"
+  }
+]

@@ -1,7 +1,7 @@
 import { observations } from './numeric.ts'
 import { relation, within, violates } from '../bounds.ts'
 import type { Behavior, Example } from '../catalog.ts'
-import { title, readable, representative, recordedQuote } from '../catalog.ts'
+import { title, readable, representative, recordedQuote, testStep } from '../catalog.ts'
 import type { Snapshot } from './contract.ts'
 import { inventory, typescript } from './typescript.ts'
 import { proveEqual } from './proof.ts'
@@ -119,19 +119,29 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
       examples,
       count: r.checked,
       facts: [],
-      context: f.reason,
+      context: [f.reason, ...scan.gaps.filter((g) => g.startsWith(f.symbol + ' · '))].join(' '),
     }
     if (item.fixture && item.examples.length) {
       const row = representative(item)
-      item.summary =
-        recordedQuote(item, row)?.text ??
-        'In a test scenario, ' +
+      const step = testStep(item, row)
+      item.summary = step
+        ? 'A test using ' +
           item.name +
-          ' returned ' +
+          ' produced ' +
           display(row.value, item.unit) +
-          '. ' +
-          item.fixture.title +
+          '. Setup from ' +
+          step.path +
+          ', line ' +
+          step.line +
           '.'
+        : (recordedQuote(item, row)?.text ??
+          'In a test scenario, ' +
+            item.name +
+            ' returned ' +
+            display(row.value, item.unit) +
+            '. ' +
+            item.fixture.title +
+            '.')
     }
     item.proofGap = item.fixture
       ? 'Only the outcome of a scenario was observed.'

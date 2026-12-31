@@ -182,5 +182,7 @@
 | [0133 · Structured test inputs](decisions/0133-literal-inputs.md) | Replay documented literal argument trees with exact scenario identity and bounded record observations |
 | [0134 · Boundaries and exact integer calls](decisions/0134-boundary-inputs.md) | Check adjacent rounding values, imported records, anonymous defaults and exact BigInt arguments |
 | [0135 · Larger public repositories](decisions/0135-large-maps.md) | Read selected public files at an immutable GitHub revision when an archive exceeds the bounded download |
+| [0136 · Test setup replay](decisions/0136-test-setups.md) | Run a bounded setup and require the exact selected operation and assertion result on each revision |
+| [0137 · Local offline dependency replay](decisions/0137-native-cases.md) | Replay a reviewed package pack in an isolated owner-selected container with no release authority |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

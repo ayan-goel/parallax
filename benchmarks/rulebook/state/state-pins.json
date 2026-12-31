@@ -1,0 +1,17 @@
+[
+  {
+    "repo": "nanostores/nanostores",
+    "sha": "8bd5fc0776b8943780b512216583aff659043afe",
+    "sha256": "cfcda2f2b0b0c0bee179a03f34139e5fc15000d247f0a646eabeb8f0079f9eb9"
+  },
+  {
+    "repo": "pmndrs/valtio",
+    "sha": "05a4635d20f031eba0bf56c67b2f0343766150e3",
+    "sha256": "1ed7c7ae3f00dc297efefbdf086db16f88ff08bea7419c848dee2b4a269292f1"
+  },
+  {
+    "repo": "effector/effector",
+    "sha": "a886579005b8df2691297f41d7d0a84de42de839",
+    "sha256": "f8c27705e3f7d17e83b86c87fc5f09f4d5fe89f6edd68a802508e2ac13ba5c7c"
+  }
+]

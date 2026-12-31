@@ -1,0 +1,16 @@
+[
+  {
+    "repo": "actualbudget/actual",
+    "gap": "Archive over 16 MB. Use a local checkout or the GitHub App."
+  },
+  {
+    "repo": "venil7/assets",
+    "sha": "e0832a638b31d412d959cb6ddcc80452675961d7",
+    "sha256": "d4e782368ea210c36231d4271073197de2d6dcff5aee718ea2b39cbb9d46d708"
+  },
+  {
+    "repo": "xMartin/grouptabs",
+    "sha": "e190265ea3694eebe324640433365e9a55a9353c",
+    "sha256": "8e179c6dced7aca09a0b0ca811ac0a06e847c0e9cf8274588386e2ed60559145"
+  }
+]

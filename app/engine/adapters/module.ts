@@ -9,7 +9,10 @@ import { exactInteger, type Atom } from '../types.ts'
 const vm = await getQuickJS()
 export function candidates(spec: string, origin: string) {
   if (!spec.startsWith('.')) return []
-  const key = path.normalize(path.join(path.dirname(origin), spec)).replace(/\.jsx?$/, '')
+  const key = path
+    .normalize(path.join(path.dirname(origin), spec))
+    .replace(/\.jsx?$/, '')
+    .replace(/\/$/, '')
   if (key.startsWith('../') || path.isAbsolute(key)) return []
   return [
     key,
@@ -48,6 +51,8 @@ export async function compileOperation(
         name: 'snapshot',
         setup(b) {
           b.onResolve({ filter: /.*/ }, (e) => {
+            if (e.kind === 'entry-point' && scenario?.steps)
+              return { namespace: 'case', path: snapshot.path }
             if (e.kind !== 'entry-point' && scenario?.mocks && Object.hasOwn(scenario.mocks, e.path))
               return { namespace: 'double', path: e.path }
             if (e.kind !== 'entry-point' && scenario?.aliases && Object.hasOwn(scenario.aliases, e.path))
@@ -61,6 +66,12 @@ export async function compileOperation(
             if (!file) throw Error('Dependency unavailable in the isolated snapshot: ' + e.path)
             return { namespace: 'memory', path: file }
           })
+          // Keep the setup in a separate module so free test names cannot
+          // accidentally capture private variables in the target module.
+          b.onLoad({ namespace: 'case', filter: /.*/ }, () => ({
+            contents: scenario!.probe + '\nexport { observe as __parallax };',
+            loader: 'ts',
+          }))
           b.onLoad({ namespace: 'double', filter: /.*/ }, (e) => ({
             contents: scenario!.mocks![e.path],
             loader: 'ts',
@@ -82,14 +93,14 @@ export async function compileOperation(
                     ')' +
                     source.slice(end)
               }
-              source += '\n' + scenario.probe
+              if (!scenario.steps) source += '\n' + scenario.probe
             }
             used.add(e.path)
             return {
               loader: e.path.endsWith('x') ? 'tsx' : 'ts',
               contents:
                 source +
-                (!defaultExport && e.path === snapshot.path
+                (!defaultExport && !scenario?.steps && e.path === snapshot.path
                   ? '\nexport { ' + symbol + ' as __parallax };'
                   : ''),
             }

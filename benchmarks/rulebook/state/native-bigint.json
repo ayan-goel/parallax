@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "scope": "Selected test setups and assertion expressions only",
+  "release_authority": false,
+  "path": "src/money.ts",
+  "base": "de188f43a2f48338edc09d555807a6f9af9b397b",
+  "image": "sha256:34bbd76454a0b510a637df7539c1583a54f1036fddbed691652b0bfffee644e1",
+  "results": [
+    {
+      "symbol": "Money.compare",
+      "tier": "tested",
+      "probe": "b5aea6fcd6aea27914c41feccdf2a8b902c2214759a9f2a6e55f89f496f1f487",
+      "cases": [
+        {
+          "test": "test/money-compare.ts",
+          "line": 34,
+          "before": -1
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 34,
+          "before": 1
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 34,
+          "before": 0
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 34,
+          "before": -1
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 34,
+          "before": 0
+        }
+      ]
+    },
+    {
+      "symbol": "Money.isLesserThan",
+      "tier": "tested",
+      "probe": "90c29b8ecb9476a5cead95cc14fddf556bdafcf74f90f69f135679e9737881c0",
+      "cases": [
+        {
+          "test": "test/money-compare.ts",
+          "line": 73,
+          "before": true
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 73,
+          "before": false
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 73,
+          "before": false
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 73,
+          "before": true
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 73,
+          "before": false
+        }
+      ]
+    },
+    {
+      "symbol": "Money.isGreaterThan",
+      "tier": "tested",
+      "probe": "47b28672a6fda0cbc0f2ea84a4be17ea35432014b4c47c55a701b72493f616bd",
+      "cases": [
+        {
+          "test": "test/money-compare.ts",
+          "line": 101,
+          "before": false
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 101,
+          "before": true
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 101,
+          "before": false
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 101,
+          "before": false
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 101,
+          "before": false
+        }
+      ]
+    },
+    {
+      "symbol": "Money.isEqual",
+      "tier": "tested",
+      "probe": "0f46bb5a508be84067809a7f647b2fb2ef84feffbe92c6720d67dc4c85eef36d",
+      "cases": [
+        {
+          "test": "test/money-compare.ts",
+          "line": 129,
+          "before": false
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 129,
+          "before": false
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 129,
+          "before": true
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 129,
+          "before": false
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 129,
+          "before": true
+        }
+      ]
+    },
+    {
+      "symbol": "Money.isLesserThanOrEqual",
+      "tier": "tested",
+      "probe": "ffb9b642901c7f69e0dbd1825a78ca3f1f0780501a61dd2d1dd49649937aff2f",
+      "cases": [
+        {
+          "test": "test/money-compare.ts",
+          "line": 157,
+          "before": true
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 157,
+          "before": false
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 157,
+          "before": true
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 157,
+          "before": true
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 157,
+          "before": true
+        }
+      ]
+    },
+    {
+      "symbol": "Money.isGreaterThanOrEqual",
+      "tier": "tested",
+      "probe": "37f496970f9f01c60b61b172763d2b2d6a415d2452c16914f5908003385d81ec",
+      "cases": [
+        {
+          "test": "test/money-compare.ts",
+          "line": 185,
+          "before": false
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 185,
+          "before": true
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 185,
+          "before": true
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 185,
+          "before": false
+        },
+        {
+          "test": "test/money-compare.ts",
+          "line": 185,
+          "before": true
+        }
+      ]
+    },
+    {
+      "symbol": "Money.toFixed",
+      "tier": "tested",
+      "probe": "6020569a5ede12695b4a526519e9d7e8ad65117468051cf1ae1364d897b033da",
+      "cases": [
+        {
+          "test": "test/money.ts",
+          "line": 59,
+          "before": "1.000"
+        },
+        {
+          "test": "test/money.ts",
+          "line": 59,
+          "before": "4"
+        },
+        {
+          "test": "test/money.ts",
+          "line": 59,
+          "before": "-4"
+        },
+        {
+          "test": "test/money.ts",
+          "line": 59,
+          "before": "2"
+        },
+        {
+          "test": "test/money.ts",
+          "line": 59,
+          "before": "-2"
+        }
+      ]
+    },
+    {
+      "symbol": "Money.format",
+      "tier": "tested",
+      "probe": "8b2b2eb8d331dd8ef370e81d7e30676d1dd2697dc02e3317cfc430ab1358ccb0",
+      "cases": [
+        {
+          "test": "test/money.ts",
+          "line": 84,
+          "before": "1"
+        },
+        {
+          "test": "test/money.ts",
+          "line": 84,
+          "before": "1.005"
+        },
+        {
+          "test": "test/money.ts",
+          "line": 84,
+          "before": "1"
+        },
+        {
+          "test": "test/money.ts",
+          "line": 84,
+          "before": "-12314.3254000505"
+        },
+        {
+          "test": "test/money.ts",
+          "line": 84,
+          "before": "-5"
+        }
+      ]
+    }
+  ],
+  "unchecked": [
+    "Money.constructor",
+    "Money.add",
+    "Money.subtract",
+    "Money.divide",
+    "Money.multiply",
+    "Money.pow",
+    "Money.abs",
+    "Money.sign",
+    "Money.allocate",
+    "Money.allocate.callback",
+    "Money.toSource",
+    "Money.fromSource",
+    "Money.[Symbol.for('nodejs.util.inspect.custom')]",
+    "Money.toJSON"
+  ],
+  "gaps": []
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "repo": "Dintero/money",
+    "sha": "d1b9f56ae37b7f3d277e3d439f285b55a311f8ef",
+    "sha256": "adef4f302268f32c66d190ed190efef6e5e223dcd8d24c5f9a7265c4afb23717"
+  },
+  {
+    "repo": "xxczaki/cashify",
+    "sha": "7bc00713ff7430235ec349558c91764ca42eb0f8",
+    "sha256": "179233e80466cc4064f329b09b08e8d9f982c35cf307c8c4ac246fda26a9d186"
+  },
+  {
+    "repo": "unjs/ufo",
+    "sha": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "sha256": "e9543bbcdecac668e3e88358d08fed49fc1b7406ae50c9efb3d00c2aac88e667"
+  },
+  {
+    "repo": "pmndrs/zustand",
+    "sha": "6fd8b3920fcfeab8d3b977db40e548ff66e5264b",
+    "sha256": "bf27d3015144580f55e132852e3bad2edd9f0197c8e577cf15b8ed2a2caa3692"
+  },
+  {
+    "repo": "fp-ts/fp-ts",
+    "sha": "7a190bacb4760dc0af44b89235057ca39903960a",
+    "sha256": "9dbbaaea0082eff539c7358a21e1adecec880b56cebcc90ba2a3a23ff74aca7d"
+  }
+]

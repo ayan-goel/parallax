@@ -1,4 +1,4 @@
-import { inputLabel } from '../engine/catalog.ts'
+import { inputLabel, testStep } from '../engine/catalog.ts'
 import { Commitments } from './Commitments.tsx'
 import { commitments } from '../engine/commitments.ts'
 import type { Rule } from '../engine/rules.ts'
@@ -22,6 +22,7 @@ export function Explore({
 }) {
   const [values, select] = useState(item.facts.at(-1)?.example.input ?? item.examples[0].input)
   const row = item.examples.find((x) => Object.entries(values).every(([k, v]) => equal(x.input[k], v)))
+  const step = row ? testStep(item, row) : undefined
   const matches = row ? commitments(item, rules, { point: row }) : []
   const omitted =
     !row && item.omitted?.some((input) => Object.entries(values).every(([k, v]) => equal(input[k], v)))
@@ -68,6 +69,15 @@ export function Explore({
       </div>
       {row ? (
         <>
+          {step && (
+            <div className="caseSource">
+              <small>
+                {step.path} · line {step.line}
+              </small>
+              <code>{step.input}</code>
+              {step.expression !== step.input && <code>{step.expression}</code>}
+            </div>
+          )}
           <div className="reading">
             <span>
               Result <b>{display(row.value, item.unit)}</b>

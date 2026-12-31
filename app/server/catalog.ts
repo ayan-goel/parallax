@@ -1,3 +1,4 @@
+import { testStep } from '../engine/catalog.ts'
 import { readTree, pathPriority } from './tree.ts'
 import { relation } from '../engine/bounds.ts'
 import { ArchiveCapacity, publicArchive, type Archive } from './archive.ts'
@@ -218,6 +219,31 @@ export async function mapRepository(
       )
     }
   }
+  // The same assertion can enter an outer method and its implementation.
+  // Keep both locations discoverable without presenting independent support.
+  const sites = new Map<string, Set<string>>()
+  for (const item of items)
+    if (item.fixture?.steps) {
+      for (const x of item.examples) {
+        const step = testStep(item, x)
+        if (!step) continue
+        const id = JSON.stringify([step.path, step.line, step.expression])
+        const group = sites.get(id) ?? new Set<string>()
+        group.add(item.path + ' · ' + item.name)
+        sites.set(id, group)
+      }
+    }
+  for (const item of items)
+    if (item.fixture?.steps) {
+      const shared = new Set<string>()
+      for (const x of item.examples) {
+        const step = testStep(item, x)
+        if (step)
+          for (const link of sites.get(JSON.stringify([step.path, step.line, step.expression])) ?? [])
+            if (link !== item.path + ' · ' + item.name) shared.add(link)
+      }
+      item.sharedCases = [...shared]
+    }
   const catalog = {
     sha,
     branch,

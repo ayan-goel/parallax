@@ -1,0 +1,1709 @@
+[
+  {
+    "repo": "founderpathcom/finance.ts",
+    "sha": "7004d6d658a0a687373b1c97e11d5f207107b5d0",
+    "paths": 36,
+    "selected": [
+      "src/CAPM.ts",
+      "src/DF.ts",
+      "src/FV.ts",
+      "src/IAR.ts",
+      "src/IRR.ts",
+      "src/NPV.ts"
+    ],
+    "empty": [],
+    "gaps": [],
+    "counts": {
+      "bodies": 9,
+      "observed": 6,
+      "stateCases": 0,
+      "independent": 6,
+      "distinctExpressions": 0,
+      "proven": 0,
+      "answers": 6
+    },
+    "entries": [
+      {
+        "path": "src/CAPM.ts",
+        "name": "CAPM",
+        "line": 10,
+        "top": true,
+        "tier": "Tested",
+        "calls": 11638,
+        "omitted": 0,
+        "answer": true,
+        "reason": "No upper or lower bound on the first three arguments qualified for proof."
+      },
+      {
+        "path": "src/DF.ts",
+        "name": "DF",
+        "line": 10,
+        "top": true,
+        "tier": "Tested",
+        "calls": 163,
+        "omitted": 93,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/FV.ts",
+        "name": "FV",
+        "line": 10,
+        "top": true,
+        "tier": "Tested",
+        "calls": 249,
+        "omitted": 7,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/IAR.ts",
+        "name": "IAR",
+        "line": 7,
+        "top": true,
+        "tier": "Tested",
+        "calls": 11990,
+        "omitted": 0,
+        "answer": true,
+        "reason": "No upper or lower bound on the first three arguments qualified for proof."
+      },
+      {
+        "path": "src/IRR.ts",
+        "name": "IRR",
+        "line": 9,
+        "top": true,
+        "tier": "Tested",
+        "calls": 126,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/IRR.ts",
+        "name": "IRR.callback",
+        "line": 13,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Reached through IRR on both revisions. Shared return comparison only, no independent assertion."
+      },
+      {
+        "path": "src/IRR.ts",
+        "name": "IRR.npv",
+        "line": 21,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Reached through IRR on both revisions. Shared return comparison only, no independent assertion."
+      },
+      {
+        "path": "src/IRR.ts",
+        "name": "seekZero",
+        "line": 40,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for fn (Fn)."
+      },
+      {
+        "path": "src/NPV.ts",
+        "name": "NPV",
+        "line": 10,
+        "top": true,
+        "tier": "Tested",
+        "calls": 100,
+        "omitted": 20,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      }
+    ]
+  },
+  {
+    "repo": "geraldAp/minorly",
+    "sha": "7ede5f837796a9e8be7220563fe0fb3bc485f732",
+    "paths": 17,
+    "selected": [
+      "src/errors/money-error.ts",
+      "src/index.ts",
+      "src/types/currency.ts",
+      "src/utils/assert-valid-money-input.ts",
+      "src/utils/normalize-money-input.ts",
+      "src/utils/parse-money-input.ts"
+    ],
+    "empty": [
+      {
+        "path": "src/index.ts",
+        "gap": "No body"
+      },
+      {
+        "path": "src/types/currency.ts",
+        "gap": "No body"
+      }
+    ],
+    "gaps": [],
+    "counts": {
+      "bodies": 5,
+      "observed": 0,
+      "stateCases": 0,
+      "independent": 0,
+      "distinctExpressions": 0,
+      "proven": 0,
+      "answers": 0
+    },
+    "entries": [
+      {
+        "path": "src/errors/money-error.ts",
+        "name": "MoneyError.constructor",
+        "line": 2,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils/assert-valid-money-input.ts",
+        "name": "assertValidMoneyInput",
+        "line": 4,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ../constants/currencies"
+      },
+      {
+        "path": "src/utils/assert-valid-money-input.ts",
+        "name": "assertSupportedCurrency",
+        "line": 28,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ../constants/currencies"
+      },
+      {
+        "path": "src/utils/normalize-money-input.ts",
+        "name": "normalizeMoneyInput",
+        "line": 4,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for input (MoneyInput)."
+      },
+      {
+        "path": "src/utils/parse-money-input.ts",
+        "name": "parseMoneyInput",
+        "line": 6,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for input (MoneyInput)."
+      }
+    ]
+  },
+  {
+    "repo": "naoeosavio/fixed-precision",
+    "sha": "2e20c332ad1adbb660179cf42a15ceff0daa8bd1",
+    "paths": 314,
+    "selected": [
+      "packages/core/src/core/utils/powerOfTen/index.ts",
+      "packages/core/src/core/utils/zeroWithPrecision/index.ts",
+      "packages/core/src/core/arithmetic/internal/assert_significant_digits.ts",
+      "packages/core/src/core/arithmetic/internal/root_initial_guess.ts",
+      "packages/core/src/core/arithmetic/internal/scaled_decimal.ts",
+      "packages/core/src/core/combinatorics/combinations/index.ts"
+    ],
+    "empty": [],
+    "gaps": [],
+    "counts": {
+      "bodies": 7,
+      "observed": 5,
+      "stateCases": 0,
+      "independent": 5,
+      "distinctExpressions": 0,
+      "proven": 0,
+      "answers": 5
+    },
+    "entries": [
+      {
+        "path": "packages/core/src/core/utils/powerOfTen/index.ts",
+        "name": "powerOfTen",
+        "line": 25,
+        "top": true,
+        "tier": "Tested",
+        "calls": 18,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/core/src/core/utils/zeroWithPrecision/index.ts",
+        "name": "zero_with_precision",
+        "line": 1,
+        "top": true,
+        "tier": "Tested",
+        "calls": 12,
+        "omitted": 3,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "packages/core/src/core/arithmetic/internal/assert_significant_digits.ts",
+        "name": "assert_significant_digits",
+        "line": 1,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "packages/core/src/core/arithmetic/internal/root_initial_guess.ts",
+        "name": "ipow",
+        "line": 1,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "packages/core/src/core/arithmetic/internal/root_initial_guess.ts",
+        "name": "root_initial_guess",
+        "line": 9,
+        "top": true,
+        "tier": "Tested",
+        "calls": 220,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/core/src/core/arithmetic/internal/scaled_decimal.ts",
+        "name": "scaled_decimal",
+        "line": 1,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "packages/core/src/core/combinatorics/combinations/index.ts",
+        "name": "combinations_value",
+        "line": 1,
+        "top": true,
+        "tier": "Tested",
+        "calls": 214,
+        "omitted": 11,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      }
+    ]
+  },
+  {
+    "repo": "zugobite/monetra",
+    "sha": "2c7201e46476ba71bf8fc34b88c2a9dacfcdf803",
+    "paths": 126,
+    "selected": [
+      "src/money/crossRate.ts",
+      "src/platform/sha256.ts",
+      "benchmarks/bench.ts",
+      "src/currency/registry.ts",
+      "src/financial/investment.ts",
+      "src/format/parser.ts"
+    ],
+    "empty": [],
+    "gaps": [],
+    "counts": {
+      "bodies": 41,
+      "observed": 13,
+      "stateCases": 1,
+      "independent": 13,
+      "distinctExpressions": 1,
+      "proven": 0,
+      "answers": 13
+    },
+    "entries": [
+      {
+        "path": "src/money/crossRate.ts",
+        "name": "crossRate",
+        "line": 110,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/money/crossRate.ts",
+        "name": "arbitrageWarning",
+        "line": 181,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for left (QuotedRate)."
+      },
+      {
+        "path": "src/money/crossRate.ts",
+        "name": "impliedCross",
+        "line": 217,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for left (NormalizedQuote)."
+      },
+      {
+        "path": "src/money/crossRate.ts",
+        "name": "impliedCross.callback",
+        "line": 224,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money/crossRate.ts",
+        "name": "unitsPer",
+        "line": 261,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ../errors/InvalidArgumentError"
+      },
+      {
+        "path": "src/money/crossRate.ts",
+        "name": "normalizeQuote",
+        "line": 275,
+        "top": true,
+        "tier": "Tested",
+        "calls": 64,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Generated from declared argument types. Optional fields omitted"
+      },
+      {
+        "path": "src/money/crossRate.ts",
+        "name": "currencyCode",
+        "line": 288,
+        "top": true,
+        "tier": "Tested",
+        "calls": 13,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/money/crossRate.ts",
+        "name": "assertPositiveRate",
+        "line": 306,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ../errors/InvalidArgumentError"
+      },
+      {
+        "path": "src/platform/sha256.ts",
+        "name": "rotr",
+        "line": 23,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/platform/sha256.ts",
+        "name": "sha256Hex",
+        "line": 27,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "src/platform/sha256.ts",
+        "name": "sha256Hex.callback",
+        "line": 79,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "benchmarks/bench.ts",
+        "name": "bench",
+        "line": 7,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for fn (() => void)."
+      },
+      {
+        "path": "benchmarks/bench.ts",
+        "name": "bench.callback",
+        "line": 8,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/currency/registry.ts",
+        "name": "registerCurrency",
+        "line": 17,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for currency (Currency)."
+      },
+      {
+        "path": "src/currency/registry.ts",
+        "name": "lockIsoCurrencies",
+        "line": 31,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/currency/registry.ts",
+        "name": "getCurrency",
+        "line": 43,
+        "top": true,
+        "tier": "Tested",
+        "calls": 1,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Replayed test setup and recorded the actual expression. Assertion and later steps excluded",
+        "setup": [
+          {
+            "test": "tests/currency/Registry.test.ts",
+            "line": 19,
+            "expression": "a8fa7d5dd488371ff792682136f298e287d367abe9921c055650bfb7ba2aed88"
+          }
+        ]
+      },
+      {
+        "path": "src/currency/registry.ts",
+        "name": "isCurrencyRegistered",
+        "line": 54,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/currency/registry.ts",
+        "name": "getAllCurrencies",
+        "line": 62,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/financial/investment.ts",
+        "name": "minorRatio",
+        "line": 16,
+        "top": true,
+        "tier": "Tested",
+        "calls": 107,
+        "omitted": 14,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/financial/investment.ts",
+        "name": "roi",
+        "line": 30,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for initialValue (Money)."
+      },
+      {
+        "path": "src/financial/investment.ts",
+        "name": "npv",
+        "line": 63,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for cashFlows (Money[])."
+      },
+      {
+        "path": "src/financial/investment.ts",
+        "name": "irrNewton",
+        "line": 105,
+        "top": true,
+        "tier": "Tested",
+        "calls": 4,
+        "omitted": 86,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/financial/investment.ts",
+        "name": "npvSign",
+        "line": 130,
+        "top": true,
+        "tier": "Tested",
+        "calls": 90,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/financial/investment.ts",
+        "name": "irrBracket",
+        "line": 145,
+        "top": true,
+        "tier": "Tested",
+        "calls": 21,
+        "omitted": 105,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/financial/investment.ts",
+        "name": "irr",
+        "line": 193,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for cashFlows (Money[])."
+      },
+      {
+        "path": "src/financial/investment.ts",
+        "name": "irr.callback",
+        "line": 203,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/financial/investment.ts",
+        "name": "irr.callback #2",
+        "line": 204,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/financial/investment.ts",
+        "name": "irr.callback #3",
+        "line": 211,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/financial/investment.ts",
+        "name": "currentYield",
+        "line": 229,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for annualCoupon (Money)."
+      },
+      {
+        "path": "src/financial/investment.ts",
+        "name": "holdingPeriodReturn",
+        "line": 286,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for options (HoldingPeriodOptions)."
+      },
+      {
+        "path": "src/financial/investment.ts",
+        "name": "paybackPeriod",
+        "line": 328,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for initialInvestment (Money)."
+      },
+      {
+        "path": "src/financial/investment.ts",
+        "name": "paybackPeriodUneven",
+        "line": 368,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for initialInvestment (Money)."
+      },
+      {
+        "path": "src/format/parser.ts",
+        "name": "asciiDigits",
+        "line": 18,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/format/parser.ts",
+        "name": "reversedSearch",
+        "line": 34,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/format/parser.ts",
+        "name": "assertOneAmount",
+        "line": 46,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ../errors"
+      },
+      {
+        "path": "src/format/parser.ts",
+        "name": "assertOneAmount.callback",
+        "line": 53,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/format/parser.ts",
+        "name": "assertOneAmount.callback #2",
+        "line": 58,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/format/parser.ts",
+        "name": "assertOneAmount.callback #3",
+        "line": 66,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/format/parser.ts",
+        "name": "parseLocaleString",
+        "line": 89,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ../errors"
+      },
+      {
+        "path": "src/format/parser.ts",
+        "name": "parseLocaleToMinor",
+        "line": 170,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for currency (Currency)."
+      },
+      {
+        "path": "src/format/parser.ts",
+        "name": "parseToMinor",
+        "line": 192,
+        "top": true,
+        "tier": "Tested",
+        "calls": 64,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Generated from declared argument types. Optional fields omitted"
+      }
+    ]
+  },
+  {
+    "repo": "moonlitusun/o-orange",
+    "sha": "95e31df952ecd26792ee8f6d6a6375c64f7c1cc4",
+    "paths": 25,
+    "selected": [
+      "src/utils/index.ts",
+      "src/csv-array.ts",
+      "src/index.ts",
+      "src/isTrue.ts",
+      "src/isUndefined.ts",
+      "src/orange.ts"
+    ],
+    "empty": [
+      {
+        "path": "src/index.ts",
+        "gap": "No body"
+      },
+      {
+        "path": "src/orange.ts",
+        "gap": "No body"
+      }
+    ],
+    "gaps": [],
+    "counts": {
+      "bodies": 5,
+      "observed": 3,
+      "stateCases": 0,
+      "independent": 3,
+      "distinctExpressions": 0,
+      "proven": 0,
+      "answers": 3
+    },
+    "entries": [
+      {
+        "path": "src/utils/index.ts",
+        "name": "toNumber",
+        "line": 2,
+        "top": true,
+        "tier": "Tested",
+        "calls": 7,
+        "omitted": 2,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/csv-array.ts",
+        "name": "csvArrayToObjects",
+        "line": 4,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for arr (any[][])."
+      },
+      {
+        "path": "src/csv-array.ts",
+        "name": "csvArrayWithoutKeysToObjects",
+        "line": 36,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for arr (any[][])."
+      },
+      {
+        "path": "src/isTrue.ts",
+        "name": "isTrue",
+        "line": 15,
+        "top": true,
+        "tier": "Tested",
+        "calls": 23,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/isUndefined.ts",
+        "name": "isUndefined",
+        "line": 15,
+        "top": true,
+        "tier": "Tested",
+        "calls": 9,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      }
+    ]
+  },
+  {
+    "repo": "nshiab/journalism-finance",
+    "sha": "34dba7670e01c0ef2b3760dd00ebf84dc138d035",
+    "paths": 55,
+    "selected": [
+      "src/finance/helpers/format.ts",
+      "src/finance/getSalesTax.ts",
+      "src/finance/helpers/rentVsBuy/clipRates.ts",
+      "src/finance/adjustToInflation.ts",
+      "src/finance/getIncomeTax.ts",
+      "src/finance/getLandTransferTax.ts"
+    ],
+    "empty": [],
+    "gaps": [],
+    "counts": {
+      "bodies": 27,
+      "observed": 19,
+      "stateCases": 0,
+      "independent": 19,
+      "distinctExpressions": 0,
+      "proven": 0,
+      "answers": 19
+    },
+    "entries": [
+      {
+        "path": "src/finance/helpers/format.ts",
+        "name": "round",
+        "line": 1,
+        "top": true,
+        "tier": "Tested",
+        "calls": 20,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/finance/helpers/format.ts",
+        "name": "arraysToData",
+        "line": 7,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for data (Record<string, unknown[]>)."
+      },
+      {
+        "path": "src/finance/helpers/format.ts",
+        "name": "arraysToData.callback",
+        "line": 10,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/finance/helpers/format.ts",
+        "name": "arraysToData.callback.callback",
+        "line": 11,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/finance/helpers/format.ts",
+        "name": "prettyDuration",
+        "line": 15,
+        "top": true,
+        "tier": "Tested",
+        "calls": 1,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Literal call shape from test/finance/helpers/format.test.ts. Replayed in isolation without test setup"
+      },
+      {
+        "path": "src/finance/getSalesTax.ts",
+        "name": "getSalesTax",
+        "line": 61,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/finance/helpers/rentVsBuy/clipRates.ts",
+        "name": "clipRates",
+        "line": 5,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/finance/adjustToInflation.ts",
+        "name": "adjustToInflation",
+        "line": 36,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "calculateTax",
+        "line": 368,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for brackets (TaxBracket[])."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "getPayrollDeductions",
+        "line": 396,
+        "top": true,
+        "tier": "Tested",
+        "calls": 120,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "getFederalBPA",
+        "line": 435,
+        "top": true,
+        "tier": "Tested",
+        "calls": 15,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "applyOntarioTaxReduction",
+        "line": 446,
+        "top": true,
+        "tier": "Tested",
+        "calls": 15,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "getOntarioSurtax",
+        "line": 460,
+        "top": true,
+        "tier": "Tested",
+        "calls": 15,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "getOntarioLIFTCredit",
+        "line": 482,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "getOntarioHealthPremium",
+        "line": 498,
+        "top": true,
+        "tier": "Tested",
+        "calls": 15,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "getQuebecRAMQ",
+        "line": 536,
+        "top": true,
+        "tier": "Tested",
+        "calls": 161,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "getBCTaxReduction",
+        "line": 562,
+        "top": true,
+        "tier": "Tested",
+        "calls": 225,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "getNBTaxReduction",
+        "line": 571,
+        "top": true,
+        "tier": "Tested",
+        "calls": 225,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "getNLTaxReduction",
+        "line": 581,
+        "top": true,
+        "tier": "Tested",
+        "calls": 225,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "getNSTaxReduction",
+        "line": 591,
+        "top": true,
+        "tier": "Tested",
+        "calls": 225,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "getPEITaxReduction",
+        "line": 602,
+        "top": true,
+        "tier": "Tested",
+        "calls": 225,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "getTaxableCapitalGains",
+        "line": 646,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "calculateBaseTax",
+        "line": 655,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/finance/getIncomeTax.ts",
+        "name": "getIncomeTax",
+        "line": 996,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/finance/getLandTransferTax.ts",
+        "name": "getProvinceFromCity",
+        "line": 59,
+        "top": true,
+        "tier": "Tested",
+        "calls": 8,
+        "omitted": 4,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/finance/getLandTransferTax.ts",
+        "name": "calculateMarginalTax",
+        "line": 71,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for brackets (TaxBracket[])."
+      },
+      {
+        "path": "src/finance/getLandTransferTax.ts",
+        "name": "getLandTransferTax",
+        "line": 122,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      }
+    ]
+  },
+  {
+    "repo": "iamezga/financial-fns",
+    "sha": "bd792558fb825a823d09948f0c0981307732f3d4",
+    "paths": 68,
+    "selected": [
+      "src/core/validation.ts",
+      "src/lib/cashFlows.ts",
+      "src/lib/depreciation.ts",
+      "src/lib/effect.ts",
+      "src/lib/irr.ts",
+      "src/lib/round.ts"
+    ],
+    "empty": [],
+    "gaps": [],
+    "counts": {
+      "bodies": 38,
+      "observed": 13,
+      "stateCases": 3,
+      "independent": 13,
+      "distinctExpressions": 7,
+      "proven": 0,
+      "answers": 13
+    },
+    "entries": [
+      {
+        "path": "src/core/validation.ts",
+        "name": "assertFiniteNumber",
+        "line": 10,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for value (DecimalLike)."
+      },
+      {
+        "path": "src/core/validation.ts",
+        "name": "assertPositiveInteger",
+        "line": 36,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for value (DecimalLike)."
+      },
+      {
+        "path": "src/core/validation.ts",
+        "name": "assertRateAboveMinusOne",
+        "line": 67,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for rate (DecimalLike)."
+      },
+      {
+        "path": "src/core/validation.ts",
+        "name": "assertCashFlow",
+        "line": 93,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ./errors"
+      },
+      {
+        "path": "src/core/validation.ts",
+        "name": "assertCashFlow.callback",
+        "line": 97,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/core/validation.ts",
+        "name": "assertDate",
+        "line": 107,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Dependency unavailable in the isolated snapshot: ./errors"
+      },
+      {
+        "path": "src/core/validation.ts",
+        "name": "assertAscendingDates",
+        "line": 119,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for dates (readonly Date[])."
+      },
+      {
+        "path": "src/core/validation.ts",
+        "name": "assertAscendingDates.callback",
+        "line": 120,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "assertMatchingCashFlows",
+        "line": 37,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ../core/decimal"
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "toleranceValue",
+        "line": 52,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for value (DecimalLike | undefined)."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "cashFlowsEqualStrict",
+        "line": 77,
+        "top": true,
+        "tier": "Tested",
+        "calls": 36,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "cashFlowsEqual",
+        "line": 102,
+        "top": true,
+        "tier": "Tested",
+        "calls": 36,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "cashFlowSignChangesStrict",
+        "line": 121,
+        "top": true,
+        "tier": "Tested",
+        "calls": 6,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "cashFlowSignChanges",
+        "line": 140,
+        "top": true,
+        "tier": "Tested",
+        "calls": 6,
+        "omitted": 1,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "cumulativeCashFlowsStrict",
+        "line": 153,
+        "top": true,
+        "tier": "Tested",
+        "calls": 7,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "cumulativeCashFlows",
+        "line": 177,
+        "top": true,
+        "tier": "Tested",
+        "calls": 7,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "sumInflows",
+        "line": 187,
+        "top": true,
+        "tier": "Tested",
+        "calls": 6,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "sumInflows.callback",
+        "line": 188,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Reached through sumInflows on both revisions. Shared return comparison only, no independent assertion."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "sumInflows.callback #2",
+        "line": 188,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Reached through sumInflows on both revisions. Shared return comparison only, no independent assertion."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "sumOutflows",
+        "line": 190,
+        "top": true,
+        "tier": "Tested",
+        "calls": 6,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "sumOutflows.callback",
+        "line": 191,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Reached through sumOutflows on both revisions. Shared return comparison only, no independent assertion."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "sumOutflows.callback #2",
+        "line": 191,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Reached through sumOutflows on both revisions. Shared return comparison only, no independent assertion."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "discountedCashFlowSummaryStrict",
+        "line": 206,
+        "top": true,
+        "tier": "Tested",
+        "calls": 96,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/lib/cashFlows.ts",
+        "name": "discountedCashFlowSummary",
+        "line": 285,
+        "top": true,
+        "tier": "Tested",
+        "calls": 75,
+        "omitted": 21,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/lib/depreciation.ts",
+        "name": "assertLifeAndCost",
+        "line": 5,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ../core/decimal"
+      },
+      {
+        "path": "src/lib/depreciation.ts",
+        "name": "assertPeriod",
+        "line": 29,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ../core/decimal"
+      },
+      {
+        "path": "src/lib/depreciation.ts",
+        "name": "sln",
+        "line": 49,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ../core/decimal"
+      },
+      {
+        "path": "src/lib/depreciation.ts",
+        "name": "syd",
+        "line": 68,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ../core/decimal"
+      },
+      {
+        "path": "src/lib/depreciation.ts",
+        "name": "db",
+        "line": 99,
+        "top": true,
+        "tier": "Tested",
+        "calls": 1,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Replayed test setup and recorded the actual expression. Assertion and later steps excluded",
+        "setup": [
+          {
+            "test": "src/lib/depreciation.test.ts",
+            "line": 92,
+            "expression": "e4e67a8df1fbd07732c0687232580e6067abcb9fd5c4d25ca38ad48968371b56"
+          }
+        ]
+      },
+      {
+        "path": "src/lib/depreciation.ts",
+        "name": "ddb",
+        "line": 153,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ../core/decimal"
+      },
+      {
+        "path": "src/lib/depreciation.ts",
+        "name": "vdb",
+        "line": 199,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/lib/effect.ts",
+        "name": "effect",
+        "line": 20,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ../core/decimal"
+      },
+      {
+        "path": "src/lib/irr.ts",
+        "name": "irrStrict",
+        "line": 31,
+        "top": true,
+        "tier": "Tested",
+        "calls": 1,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Replayed test setup and recorded the actual expression. Assertion and later steps excluded",
+        "setup": [
+          {
+            "test": "src/lib/irr.test.ts",
+            "line": 8,
+            "expression": "73e420a69fac4ced5f05c2ff7ff5411173eea592edbbde4b2f92a111b688acb5"
+          }
+        ]
+      },
+      {
+        "path": "src/lib/irr.ts",
+        "name": "irrStrict.callback",
+        "line": 46,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/lib/irr.ts",
+        "name": "irrStrict.callback #2",
+        "line": 47,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/lib/irr.ts",
+        "name": "irrStrict.evaluate",
+        "line": 55,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/lib/irr.ts",
+        "name": "irr",
+        "line": 76,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for cashFlow (CashFlow)."
+      },
+      {
+        "path": "src/lib/round.ts",
+        "name": "round",
+        "line": 14,
+        "top": true,
+        "tier": "Tested",
+        "calls": 5,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Replayed test setup and recorded the actual expression. Assertion and later steps excluded",
+        "setup": [
+          {
+            "test": "src/lib/round.test.ts",
+            "line": 8,
+            "expression": "f6a214f7a5fcda0c2cee9660b7fc29f5649e3c68aad48e20e950137c98913a68"
+          },
+          {
+            "test": "src/lib/round.test.ts",
+            "line": 12,
+            "expression": "f6a214f7a5fcda0c2cee9660b7fc29f5649e3c68aad48e20e950137c98913a68"
+          },
+          {
+            "test": "src/lib/round.test.ts",
+            "line": 16,
+            "expression": "f6a214f7a5fcda0c2cee9660b7fc29f5649e3c68aad48e20e950137c98913a68"
+          },
+          {
+            "test": "src/lib/round.test.ts",
+            "line": 20,
+            "expression": "f6a214f7a5fcda0c2cee9660b7fc29f5649e3c68aad48e20e950137c98913a68"
+          },
+          {
+            "test": "src/lib/round.test.ts",
+            "line": 24,
+            "expression": "f6a214f7a5fcda0c2cee9660b7fc29f5649e3c68aad48e20e950137c98913a68"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -10,6 +10,10 @@ export function enforce(source: string, rules: Rule[], runner?: Executable): Vio
       .map((r) => {
         if (
           !r.points.length ||
+          (r.fixture?.steps &&
+            r.points.some(
+              (p) => typeof p.input.step !== 'number' || !runner.reachedSteps?.includes(p.input.step),
+            )) ||
           r.operation !== runner.symbol ||
           !!r.defaultExport !== !!runner.defaultExport ||
           JSON.stringify(r.fixture) !== JSON.stringify(runner.fixture) ||
@@ -36,6 +40,13 @@ export function enforce(source: string, rules: Rule[], runner?: Executable): Vio
             gap: 'Could not replay every saved input in this module.',
           }
         }
+        if (r.fixture?.steps && values.some((v) => typeof v === 'object' && 'threw' in v))
+          return {
+            id: r.id,
+            checked: 0,
+            failed: 0,
+            gap: 'A recorded test did not produce its assertion value.',
+          }
         const bad = values.findIndex((x, i) => !equal(x, r.points[i].expected))
         return {
           id: r.id,

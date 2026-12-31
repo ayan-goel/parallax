@@ -1,0 +1,2831 @@
+[
+  {
+    "repo": "gcanti/money-ts",
+    "sha": "4c64856e68070c27c30db466b55815b87fb41728",
+    "paths": 51,
+    "selected": [
+      "src/BigInteger.ts",
+      "src/ExchangeRate.ts",
+      "src/io-ts/ExchangeRate.ts",
+      "src/Dense.ts",
+      "src/Discrete.ts",
+      "src/Integer.ts"
+    ],
+    "empty": [],
+    "gaps": [],
+    "counts": {
+      "bodies": 61,
+      "observed": 0,
+      "stateCases": 0,
+      "independent": 0,
+      "distinctExpressions": 0,
+      "proven": 0,
+      "answers": 0
+    },
+    "entries": [
+      {
+        "path": "src/BigInteger.ts",
+        "name": "wrap",
+        "line": 9,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: big-integer"
+      },
+      {
+        "path": "src/BigInteger.ts",
+        "name": "add",
+        "line": 23,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for x (BigInteger)."
+      },
+      {
+        "path": "src/BigInteger.ts",
+        "name": "mul",
+        "line": 27,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for x (BigInteger)."
+      },
+      {
+        "path": "src/BigInteger.ts",
+        "name": "negate",
+        "line": 31,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for x (BigInteger)."
+      },
+      {
+        "path": "src/BigInteger.ts",
+        "name": "sub",
+        "line": 35,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for x (BigInteger)."
+      },
+      {
+        "path": "src/BigInteger.ts",
+        "name": "gcd",
+        "line": 39,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for x (BigInteger)."
+      },
+      {
+        "path": "src/BigInteger.ts",
+        "name": "lcm",
+        "line": 43,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for x (BigInteger)."
+      },
+      {
+        "path": "src/BigInteger.ts",
+        "name": "equals",
+        "line": 48,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/BigInteger.ts",
+        "name": "compare",
+        "line": 53,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/BigInteger.ts",
+        "name": "add #2",
+        "line": 57,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/BigInteger.ts",
+        "name": "mul #2",
+        "line": 59,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/BigInteger.ts",
+        "name": "sub #2",
+        "line": 61,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/ExchangeRate.ts",
+        "name": "exchange",
+        "line": 14,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for er (ExchangeRate<S, D>)."
+      },
+      {
+        "path": "src/ExchangeRate.ts",
+        "name": "exchange.callback",
+        "line": 14,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/ExchangeRate.ts",
+        "name": "compose",
+        "line": 18,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for bc (ExchangeRate<B, C>)."
+      },
+      {
+        "path": "src/ExchangeRate.ts",
+        "name": "getSetoid",
+        "line": 22,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/ExchangeRate.ts",
+        "name": "getOrd",
+        "line": 24,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/io-ts/ExchangeRate.ts",
+        "name": "ExchangeRate",
+        "line": 6,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "Dense.constructor",
+        "line": 13,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "Dense.isZero",
+        "line": 14,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "Dense.add",
+        "line": 17,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "Dense.mul",
+        "line": 20,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "Dense.negate",
+        "line": 23,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "Dense.sub",
+        "line": 26,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "Dense.div",
+        "line": 29,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "Dense.inspect",
+        "line": 32,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "Dense.toString",
+        "line": 35,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "fromInteger",
+        "line": 40,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for i (Integer)."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "getZero",
+        "line": 44,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Dependency unavailable in the isolated snapshot: ./Discrete"
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "getOne",
+        "line": 48,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Dependency unavailable in the isolated snapshot: ./Discrete"
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "getSetoid",
+        "line": 52,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "getSetoid.equals",
+        "line": 54,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "getOrd",
+        "line": 58,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "getOrd.compare",
+        "line": 61,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "getScale",
+        "line": 65,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for format (Format<D, U>)."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "fromDiscrete",
+        "line": 69,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for d (Discrete<D, U>)."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "roundf",
+        "line": 75,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for f ((n: Rational) => Integer)."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "floor",
+        "line": 88,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for unit (U)."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "round",
+        "line": 92,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for unit (U)."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "ceil",
+        "line": 96,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for unit (U)."
+      },
+      {
+        "path": "src/Dense.ts",
+        "name": "trunc",
+        "line": 100,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for unit (U)."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "Discrete.constructor",
+        "line": 13,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "Discrete.add",
+        "line": 14,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "Discrete.mul",
+        "line": 17,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "Discrete.negate",
+        "line": 20,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "Discrete.sub",
+        "line": 23,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "Discrete.div",
+        "line": 26,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "Discrete.isZero",
+        "line": 29,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "Discrete.inspect",
+        "line": 32,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "Discrete.toString",
+        "line": 35,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "getOne",
+        "line": 40,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for format (Format<D, U>)."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "getZero",
+        "line": 44,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for format (Format<D, U>)."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "getSetoid",
+        "line": 48,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "getSetoid.equals",
+        "line": 50,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "getOrd",
+        "line": 54,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/Discrete.ts",
+        "name": "getOrd.compare",
+        "line": 57,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Integer.ts",
+        "name": "div",
+        "line": 27,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for x (Integer)."
+      },
+      {
+        "path": "src/Integer.ts",
+        "name": "isZero",
+        "line": 33,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for x (Integer)."
+      },
+      {
+        "path": "src/Integer.ts",
+        "name": "sign",
+        "line": 35,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for x (Integer)."
+      },
+      {
+        "path": "src/Integer.ts",
+        "name": "isPositive",
+        "line": 43,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for x (Integer)."
+      },
+      {
+        "path": "src/Integer.ts",
+        "name": "show",
+        "line": 45,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for x (Integer)."
+      }
+    ]
+  },
+  {
+    "repo": "evert/bigint-money",
+    "sha": "de188f43a2f48338edc09d555807a6f9af9b397b",
+    "paths": 8,
+    "selected": [
+      "src/util.ts",
+      "src/errors.ts",
+      "src/index.ts",
+      "src/money.ts",
+      "test/money-compare.ts",
+      "test/money.ts"
+    ],
+    "empty": [
+      {
+        "path": "src/errors.ts",
+        "gap": "No body"
+      },
+      {
+        "path": "src/index.ts",
+        "gap": "No body"
+      }
+    ],
+    "gaps": [],
+    "counts": {
+      "bodies": 84,
+      "observed": 0,
+      "stateCases": 0,
+      "independent": 0,
+      "distinctExpressions": 0,
+      "proven": 0,
+      "answers": 0
+    },
+    "entries": [
+      {
+        "path": "src/util.ts",
+        "name": "moneyValueToBigInt",
+        "line": 35,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for round (Round)."
+      },
+      {
+        "path": "src/util.ts",
+        "name": "bigintToFixed",
+        "line": 102,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for round (Round)."
+      },
+      {
+        "path": "src/util.ts",
+        "name": "divide",
+        "line": 149,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for round (Round)."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.constructor",
+        "line": 18,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.toFixed",
+        "line": 34,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.add",
+        "line": 40,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.subtract",
+        "line": 52,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.divide",
+        "line": 72,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.multiply",
+        "line": 98,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.pow",
+        "line": 118,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.abs",
+        "line": 143,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.sign",
+        "line": 152,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.isLesserThan",
+        "line": 161,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.isGreaterThan",
+        "line": 170,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.isEqual",
+        "line": 179,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.isLesserThanOrEqual",
+        "line": 188,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.isGreaterThanOrEqual",
+        "line": 197,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.compare",
+        "line": 210,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.allocate",
+        "line": 239,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.allocate.callback",
+        "line": 267,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.toSource",
+        "line": 284,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.fromSource",
+        "line": 296,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.[Symbol.for('nodejs.util.inspect.custom')]",
+        "line": 308,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.toJSON",
+        "line": 317,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/money.ts",
+        "name": "Money.format",
+        "line": 326,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money-compare.ts",
+        "name": "callback",
+        "line": 5,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money-compare.ts",
+        "name": "callback.callback",
+        "line": 31,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money-compare.ts",
+        "name": "callback.callback #2",
+        "line": 43,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money-compare.ts",
+        "name": "callback.callback #2.callback",
+        "line": 48,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money-compare.ts",
+        "name": "callback #2",
+        "line": 56,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money-compare.ts",
+        "name": "callback #2.callback",
+        "line": 70,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money-compare.ts",
+        "name": "callback #3",
+        "line": 84,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money-compare.ts",
+        "name": "callback #3.callback",
+        "line": 98,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money-compare.ts",
+        "name": "callback #4",
+        "line": 112,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money-compare.ts",
+        "name": "callback #4.callback",
+        "line": 126,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money-compare.ts",
+        "name": "callback #5",
+        "line": 140,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money-compare.ts",
+        "name": "callback #5.callback",
+        "line": 154,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money-compare.ts",
+        "name": "callback #6",
+        "line": 168,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money-compare.ts",
+        "name": "callback #6.callback",
+        "line": 182,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback",
+        "line": 6,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback",
+        "line": 8,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #2",
+        "line": 16,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #2.callback",
+        "line": 19,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #3",
+        "line": 25,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #3.callback",
+        "line": 28,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #4",
+        "line": 34,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #4.callback",
+        "line": 57,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #5",
+        "line": 68,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #5.callback",
+        "line": 81,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #6",
+        "line": 91,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #6.callback",
+        "line": 95,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #6.callback #2",
+        "line": 106,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #7",
+        "line": 120,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #7.callback",
+        "line": 122,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #7.callback #2",
+        "line": 135,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #7.callback #3",
+        "line": 148,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #7.callback #3.callback",
+        "line": 154,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #7.callback #4",
+        "line": 173,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #8",
+        "line": 189,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #8.callback",
+        "line": 191,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #8.callback #2",
+        "line": 204,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #8.callback #3",
+        "line": 217,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #8.callback #3.callback",
+        "line": 223,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #8.callback #4",
+        "line": 238,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #9",
+        "line": 255,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #9.callback",
+        "line": 285,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #10",
+        "line": 299,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #10.callback",
+        "line": 316,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #11",
+        "line": 330,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #11.callback",
+        "line": 344,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #12",
+        "line": 355,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #12.callback",
+        "line": 369,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #13",
+        "line": 380,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #13.callback",
+        "line": 394,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #14",
+        "line": 405,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #14.callback",
+        "line": 413,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #14.callback.callback",
+        "line": 420,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #14.callback.callback #2",
+        "line": 428,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #15",
+        "line": 438,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #15.callback",
+        "line": 440,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #16",
+        "line": 452,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #16.callback",
+        "line": 454,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #17",
+        "line": 467,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "test/money.ts",
+        "name": "callback.callback #17.callback",
+        "line": 479,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      }
+    ]
+  },
+  {
+    "repo": "baspinarenes/money",
+    "sha": "b8c4c361a7c3622e92449578774b2d4585497a60",
+    "paths": 19,
+    "selected": [
+      "src/utils/locale.ts",
+      "src/formatters/template-parser.ts",
+      "src/utils/math.ts",
+      "examples/basic-usage.ts",
+      "examples/ecommerce.ts",
+      "examples/formatting.ts"
+    ],
+    "empty": [
+      {
+        "path": "examples/basic-usage.ts",
+        "gap": "No body"
+      }
+    ],
+    "gaps": [],
+    "counts": {
+      "bodies": 30,
+      "observed": 12,
+      "stateCases": 1,
+      "independent": 12,
+      "distinctExpressions": 1,
+      "proven": 0,
+      "answers": 12
+    },
+    "entries": [
+      {
+        "path": "src/utils/locale.ts",
+        "name": "getDefaultLocale",
+        "line": 1,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs one to six generatable arguments."
+      },
+      {
+        "path": "src/utils/locale.ts",
+        "name": "normalizeLocale",
+        "line": 11,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils/locale.ts",
+        "name": "normalizeCurrency",
+        "line": 15,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils/locale.ts",
+        "name": "parseLocale",
+        "line": 21,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils/locale.ts",
+        "name": "getDefaultCurrency",
+        "line": 38,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/formatters/template-parser.ts",
+        "name": "parseTemplate",
+        "line": 16,
+        "top": true,
+        "tier": "Tested",
+        "calls": 1,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Replayed test setup and recorded the actual expression. Assertion and later steps excluded",
+        "setup": [
+          {
+            "test": "__tests__/formatters/template-parser.test.ts",
+            "line": 77,
+            "expression": "ef749320737387f6afffa48618dbfb0464ba25eca697a19b67ee155efe3993bb"
+          }
+        ]
+      },
+      {
+        "path": "src/formatters/template-parser.ts",
+        "name": "parseTemplate.callback",
+        "line": 35,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/formatters/template-parser.ts",
+        "name": "analyzeNumberPattern",
+        "line": 56,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/formatters/template-parser.ts",
+        "name": "detectThousandsSeparator",
+        "line": 76,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/formatters/template-parser.ts",
+        "name": "detectDecimalSeparator",
+        "line": 94,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/formatters/template-parser.ts",
+        "name": "formatWithTemplate",
+        "line": 111,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for pattern (TemplatePattern)."
+      },
+      {
+        "path": "src/formatters/template-parser.ts",
+        "name": "replaceSymbolPlaceholder",
+        "line": 126,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for pattern (TemplatePattern)."
+      },
+      {
+        "path": "src/formatters/template-parser.ts",
+        "name": "replaceNumberPattern",
+        "line": 143,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/formatters/template-parser.ts",
+        "name": "formatNumberParts",
+        "line": 148,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for pattern (TemplatePattern)."
+      },
+      {
+        "path": "src/formatters/template-parser.ts",
+        "name": "formatIntegerPart",
+        "line": 174,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/formatters/template-parser.ts",
+        "name": "formatDecimalPart",
+        "line": 189,
+        "top": true,
+        "tier": "Tested",
+        "calls": 205,
+        "omitted": 51,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/utils/math.ts",
+        "name": "isMoneyInstance",
+        "line": 4,
+        "top": true,
+        "tier": "Tested",
+        "calls": 9,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/utils/math.ts",
+        "name": "toBig",
+        "line": 16,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for value (MoneyInput | Decimal)."
+      },
+      {
+        "path": "src/utils/math.ts",
+        "name": "round",
+        "line": 22,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for value (Decimal)."
+      },
+      {
+        "path": "src/utils/math.ts",
+        "name": "add",
+        "line": 38,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for a (Decimal)."
+      },
+      {
+        "path": "src/utils/math.ts",
+        "name": "subtract",
+        "line": 42,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for a (Decimal)."
+      },
+      {
+        "path": "src/utils/math.ts",
+        "name": "multiply",
+        "line": 46,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for a (Decimal)."
+      },
+      {
+        "path": "src/utils/math.ts",
+        "name": "divide",
+        "line": 50,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for a (Decimal)."
+      },
+      {
+        "path": "src/utils/math.ts",
+        "name": "calculateDiscount",
+        "line": 55,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for amount (Decimal)."
+      },
+      {
+        "path": "src/utils/math.ts",
+        "name": "compare",
+        "line": 64,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for a (Decimal)."
+      },
+      {
+        "path": "examples/ecommerce.ts",
+        "name": "callback",
+        "line": 40,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "examples/formatting.ts",
+        "name": "callback",
+        "line": 49,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "examples/formatting.ts",
+        "name": "callback #2",
+        "line": 58,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "examples/formatting.ts",
+        "name": "callback #3",
+        "line": 120,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "examples/formatting.ts",
+        "name": "renderPrice",
+        "line": 147,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for moneyInstance (ReturnType<typeof money>)."
+      }
+    ]
+  },
+  {
+    "repo": "thesmilingsloth/money-utils",
+    "sha": "e6994b20c90cf690c1ed82bef58c50b553a768c8",
+    "paths": 23,
+    "selected": [
+      "src/types/guards.ts",
+      "src/constants/symbols.ts",
+      "src/errors/MoneyErrors.ts",
+      "src/index.ts",
+      "src/utils/moneyUtils.ts",
+      "src/constants/money.ts"
+    ],
+    "empty": [
+      {
+        "path": "src/constants/symbols.ts",
+        "gap": "No body"
+      },
+      {
+        "path": "src/index.ts",
+        "gap": "No body"
+      },
+      {
+        "path": "src/constants/money.ts",
+        "gap": "No body"
+      }
+    ],
+    "gaps": [],
+    "counts": {
+      "bodies": 8,
+      "observed": 2,
+      "stateCases": 0,
+      "independent": 2,
+      "distinctExpressions": 0,
+      "proven": 0,
+      "answers": 2
+    },
+    "entries": [
+      {
+        "path": "src/types/guards.ts",
+        "name": "isMoney",
+        "line": 18,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ../core/Money"
+      },
+      {
+        "path": "src/types/guards.ts",
+        "name": "isCurrencyConfig",
+        "line": 41,
+        "top": true,
+        "tier": "Tested",
+        "calls": 9,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/types/guards.ts",
+        "name": "isValidCurrencyCode",
+        "line": 65,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/errors/MoneyErrors.ts",
+        "name": "MoneyError.constructor",
+        "line": 2,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/errors/MoneyErrors.ts",
+        "name": "CurrencyError.constructor",
+        "line": 9,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/errors/MoneyErrors.ts",
+        "name": "CURRENCY_MISMATCH",
+        "line": 17,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/errors/MoneyErrors.ts",
+        "name": "CURRENCY_NOT_FOUND",
+        "line": 20,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/utils/moneyUtils.ts",
+        "name": "validateMoneyInput",
+        "line": 5,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for value (ValidMoneyInput)."
+      }
+    ]
+  },
+  {
+    "repo": "jonathanpmartins/v-money3",
+    "sha": "23eab8e9abde5a52ea2ee2f58a38e7a21a4f9fa9",
+    "paths": 17,
+    "selected": [
+      "src/Utils.ts",
+      "src/options.ts",
+      "src/BigNumber.ts",
+      "src/directive.ts",
+      "src/format.ts",
+      "src/index.ts"
+    ],
+    "empty": [
+      {
+        "path": "src/options.ts",
+        "gap": "No body"
+      }
+    ],
+    "gaps": [],
+    "counts": {
+      "bodies": 54,
+      "observed": 19,
+      "stateCases": 3,
+      "independent": 19,
+      "distinctExpressions": 5,
+      "proven": 1,
+      "answers": 19
+    },
+    "entries": [
+      {
+        "path": "src/Utils.ts",
+        "name": "fixed",
+        "line": 7,
+        "top": true,
+        "tier": "Proven limit",
+        "calls": 15,
+        "omitted": 0,
+        "answer": true,
+        "proof": [
+          {
+            "field": "precision",
+            "direction": "upper",
+            "domains": {
+              "precision": {
+                "min": 0,
+                "max": 1000
+              }
+            },
+            "scope": "Return value is at most precision for the selected integers and Booleans. Isolated declaration, native Math, all arguments supplied. Excludes initialization.",
+            "queries": 2,
+            "model": "b5d5233e6acb11175570248b98f98d1453f555d5276e32991cc54e8b6ec800bb"
+          }
+        ]
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "numbersToCurrency",
+        "line": 15,
+        "top": true,
+        "tier": "Tested",
+        "calls": 205,
+        "omitted": 51,
+        "answer": true,
+        "reason": "One or more generated results could not be represented."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "onlyNumbers",
+        "line": 20,
+        "top": true,
+        "tier": "Tested",
+        "calls": 23,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "addThousandSeparator",
+        "line": 25,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "joinIntegerAndDecimal",
+        "line": 29,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "validateRestrictedInput",
+        "line": 33,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Module requires unavailable runtime behavior, exceeded limits or returned an unsupported value."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "validateRestrictedOptions",
+        "line": 45,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for opt (VMoneyOptions | ExtractPropTypes<never>)."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "filterOptRestrictions",
+        "line": 56,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for opt (VMoneyOptions | ExtractPropTypes<never>)."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "guessFloatPrecision",
+        "line": 76,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "This module has no supported closed numeric selection for this operation."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "removeLeadingZeros",
+        "line": 82,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "isValidInteger",
+        "line": 86,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "isValidFloat",
+        "line": 90,
+        "top": true,
+        "tier": "Tested",
+        "calls": 27,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "replaceAt",
+        "line": 94,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "round",
+        "line": 99,
+        "top": true,
+        "tier": "Tested",
+        "calls": 256,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "setCursor",
+        "line": 130,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for el (HTMLInputElement)."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "setCursor.setSelectionRange",
+        "line": 131,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "isFocused",
+        "line": 146,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for el (HTMLInputElement)."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "selectAll",
+        "line": 150,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for el (HTMLInputElement)."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "selectAll.select",
+        "line": 151,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "event",
+        "line": 162,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Per-file execution budget exhausted."
+      },
+      {
+        "path": "src/Utils.ts",
+        "name": "debug",
+        "line": 168,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Destructuring or rest parameters need a fixture."
+      },
+      {
+        "path": "src/BigNumber.ts",
+        "name": "BigNumber.constructor",
+        "line": 12,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/BigNumber.ts",
+        "name": "BigNumber.getNumber",
+        "line": 16,
+        "top": false,
+        "tier": "Tested",
+        "calls": 3,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Replayed test setup and recorded the actual expression. Assertion and later steps excluded",
+        "setup": [
+          {
+            "test": "tests/env/jsdom/bignumber.test.ts",
+            "line": 10,
+            "expression": "e385e93a393aca9ba3e758087e9a09b8394f1a3225aaeeed8df28535bb14072e"
+          },
+          {
+            "test": "tests/env/jsdom/bignumber.test.ts",
+            "line": 24,
+            "expression": "e385e93a393aca9ba3e758087e9a09b8394f1a3225aaeeed8df28535bb14072e"
+          },
+          {
+            "test": "tests/env/jsdom/bignumber.test.ts",
+            "line": 58,
+            "expression": "e385e93a393aca9ba3e758087e9a09b8394f1a3225aaeeed8df28535bb14072e"
+          }
+        ]
+      },
+      {
+        "path": "src/BigNumber.ts",
+        "name": "BigNumber.getDecimalPrecision",
+        "line": 20,
+        "top": false,
+        "tier": "Tested",
+        "calls": 1,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Replayed test setup and recorded the actual expression. Assertion and later steps excluded",
+        "setup": [
+          {
+            "test": "tests/env/jsdom/bignumber.test.ts",
+            "line": 16,
+            "expression": "0dd0fc82070bb289307156a303b20b083d27db6816d46b6f2befe7f68d97e24d"
+          }
+        ]
+      },
+      {
+        "path": "src/BigNumber.ts",
+        "name": "BigNumber.setNumber",
+        "line": 24,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ./Utils"
+      },
+      {
+        "path": "src/BigNumber.ts",
+        "name": "BigNumber.toFixed",
+        "line": 36,
+        "top": false,
+        "tier": "Tested",
+        "calls": 1,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Replayed test setup and recorded the actual expression. Assertion and later steps excluded",
+        "setup": [
+          {
+            "test": "tests/env/jsdom/bignumber.test.ts",
+            "line": 284,
+            "expression": "d05e1a081b297cc0fa64fc3d690d44625f7e0ab269b25a0e5ec1738469054979"
+          }
+        ]
+      },
+      {
+        "path": "src/BigNumber.ts",
+        "name": "BigNumber.toString",
+        "line": 61,
+        "top": false,
+        "tier": "Tested",
+        "calls": 11,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Fresh BigNumber per call with generated arguments"
+      },
+      {
+        "path": "src/BigNumber.ts",
+        "name": "BigNumber.lessThan",
+        "line": 78,
+        "top": false,
+        "tier": "Tested",
+        "calls": 31,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Fresh BigNumber per call with generated arguments"
+      },
+      {
+        "path": "src/BigNumber.ts",
+        "name": "BigNumber.biggerThan",
+        "line": 83,
+        "top": false,
+        "tier": "Tested",
+        "calls": 31,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Fresh BigNumber per call with generated arguments"
+      },
+      {
+        "path": "src/BigNumber.ts",
+        "name": "BigNumber.isEqual",
+        "line": 88,
+        "top": false,
+        "tier": "Tested",
+        "calls": 31,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Only the outcome of a scenario was observed.",
+        "scenario": "Fresh BigNumber per call with generated arguments"
+      },
+      {
+        "path": "src/BigNumber.ts",
+        "name": "BigNumber.setupString",
+        "line": 93,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ./Utils"
+      },
+      {
+        "path": "src/BigNumber.ts",
+        "name": "BigNumber.adjustComparisonNumbers",
+        "line": 106,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Generated call unavailable. Dependency unavailable in the isolated snapshot: ./Utils"
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "setValue",
+        "line": 44,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for el (HTMLInputElement)."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "onKeyDown",
+        "line": 138,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for e (KeyboardEvent)."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "onInput",
+        "line": 167,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for e (Event)."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "focusOpt",
+        "line": 181,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for el (HTMLInputElement)."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "shouldSelectOnFocus",
+        "line": 185,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for el (HTMLInputElement)."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "onFocus",
+        "line": 189,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for e (Event)."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "getValidatedInputElement",
+        "line": 206,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for el (HTMLInputElement)."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "registerListeners",
+        "line": 220,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for el (HTMLInputElement)."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "registerListeners.callback",
+        "line": 221,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "registerListeners.callback #2",
+        "line": 225,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "registerListeners.callback #3",
+        "line": 234,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "registerListeners.onMouseUp",
+        "line": 243,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "registerListeners.onMouseDown",
+        "line": 258,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "registerListeners.callback #4",
+        "line": 268,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "someFormatKeyChanged",
+        "line": 274,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for oldOpt (VMoneyOptions | ExtractPropTypes<never> | null)."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "someFormatKeyChanged.callback",
+        "line": 280,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "resolveInner",
+        "line": 294,
+        "top": true,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Supply a concrete fixture for host (HTMLInputElement)."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "mounted",
+        "line": 303,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "updated",
+        "line": 324,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/directive.ts",
+        "name": "beforeUnmount",
+        "line": 366,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      },
+      {
+        "path": "src/format.ts",
+        "name": "format",
+        "line": 15,
+        "top": true,
+        "tier": "Tested",
+        "calls": 30,
+        "omitted": 0,
+        "answer": true,
+        "reason": "Numeric limits require a numeric result on every input."
+      },
+      {
+        "path": "src/index.ts",
+        "name": "install",
+        "line": 10,
+        "top": false,
+        "tier": "Not checked",
+        "calls": 0,
+        "omitted": 0,
+        "answer": false,
+        "reason": "Needs an enclosing instance or callback fixture."
+      }
+    ]
+  }
+]

@@ -32,6 +32,7 @@ export type Executable = {
   dependencies: string[]
   dates?: number[]
   isolated?: boolean
+  reachedSteps?: number[]
   fixture?: Scenario
   probe?: boolean
   traced?: boolean

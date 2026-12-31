@@ -8,6 +8,7 @@ import { inventory } from './typescript.ts'
 import { summarize } from '../analyze.ts'
 export type Scenario = {
   literalTest?: string
+  steps?: { step: number; path: string; line: number; expression: string; input?: string }[]
   title: string
   symbol: string
   inputs: Record<string, Atom>[]
@@ -74,8 +75,29 @@ export async function applyScenario(job: Job, scenario: Scenario, report: Scan) 
     b = await prep(job.head)
   if ([...a.raw, ...b.raw].every((v) => typeof v === 'object' && 'threw' in v))
     throw Error('No successful observations for this fixture.')
-  const indices = data.flatMap((_, i) => (a.reached[i] && b.reached[i] ? [i] : []))
+  // A setup exception is not an assertion value. Recheck a retained subset
+  // in a fresh guest rather than inheriting state from a discarded case.
+  const threw = (v: Atom) => typeof v === 'object' && 'threw' in v
+  const indices = data.flatMap((_, i) =>
+    a.reached[i] && b.reached[i] && !(scenario.steps && (threw(a.raw[i]) || threw(b.raw[i]))) ? [i] : [],
+  )
   if (!indices.length) throw Error('No common input reached both revisions.')
+  if (scenario.steps && indices.length !== data.length) {
+    for (const side of [a, b]) {
+      const retained = replayModule(
+        side.plain,
+        indices.map((i) => data[i]),
+      )
+      if (JSON.stringify(retained) !== JSON.stringify(indices.map((i) => side.raw[i])))
+        throw Error('An omitted case changes the observation.')
+    }
+    report.gaps.push(
+      symbol +
+        ' · ' +
+        (data.length - indices.length) +
+        ' cases failed setup or did not reach both bodies.',
+    )
+  }
   const result = summarize(
     symbol,
     domains,
@@ -107,6 +129,9 @@ export async function applyScenario(job: Job, scenario: Scenario, report: Scan) 
     f.reason += ' · shared with ' + f.via
     return
   }
+  // A matching result alone is insufficient if the candidate skipped the
+  // protected operation. Retain only case IDs reached on both revisions.
+  if (scenario.steps) b.plain.reachedSteps = indices.map((i) => Number(scenario.inputs[i].step))
   b.plain.fixture = scenario
   // Storing the exact bundle permits later replay of the same scenario.
   report.comparisons.push({ before: a.source, after: b.source, path: f.path, result, runner: b.plain })

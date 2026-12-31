@@ -1,0 +1,27 @@
+[
+  {
+    "repo": "gcanti/money-ts",
+    "sha": "4c64856e68070c27c30db466b55815b87fb41728",
+    "sha256": "03f7863b29bbefe6f20c2c9ec4a07aba0c6f4cf9ca4bcece0e43a600fae0451e"
+  },
+  {
+    "repo": "evert/bigint-money",
+    "sha": "de188f43a2f48338edc09d555807a6f9af9b397b",
+    "sha256": "f01408f9128b0fe500b17d0925b010fd0220c5e7fb3327f83d92bf04fb24780a"
+  },
+  {
+    "repo": "baspinarenes/money",
+    "sha": "b8c4c361a7c3622e92449578774b2d4585497a60",
+    "sha256": "1e8eaefcff2c1fa862e9640d730cfc3aeea4222822d469c310a3c04a3c4d9c5c"
+  },
+  {
+    "repo": "thesmilingsloth/money-utils",
+    "sha": "e6994b20c90cf690c1ed82bef58c50b553a768c8",
+    "sha256": "69dc3bf07f572eb417d25fbb265cfbfe5e75594a5cf265d8fcf45c412554743f"
+  },
+  {
+    "repo": "jonathanpmartins/v-money3",
+    "sha": "23eab8e9abde5a52ea2ee2f58a38e7a21a4f9fa9",
+    "sha256": "4f367587f5bb1d601d5f4f5f0810420cf6c1bcae535c1d0eb1dfead2711fa053"
+  }
+]
