@@ -238,11 +238,11 @@ function Calculation({ choice, id, map, rules, create }: Props & { choice: Choic
                 {!matches.some((m) => !m.rule.limit) && (
                   <button
                     className="secondary"
-                    aria-label={'Make a rule for ' + inputs(row.input, choice)}
+                    aria-label={'Create rule for ' + inputs(row.input, choice)}
                     onClick={() => create({ item, trial: row })}
                   >
                     <BookPlus />
-                    Make a rule
+                    Create rule
                   </button>
                 )}
                 <Commitments matches={matches} id={id} />

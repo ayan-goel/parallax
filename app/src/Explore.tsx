@@ -93,7 +93,7 @@ export function Explore({
             )}
             {!matches.some((m) => !m.rule.limit) && (
               <button className="link" onClick={() => protect(row)}>
-                Set an expectation <ArrowRight />
+                Create rule <ArrowRight />
               </button>
             )}
           </div>

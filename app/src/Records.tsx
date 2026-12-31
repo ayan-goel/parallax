@@ -3,8 +3,8 @@ import { RecordFields } from './RecordFields.tsx'
 import { health } from '../engine/health.ts'
 import type { Catalog } from '../engine/catalog.ts'
 import { request } from './client.ts'
-import { useState, useEffect, useMemo } from 'react'
-import { ArrowRight, BookOpen, ChevronRight, Trash2 } from 'lucide-react'
+import { useState, useEffect, useMemo, type ReactNode } from 'react'
+import { ArrowRight, ChevronRight, Trash2 } from 'lucide-react'
 import { Dialog } from './Dialog.tsx'
 import { display } from '../engine/types.ts'
 import { readable } from '../engine/catalog.ts'
@@ -12,28 +12,37 @@ import type { Rule } from '../engine/rules.ts'
 export function Records({
   project,
   selected,
+  tools,
   rules,
   retire,
   approve,
 }: {
   selected?: string
+  tools: ReactNode
   project: string
   rules: Rule[]
   approve: (r: Rule) => Promise<unknown>
   retire: (r: Rule) => void
 }) {
   const [map, currentMap] = useState<Catalog>()
+  const [mapError, setMapError] = useState(false)
   const [state, filter] = useState('All')
   const needsMap = rules.some((r) => r.active && r.source !== 'playground')
   useEffect(() => {
     let live = true
+    setMapError(false)
     if (needsMap)
       request<Catalog>('map/' + project, {})
         .then((m) => {
-          if (live) currentMap(m)
+          if (!live) return
+          if (!m) setMapError(true)
+          else currentMap(m)
         })
         .catch(() => {
-          if (live) currentMap(undefined)
+          if (live) {
+            currentMap(undefined)
+            setMapError(true)
+          }
         })
     return () => {
       live = false
@@ -57,31 +66,58 @@ export function Records({
   useEffect(() => {
     if (![...statuses.values()].some((v) => v.status === state)) filter('All')
   }, [statuses, state])
+  // A pending map read has no verdict. Do not briefly label a just-saved
+  // example as unchecked while its matching snapshot is still in flight.
+  if (needsMap && !map && !mapError)
+    return (
+      <div className="loading" role="status">
+        Checking rules against the map…
+      </div>
+    )
   if (!current.length)
     return (
       <div className="zero">
-        <BookOpen />
         <h2>No rules yet</h2>
-        <p>Choose an operation to protect a limit or write an example.</p>
-        <a className="primary" href="#map">
+        <p>Open a result on the map, choose an input and save what should happen next time.</p>
+        <a className="primary" href={'#map/' + project + '/new'}>
           Choose a behavior <ArrowRight />
         </a>
       </div>
     )
   return (
     <>
-      <input
-        className="search"
-        placeholder="Search decisions, functions or reviewers"
-        type="search"
-        aria-label="Search rules"
-        value={query}
-        onChange={(e) => search(e.target.value)}
-      />
+      <div className="ruleTools">
+        <input
+          className="search"
+          placeholder="Search decisions, functions or reviewers"
+          type="search"
+          aria-label="Search rules"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+        />
+        {tools}
+      </div>
+      {mapError && (
+        <p className="error" role="alert">
+          The current map could not be loaded.{' '}
+          <a className="textLink" href={'#map/' + project}>
+            Open the map and retry
+          </a>
+        </p>
+      )}
       {map && (
         <p className="hint">
-          Compared with {map.branch} · {map.sha.slice(0, 8)} · {new Date(map.updated).toLocaleString()}.
-          Refresh on the map for newer changes.
+          {project === 'demo' ? (
+            'Checked against the sample checkout.'
+          ) : (
+            <>
+              Checked against {map.branch} at <code>{map.sha.slice(0, 8)}</code> on{' '}
+              {new Date(map.updated).toLocaleString()}.{' '}
+              <a className="textLink" href={'#map/' + project}>
+                Open map to refresh
+              </a>
+            </>
+          )}
         </p>
       )}
       <div className="filters">
@@ -135,7 +171,20 @@ export function Records({
           This rule is no longer active here. Check History for earlier decisions.
         </p>
       )}
-      {!visible.length && <div className="empty">No matching rules</div>}
+      {!visible.length && (
+        <div className="empty" role="status">
+          <h2>No matching rules</h2>
+          <button
+            className="secondary"
+            onClick={() => {
+              search('')
+              filter('All')
+            }}
+          >
+            Clear search and filters
+          </button>
+        </div>
+      )}
       {focus && (
         <Dialog title={focus.reason} close={() => set(undefined)}>
           {statuses.has(focus.id) && (
@@ -143,17 +192,22 @@ export function Records({
               {statuses.get(focus.id)?.description}
             </div>
           )}
-          <p>
-            {focus.path} · {focus.operation} · {focus.owner}
-            <br />
-            Recorded {new Date(focus.created).toLocaleString()} · {focus.source.slice(0, 8)}
+          <p className="ruleSource">
+            <code>
+              {focus.path} · {focus.operation}
+            </code>
           </p>
           <p>
-            {focus.fixture?.steps ? 'Saved test setup' : focus.scope} ·{' '}
-            {focus.limit
-              ? 'Proof required on every change'
-              : focus.points.length +
-                (focus.points.length === 1 ? ' exact expectation' : ' exact expectations')}
+            Recorded by {focus.owner} on {new Date(focus.created).toLocaleString()} ·{' '}
+            <code>{focus.source.startsWith('sample-') ? focus.source : focus.source.slice(0, 8)}</code>
+          </p>
+          <p>
+            {focus.limit ? (
+              <>{focus.scope} · Proof required on every change</>
+            ) : (
+              focus.points.length +
+              (focus.points.length === 1 ? ' exact expectation' : ' exact expectations')
+            )}
           </p>
           <p>
             {focus.pending
@@ -174,9 +228,18 @@ export function Records({
             </>
           )}
           {focus.fixture && (
+            <>
+              <p>{focus.fixture.title}</p>
+              <details>
+                <summary>Full test setup</summary>
+                <pre>{JSON.stringify(focus.fixture, null, 2)}</pre>
+              </details>
+            </>
+          )}
+          {!focus.limit && (
             <details>
-              <summary>Test scenario · {focus.fixture.title}</summary>
-              <pre>{JSON.stringify(focus.fixture, null, 2)}</pre>
+              <summary>Recorded scope</summary>
+              <code>{focus.scope}</code>
             </details>
           )}
           {focus.limit && (
@@ -191,7 +254,7 @@ export function Records({
               . Example below.
             </p>
           )}
-          <div className="scroll">
+          <div className="scroll ruleAssertions">
             {focus.points.map((p, i) => (
               <div className="evidenceRow" key={i}>
                 <span>

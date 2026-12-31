@@ -81,11 +81,11 @@ export function Playground({ rules, save }: { rules: Rule[]; save: (r: Rule) => 
   }
   const domains = result?.domains ?? pair.options?.domains ?? {}
   return (
-    <main>
+    <main className="playground">
       <div className="pageHeader">
         <div>
-          <h1>What changed?</h1>
-          <p>Compare two TypeScript functions. Keep the behavior you want.</p>
+          <h1>Playground</h1>
+          <p>Edit either TypeScript function, then compare the results on the same inputs.</p>
         </div>
         <div className="buttons">
           <div className="dropdown">
@@ -140,7 +140,7 @@ export function Playground({ rules, save }: { rules: Rule[]; save: (r: Rule) => 
           <div className="toolbar">
             <button type="button" className="tool" onClick={() => scope(true)}>
               <SlidersHorizontal />
-              Inputs
+              Edit inputs
             </button>
             <div className="range">
               {Object.entries(domains).map(([k, v]) => (
@@ -154,13 +154,13 @@ export function Playground({ rules, save }: { rules: Rule[]; save: (r: Rule) => 
             <button className="primary" disabled={busy} type="submit">
               {busy ? <LoaderCircle className="spin" /> : <Play fill="currentColor" />}
               {busy ? 'Comparing…' : 'Compare'}
-              <kbd>⌘ ↵</kbd>
+              <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} ↵</kbd>
             </button>
           </div>
         </div>
       </form>
       {error && (
-        <div className="errorBox">
+        <div className="errorBox" role="alert">
           <TriangleAlert />
           <div>
             <b>Comparison incomplete</b>
@@ -224,7 +224,7 @@ export function Playground({ rules, save }: { rules: Rule[]; save: (r: Rule) => 
         )
       )}
       <button className="link help" onClick={() => guide(true)}>
-        How does this work?
+        Which functions can I compare?
       </button>
       {settings && (
         <Scope options={{ domains, unit: pair.options?.unit }} close={() => scope(false)} save={apply} />
@@ -237,7 +237,7 @@ export function Playground({ rules, save }: { rules: Rule[]; save: (r: Rule) => 
             rounding and return values.
           </p>
           <p>
-            Click Inputs to set your range. Integer ranges are inclusive. The comparison runs both
+            Choose Edit inputs to set your range. Integer ranges are inclusive. The comparison runs both
             functions in a restricted QuickJS sandbox. More than 12,000 combinations trigger sampling. A
             match applies only to checked inputs.
           </p>

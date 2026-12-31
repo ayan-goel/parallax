@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, BookOpen, Check, Download, LoaderCircle, RotateCcw, X } from 'lucide-react'
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  CircleAlert,
+  CheckCircle2,
+  Download,
+  LoaderCircle,
+  RotateCcw,
+  X,
+} from 'lucide-react'
 import { question, type Tour } from '../engine/tour.ts'
 import { Difference, Edit, LoanInputs, Source, money } from './TourEvidence.tsx'
 import { download, request } from './client.ts'
@@ -7,10 +17,10 @@ import './tour.css'
 
 const steps = ['Connect', 'Ask', 'Review', 'Save', 'Check']
 const stages = {
-  connect: [0, 'Catch a change to a loan quote.', 'Connect repository'],
-  ask: [1, 'Ask about a payment.', 'Ask'],
-  review: [2, 'Check the assumptions.', 'Approve and run'],
-  tested: [3, 'Save this payment as a rule.', 'Save rule'],
+  connect: [0, 'Would the loan payment change?', 'Connect repository'],
+  ask: [1, 'Ask about a payment', 'Ask'],
+  review: [2, 'Review the loan terms', 'Approve and run'],
+  tested: [3, 'Save the payment as a rule', 'Save rule'],
   saved: [4, 'Would rounding affect the quote?', 'Check this change'],
   changed: [4, 'Check the payment.', 'Undo and recheck'],
   restored: [4, 'Check the payment.', 'Check the change again'],
@@ -31,6 +41,7 @@ export function LoanTour({ id }: { id?: string }) {
   const result = run && 'check' in run ? run : undefined
   const route = 'tour/' + id
   useEffect(() => {
+    document.title = 'Loan demo · Parallax'
     if (!id) return
     if (!/^[a-f0-9-]{36}$/.test(id)) {
       fail('Choose a new walkthrough.')
@@ -93,12 +104,12 @@ export function LoanTour({ id }: { id?: string }) {
     <>
       <header className="top">
         <div className="topInner tourTop">
-          <a className="brand" href="#map/demo">
+          <a className="brand" href="#map">
             <img src="/icon.svg" alt="" />
             Parallax
           </a>
           <span>Guided demo</span>
-          <a href="#map/demo">
+          <a href="#map">
             Exit demo <X />
           </a>
         </div>
@@ -117,8 +128,9 @@ export function LoanTour({ id }: { id?: string }) {
           ))}
         </ol>
         {id && !run ? (
-          <div role="status">
-            {error || 'Opening your example…'}
+          <div className="empty" role="status">
+            <h1>{error ? 'Couldn’t open this demo' : 'Opening your example…'}</h1>
+            {error && <p>{error}</p>}
             {error && (
               <a className="link" href="#tour">
                 Start a new demo
@@ -129,33 +141,35 @@ export function LoanTour({ id }: { id?: string }) {
           <form className="tourSheet" onSubmit={advance}>
             <div className="tourLabel">
               {status ? (
-                <span className={result?.check.failed ? 'broken' : 'tested'}>{status}</span>
+                <span className={result?.check.failed ? 'broken' : 'tested'}>
+                  {result?.check.failed ? <CircleAlert /> : <CheckCircle2 />}
+                  {status}
+                </span>
               ) : (
-                <span>Loan calculator</span>
+                <span>
+                  Step {index + 1} of {steps.length}
+                </span>
               )}
               {run && <Source />}
             </div>
             <h1 ref={heading} tabIndex={-1}>
               {result
                 ? result.check.failed
-                  ? 'The payment changed.'
+                  ? 'The payment changed'
                   : stage === 'restored'
-                    ? 'The original payment is back.'
-                    : 'The payment stayed the same.'
+                    ? 'The original payment is back'
+                    : 'The payment stayed the same'
                 : title}
             </h1>
             {stage === 'connect' && (
               <>
                 <p>
-                  Ask a real calculator for a monthly payment. Save its answer, then see what a one-line
-                  edit would do to the quote.
+                  Get a quote from a public loan calculator. Save it as a rule, then test a one-line edit
+                  to see if the quote holds.
                 </p>
                 <div className="tourRepo">
                   <Source />
-                  <p>
-                    Parallax reads one public file at a fixed revision. The edit stays in a temporary
-                    copy.
-                  </p>
+                  <p>Parallax reads one file at this revision. The edit stays in a temporary copy.</p>
                 </div>
               </>
             )}

@@ -157,7 +157,7 @@ export function TryInputs({
           {!matches.some((m) => !m.rule.limit) && (
             <button className="link" type="button" onClick={() => protect(row)}>
               <BookPlus />
-              Make a rule for this result
+              Create rule for this result
             </button>
           )}
         </div>

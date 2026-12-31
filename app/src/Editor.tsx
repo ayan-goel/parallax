@@ -9,12 +9,12 @@ import { useState } from 'react'
 const ts = javascript({ typescript: true })
 const shade = syntaxHighlighting(
   HighlightStyle.define([
-    { tag: tags.keyword, color: '#974023' },
-    { tag: tags.typeName, color: '#316c65' },
-    { tag: tags.number, color: '#ac501b' },
+    { tag: tags.keyword, color: '#53518a' },
+    { tag: tags.typeName, color: '#156858' },
+    { tag: tags.number, color: '#81512c' },
     { tag: tags.string, color: '#0c7460' },
     { tag: tags.function(tags.variableName), color: '#42546e' },
-    { tag: tags.comment, color: '#7b8186' },
+    { tag: tags.comment, color: '#626b68' },
   ]),
 )
 const focus = EditorView.theme({ '&.cm-focused': { outline: 'none' } })
@@ -30,11 +30,15 @@ export function Editor({
   after?: boolean
 }) {
   const [copied, copy] = useState(false)
+  const [copyFailed, reportFailure] = useState(false)
   const extensions = useMemo(
     () => [
       ts,
       shade,
       focus,
+      // CodeMirror puts the editable textbox inside the React wrapper.
+      // Name the focusable node so keyboard users can distinguish the two revisions.
+      EditorView.contentAttributes.of({ 'aria-label': after ? 'After function' : 'Before function' }),
       EditorView.lineWrapping,
       EditorView.decorations.compute(['doc'], (state) => {
         const lines = other.split('\n')
@@ -64,18 +68,27 @@ export function Editor({
           title="Copy code"
           aria-label={'Copy ' + (after ? 'after' : 'before')}
           onClick={async () => {
-            await navigator.clipboard.writeText(value)
-            copy(true)
-            setTimeout(() => copy(false), 1400)
+            try {
+              await navigator.clipboard.writeText(value)
+              reportFailure(false)
+              copy(true)
+              setTimeout(() => copy(false), 1400)
+            } catch {
+              reportFailure(true)
+            }
           }}
         >
           {copied ? <Check /> : <Copy />}
         </button>
       </div>
+      {copyFailed && (
+        <p role="alert" className="error">
+          Clipboard unavailable. Select the code and copy it manually.
+        </p>
+      )}
       <CodeMirror
         value={value}
         onChange={onChange}
-        aria-label={after ? 'After function' : 'Before function'}
         editable={!!onChange}
         height="206px"
         extensions={extensions}

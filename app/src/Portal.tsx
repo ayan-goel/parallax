@@ -1,19 +1,21 @@
 import { coverageGroups } from '../engine/observations.ts'
 import { AgentSetup } from './AgentSetup.tsx'
 import { MapPage } from './Map.tsx'
+import { ConnectRepository } from './ConnectRepository.tsx'
 import { PublicLink } from './PublicLink.tsx'
 import { useState, useEffect } from 'react'
 import {
   ArrowLeft,
+  ChevronDown,
+  Plus,
+  FolderGit2,
   ArrowRight,
   GitPullRequest,
   GitMerge,
-  BookOpen,
   RefreshCw,
   ExternalLink,
   Download,
   Check,
-  ShieldCheck,
   LoaderCircle,
   ChevronRight,
 } from 'lucide-react'
@@ -53,25 +55,28 @@ function Badge({ pr }: { pr: Review }) {
 }
 function Connect({ account }: { account: Account }) {
   return (
-    <div className="panel setup">
-      <span className="eyebrow">Repository access</span>
-      <h2>Start with your default branch</h2>
-      <p>
-        Choose repositories to map their current behavior. Save the outcomes your team relies on, then
-        check them when code changes.
-      </p>
+    <section className="setup">
+      <h2>Private repositories and GitHub checks</h2>
       {!account.configured ? (
         <>
-          <div className="notice">
-            This preview has no GitHub App credentials. You can explore a public repository from Map or
-            try the sample workspace.
-          </div>
+          <p>
+            This server can read public code. Private access and posting checks require a configured
+            GitHub App.
+          </p>
           <details>
             <summary>What does setup require?</summary>
             <p>
-              The server operator registers a GitHub App, supplies its credentials and configures the
-              callback and webhook URLs. No credentials belong in the playground. See the installation
-              guide in app/README.md.
+              A server administrator must register the app and set up its credentials, callback and
+              webhook. See the{' '}
+              <a
+                className="textLink"
+                href="https://github.com/ayan-goel/parallax/blob/main/app/README.md#private-github-app-setup"
+                target="_blank"
+                rel="noreferrer"
+              >
+                installation guide
+              </a>
+              .
             </p>
           </details>
         </>
@@ -99,7 +104,7 @@ function Connect({ account }: { account: Account }) {
           )}
         </div>
       )}
-    </div>
+    </section>
   )
 }
 function Pull({ pr, space, update, id }: { pr: Review; space: Space; update: Update; id: string }) {
@@ -129,12 +134,12 @@ function Pull({ pr, space, update, id }: { pr: Review; space: Space; update: Upd
       {id === 'demo' && (
         <div className="panel demo">
           <div>
-            <span className="eyebrow">Sample pull request</span>
+            <span className="eyebrow">Sample change</span>
             <p>
               {pr.state === 'merged'
                 ? 'Try a later edit and see which rules still hold.'
                 : pr.number === 42
-                  ? 'Lower shipping to $6. Members should get free shipping only above $100. Keep the old price at exactly $100.'
+                  ? 'Shipping drops to $6. Members still pay the old rate at $100 and get free shipping above $100.'
                   : 'A later edit brings back free shipping at $100. Check the rulebook.'}
             </p>
           </div>
@@ -186,7 +191,7 @@ function Pull({ pr, space, update, id }: { pr: Review; space: Space; update: Upd
               onClick={() => void update({ action: 'sync', number: pr.number }).catch(() => {})}
             >
               <RefreshCw />
-              Refresh
+              Retry
             </button>
           )}
         </div>
@@ -327,11 +332,18 @@ export function Portal({
   const [space, set] = useState<Space>()
   const [problem, fail] = useState(''),
     [busy, lock] = useState(false)
+  const [confirmation, confirm] = useState('')
+  useEffect(() => {
+    if (!confirmation) return
+    const timer = window.setTimeout(() => confirm(''), 4000)
+    return () => window.clearTimeout(timer)
+  }, [confirmation])
   const [retiring, retire] = useState<Rule>(),
     [reason, write] = useState('')
   useEffect(() => {
     let active = true
     set(undefined)
+    confirm('')
     fail('')
     sessionStorage.setItem('parallax:project', id)
     request<Account>('account')
@@ -355,6 +367,10 @@ export function Portal({
     try {
       const data = await request<Space>('projects/' + id, { ...body, version: space!.version })
       set(data)
+      // A successful request may create a pending proposal rather than an active rule.
+      if (body.action === 'create')
+        confirm(data.rules[0]?.pending ? 'Rule proposed for review' : 'Rule saved')
+      if (body.action === 'retire') confirm('Rule retired')
       return data
     } catch (e) {
       fail((e as Error).message)
@@ -365,72 +381,118 @@ export function Portal({
   }
   const pr = space?.reviews.find((r) => r.number === Number(n))
   const projectSelect = (
-    <div className="project">
-      <select
-        aria-label="Repository"
-        value={id}
-        onChange={(e) => (location.hash = view + '/' + e.target.value)}
-      >
-        <option value="demo">Sample · Northstar</option>
-        {account?.repos.map((r) => (
-          <option key={r.id} value={r.id}>
-            {r.name}
-          </option>
-        ))}
-      </select>
-      {busy && <LoaderCircle className="spin" />}
+    <div className="projectBar">
+      <div className="project">
+        <FolderGit2 aria-hidden />
+        {account?.repos.length ? (
+          <>
+            <select
+              aria-label="Repository"
+              value={id}
+              onChange={(e) => (location.hash = view + '/' + e.target.value)}
+            >
+              <option value="demo">Northstar / checkout</option>
+              {account?.repos.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown aria-hidden />
+          </>
+        ) : (
+          <b>
+            Northstar<span> / checkout</span>
+          </b>
+        )}
+        {id === 'demo' && <small>Sample</small>}
+        {busy && <LoaderCircle aria-label="Updating repository" className="spin" />}
+      </div>
+      <a className="secondary addRepo" href="#connect" aria-label="Add repository">
+        <Plus />
+        <span className="longAdd">Add repository</span>
+        <span className="shortAdd">Add repo</span>
+      </a>
     </div>
   )
   const bars = (
     <>
-      {projectSelect}
+      {space && account && projectSelect}
+      {confirmation && (
+        <div className="toast" role="status">
+          <Check />
+          {confirmation}
+        </div>
+      )}
       {problem && (
-        <div className="error">
+        <div className="error" role="alert">
           {problem}{' '}
           <button className="link" onClick={() => location.reload()}>
-            Refresh
+            Retry
           </button>
         </div>
       )}
     </>
   )
+  if (view === 'connect' && account)
+    return (
+      <main className="connectPage">
+        <a className="link back" href={space ? '#map/' + id : '#map/demo'}>
+          <ArrowLeft />
+          Back to map
+        </a>
+        <h1>Add a repository</h1>
+        <p>Paste a public TypeScript repository to check up to six files on its default branch.</p>
+        <ConnectRepository assistant={!!account.personalPlanner} />
+        <section className="connectAlternatives">
+          <h2>Review a pull request</h2>
+          <p>Check a specific change by pasting its GitHub link.</p>
+          <PublicLink />
+        </section>
+        <Connect account={account} />
+      </main>
+    )
   if (!space || !account)
     return (
-      <main>
-        {bars}
+      <main className="recovery">
         {!problem ? (
-          <div className="empty">Loading your workspace…</div>
+          <div className="loading" role="status">
+            Loading repository…
+          </div>
         ) : (
-          account && <Connect account={account} />
+          <div className="empty">
+            <h1>Couldn’t open this repository</h1>
+            <p role="alert">{problem}</p>
+            <div className="buttons">
+              <button className="primary" onClick={() => location.reload()}>
+                Retry
+              </button>
+              <a className="secondary" href="#map/demo">
+                Open sample
+              </a>
+              {account && (
+                <a className="secondary" href="#connect">
+                  Add repository
+                </a>
+              )}
+            </div>
+          </div>
         )}
       </main>
     )
   if (view === 'map' || view === 'ask')
     return (
       <main>
-        {problem && <div className="error">{problem}</div>}
+        {bars}
         <MapPage
           key={id}
           assistant={!!account.personalPlanner}
-          selector={account.repos.length ? projectSelect : null}
           view={view}
+          choosing={n === 'new'}
           update={update}
           space={space}
           id={id}
         />
-      </main>
-    )
-  if (view === 'connect')
-    return (
-      <main>
-        <h1>Connect GitHub</h1>
-        <p>Try a public pull request or link your team's repositories.</p>
-        <Connect account={account} />
-        <div className="spacer" />
-        <PublicLink />
-        <a className="link back" href="#reviews/demo">
-          Explore the sample repository <ArrowRight />
-        </a>
       </main>
     )
   if (view === 'reviews')
@@ -444,7 +506,7 @@ export function Portal({
             <div className="pageHeader">
               <div>
                 <h1>Pull requests</h1>
-                <p>Review the behavior a change will introduce.</p>
+                <p>See which inputs produce different results after a code change.</p>
               </div>
               {/^\d+$/.test(id) && (
                 <form
@@ -458,7 +520,7 @@ export function Portal({
                   }}
                 >
                   <input
-                    style={{ margin: 0, width: 110 }}
+                    className="numberField"
                     aria-label="Pull number"
                     name="pr"
                     placeholder="PR number"
@@ -494,11 +556,10 @@ export function Portal({
             ) : id === 'demo' ? (
               <div className="sampleLaunch">
                 <div>
-                  <span className="eyebrow">Interactive example · 3 minutes</span>
-                  <h2>A discount at the wrong boundary</h2>
+                  <h2>Try a sample review</h2>
                   <p>
-                    Walk through a shipping change, reject a subtle mistake and try the fix. See your
-                    decisions catch the next regression.
+                    Should a member get free shipping at exactly $100? Review the change and decide what
+                    the code should do.
                   </p>
                   <button
                     className="primary"
@@ -520,15 +581,22 @@ export function Portal({
                 </div>
               </div>
             ) : (
-              <div className="empty">Enter a pull request number to check an existing PR.</div>
+              <div className="empty">
+                <h2>No reviews yet</h2>
+                <p>
+                  {id.startsWith('public-')
+                    ? 'Paste a public pull request link above to compare the two revisions.'
+                    : 'Enter the number of an existing pull request to check it.'}
+                </p>
+              </div>
             )}
-            <Connect account={account} />
           </>
         )}
       </main>
     )
   const history = view === 'history'
   const rules = id === 'demo' ? [...local, ...space.rules] : space.rules
+  const hasRules = rules.some((r) => r.active || r.pending)
   return (
     <main>
       {bars}
@@ -536,13 +604,15 @@ export function Portal({
         <div>
           <h1>{history ? 'History' : 'Rulebook'}</h1>
           <p>
-            {history ? 'Who decided what, and why.' : 'The outcomes your next change must preserve.'}
+            {history
+              ? 'Rule changes and review decisions for this repository.'
+              : 'Expected results and limits for this repository.'}
           </p>
         </div>
-        {!history && (
+        {!history && hasRules && (
           <div className="buttons">
-            <a className="primary" href={'#map/' + id}>
-              Write a rule <ArrowRight />
+            <a className="primary" href={'#map/' + id + '/new'}>
+              <Plus /> New rule
             </a>
             {space.rules.some((r) => r.active) && (
               <button className="secondary" onClick={() => download(space)}>
@@ -553,7 +623,7 @@ export function Portal({
           </div>
         )}
       </div>
-      {!history && space.rules.some((r) => r.active) && <AgentSetup sample={id === 'demo'} />}
+
       {history ? (
         <div className="timeline">
           {[
@@ -589,15 +659,22 @@ export function Portal({
             ))}
           {!space.events.length && (id !== 'demo' || !local.length) && (
             <div className="empty">
-              Your first decision will appear here.{' '}
-              <a className="link" href="#reviews">
-                Browse reviews <ArrowRight />
-              </a>
+              <h2>No decisions yet</h2>
+              <p>Save a rule or review a change to record who decided what and why.</p>
+              <div className="buttons">
+                <a className="primary" href={'#map/' + id}>
+                  Choose a behavior
+                </a>
+                <a className="secondary" href={'#reviews/' + id}>
+                  Review a pull request
+                </a>
+              </div>
             </div>
           )}
         </div>
       ) : (
         <Records
+          tools={space.rules.some((r) => r.active) ? <AgentSetup sample={id === 'demo'} /> : null}
           selected={n}
           project={id}
           key={id}

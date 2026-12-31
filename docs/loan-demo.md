@@ -1,6 +1,6 @@
 # Show a loan quote changing in 90 seconds
 
-**Open the private preview and choose Try the 90-second loan demo** on Map, or go straight to `/#tour`. Present by screen share. Guests need no account, repository access or pairing. Keep the personal preview and any sign-in link private.
+Open **Guided demo** in the navigation (under **Menu** on phones), or go straight to `/#tour`. Present by screen share. Guests need no account, repository access or pairing. Keep the personal preview and any sign-in link private.
 
 ## What to say
 
@@ -29,6 +29,6 @@ npm start
 
 ## If someone wants to try their code
 
-- **Public TypeScript.** Exit the demo, paste the public GitHub repository URL on Map and choose **Build map**. Use synthetic examples. Ordinary checks need no login. The initial map inspects up to six files. A different project may return **Not checked**. The prepared edit belongs only to the loan demo.
-- **Optional live Codex suggestions.** On a trusted private Blob host, the operator needs the Blob CLI, an active connected ChatGPT plan with more than 5% weekly capacity left and one dedicated GPT-6.3 Astra session at max. Follow [operator setup](../app/README.md#operator-setup) once. The Node service needs `PARALLAX_CODEX_SESSION`. Its sign-in command `node scripts/agent-signin.ts` must use the same data directory. Open the one-use path privately within 60 seconds. **Tax with Codex** on Map confirms pairing for this browser session. Only eligible unanswered questions about public projects send source excerpts and the question. Review all stand-ins before running.
+- **Public TypeScript.** Exit the demo, choose **Add repository**, paste a public GitHub URL and select **Build map**. Open **Ask** to try a question. Use synthetic examples. Ordinary checks need no login. The initial map inspects up to six files. A different project may return **Not checked**. The prepared edit belongs only to the loan demo.
+- **Optional live Codex suggestions.** On a trusted private Blob host, the operator needs the Blob CLI, an active connected ChatGPT plan with more than 5% weekly capacity left and one dedicated GPT-6.3 Astra session at max. Follow [operator setup](../app/README.md#operator-setup) once. The Node service needs `PARALLAX_CODEX_SESSION`. Its sign-in command `node scripts/agent-signin.ts` must use the same data directory. Open the one-use path privately within 60 seconds. **Tax with Codex** under **Add repository** confirms pairing for this browser session. Only eligible unanswered questions about public projects send source excerpts and the question. Review all stand-ins before running.
 - **Private code or real PR checks.** Skip these during the walkthrough. They require the separate [GitHub App installation and permissions](../app/README.md#private-github-app-setup) and a maintainer. A public demo session grants no such access.

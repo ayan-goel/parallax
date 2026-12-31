@@ -92,9 +92,9 @@ export function NewRule({
     [busy, wait] = useState(false)
   const local = id === 'demo' || id.startsWith('public-')
   return (
-    <Dialog title={local ? 'Write a rule' : 'Propose a rule'} close={close}>
+    <Dialog title={local ? 'Create rule' : 'Propose a rule'} close={close}>
       <p className="ruleSource">
-        {item.label} · {item.path}
+        <code>{item.path}</code> · {item.name}
       </p>
       <form
         onSubmit={async (e) => {
@@ -197,7 +197,7 @@ export function NewRule({
                 </select>
               ) : typeof point.value === 'object' ? (
                 'record' in point.value ? (
-                  <small>This rule preserves every field of the recorded result above.</small>
+                  <small>Keep every field of the recorded result above.</small>
                 ) : (
                   <output>{display(point.value, item.unit)}</output>
                 )
@@ -221,7 +221,7 @@ export function NewRule({
           </>
         )}
         <label>
-          Rule in your own words
+          What should stay true?
           <textarea
             value={reason}
             required
@@ -237,13 +237,17 @@ export function NewRule({
             : item.fixture
               ? 'Rechecks this test setup and result. Other inputs are outside the rule.'
               : 'Rechecks this exact input and result.'}{' '}
-          Your wording records intent.{' '}
+          The description records your intent.{' '}
           {local
-            ? 'Personal preview only. Export from Rulebook to keep a copy. GitHub stays unchanged.'
+            ? 'Private preview only. Export from Rulebook to keep a copy. GitHub stays unchanged.'
             : 'Another maintainer must approve this revision.'}
         </small>
         {example < 0 && <p className="error">Refresh the map to select this result again.</p>}
-        {error && <p className="error">{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <footer>
           <button type="button" className="secondary" onClick={close}>
             Cancel

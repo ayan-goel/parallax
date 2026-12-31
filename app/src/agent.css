@@ -1,8 +1,8 @@
 .agentReview,
 .agentGap {
   border: 1px solid var(--line);
-  border-left: 3px solid var(--brand);
-  border-radius: 13px;
+
+  border-radius: 8px;
   background: var(--white);
   padding: 22px 26px;
   margin: 18px 0;
@@ -44,19 +44,19 @@
 }
 .agentReview small,
 .agentDisclosure {
-  color: #716859;
+  color: var(--muted);
   line-height: 1.5;
   font-size: 13px;
 }
 .assumptionBlock {
   margin: 20px 0 16px;
-  background: #f6f1e7;
+  background: var(--paper);
   padding: 17px 20px;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 .assumptionBlock h3 {
   font-size: 13px;
-  color: #894129;
+  color: var(--text);
   font-weight: 570;
   margin: 0 0 8px;
 }

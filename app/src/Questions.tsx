@@ -8,7 +8,7 @@ import { DecisionCases } from './DecisionCases.tsx'
 import { suggestion } from '../engine/trials.ts'
 import { authorization } from '../engine/leads.ts'
 import { useMemo } from 'react'
-import { ArrowRight, ArrowUp, BookOpen, ChevronRight, Search } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronRight, CornerDownLeft } from 'lucide-react'
 import { answerQuestion, type businessView } from '../engine/briefs.ts'
 import {
   inputLabel,
@@ -147,7 +147,6 @@ export function Questions({
           answer(question)
         }}
       >
-        <Search aria-hidden />
         <textarea
           rows={1}
           aria-label="Ask about behavior"
@@ -169,22 +168,35 @@ export function Questions({
           maxLength={180}
         />
         <button aria-label="Ask" className="ask" type="submit" disabled={!question.trim()}>
-          <ArrowUp />
+          Ask <ArrowRight />
         </button>
       </form>
-      <div className="suggestions" aria-label="Try a question">
-        {suggestions.map((q) => (
-          <button
-            key={q}
-            onClick={() => {
-              type(q)
-              answer(q)
-            }}
-          >
-            {q}
-          </button>
+      {!submitted &&
+        (suggestions.length ? (
+          <div className="suggestions" aria-label="Try a question">
+            <h2>Try a question</h2>
+            {suggestions.map((q) => (
+              <button
+                key={q}
+                onClick={() => {
+                  type(q)
+                  answer(q)
+                }}
+              >
+                {q}
+                <CornerDownLeft />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="askTip">
+            No suggested questions for this revision.{' '}
+            <a className="textLink" href={'#map/' + id}>
+              Check the files on the map
+            </a>
+            .
+          </p>
         ))}
-      </div>
       {consult && (
         <AgentReview
           key={JSON.stringify([id, map.updated, submitted])}
@@ -330,7 +342,7 @@ export function Questions({
                     !response.item.gap &&
                     !hasRule && (
                       <button
-                        className="link"
+                        className="primary createRule"
                         onClick={() =>
                           create({
                             item: response.item!,
@@ -345,7 +357,7 @@ export function Questions({
                         <BookOpen />
                         {response.field && response.tier !== 'Proven limit'
                           ? 'Protect this example only'
-                          : 'Turn this into a rule'}
+                          : 'Create rule'}
                       </button>
                     )}
                 </>
@@ -353,6 +365,18 @@ export function Questions({
             </div>
           </Initial>
         )
+      )}
+      {submitted && (
+        <button
+          className="link clearQuestion"
+          onClick={() => {
+            type('')
+            answer('')
+            document.querySelector<HTMLTextAreaElement>('.question textarea')?.focus()
+          }}
+        >
+          Ask another question
+        </button>
       )}
     </section>
   )

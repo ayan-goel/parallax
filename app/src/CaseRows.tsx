@@ -47,10 +47,10 @@ export function CaseRows({
                 type="button"
                 className="secondary"
                 onClick={() => protect(row)}
-                aria-label={'Make a rule for ' + label.input + (step ? ' · case ' + step.step : '')}
+                aria-label={'Create rule for ' + label.input + (step ? ' · case ' + step.step : '')}
               >
                 <BookPlus />
-                Make a rule
+                Create rule
               </button>
             )}
             <Commitments matches={matches} id={id} />

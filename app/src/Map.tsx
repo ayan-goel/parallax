@@ -3,9 +3,13 @@ import { ApprovalPicker } from './DecisionCases.tsx'
 import { TryInputs } from './TryInputs.tsx'
 import { relatedPaths } from '../engine/leads.ts'
 import { suggestion } from '../engine/trials.ts'
-import { useMemo, useState, useEffect, type ReactNode } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import {
   ArrowRight,
+  MessageSquare,
+  CirclePlay,
+  Search,
+  BookOpen,
   ChevronRight,
   Plus,
   RefreshCw,
@@ -29,7 +33,6 @@ import { NewRule, type Update } from './Expectation.tsx'
 import { Proof, unsupportedCount } from './Evidence.tsx'
 import { Questions, badge } from './Questions.tsx'
 import { MissingBehavior } from './Leads.tsx'
-import { ConnectRepository } from './ConnectRepository.tsx'
 import { CaseRows } from './CaseRows.tsx'
 import { Explore } from './Explore.tsx'
 import { MoreExamples } from './MoreExamples.tsx'
@@ -44,14 +47,14 @@ export function MapPage({
   space,
   update,
   view,
-  selector,
+  choosing,
 }: {
   id: string
   space: Space
   update: Update
   view: string
+  choosing: boolean
   assistant: boolean
-  selector: ReactNode
 }) {
   const [map, setMap] = useState<Catalog>(),
     [problem, fail] = useState(''),
@@ -67,7 +70,6 @@ export function MapPage({
   }
   const [find, search] = useState(''),
     [filter, choose] = useState('All')
-  const [adding, connect] = useState(false)
   const [expanded, expand] = useState(false)
   async function load(body: Record<string, unknown> = {}) {
     lock(true)
@@ -108,9 +110,14 @@ export function MapPage({
   const inspect = (path: string) => {
     search(path)
     choose('All')
+    if (view === 'ask') location.hash = 'map/' + id
     void load({ path })
   }
-  const sample = id === 'demo' && view === 'map'
+  const asking = view === 'ask'
+  useEffect(() => {
+    // Returning to Ask may restore a draft, but must never resubmit a planner request.
+    if (!asking) answer('')
+  }, [asking])
   const visible = items.filter(
     (item) =>
       (filter === 'All' || tier(item) === filter) &&
@@ -170,35 +177,21 @@ export function MapPage({
     ) : null
   return (
     <>
-      <div className={'maphead' + (sample ? ' sampleHead' : '')}>
+      <div className="maphead pageHeader">
         <div>
-          <h1>
-            {sample ? 'What does your code do?' : view === 'ask' ? 'Ask your rulebook' : 'Behavior map'}
-          </h1>
-          {sample ? (
-            <>
-              <p>Run an example, then save the result you want future changes to preserve.</p>
-              <a className="link tourLink" href="#tour">
-                Try the 90-second loan demo <ArrowRight />
-              </a>
-            </>
-          ) : (
-            <p>
-              {space.name}
-              {map && (
-                <>
-                  {' '}
-                  · <GitBranch /> {map.branch} · <code>{map.sha.slice(0, 8)}</code>
-                </>
-              )}
-            </p>
-          )}
+          <h1>{asking ? 'Ask about the code' : choosing ? 'Choose a behavior' : 'Behavior map'}</h1>
+          <p>
+            {asking
+              ? 'Ask about a specific input or limit.'
+              : choosing
+                ? 'Open a result, choose an example or a proven limit, then create your rule.'
+                : id === 'demo'
+                  ? 'Select a checkout behavior to try an input or save a rule.'
+                  : 'Choose a behavior to see its inputs, results and limits.'}
+          </p>
         </div>
-        {sample ? (
-          <ConnectRepository inline assistant={assistant} />
-        ) : (
-          <div className="buttons">
-            {selector}
+        <div className="buttons">
+          {id !== 'demo' && (
             <button
               className="secondary icon"
               title="Refresh map"
@@ -208,186 +201,257 @@ export function MapPage({
             >
               <RefreshCw className={busy ? 'spin' : ''} />
             </button>
-            <button
-              className="secondary addRepo"
-              aria-label="Add repository"
-              onClick={() => connect(true)}
-            >
-              <Plus />
-              <span>
-                Add<span> repository</span>
-              </span>
-            </button>
-          </div>
-        )}
+          )}
+          {asking ? (
+            <a className="link" href={'#map/' + id}>
+              Browse map <ArrowRight />
+            </a>
+          ) : choosing ? (
+            <a className="link" href={'#rulebook/' + id}>
+              Back to rulebook
+            </a>
+          ) : (
+            <a className="primary" href={'#ask/' + id}>
+              <MessageSquare />
+              Ask a question
+            </a>
+          )}
+          {!asking && !choosing && id === 'demo' && (
+            <a className="link phoneDemo" href="#tour">
+              <CirclePlay />
+              Guided demo
+            </a>
+          )}
+        </div>
       </div>
-      {sample && (
-        <div className="sampleDivider">
-          {selector}
-          <span>Checkout example</span>
-        </div>
+      {problem && (
+        <p className="error" role="alert">
+          {problem}{' '}
+          <button className="link" disabled={busy} onClick={() => void load({ refresh: true })}>
+            Retry
+          </button>
+        </p>
       )}
-      {problem && <p className="error">{problem}</p>}
       {!map || !guide ? (
-        <div className="empty">
-          {busy ? 'Reading the current revision…' : 'No map available. Check repository access.'}
-        </div>
+        !problem && (
+          <div className="loading" role="status">
+            Reading this revision…
+          </div>
+        )
       ) : (
         <>
-          <Questions
-            assistant={assistant && id.startsWith('public-')}
-            {...{
-              map,
-              guide,
-              space,
-              id,
-              question,
-              type,
-              submitted,
-              answer,
-              show,
-              create,
-              busy,
-              inspect,
-            }}
-          />
-          {(quiet || needsLead) && !submitted && (
-            <MissingBehavior
-              map={map}
-              repo={space.name}
-              busy={busy}
-              inspect={inspect}
-              approval={guide.approval}
-            />
-          )}
-          {map.gaps.map((g) => (
-            <div className="notice" key={g}>
-              {g}
-            </div>
-          ))}
-          <div className="catalogHead">
-            <div>
-              <h2>{focused && !expanded ? 'Key behaviors' : 'Current behavior'}</h2>
-              <p>
-                {map.scanned.length} of {map.paths.length} TypeScript{' '}
-                {map.paths.length === 1 ? 'file' : 'files'} inspected · {items.length}{' '}
-                {items.length === 1 ? 'entry' : 'entries'} · {activeCount} active{' '}
-                {activeCount === 1 ? 'rule' : 'rules'}
-              </p>
-            </div>
-            <input
-              className="search"
-              aria-label="Find behavior"
-              type="search"
-              placeholder="Find an operation or file"
-              value={find}
-              onChange={(e) => search(e.target.value)}
-            />
-          </div>
-
-          <div className="filters">
-            {highlights && (
-              <button
-                aria-pressed={focused && !expanded}
-                onClick={() => {
-                  choose('All')
-                  expand(false)
+          {asking ? (
+            <>
+              <Questions
+                assistant={assistant && id.startsWith('public-')}
+                {...{
+                  map,
+                  guide,
+                  space,
+                  id,
+                  question,
+                  type,
+                  submitted,
+                  answer,
+                  show,
+                  create,
+                  busy,
+                  inspect,
                 }}
-              >
-                Highlights
-              </button>
-            )}
-            {['All', 'Proven limit', 'Tested', 'Not checked'].map((x) => (
-              <button
-                key={x}
-                aria-pressed={filter === x && !(focused && !expanded) && !(quiet && !expanded)}
-                onClick={() => {
-                  choose(x)
-                  expand(true)
-                }}
-              >
-                {x} <span>{items.filter((i) => x === 'All' || tier(i) === x).length}</span>
-              </button>
-            ))}
-          </div>
-          {quiet && !expanded && items.length > 0 ? (
-            <button className="openGaps" onClick={() => expand(true)}>
-              See why {items.length} {items.length === 1 ? 'entry was' : 'entries were'} not checked{' '}
-              <ChevronRight />
-            </button>
-          ) : (
-            <div className="operations">
-              {toShow.map((item) => {
-                const card = guide.byItem.get(item)
-                const Icon = item.gap ? ScanLine : item.facts.length ? ShieldCheck : FlaskConical
-                return (
-                  <button key={item.path + ':' + item.name} onClick={() => show(item)}>
-                    <span className="opicon">
-                      <Icon />
-                    </span>
-                    <div>
-                      <b>{card?.heading ?? item.label}</b>
-                      <p>{card?.summary ?? item.summary}</p>
-                      {id !== 'demo' && (
-                        <small className="entrySource">
-                          {originLabel(item.path) && <strong>{originLabel(item.path)} · </strong>}
-                          {map.extra?.includes(item.path) && <strong>Last batch · </strong>}
-                          {item.path}
-                        </small>
-                      )}
-
-                      {simulation(item) && <small className="caseKind">{simulation(item)}</small>}
-                      {item.fixture?.steps && (
-                        <small>
-                          {item.count} test {item.count === 1 ? 'case' : 'cases'} replayed
-                          {!!item.sharedCases?.length ? ' · Shared evidence' : ''}
-                        </small>
-                      )}
-                      {item.omitted?.length && (
-                        <small>
-                          {item.count} tested · {item.omitted.length} unchecked due to unsupported
-                          results
-                        </small>
-                      )}
-                    </div>
-                    <span
-                      className={'badge ' + (item.gap ? 'warn' : item.facts.length ? '' : 'neutral')}
-                    >
-                      {tier(item)}
-                    </span>
-                    <ChevronRight />
-                  </button>
-                )
-              })}
-              {visible.length > toShow.length && (
-                <button className="expandMap" onClick={() => expand(true)}>
-                  Show {visible.length - toShow.length} more entries <ChevronRight />
-                </button>
-              )}
-            </div>
-          )}
-          <MoreExamples map={map} busy={busy} run={() => void load({ batch: map.updated })} />
-          {more.length > 0 && (
-            <details className="other" open={!!find || undefined}>
-              <summary>
-                {more.length} {more.length === 1 ? 'file' : 'files'} not inspected · choose a file to
-                check
-              </summary>
-              {more.slice(0, 120).map((p) => (
-                <button className="link" disabled={busy} key={p} onClick={() => inspect(p)}>
-                  {p} <ArrowRight />
-                </button>
+              />
+              {map.gaps.map((g) => (
+                <div key={g} className="notice">
+                  {g}
+                </div>
               ))}
-              {more.length > 120 && <p>Search to narrow this list.</p>}
-            </details>
+            </>
+          ) : (
+            <>
+              {(quiet || needsLead) && !!map.paths.length && (
+                <MissingBehavior
+                  map={map}
+                  repo={space.name}
+                  busy={busy}
+                  inspect={inspect}
+                  approval={guide.approval}
+                />
+              )}
+              {map.gaps.map((g) => (
+                <div key={g} className="notice">
+                  {g}
+                </div>
+              ))}
+              {(items.length > 0 || map.paths.length > 0) && (
+                <>
+                  <div className="catalogInfo">
+                    {id !== 'demo' && (
+                      <span>
+                        <GitBranch />
+                        {map.branch} <code>{map.sha.slice(0, 8)}</code>
+                      </span>
+                    )}
+                    <span>
+                      {map.scanned.length} of {map.paths.length} TypeScript{' '}
+                      {map.paths.length === 1 ? 'file' : 'files'} inspected
+                    </span>
+                    <a href={'#rulebook/' + id}>
+                      <BookOpen />
+                      {activeCount} active {activeCount === 1 ? 'rule' : 'rules'}
+                    </a>
+                  </div>
+                  <div className="catalogHead">
+                    <div className="filters">
+                      {highlights && (
+                        <button
+                          aria-pressed={focused && !expanded}
+                          onClick={() => {
+                            choose('All')
+                            expand(false)
+                          }}
+                        >
+                          Highlights
+                        </button>
+                      )}
+                      {['All', 'Proven limit', 'Tested', 'Not checked'].map((x) => (
+                        <button
+                          key={x}
+                          aria-pressed={filter === x && !(focused && !expanded) && !(quiet && !expanded)}
+                          onClick={() => {
+                            choose(x)
+                            expand(true)
+                          }}
+                        >
+                          {x} <span>{items.filter((i) => x === 'All' || tier(i) === x).length}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <label className="searchField">
+                      <Search />
+                      <input
+                        className="search"
+                        aria-label="Find behavior"
+                        type="search"
+                        placeholder="Find behavior or file"
+                        value={find}
+                        onChange={(e) => search(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                </>
+              )}
+              {quiet && !expanded && items.length > 0 ? (
+                <button className="openGaps" onClick={() => expand(true)}>
+                  See why {items.length} {items.length === 1 ? 'entry was' : 'entries were'} not checked{' '}
+                  <ChevronRight />
+                </button>
+              ) : (
+                <div className="operations">
+                  {toShow.length > 0 && (
+                    <div className="columnLabels" aria-hidden="true">
+                      <span>Behavior</span>
+                      <span>What the code does</span>
+                      <span>Evidence</span>
+                    </div>
+                  )}
+                  {toShow.map((item) => {
+                    const card = guide.byItem.get(item)
+                    const Icon = item.gap ? ScanLine : item.facts.length ? ShieldCheck : FlaskConical
+                    return (
+                      <button key={item.path + ':' + item.name} onClick={() => show(item)}>
+                        <div className="opTitle">
+                          <b>{card?.heading ?? item.label}</b>
+                          <small className="entrySource">
+                            {originLabel(item.path) && <strong>{originLabel(item.path)} · </strong>}
+                            {map.extra?.includes(item.path) && <strong>Last batch · </strong>}
+                            {item.path}
+                          </small>
+                        </div>
+                        <div className="opSummary">
+                          <p>{card?.summary ?? item.summary}</p>
+                          {simulation(item) && <small className="caseKind">{simulation(item)}</small>}
+                          {item.fixture?.steps && (
+                            <small>
+                              {item.count} test {item.count === 1 ? 'case' : 'cases'} replayed
+                              {!!item.sharedCases?.length ? ' · Shared evidence' : ''}
+                            </small>
+                          )}
+                          {item.omitted?.length && (
+                            <small>
+                              {item.count} tested · {item.omitted.length} unchecked due to unsupported
+                              results
+                            </small>
+                          )}
+                        </div>
+                        <span
+                          className={'badge ' + (item.gap ? 'warn' : item.facts.length ? '' : 'neutral')}
+                        >
+                          <Icon />
+                          {tier(item)}
+                        </span>
+                        <ChevronRight />
+                      </button>
+                    )
+                  })}
+                  {visible.length > toShow.length && (
+                    <button className="expandMap" onClick={() => expand(true)}>
+                      Show {visible.length - toShow.length} more entries <ChevronRight />
+                    </button>
+                  )}
+                </div>
+              )}
+              <MoreExamples map={map} busy={busy} run={() => void load({ batch: map.updated })} />
+              {more.length > 0 && (
+                <details className="other" open={!!find || undefined}>
+                  <summary>
+                    {more.length} {more.length === 1 ? 'file' : 'files'} not inspected · choose a file to
+                    check
+                  </summary>
+                  {more.slice(0, 120).map((p) => (
+                    <button className="link" disabled={busy} key={p} onClick={() => inspect(p)}>
+                      {p} <ArrowRight />
+                    </button>
+                  ))}
+                  {more.length > 120 && <p>Search to narrow this list.</p>}
+                </details>
+              )}
+              {!visible.length && !more.length && (
+                <div role="status" className="empty">
+                  {find || filter !== 'All' ? (
+                    <>
+                      <h2>No matching behaviors</h2>
+                      <p>Try a different file name or evidence type.</p>
+                      <button
+                        className="secondary"
+                        onClick={() => {
+                          search('')
+                          choose('All')
+                        }}
+                      >
+                        Clear search and filters
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <h2>No behaviors found</h2>
+                      <p>
+                        Try a repository with TypeScript functions. A type declaration alone has no code
+                        to run.
+                      </p>
+                      <a className="secondary" href="#connect">
+                        Add repository
+                      </a>
+                    </>
+                  )}
+                </div>
+              )}
+              {items.length > 0 && (
+                <div className="scopeNote">
+                  Proof covers only the stated limit and range. Tests cover the examples shown. Other
+                  files remain unchecked.
+                </div>
+              )}
+            </>
           )}
-          {!visible.length && !more.length && (
-            <p className="empty">No matching operations. Try another file or filter.</p>
-          )}
-          <div className="scopeNote">
-            Proof applies to the named limit and displayed domain only. Tests describe examples. Files
-            outside the selection remain unchecked.
-          </div>
           {selected && (
             <Dialog title={current?.heading ?? selected.label} close={() => show(undefined)}>
               {!trying && <span className={badge(tier(selected))}>{tier(selected)}</span>}
@@ -494,12 +558,6 @@ export function MapPage({
             <NewRule {...creating} map={map} id={id} update={update} close={() => create(undefined)} />
           )}
         </>
-      )}
-      {adding && (
-        <Dialog title="Add a repository" close={() => connect(false)}>
-          <p>Check the default branch of a public TypeScript repository.</p>
-          <ConnectRepository />
-        </Dialog>
       )}
     </>
   )

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, LoaderCircle, GitPullRequest } from 'lucide-react'
+import { LoaderCircle, GitPullRequest } from 'lucide-react'
 import { request } from './client.ts'
 export function PublicLink() {
   const [url, set] = useState(''),
@@ -13,6 +13,14 @@ export function PublicLink() {
           lock(true)
           fail('')
           try {
+            if (
+              !/^https:\/\/github\.com\/[\w-]+\/[\w-][\w.-]*\/pull\/[1-9]\d{0,8}(?:\/files)?\/?(?:[?#].*)?$/.test(
+                url.trim(),
+              )
+            )
+              throw Error(
+                'Use the full pull request URL, such as https://github.com/owner/repo/pull/123',
+              )
             const id = await request<{ id: string; number: number }>('public', { url })
             location.hash = 'reviews/' + id.id + '/' + id.number
             location.reload()
@@ -23,7 +31,7 @@ export function PublicLink() {
           }
         }}
       >
-        <label htmlFor="public-pr">Try a public GitHub pull request</label>
+        <label htmlFor="public-pr">Public pull request URL</label>
         <div className="paste">
           <GitPullRequest />
           <input
@@ -32,25 +40,33 @@ export function PublicLink() {
             type="url"
             required
             value={url}
-            onChange={(e) => set(e.target.value)}
+            aria-invalid={!!error}
+            aria-describedby={error ? 'pr-error' : 'pr-help'}
+            onChange={(e) => {
+              set(e.target.value)
+              fail('')
+            }}
           />
           <button className="primary" disabled={pending}>
-            {pending ? <LoaderCircle className="spin" /> : <ArrowRight />}
+            {pending ? <LoaderCircle className="spin" /> : null}
             {pending ? 'Reading…' : 'Review PR'}
           </button>
         </div>
         <div className="under">
-          <small>Read only. No login, comments or changes to the repository.</small>
+          <small id="pr-help">Read only. Parallax won’t post a comment or a check.</small>
           <button
             type="button"
             className="link"
-            onClick={() => set('https://github.com/vueuse/vueuse/pull/3001')}
+            onClick={() => {
+              set('https://github.com/vueuse/vueuse/pull/3001')
+              fail('')
+            }}
           >
             Try a real example
           </button>
         </div>
         {error && (
-          <p className="error" role="alert">
+          <p id="pr-error" className="error" role="alert">
             {error}
           </p>
         )}

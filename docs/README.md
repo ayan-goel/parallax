@@ -3,6 +3,7 @@
 [The specification](../SPEC.md) owns the requirements, delivery order and acceptance criteria.
 
 - [The living rulebook](product.md) describes the proposed hosted experience and the evidence behind each reviewer decision.
+- [Interface review](interface-review.md) covers the design checklist, first use and mobile behavior.
 - [Loan demo](loan-demo.md) gives the presenter script and setup checklist for a real calculation and a simulated edit.
 - [First experiment](rulebook-experiment.md) tests the idea on existing code before building the app.
 - [Draft a first check](repository.md#draft-a-first-check) from a committed source without solver or provider access.
@@ -190,5 +191,6 @@
 | [0140 · Questions with missing inputs](decisions/0140-assumptions.md) | Recheck fully specified calculations, ask for missing inputs and mark simulated decisions separately from live application behavior |
 | [0141 · Personal Codex fallback](decisions/0141-personal-planner.md) | Review agent-selected inputs, verify a real call and replay the approved case on a later revision |
 | [0142 · Guided loan demo](decisions/0142-loan-demo.md) | Replay one approved quote against a temporary rounding edit and undo it without a live planner |
+| [0143 · Workspace navigation](decisions/0143-workspace.md) | Separate the map, questions and repository setup while preserving scope and approvals |
 
 Record the next decision under `docs/decisions/`. Document context, alternatives, tradeoffs, migration and validation. Update this register, the affected guide and the spec in the same change.

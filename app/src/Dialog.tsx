@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useRef, useEffect, type ReactNode } from 'react'
+import { useRef, useLayoutEffect, type ReactNode } from 'react'
 export function Dialog({
   title,
   children,
@@ -10,11 +10,17 @@ export function Dialog({
   close: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const d = ref.current!
     if (!d.isConnected) return
+    // Close while the dialog is still connected. Removing it first can
+    // leave Escape users at the start of the page instead of their trigger.
+    const trigger = document.activeElement
     d.showModal()
-    return () => d.close()
+    return () => {
+      d.close()
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
+    }
   }, [])
   return (
     <dialog

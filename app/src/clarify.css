@@ -97,7 +97,7 @@
 
 .caseKind {
   margin-right: 8px;
-  color: #83422e;
+  color: var(--text);
   font-size: 13px;
   display: block;
   margin-top: 6px;
@@ -117,7 +117,7 @@
 .valueOut {
   display: block;
   margin: 5px 0;
-  font: 520 24px/1.1 var(--serif);
+  font: 520 24px/1.1 var(--sans);
   letter-spacing: -0.04em;
 }
 .checkedNow .answerScope {
