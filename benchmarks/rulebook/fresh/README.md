@@ -107,18 +107,22 @@ All five repositories supplied the pinned source data for 10 historical PRs. Thi
 | --- | ---: | ---: | ---: |
 | Scalar-only initial attempt | 0 | 0 | 24 |
 | Declaration isolation, without supplemental data | 0 | 1 | 23 |
-| [Automatic with supplemental files](automatic.json) | 0 | 3 | 21 |
-| [With reviewed example probes](assisted.json) | 0 | 12 | 12 |
+| Test seeds and local exports on supplemental files | 0 | 3 | 21 |
+| Parent replay with shared callback tracing | 0 | 4 | 20 |
+| Method fixtures generated from collection calls | 0 | 6 | 18 |
+| [Automatic including list predicates](automatic.json) | 0 | 8 | 16 |
+| Manually supplied probes before tracing and chart fixtures | 0 | 12 | 12 |
+| [With explicit projection probes](assisted.json) | 0 | 21 | 3 |
 
-The first two counts are development observations. The latter two are replayable from the current code. Keep the [146 supplemental files](fixtures/README.md) separate from the original 295. From app/ run the following with those verified cache directories. These commands never download code.
+Intermediate counts are development observations. The two linked reports are replayable from the current code. Keep the [146 supplemental files](fixtures/README.md) separate from the original 295. From app/ run the following with those verified cache directories. These commands never download code.
 
 ```bash
 node scripts/coverage.ts "$cache" "$supplement" automatic
 node scripts/coverage.ts "$cache" "$supplement" assisted
 ```
 
-The automatic run uses generic generation plus nearby tests and local package exports by filename where available. It ran on 3 PRs across two projects. It tried a range generator, parallel execution with an empty worklist and a substitute identity callback, and an isolated date formatter. The supplemented snapshot has greater depth than an ordinary link may supply. The inputs and strategies were developed after seeing the sample. It is no longer a blind test.
+The automatic run uses generic generation plus nearby tests and local package exports by filename where available. It ran on 5 PRs across three projects with five distinct observations. Inferred doubles for collection sources exercise hypothetical inputs and do not establish their production reachability. It tried a range generator, parallel execution with an empty worklist and a substitute identity callback, and an isolated date formatter. The supplemented snapshot has greater depth than an ordinary link may supply. The inputs and strategies were developed after seeing the sample. It is no longer a blind test.
 
-The assisted run exercised 12 changed bodies across eight PRs in four projects. It uses [explicit probes](../../../app/scripts/scenarios.ts), some with test doubles. Evidence includes thrown versus returned results for empty work, whether off-page rows can expand, the number of matching flat rows and the spacing passed to a shallow component. The two revisions must agree between instrumented and uninstrumented runs, with entry into the selected body on each side. Several nested calls share the same end-result assertion. A traced invocation alone is not a separately verified guarantee. The shallow JSX probes compare properties, not rendered pixels or full browser behavior. The fixed clock and synchronous computed mock exclude reactive scheduling.
+The assisted run exercised 21 changed bodies across ten PRs in five projects with 11 distinct observations. It uses [explicit probes](../../../app/scripts/scenarios.ts), some with test doubles. Evidence includes thrown versus returned results for empty work, whether off-page rows can expand, the number of matching flat rows and the spacing passed to a shallow component. The two revisions must agree between instrumented and uninstrumented runs, with entry into the selected body on each side. Several nested calls share the same end-result assertion. A traced invocation alone is not a separately verified guarantee. The shallow JSX probes compare properties, not rendered pixels or full browser behavior. The fixed clock and synchronous computed mock exclude reactive scheduling.
 
-The remaining gaps are the larger chart components, callbacks and new declarations. Changes to module initialization, data flow outside the observed projection and production effects remain unmeasured. This cohort demonstrates a real access problem. It does not establish the business value of the rulebook, the independence of the fixture design, the quality of every grouping or the completeness of any project.
+The three remaining unpaired declarations have no old body. Chart probes use isolated declarations and controlled collaborators to compare data reads and default-domain handling. This does not establish that the rendered ticks or layouts match. The mixed projections include shared callbacks, and the analysis credits common execution only when both revisions reached the body on the same input. Four additional source files had no mapped function-body change. Changes to module initialization, data flow outside the observed projection and production effects remain unmeasured. This cohort demonstrates a real access problem. It does not establish the business value of the rulebook, the independence of the fixture design, the quality of every grouping or the completeness of any project.

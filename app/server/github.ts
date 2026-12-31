@@ -299,7 +299,7 @@ export class Gateway {
         pull.jobs.push({
           base: a,
           head: b,
-          scenarios: scenarios.get(path),
+          scenarios:[...active.filter(r=>r.active&&r.path===path&&r.fixture).map(r=>r.fixture!),...scenarios.get(path)??[]],
           watch: active.filter((r) => r.active && r.path === path).map((r) => r.operation),
         })
       } catch (e) {

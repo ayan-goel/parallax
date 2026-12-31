@@ -1,3 +1,5 @@
+import { structural, collectionFixtures } from './structural.ts'
+import { traceChildren } from './trace.ts'
 import { inferredScenario, selfBindings, testSeeds } from './mining.ts'
 import { applyScenario } from './scenarios.ts'
 import { proveEqual } from './proof.ts'
@@ -145,6 +147,7 @@ async function scan(job: Job): Promise<Scan> {
     gaps: string[] = []
   const before = inventory(job.base.path, job.base.files[job.base.path] ?? '')
   const after = inventory(path, job.head.files[path] ?? '')
+  const traces: Array<() => Promise<void>> = []
   let attempted = 0
   for (const symbol of new Set([...before.keys(), ...after.keys()])) {
     const a = before.get(symbol),
@@ -160,6 +163,8 @@ async function scan(job: Job): Promise<Scan> {
     }
     findings.push(finding)
     try {
+      if (job.scenarios?.some((s) => s.symbol === symbol))
+        throw Error('A protected fixture is required.')
       if (!a || !b)
         throw Error(
           !a ? 'Added function. No prior implementation.' : 'Removed function. No new implementation.',
@@ -238,6 +243,22 @@ async function scan(job: Job): Promise<Scan> {
         )
           throw Error('Every input raised an error. Provide representative inputs.')
         result = summarize(symbol, domains, points, old, next, points.length, 'plain')
+        const isolated = !!runner.isolated,
+          dates = runner.dates ?? []
+        if (left.isolated === runner.isolated || !!left.isolated === isolated)
+          traces.push(() =>
+            traceChildren(
+              job,
+              { findings, comparisons, gaps },
+              symbol,
+              points,
+              params,
+              old,
+              next,
+              isolated,
+              dates,
+            ),
+          )
       }
       if (!runner) await proveEqual(a.source, b.source, result)
       result.sampled = true
@@ -257,9 +278,17 @@ async function scan(job: Job): Promise<Scan> {
       path +
         ' · No changed function body identified. Check types, exports, globals and dependency effects separately.',
     )
+  for (const trace of traces) await trace()
   const report = { findings, comparisons, gaps }
   const leftAliases = selfBindings(job.base),
     rightAliases = selfBindings(job.head)
+  for (const s of (job.scenarios ?? []).slice(0, 8)) {
+    try {
+      await applyScenario(job, s, report)
+    } catch (e) {
+      gaps.push(s.symbol + ' · ' + (e as Error).message.slice(0, 200))
+    }
+  }
   if (JSON.stringify(leftAliases) === JSON.stringify(rightAliases)) {
     for (const f of findings.filter((v) => v.tier === 'unchecked').slice(0, 12)) {
       const a = before.get(f.symbol),
@@ -280,11 +309,21 @@ async function scan(job: Job): Promise<Scan> {
         }
     }
   }
-  for (const s of (job.scenarios ?? []).slice(0, 8)) {
-    try {
-      await applyScenario(job, s, report)
-    } catch (e) {
-      gaps.push(s.symbol + ' · ' + (e as Error).message.slice(0, 200))
+  if (findings.some((f) => f.tier === 'unchecked')) {
+    const generated = [...structural(job), ...collectionFixtures(job)]
+    const targets = new Map(generated.map((g) => [g.symbol, g]))
+    for (const g of generated) {
+      for (const child of findings)
+        if (child.symbol.startsWith(g.symbol + '.') && !targets.has(child.symbol)) {
+          targets.set(child.symbol, { ...g, symbol: child.symbol })
+        }
+    }
+    for (const recipe of [...targets.values()].slice(0, 6)) {
+      try {
+        await applyScenario(job, recipe, report)
+      } catch {
+        /* Failed generated fixtures leave their original gap. */
+      }
     }
   }
   return report

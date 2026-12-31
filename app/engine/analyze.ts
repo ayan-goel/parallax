@@ -74,7 +74,21 @@ export function analyze(before: string, after: string, options: Options = {}): R
   const inputs = a.params.map((p) => p.name)
   const values = evaluate(a, points),
     next = evaluate(b, points)
-  return summarize(a.name, domains, points, values, next, total, options.unit)
+  const result = summarize(a.name, domains, points, values, next, total, options.unit)
+  if (
+    result.exhaustive &&
+    total <= 1200 &&
+    Object.values(domains).filter((d) => 'min' in d).length === 1 &&
+    a.params.filter((p) => p.kind !== 'number').every((p) => p.kind === 'boolean') &&
+    inputs.length <= 2
+  ) {
+    result.mapRows = points.map((p, i) => ({
+      input: Object.fromEntries(inputs.map((name, j) => [name, p[j]])),
+      before: values[i],
+      after: next[i],
+    }))
+  }
+  return result
 }
 export function summarize(
   name: string,

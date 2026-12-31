@@ -65,7 +65,7 @@ export function App() {
               </a>
             ))}
           </nav>
-          <a className="secondary connect" href="#reviews">
+          <a className="secondary connect" href="#connect">
             Connect GitHub <ArrowRight />
           </a>
         </div>

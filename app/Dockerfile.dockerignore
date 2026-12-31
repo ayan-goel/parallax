@@ -1,0 +1,16 @@
+**
+!Cargo.toml
+!Cargo.lock
+!crates/
+!crates/**
+!examples/
+!examples/**
+!app/
+!app/package*.json
+!app/engine/
+!app/engine/**
+!app/server/
+!app/server/**
+**/.env*
+**/*.pem
+**/*.key

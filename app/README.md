@@ -52,3 +52,11 @@ node scripts/check.ts --repo /path/to/repository --rules /private/parallax-rules
 The first reads two existing commits and inventories changes without network access. It returns 2 for gaps. The second checks uncommitted code, including untracked TypeScript, before review. Download the active rules in Rulebook using Export agent rules. Store this export outside the candidate workspace. It is a snapshot. Refresh it after decisions and independently check the repository and revision. The tool cannot authenticate the export. A repository owner can put the second instruction in their coding agent's project guide. Require the agent to run it before proposing changes, include output, and fix or surface failures. Never let the agent edit expectations to pass.
 
 Exit 0 means the stored examples matched with no outstanding observations. Exit 1 signals a rule violation, 2 requests review or reports a gap, 3 indicates a tool failure. No automated release is authorized. See the [research notes](../docs/decisions/0124-language-adapters.md) and [fresh sample](../benchmarks/rulebook/fresh/README.md).
+
+## Optional AI
+
+Everything runs without a model. A trusted local agent can pass `--explain` to scripts/check.ts to send **only the first pending example, file path and operation name** to an explicitly configured OpenAI-compatible chat-completions endpoint. Set ADVISOR_URL to the full HTTPS or localhost endpoint and ADVISOR_MODEL to the chosen model. Use a private, authenticated gateway for a hosted provider. The current connector sends no credentials. Responses are advisory text only and cannot change decisions. No assistant is contacted by default. An existing Codex session can instead read preflight JSON locally using its subscription. Do not share a personal login or subscription token with hosted workers.
+
+## Hosting when authorized
+
+The [deployment guide](../docs/hosting.md) covers Vercel, Railway, the GitHub App and safeguards that still need operational review. No hosting or account is configured by the repository.

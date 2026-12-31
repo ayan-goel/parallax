@@ -1,3 +1,4 @@
+import { axes } from './chart-fixtures.ts'
 // Public, historical change experiment only. No scenario names or access to
 // this file are included in the app. Mocks describe only the chosen projection.
 import type { Scenario } from '../engine/adapters/scenarios.ts'
@@ -8,6 +9,9 @@ const styles =
 const mocks = { react: react, '@mantine/styles': styles }
 export function scenarios(pr: number, path: string): Scenario[] {
   switch (pr) {
+    case 3293:
+    case 3328:
+      return axes(pr, path)
     case 337:
       return [
         {

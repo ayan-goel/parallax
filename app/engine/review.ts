@@ -106,6 +106,8 @@ export function decide(space: Space, vote: Vote, actor: string, id: string) {
   const rule: Rule = {
     id,
     path: f.path,
+    lang: f.runner?.language ?? 'typescript',
+    fixture: f.runner?.fixture,
     operation: f.result.name,
     unit: f.result.unit,
     points: assertions(rows, decision),

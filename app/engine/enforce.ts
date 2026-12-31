@@ -10,6 +10,7 @@ export function enforce(source: string, rules: Rule[], runner?: Executable): Vio
       .map((r) => {
         if (
           r.operation !== runner.symbol ||
+          JSON.stringify(r.fixture) !== JSON.stringify(runner.fixture) ||
           r.points.some(
             (a) =>
               runner.parameters.length !== Object.keys(a.input).length ||
@@ -35,6 +36,7 @@ export function enforce(source: string, rules: Rule[], runner?: Executable): Vio
     .map((r) => {
       const failure = { id: r.id, failed: 0, checked: 0 }
       if (
+        r.fixture ||
         r.operation !== p.name ||
         !r.points.length ||
         r.points.some(

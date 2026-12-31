@@ -186,7 +186,10 @@ function Pull({ pr, space, update, id }: { pr: Review; space: Space; update: Upd
           <h2>Coverage</h2>
           <div className="pills">
             {(['proven', 'tested', 'unchecked'] as const).map((k) => (
-              <span key={k} className="badge">
+              <span
+                key={k}
+                className={'badge ' + (k === 'unchecked' ? 'warn' : k === 'tested' ? 'neutral' : '')}
+              >
                 {pr.findings!.filter((f) => f.tier === k).length} {k === 'unchecked' ? 'not checked' : k}
               </span>
             ))}
@@ -272,6 +275,7 @@ function Pull({ pr, space, update, id }: { pr: Review; space: Space; update: Upd
       )}
       {choice && (
         <Decision
+          local={id.startsWith('public-')}
           result={pr.files[choice.i].result}
           index={choice.j}
           single={choice.k}
@@ -399,6 +403,19 @@ export function Portal({
         ) : (
           account && <Connect account={account} />
         )}
+      </main>
+    )
+  if (view === 'connect')
+    return (
+      <main>
+        <h1>Connect GitHub</h1>
+        <p>Try a public pull request or link your team's repositories.</p>
+        <Connect account={account} />
+        <div className="spacer" />
+        <PublicLink />
+        <a className="link back" href="#reviews/demo">
+          Explore the sample repository <ArrowRight />
+        </a>
       </main>
     )
   if (view === 'reviews')

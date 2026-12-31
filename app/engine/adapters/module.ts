@@ -108,7 +108,7 @@ export async function compileOperation(
     dependencies: [...used],
   }
 }
-export function replayModule(program: Executable, inputs: Atom[][]): Atom[] {
+export function replayModule(program: Executable, inputs: Atom[][], hits?: boolean[]): Atom[] {
   // Separate WASM heaps have no Node bindings or network. Repeat in reverse
   // order to reject ordinary clock, randomness and module-state dependence.
   function run(points: Atom[][]) {
@@ -123,12 +123,13 @@ export function replayModule(program: Executable, inputs: Atom[][]): Atom[] {
           '\n;globalThis.__px_hit=false;globalThis.__answer=null;globalThis.__failed=false;' +
           `(async()=>{const values=[];for(const p of ${JSON.stringify(points)}){
  for(const index of ${JSON.stringify(program.dates ?? [])})p[index]=new Date(p[index]);
+ globalThis.__px_hit=false;
  let result;
  try{result=await parallaxGuest.__parallax(...p)}catch(e){
- if(e instanceof Error&&e.name!=='ReferenceError'&&e.message.length<=100){values.push({threw:e.name+' '+e.message});continue}
+ if(e instanceof Error&&e.name!=='ReferenceError'&&e.message.length<=100){values.push([__px_hit,{threw:e.name+' '+e.message}]);continue}
  throw e}
  function finite(x){return Number.isFinite(x)&&!Object.is(x,-0)}
- if(finite(result)||typeof result==='boolean'||typeof result==='string'&&result.length<=128||Array.isArray(result)&&result.length<=64&&result.every(finite))values.push(result)
+ if(finite(result)||typeof result==='boolean'||typeof result==='string'&&result.length<=128||Array.isArray(result)&&result.length<=64&&result.every(finite))values.push([__px_hit,result])
  else throw Error("Nonportable result")
  }globalThis.__answer=JSON.stringify(values)})().catch(()=>{globalThis.__failed=true})`,
       )
@@ -142,9 +143,7 @@ export function replayModule(program: Executable, inputs: Atom[][]): Atom[] {
         jobs.error.dispose()
         throw Error('Unresolved asynchronous work.')
       }
-      const out = ctx.evalCode(
-        `if(__failed||!__answer||(${!!program.traced}&&!__px_hit))throw Error("Unobserved");__answer`,
-      )
+      const out = ctx.evalCode(`if(__failed||!__answer)throw Error("Unobserved");__answer`)
       if (out.error) {
         out.error.dispose()
         throw Error(
@@ -157,7 +156,23 @@ export function replayModule(program: Executable, inputs: Atom[][]): Atom[] {
       const values = JSON.parse(json)
       if (!Array.isArray(values) || values.length !== points.length)
         throw Error('Incomplete observations.')
-      return values as Atom[]
+      for (const row of values) {
+        const x = row?.[1]
+        if (
+          !Array.isArray(row) ||
+          row.length !== 2 ||
+          typeof row[0] !== 'boolean' ||
+          !(
+            typeof x === 'boolean' ||
+            (typeof x === 'string' && x.length <= 128) ||
+            Number.isFinite(x) ||
+            (Array.isArray(x) && x.length <= 64 && x.every(Number.isFinite)) ||
+            (x && typeof x.threw === 'string' && Object.keys(x).length === 1)
+          )
+        )
+          throw Error('Invalid sandbox result.')
+      }
+      return values as [boolean, Atom][]
     } finally {
       ctx.dispose()
     }
@@ -165,5 +180,7 @@ export function replayModule(program: Executable, inputs: Atom[][]): Atom[] {
   const output = run(inputs)
   if (JSON.stringify(output) !== JSON.stringify(run([...inputs].reverse()).reverse()))
     throw Error('Output depends on call order or runtime state.')
-  return output
+  if (program.traced && !output.some(([reached]) => reached)) throw Error('Probe missed its target.')
+  hits?.push(...output.map(([reached]) => reached))
+  return output.map(([, value]) => value)
 }

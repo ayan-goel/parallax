@@ -1,3 +1,4 @@
+import { BehaviorMap } from './BehaviorMap.tsx'
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -48,7 +49,7 @@ export function Report({
   const [page, go] = useState(0)
   const same = result.checked - result.changed
   return (
-    <div className="results">
+    <div className="results" aria-live="polite">
       <div className="resultHeading">
         <h2>
           {result.changes.length || 'No'} change{result.changes.length === 1 ? '' : 's'}
@@ -83,6 +84,7 @@ export function Report({
           {g}
         </div>
       ))}
+      {!result.sampled && <BehaviorMap result={result} select={select} decisions={decisions} />}
       {result.changes.map((c, i) => {
         const active = open === i,
           row = c.rows[0],
@@ -123,7 +125,7 @@ export function Report({
               </button>
               {select &&
                 (decisions[i] ? (
-                  <span className="decided">
+                  <span className={'decided ' + (decisions[i] === 'Bug' ? 'red' : '')}>
                     <Check />
                     {decisions[i]}
                   </span>

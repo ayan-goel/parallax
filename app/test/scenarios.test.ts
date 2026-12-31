@@ -52,3 +52,30 @@ test('server worker uses Rust replay for provable comparisons when present', asy
   const result = await run(presets['Equivalent rewrite'])
   if (existsSync('../target/release/parallax')) assert.equal(result.proof?.queries, 2)
 })
+
+test('an advisor gets a single example and returns prose with no rule authority', async () => {
+  const { httpAdvisor } = await import('../engine/advisory.ts')
+  const advisor = httpAdvisor('http://localhost:11434/v1/chat/completions', 'local', async (_, opts) => {
+    const request = JSON.parse(String(opts?.body))
+    assert.deepEqual(JSON.parse(request.messages[1].content), {
+      path: 'file.ts',
+      symbol: 'price',
+      example: 1,
+    })
+    return Response.json({ choices: [{ message: { content: 'One suggestion.' } }] })
+  })
+  assert.equal(
+    await advisor.explain({ path: 'file.ts', symbol: 'price', example: 1 }),
+    'One suggestion.',
+  )
+})
+test('a nested callback needs a common reached input across both versions', async () => {
+  const file = (op: string) => ({
+    path: 'rate.ts',
+    files: {
+      'rate.ts': `export function rate(x:number){const apply=()=>${op === '>' ? '1' : '2'};return x${op}0?apply():0}`,
+    },
+  })
+  const scan = await typescript.scan({ base: file('>'), head: file('<') })
+  assert.equal(scan.findings.find((f) => f.symbol === 'rate.apply')?.tier, 'unchecked')
+})

@@ -1,8 +1,11 @@
+import type { Scenario } from './adapters/scenarios.ts'
 import { equal } from './types.ts'
 import type { Atom, Result, Row } from './types.ts'
 export type Decision = 'Intended' | 'Bug'
 export type Assertion = { input: Row['input']; expected: Atom }
 export type Rule = {
+  lang?: string
+  fixture?: Scenario
   pr?: number
   pending?: boolean
   id: string

@@ -399,3 +399,142 @@ textarea:focus-visible {
     animation: none !important;
   }
 }
+.map {
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 12px;
+  padding: 14px 18px 8px;
+  margin: 14px 0;
+}
+.map .line {
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.map .line span {
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.map .line i {
+  border-radius: 2px;
+  background: #d98259;
+  width: 10px;
+  height: 7px;
+  margin-left: 9px;
+}
+.map .line i + i {
+  background: #dedcd2;
+}
+.maprow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0;
+  height: 20px;
+}
+.maprow > span {
+  width: 110px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rail {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  display: flex;
+  gap: 1px;
+}
+.rail i {
+  background: #e6e3da;
+  min-width: 1px;
+}
+.rail i:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.rail i:last-of-type {
+  border-radius: 0 4px 4px 0;
+}
+.rail i:only-of-type {
+  border-radius: 4px;
+}
+.rail i.diff {
+  background: #d68157;
+}
+.rail em {
+  position: absolute;
+  display: block;
+  top: -5px;
+  width: 3px;
+  border-radius: 3px;
+  height: 18px;
+  background: #543527;
+  box-shadow: 0 0 0 2px var(--white);
+  transform: translateX(-50%);
+}
+.rail input {
+  position: absolute;
+  left: 0;
+  top: -6px;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: crosshair;
+  height: 20px;
+}
+.rail:focus-within {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+.mapread {
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid #eeeae3;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 13px;
+  line-height: 1.65;
+  flex-wrap: wrap;
+}
+.mapread > span:nth-child(2) {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.mapread > *:last-child {
+  margin-left: auto;
+}
+@media (max-width: 710px) {
+  .map {
+    padding: 12px;
+  }
+  .maprow > span {
+    width: 90px;
+  }
+  .mapread {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .mapread > span:nth-child(2) {
+    margin-left: auto;
+  }
+  .mapread > *:last-child {
+    width: 100%;
+    text-align: left;
+    font-size: 12px;
+  }
+  .map .line {
+    gap: 3px;
+  }
+}
+.neutral {
+  background: #eeeee8;
+  color: #454843;
+}
+.spacer {
+  height: 20px;
+}

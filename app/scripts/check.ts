@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { httpAdvisor } from '../engine/advisory.ts'
 // A read-only preflight. Always run the trusted Parallax checkout, never
 // install this hook or load its policy from the proposed revision.
 import { execFileSync } from 'node:child_process'
@@ -18,6 +19,7 @@ async function main() {
       rules: { type: 'string' },
       base: { type: 'string', default: 'HEAD' },
       json: { type: 'boolean' },
+      explain: { type: 'boolean' },
     },
   })
   if (!values.rules || !values.repo)
@@ -100,7 +102,10 @@ async function main() {
         base: await collect(await snapshot(path, before), beforePaths, name, before),
         head: await collect(await snapshot(path, after), afterPaths, name, after),
         watch: targets.map((r) => r.operation),
-        scenarios: config?.scenarios?.filter((s: { path: string }) => s.path === path),
+        scenarios: [
+          ...targets.flatMap((r) => (r.fixture ? [r.fixture] : [])),
+          ...(config?.scenarios?.filter((s: { path: string }) => s.path === path) ?? []),
+        ],
       }
       const result = await scan(pair)
       issues.push(
@@ -159,7 +164,19 @@ async function main() {
     issues,
     pending,
   }
-  if (values.json) console.log(JSON.stringify(report))
+  let advisory: string | undefined
+  if (values.explain && pending.length) {
+    try {
+      const url = process.env.ADVISOR_URL,
+        model = process.env.ADVISOR_MODEL
+      if (!url || !model) throw Error('Configure ADVISOR_URL and ADVISOR_MODEL on the trusted host.')
+      const { path, symbol, example } = pending[0]
+      advisory = await httpAdvisor(url, model).explain({ path, symbol, example })
+    } catch {
+      advisory = 'Optional explanation unavailable. The deterministic result is unchanged.'
+    }
+  }
+  if (values.json) console.log(JSON.stringify({ ...report, advisory }))
   else {
     console.log(['Saved examples matched', 'Rule broken', 'Review needed'][code] + ' · preflight only')
     for (const row of checks)
@@ -170,7 +187,8 @@ async function main() {
         row.gap ?? (row.failed ? 'Failed ' + JSON.stringify(row.first) : row.checked + ' checks passed'),
       )
     for (const p of pending) console.log('New behavior', p.path, p.count, JSON.stringify(p.example))
-    for (const issue of issues) console.log('Not checked', issue)
+    for (const issue of issues) console.log('Not checked', JSON.stringify(issue))
+    if (advisory) console.log('AI suggestion only', JSON.stringify(advisory))
   }
   process.exitCode = code
 }

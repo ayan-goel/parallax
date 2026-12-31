@@ -19,7 +19,6 @@
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.5",
     "@fontsource-variable/dm-sans": "6.0.2",
-    "@fontsource-variable/inter": "6.0.2",
     "@fontsource-variable/source-serif-4": "6.0.3",
     "@fontsource/ibm-plex-mono": "6.0.2",
     "@lezer/highlight": "1.2.5",

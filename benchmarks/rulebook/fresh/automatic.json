@@ -3,8 +3,8 @@
   "pairs": 10,
   "changed": 24,
   "proven": 0,
-  "tested": 3,
-  "unchecked": 21,
+  "tested": 8,
+  "unchecked": 16,
   "rows": [
     {
       "repo": "radashi-org/radashi",
@@ -16,7 +16,8 @@
           "symbol": "parallel",
           "line": 64,
           "tier": "tested",
-          "reason": "Example arguments with an async identity callback · local exports bound by name · observed through the probe"
+          "reason": "Example arguments with an async identity callback · local exports bound by name · observed through the probe · 1 shared inputs",
+          "reached": 1
         }
       ],
       "gaps": [],
@@ -48,7 +49,8 @@
           "symbol": "range",
           "line": 21,
           "tier": "tested",
-          "reason": "Generator output, defaults for optional arguments · local exports bound by name · observed through the probe"
+          "reason": "Generator output, defaults for optional arguments · local exports bound by name · observed through the probe · 25 shared inputs",
+          "reached": 25
         }
       ],
       "gaps": [],
@@ -69,20 +71,37 @@
           "path": "packages/table-core/src/features/Expanding.ts",
           "symbol": "createTable",
           "line": 64,
-          "tier": "unchecked",
-          "reason": "Needs an enclosing instance or callback fixture."
+          "tier": "tested",
+          "reason": "Generated doubles · one item per source, flags vary independently. Real datasets may constrain these combinations. · observed through the probe · 4 shared inputs",
+          "reached": 4
         },
         {
           "language": "typescript",
           "path": "packages/table-core/src/features/Expanding.ts",
           "symbol": "createTable.getCanSomeRowsExpand",
           "line": 105,
-          "tier": "unchecked",
-          "reason": "Needs an enclosing instance or callback fixture."
+          "tier": "tested",
+          "reason": "Generated doubles · one item per source, flags vary independently. Real datasets may constrain these combinations. · observed through the probe · 4 shared inputs · shared with createTable",
+          "reached": 4,
+          "via": "createTable"
         }
       ],
       "gaps": [],
-      "examples": []
+      "examples": [
+        {
+          "name": "createTable",
+          "checked": 4,
+          "changed": 2,
+          "first": {
+            "input": {
+              "getRowModel": false,
+              "getPrePaginationRowModel": true
+            },
+            "before": false,
+            "after": true
+          }
+        }
+      ]
     },
     {
       "repo": "TanStack/table",
@@ -93,20 +112,36 @@
           "path": "packages/table-core/src/utils/filterRowsUtils.ts",
           "symbol": "filterRowModelFromLeafs",
           "line": 16,
-          "tier": "unchecked",
-          "reason": "Supply a concrete fixture for rowsToFilter (Row<TData>[])."
+          "tier": "tested",
+          "reason": "Generated one-item fixture · predicate is constant, context is synthetic. Observing flatRows.length only · observed through the probe · 2 shared inputs",
+          "reached": 2
         },
         {
           "language": "typescript",
           "path": "packages/table-core/src/utils/filterRowsUtils.ts",
           "symbol": "filterRowModelFromLeafs.recurseFilterRows",
           "line": 25,
-          "tier": "unchecked",
-          "reason": "Needs an enclosing instance or callback fixture."
+          "tier": "tested",
+          "reason": "Generated one-item fixture · predicate is constant, context is synthetic. Observing flatRows.length only · observed through the probe · 2 shared inputs · shared with filterRowModelFromLeafs",
+          "reached": 2,
+          "via": "filterRowModelFromLeafs"
         }
       ],
       "gaps": [],
-      "examples": []
+      "examples": [
+        {
+          "name": "filterRowModelFromLeafs",
+          "checked": 2,
+          "changed": 1,
+          "first": {
+            "input": {
+              "include": true
+            },
+            "before": 0,
+            "after": 1
+          }
+        }
+      ]
     },
     {
       "repo": "recharts/recharts",
@@ -226,8 +261,10 @@
           "path": "packages/shared/useDateFormat/index.ts",
           "symbol": "formatDate.callback",
           "line": 69,
-          "tier": "unchecked",
-          "reason": "Needs an enclosing instance or callback fixture."
+          "tier": "tested",
+          "reason": "Reached through formatDate on both revisions. Shared return comparison only, no independent assertion.",
+          "reached": 92,
+          "via": "formatDate"
         }
       ],
       "gaps": [],

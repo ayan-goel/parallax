@@ -8,6 +8,8 @@ export type Finding = {
   path: string
   symbol: string
   line: number
+  reached?: number
+  via?: string
   tier: Evidence
   reason: string
 }
@@ -21,6 +23,7 @@ export type Executable = {
   dependencies: string[]
   dates?: number[]
   isolated?: boolean
+  fixture?: Scenario
   probe?: boolean
   traced?: boolean
 }
