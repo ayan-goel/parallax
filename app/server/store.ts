@@ -8,6 +8,7 @@ export class Store {
     if (directory !== ':memory:') mkdirSync(directory, { recursive: true, mode: 0o700 })
     this.db = new DatabaseSync(directory === ':memory:' ? directory : join(directory, 'rulebook.sqlite'))
     this.db.exec(`PRAGMA journal_mode=WAL;
+ CREATE TABLE IF NOT EXISTS catalogs(id TEXT PRIMARY KEY,data TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS auth(id TEXT PRIMARY KEY,expires INTEGER NOT NULL,data TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,body TEXT,attempts INTEGER DEFAULT 0,ready INTEGER NOT NULL);

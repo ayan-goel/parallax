@@ -260,7 +260,7 @@ async function scan(job: Job): Promise<Scan> {
             ),
           )
       }
-      if (!runner) await proveEqual(a.source, b.source, result)
+      if (!runner && !job.baseline) await proveEqual(a.source, b.source, result)
       result.sampled = true
       finding.tier = result.proof ? 'proven' : 'tested'
       finding.reason =

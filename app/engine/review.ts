@@ -1,5 +1,4 @@
 import type { Comparison, Finding } from './adapters/contract.ts'
-import { equal, type Pair, type Result } from './types.ts'
 import { assertions, conflict, selection, type Rule, type Decision, type Violation } from './rules.ts'
 export type FileReview = Comparison
 export interface Review {
@@ -187,5 +186,15 @@ export function retire(space: Space, id: string, actor: string, reason: string) 
     throw Error('Select an active rule and provide a reason.')
   const pr = space.reviews.find((p) => p.number === rule.pr)!
   rule.active = false
-  record(space, pr, actor, 'Retired', reason.trim(), id)
+  if (pr) record(space, pr, actor, 'Retired', reason.trim(), id)
+  else
+    space.events.unshift({
+      at: new Date().toISOString(),
+      actor,
+      action: 'Retired',
+      detail: reason.trim(),
+      rule: id,
+      number: 0,
+      head: rule.source,
+    })
 }

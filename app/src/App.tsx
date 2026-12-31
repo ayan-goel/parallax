@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import {
   BookOpen,
+  Layers,
+  MessageCircle,
   History,
   GitPullRequest,
   SquareTerminal,
@@ -20,18 +22,20 @@ import { Portal } from './Portal.tsx'
 import type { Rule } from '../engine/rules.ts'
 import { display } from '../engine/types.ts'
 const pages = [
-  ['Playground', SquareTerminal],
-  ['Reviews', GitPullRequest],
+  ['Map', Layers],
+  ['Ask', MessageCircle],
   ['Rulebook', BookOpen],
+  ['Changes', GitPullRequest],
   ['History', History],
+  ['Playground', SquareTerminal],
 ] as const
 export function App() {
-  const [page, go] = useState(location.hash.slice(1) || 'playground')
+  const [page, go] = useState(location.hash.slice(1) || 'map')
   const [rules, set] = useState<Rule[]>(() => JSON.parse(localStorage.getItem('parallax:demo') || '[]'))
   const [toast, say] = useState('')
   useEffect(() => {
     const change = () => {
-      go(location.hash.slice(1) || 'playground')
+      go(location.hash.slice(1) || 'map')
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', change)
@@ -49,7 +53,7 @@ export function App() {
     <>
       <header className="top">
         <div className="topInner">
-          <a href="#playground" className="brand">
+          <a href="#map" className="brand">
             <img src="/icon.svg" />
             Parallax
           </a>
@@ -57,8 +61,12 @@ export function App() {
             {pages.map(([name, Icon]) => (
               <a
                 key={name}
-                className={page.split('/')[0] === name.toLowerCase() ? 'active' : ''}
-                href={'#' + name.toLowerCase()}
+                className={
+                  page.split('/')[0] === (name === 'Changes' ? 'reviews' : name.toLowerCase())
+                    ? 'active'
+                    : ''
+                }
+                href={'#' + (name === 'Changes' ? 'reviews' : name.toLowerCase())}
               >
                 <Icon />
                 {name}

@@ -1,10 +1,10 @@
 # Parallax
 
-**Formal verification for software changes**
+**A living rulebook for software behavior**
 
 [Product direction](docs/product.md) · [Staged roadmap](docs/roadmap.md) · [First experiment](docs/rulebook-experiment.md)
 
-The goal is a living rulebook. Review a behavior change once, see a real example and keep the decision for future developers and coding agents. The hosted GitHub app is a product target. The tools below run locally.
+Start with the [web preview](app/README.md). Browse current behavior, ask questions and turn examples or verified limits into rules. Check those rules before a pull request, during a GitHub review or from a coding agent. The hosted service has not been deployed.
 
 When you change one rule, what else changes with it? Parallax checks that the new behavior matches an approved requirement where the change applies and preserves the old behavior everywhere else in scope.
 

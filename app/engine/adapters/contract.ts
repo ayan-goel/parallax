@@ -14,7 +14,13 @@ export type Finding = {
   reason: string
 }
 export type Snapshot = { path: string; files: Record<string, string>; localPackages?: string[] }
-export type Job = { base: Snapshot; head: Snapshot; watch?: string[]; scenarios?: Scenario[] }
+export type Job = {
+  baseline?: boolean
+  base: Snapshot
+  head: Snapshot
+  watch?: string[]
+  scenarios?: Scenario[]
+}
 export type Executable = {
   language: string
   symbol: string

@@ -4,6 +4,7 @@ import type { Atom, Result, Row } from './types.ts'
 export type Decision = 'Intended' | 'Bug'
 export type Assertion = { input: Row['input']; expected: Atom }
 export type Rule = {
+  limit?: { field: string; domains: Record<string, import('./types.ts').Domain> }
   lang?: string
   fixture?: Scenario
   pr?: number
@@ -35,13 +36,30 @@ export function inputKey(a: Assertion) {
   return JSON.stringify(Object.entries(a.input).sort(([a], [b]) => a.localeCompare(b)))
 }
 export function conflict(rules: Rule[], candidate: Rule) {
+  if (candidate.limit)
+    return rules.find(
+      (r) =>
+        r.active &&
+        r.path === candidate.path &&
+        r.operation === candidate.operation &&
+        (r.limit?.field === candidate.limit?.field ||
+          (!r.limit &&
+            r.points.some(
+              (p) =>
+                typeof p.expected === 'number' && p.expected > Number(p.input[candidate.limit!.field]),
+            ))),
+    )
   const index = new Map(candidate.points.map((a) => [inputKey(a), a.expected]))
   return rules.find(
     (r) =>
       r.active &&
       r.operation === candidate.operation &&
       r.path === candidate.path &&
-      r.points.some((a) => index.has(inputKey(a)) && !equal(index.get(inputKey(a)), a.expected)),
+      (r.limit
+        ? candidate.points.some(
+            (p) => typeof p.expected === 'number' && p.expected > Number(p.input[r.limit!.field]),
+          )
+        : r.points.some((a) => index.has(inputKey(a)) && !equal(index.get(inputKey(a)), a.expected))),
   )
 }
 export function selection(result: Result, index: number, single?: number) {

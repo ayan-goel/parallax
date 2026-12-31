@@ -1,3 +1,4 @@
+import { demoOperations } from './catalog.ts'
 import type { Job } from '../engine/adapters/contract.ts'
 import { randomUUID } from 'node:crypto'
 import { run, check, scan } from './run.ts'
@@ -24,13 +25,21 @@ export async function refresh(space: Space, pr: Review) {
     if (rules.length) violations.push(...(await check(f.after, rules, f.runner)))
   }
   for (const rule of space.rules)
-    if (rule.active && !pr.files.some((f) => f.path === rule.path && f.result.name === rule.operation))
+    if (rule.active && !pr.files.some((f) => f.path === rule.path && f.result.name === rule.operation)) {
+      const demo = pr.base.startsWith('demo')
+        ? demoOperations.find((o) => o.name === rule.operation)
+        : undefined
+      if (demo) {
+        violations.push(...(await check(demo.source, [rule])))
+        continue
+      }
       violations.push({
         id: rule.id,
         failed: 0,
         checked: 0,
         gap: 'Source missing from this comparison.',
       })
+    }
   pr.violations = violations
 }
 export async function ingest(space: Space, pull: Pull) {

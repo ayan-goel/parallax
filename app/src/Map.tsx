@@ -1,0 +1,530 @@
+import { useEffect, useState } from 'react'
+import {
+  ArrowUp,
+  ArrowRight,
+  CheckCircle2,
+  ChevronRight,
+  Plus,
+  Layers,
+  RefreshCw,
+  Search,
+  GitBranch,
+  BookOpen,
+  LoaderCircle,
+  ShieldCheck,
+  FlaskConical,
+  ScanLine,
+} from 'lucide-react'
+import { ask, scope, tier, title, type Behavior, type Catalog, type Example } from '../engine/catalog.ts'
+import { display } from '../engine/types.ts'
+import type { Space } from '../engine/review.ts'
+import { request } from './client.ts'
+import { Dialog } from './Dialog.tsx'
+import './map.css'
+
+function Proof({ item, field }: { item: Behavior; field?: string }) {
+  const fact = item.facts.find((x) => x.field === field)
+  return (
+    <details>
+      <summary>Evidence & limits</summary>
+      <p>
+        {item.path} · {item.name}
+      </p>
+      {item.gap ? (
+        <p>{item.gap}</p>
+      ) : (
+        <>
+          <p>{scope(item)}</p>
+          <p>
+            {item.count.toLocaleString()} inputs ran in isolated JavaScript. Only return values and
+            supported errors are observed. External effects and other inputs remain unchecked.
+          </p>
+          {item.context && <p>{item.context}</p>}
+          {fact?.proof && (
+            <>
+              <p>
+                {fact.proof.scope} Verified by {fact.proof.solver} with two replayed solver queries. This
+                proof assumes the TypeScript translation matches the original function.
+              </p>
+              <code>{fact.proof.model}</code>
+            </>
+          )}
+        </>
+      )}
+    </details>
+  )
+}
+function Values({ item, example }: { item: Behavior; example: Example }) {
+  return (
+    <div className="valuesLine">
+      {Object.entries(example.input).map(([k, v]) => (
+        <span key={k}>
+          {k} <b>{display(v, item.unit)}</b>
+        </span>
+      ))}
+      <ArrowRight />
+      <span>
+        Result <b>{display(example.value, item.unit)}</b>
+      </span>
+    </div>
+  )
+}
+type Update = (body: Record<string, unknown>) => Promise<Space>
+function NewRule({
+  item,
+  map,
+  space,
+  id,
+  close,
+  update,
+  field,
+  start,
+}: {
+  item: Behavior
+  map: Catalog
+  space: Space
+  id: string
+  close: () => void
+  update: Update
+  field?: string
+  start?: Example
+}) {
+  const [example, choose] = useState(
+    Math.max(
+      0,
+      item.examples.findIndex((x) => JSON.stringify(x.input) === JSON.stringify(start?.input)),
+    ),
+  )
+  const [limit, setLimit] = useState(field ?? '')
+  const point = item.examples[example]
+  const [expected, setExpected] = useState(JSON.stringify(point.value))
+  const [reason, set] = useState(field ? title(item.name) + ' must never exceed ' + field : '')
+  const [error, fail] = useState(''),
+    [busy, wait] = useState(false)
+  const local = id === 'demo' || id.startsWith('public-')
+  return (
+    <Dialog title={local ? 'Write a rule' : 'Propose a rule'} close={close}>
+      <p>
+        {item.label} · {item.path}
+      </p>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault()
+          wait(true)
+          try {
+            const value = JSON.parse(expected)
+            if (!limit && typeof value !== typeof point.value) throw Error('Use the same result type.')
+            await update({
+              action: 'create',
+              index: map.items.indexOf(item),
+              example,
+              field: limit || undefined,
+              expected: !limit && typeof point.value !== 'object' ? value : undefined,
+              reason,
+              sha: map.sha,
+            })
+            close()
+            location.hash = 'rulebook/' + id
+          } catch (e) {
+            fail((e as Error).message)
+          } finally {
+            wait(false)
+          }
+        }}
+      >
+        <label>
+          What should always hold?
+          <select
+            value={limit}
+            onChange={(e) => {
+              setLimit(e.target.value)
+              set(e.target.value ? title(item.name) + ' must never exceed ' + e.target.value : '')
+            }}
+          >
+            <option value="">Keep an exact result for one input</option>
+            {item.facts.map((f) => (
+              <option key={f.field} value={f.field}>
+                Result must never exceed {f.field}
+              </option>
+            ))}
+          </select>
+        </label>
+        {limit ? (
+          <div className="notice">
+            Every value in this range is protected. Future checks must prove the bound again.
+            <p>{scope(item)}</p>
+          </div>
+        ) : (
+          <>
+            <label>
+              Choose a checked input
+              <select
+                value={example}
+                onChange={(e) => {
+                  const i = Number(e.target.value)
+                  choose(i)
+                  setExpected(JSON.stringify(item.examples[i].value))
+                }}
+              >
+                {item.examples.map((v, i) => (
+                  <option key={i} value={i}>
+                    {Object.entries(v.input)
+                      .map(([key, x]) => key + ' = ' + display(x, item.unit))
+                      .join(', ')}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Values item={item} example={point} />
+            <label>
+              Required result · JSON value
+              <input
+                value={expected}
+                disabled={typeof point.value === 'object'}
+                onChange={(e) => setExpected(e.target.value)}
+              />
+            </label>
+            {expected !== JSON.stringify(point.value) && (
+              <p className="notice">
+                This proposed result differs from today’s example. Current code may already violate the
+                rule.
+              </p>
+            )}
+          </>
+        )}
+        <label>
+          Rule in your own words
+          <textarea
+            value={reason}
+            required
+            rows={2}
+            maxLength={320}
+            onChange={(e) => set(e.target.value)}
+            placeholder="What promise are we making?"
+          />
+        </label>
+        <small>
+          Only the selected condition above is enforced. Your wording records intent.{' '}
+          {local ? 'Private to this workspace.' : 'Another maintainer must approve this revision.'}
+        </small>
+        {error && <p className="error">{error}</p>}
+        <footer>
+          <button type="button" className="secondary" onClick={close}>
+            Cancel
+          </button>
+          <button type="submit" className="primary" disabled={!reason.trim() || busy}>
+            {local ? 'Save rule' : 'Propose rule'}
+          </button>
+        </footer>
+      </form>
+    </Dialog>
+  )
+}
+export function MapPage({
+  id,
+  space,
+  update,
+  view,
+}: {
+  id: string
+  space: Space
+  update: Update
+  view: string
+}) {
+  const [map, setMap] = useState<Catalog>(),
+    [problem, fail] = useState(''),
+    [busy, lock] = useState(false)
+  const [question, type] = useState(''),
+    [submitted, answer] = useState('')
+  const [selected, show] = useState<Behavior>(),
+    [creating, create] = useState<{ item: Behavior; field?: string; start?: Example }>()
+  const [find, search] = useState(''),
+    [filter, choose] = useState('All')
+  const [adding, connect] = useState(false),
+    [url, input] = useState('')
+  async function load(body: Record<string, unknown> = {}) {
+    lock(true)
+    fail('')
+    try {
+      setMap(await request<Catalog>('map/' + id, body))
+      answer('')
+      show(undefined)
+    } catch (e) {
+      fail((e as Error).message)
+    } finally {
+      lock(false)
+    }
+  }
+  useEffect(() => {
+    void load()
+  }, [id])
+  const items = map?.items ?? []
+  const response = submitted && ask(items, submitted)
+  const suggestions = items
+    .filter((i) => !i.gap)
+    .slice(0, 3)
+    .map((i) =>
+      i.facts.length
+        ? 'Can a ' + i.name + ' exceed the ' + i.facts[i.facts.length - 1].field + '?'
+        : 'How does ' + i.name + ' work?',
+    )
+  const visible = items.filter(
+    (item) =>
+      (filter === 'All' || tier(item) === filter) &&
+      [item.name, item.path, item.label, item.summary]
+        .join(' ')
+        .toLowerCase()
+        .includes(find.toLowerCase()),
+  )
+  const more = (map?.paths ?? []).filter(
+    (p) => !map?.scanned.includes(p) && p.toLowerCase().includes(find.toLowerCase()),
+  )
+  return (
+    <>
+      <div className="maphead">
+        <div>
+          <h1>{view === 'ask' ? 'Ask your rulebook' : 'Behavior map'}</h1>
+          <p>
+            {space.name}{' '}
+            {map && (
+              <>
+                {' '}
+                · <GitBranch />
+                {map.branch} · <code>{map.sha.slice(0, 8)}</code>
+              </>
+            )}
+          </p>
+        </div>
+        <div className="buttons">
+          <button
+            className="secondary icon"
+            title="Refresh map"
+            aria-label="Refresh map"
+            onClick={() => void load({ refresh: true })}
+          >
+            <RefreshCw className={busy ? 'spin' : ''} />
+          </button>
+          <button className="secondary" onClick={() => connect(true)}>
+            <Plus />
+            Add repository
+          </button>
+        </div>
+      </div>
+      {problem && <p className="error">{problem}</p>}
+      {!map ? (
+        <div className="empty">
+          {busy ? 'Reading the current revision…' : 'No map available. Check repository access.'}
+        </div>
+      ) : (
+        <>
+          <section className="question">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                answer(question)
+              }}
+            >
+              <Search />
+              <input
+                aria-label="Ask about behavior"
+                value={question}
+                onChange={(e) => type(e.target.value)}
+                placeholder={suggestions[0] || 'Ask about a checked behavior'}
+                maxLength={180}
+              />
+              <button aria-label="Ask" className="ask" type="submit" disabled={!question.trim()}>
+                <ArrowUp />
+              </button>
+            </form>
+            <div className="suggestions">
+              {suggestions.map((q) => (
+                <button
+                  key={q}
+                  onClick={() => {
+                    type(q)
+                    answer(q)
+                  }}
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+            {response && (
+              <div className="answer">
+                <span className="badge">{response.tier}</span>
+                <h2>{response.text}</h2>
+                {response.item && (
+                  <>
+                    {response.field && <p>{scope(response.item)}</p>}
+                    {response.example && <Values item={response.item} example={response.example} />}
+                    <Proof item={response.item} field={response.field} />
+                    {!response.item.gap && (
+                      <button
+                        className="link"
+                        onClick={() =>
+                          create({
+                            item: response.item!,
+                            field: response.tier === 'Proven limit' ? response.field : undefined,
+                            start: response.example,
+                          })
+                        }
+                      >
+                        <BookOpen />
+                        Turn this into a rule
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+          </section>
+          {map.gaps.map((g) => (
+            <div className="notice" key={g}>
+              {g}
+            </div>
+          ))}
+          <div className="catalogHead">
+            <div>
+              <h2>Current behavior</h2>
+              <p>
+                {map.scanned.length} of {map.paths.length} files inspected · {items.length} entries ·{' '}
+                {space.rules.filter((r) => r.active).length} active rules
+              </p>
+            </div>
+            <input
+              className="search"
+              aria-label="Find behavior"
+              type="search"
+              placeholder="Find an operation or file"
+              value={find}
+              onChange={(e) => search(e.target.value)}
+            />
+          </div>
+          <div className="filters">
+            {['All', 'Proven limit', 'Tested', 'Not checked'].map((x) => (
+              <button key={x} aria-pressed={filter === x} onClick={() => choose(x)}>
+                {x} <span>{items.filter((i) => x === 'All' || tier(i) === x).length}</span>
+              </button>
+            ))}
+          </div>
+          <div className="operations">
+            {visible.map((item) => {
+              const Icon = item.gap ? ScanLine : item.facts.length ? ShieldCheck : FlaskConical
+              return (
+                <button key={item.path + ':' + item.name} onClick={() => show(item)}>
+                  <span className="opicon">
+                    <Icon />
+                  </span>
+                  <div>
+                    <b>{item.label}</b>
+                    <p>{item.summary}</p>
+                  </div>
+                  <span className={'badge ' + (item.gap ? 'warn' : item.facts.length ? '' : 'neutral')}>
+                    {tier(item)}
+                  </span>
+                  <ChevronRight />
+                </button>
+              )
+            })}
+          </div>
+          {more.length > 0 && (
+            <details className="other">
+              <summary>{more.length} files not inspected · choose a file to check</summary>
+              {more.slice(0, 120).map((p) => (
+                <button className="link" disabled={busy} key={p} onClick={() => void load({ path: p })}>
+                  {p} <ArrowRight />
+                </button>
+              ))}
+              {more.length > 120 && <p>Search to narrow this list.</p>}
+            </details>
+          )}
+          {!visible.length && !more.length && (
+            <p className="empty">No matching operations. Try another file or filter.</p>
+          )}
+          <div className="scopeNote">
+            Proof applies to the named limit and displayed domain only. Tests describe examples. Files
+            outside the selection remain unchecked.
+          </div>
+          {selected && (
+            <Dialog title={selected.label} close={() => show(undefined)}>
+              <span className="badge">{tier(selected)}</span>
+              <p>{selected.summary}</p>
+              {selected.facts.map((f) => (
+                <p key={f.field}>✓ Return value ≤ {f.field}</p>
+              ))}
+              <Proof item={selected} field={selected.facts[0]?.field} />
+              {selected.examples.slice(0, 4).map((e, i) => (
+                <Values item={selected} example={e} key={i} />
+              ))}
+              {!selected.gap && (
+                <footer>
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      create({ item: selected, field: selected.facts.at(-1)?.field })
+                      show(undefined)
+                    }}
+                  >
+                    <Plus />
+                    Write a rule
+                  </button>
+                </footer>
+              )}
+            </Dialog>
+          )}
+          {creating && (
+            <NewRule
+              {...creating}
+              map={map}
+              space={space}
+              id={id}
+              update={update}
+              close={() => create(undefined)}
+            />
+          )}
+        </>
+      )}
+      {adding && (
+        <Dialog title="Add a repository" close={() => connect(false)}>
+          <p>Browse the default branch of a public GitHub repository. No pull request needed.</p>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault()
+              lock(true)
+              fail('')
+              try {
+                const data = await request<{ id: string }>('connect', { url })
+                location.hash = 'map/' + data.id
+                location.reload()
+              } catch (e) {
+                fail((e as Error).message)
+              } finally {
+                lock(false)
+              }
+            }}
+          >
+            <label>
+              Public repository
+              <input
+                placeholder="owner/repository"
+                value={url}
+                onChange={(e) => input(e.target.value)}
+                required
+              />
+            </label>
+            {problem && <div className="error">{problem}</div>}
+            <footer>
+              <a className="link" href="#connect">
+                Install GitHub App
+              </a>
+              <button className="primary" disabled={busy}>
+                {busy ? 'Reading…' : 'Build map'}
+                <ArrowRight />
+              </button>
+            </footer>
+          </form>
+        </Dialog>
+      )}
+    </>
+  )
+}

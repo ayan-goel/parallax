@@ -2,6 +2,12 @@
 
 The [living rulebook](product.md) is the product direction. The stages below are proposed gates, not shipped screens, delivery commitments or authorization to begin work. [SPEC.md](../SPEC.md#1-product) sets the contract. Earlier [engine milestones](../SPEC.md#5-roadmap) and the integration inventory below record the foundation.
 
+## Current priority
+
+The owner's updated sequence puts [the current behavior map](decisions/0126-current-behavior.md), evidence-backed Q&A and an independently authored rulebook first. The [web preview](../app/README.md) includes selected examples of all three. GitHub review, local Git inspection and agent preflight are consumers of those rules. Expand verified coverage on previously unseen code while testing whether people can use and understand the rules. The [TypeScript results](../benchmarks/rulebook/fresh/README.md) replace a Rust-only feasibility plan. The human and independent completeness evaluation remains open.
+
+After repeated use, evaluate production drift monitoring with explicitly mapped, minimized observations. Require consent, access controls, documented blind spots and false-alert measurements. Never send live traffic to replay a historical change. A later migration check must retain policy identity and re-establish evidence on each implementation.
+
 ## Proposed delivery stages
 
 | Stage | Build or learn | Advance only when |

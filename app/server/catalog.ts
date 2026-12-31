@@ -1,0 +1,257 @@
+import { publicArchive } from './archive.ts'
+import { randomUUID } from 'node:crypto'
+import { presets } from '../engine/examples.ts'
+import type { Behavior, Catalog } from '../engine/catalog.ts'
+import { unknown } from '../engine/adapters/catalog.ts'
+import type { Space } from '../engine/review.ts'
+import { conflict, type Rule } from '../engine/rules.ts'
+import { inspectFile } from './run.ts'
+import { snapshot } from './snapshot.ts'
+import { collect } from './collect.ts'
+import type { Gateway, Installation } from './github.ts'
+import type { Store } from './store.ts'
+import type { Options } from '../engine/types.ts'
+export const demoOperations = [
+  {
+    name: 'refund',
+    source:
+      'export function refund(requested: number, charge: number) { return requested > charge ? charge : requested }',
+    options: { unit: 'usd', domains: { requested: { min: 0, max: 100 }, charge: { min: 0, max: 100 } } },
+    label: 'Refunds',
+    description: 'A customer who asks for more than they paid gets the original charge back.',
+  },
+  {
+    name: 'shipping',
+    source: presets['Shipping fees'].before,
+    options: presets['Shipping fees'].options,
+    label: 'Shipping costs',
+    description: 'Shipping costs $8. Members pay nothing on orders above $100.',
+  },
+  {
+    name: 'transfer',
+    source: presets['Transfer limit'].before,
+    options: presets['Transfer limit'].options,
+    label: 'Transfer limits',
+    description: 'Transfers of $1 to $500 are approved. Larger amounts are declined.',
+  },
+  {
+    name: 'payout',
+    source: 'export async function payout(account: Account) { return bank.send(account) }',
+    label: 'Bank payouts',
+    description: '',
+  },
+]
+export function current(db: Store, key: string): Catalog | undefined {
+  const row = db.db.prepare('SELECT data FROM catalogs WHERE id=?').get(key)
+  if (row) return JSON.parse(String(row.data))
+}
+export function saveMap(db: Store, key: string, catalog: Catalog) {
+  db.db.prepare('INSERT OR REPLACE INTO catalogs(id,data) VALUES(?,?)').run(key, JSON.stringify(catalog))
+}
+export async function demoMap(db: Store, key: string, space: Space, refresh = false) {
+  const recent = space.reviews.find((p) => p.state === 'merged')
+  const sha = recent?.head ?? 'sample-v1'
+  const cached = current(db, key)
+  if (!refresh && cached?.sha === sha) return cached
+  const items: Behavior[] = []
+  for (const op of demoOperations) {
+    const path = 'src/' + op.name + '.ts'
+    const file = recent?.files.find((f) => f.path === path)
+    const [b] = await inspectFile({ path, files: { [path]: file?.after ?? op.source } }, op.options)
+    b.label = op.label
+    if (op.description && !file) b.summary = op.description
+    if (file) b.summary = 'Shipping is $6, except members pay $8 at $100 and nothing above it.'
+    if (op.name === 'payout') {
+      b.gap = 'The bank call needs a recorded provider response. No payout was sent.'
+      b.summary = b.gap
+    }
+    items.push(b)
+  }
+  const catalog = {
+    sha,
+    branch: 'main',
+    items,
+    paths: items.map((b) => b.path),
+    scanned: items.map((b) => b.path),
+    gaps: [],
+    updated: new Date().toISOString(),
+  }
+  saveMap(db, key, catalog)
+  return catalog
+}
+export async function mapRepository(
+  db: Store,
+  key: string,
+  gh: Gateway,
+  i: Installation,
+  token: string,
+  selected?: string,
+) {
+  const api = '/repos/' + i.repo
+  const archived = token
+    ? undefined
+    : await publicArchive(i.repo, selected ? current(db, key)?.sha : undefined)
+  const branch = archived ? 'default branch' : (await gh.api(token, api)).default_branch
+  const sha = archived?.sha ?? (await gh.api(token, api + '/commits/' + encodeURIComponent(branch))).sha
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw Error('Missing default revision.')
+  const tree = archived ? undefined : await gh.api(token, api + '/git/trees/' + sha + '?recursive=1')
+  const all: string[] = archived
+    ? [...archived.files.keys()]
+    : tree.tree.filter((f: any) => f.type === 'blob' && f.mode !== '120000').map((f: any) => f.path)
+  const paths = all.filter(
+    (p) => /\.[cm]?tsx?$/.test(p) && !/\.d\.ts$/.test(p) && !p.includes('node_modules/'),
+  )
+  const first = paths.filter((p) => !/(?:test|spec|stories|fixture|mock)/i.test(p))
+  const configPath = '.parallax/typescript.json'
+  const configured = new Map<string, Options>()
+  const read = async (path: string) => {
+    if (!archived) return gh.source(i, token, sha, path)
+    const text = archived.files.get(path)
+    if (!text) throw Error('Source unavailable or over 240 KB.')
+    return text
+  }
+  const rank = (path: string) => {
+    const s = archived?.files.get(path) ?? ''
+    return (
+      score(path) +
+      (/export (?:function|const) .{0,90}\w+: (?:number|boolean|string|readonly number\[\])/.test(s)
+        ? 4
+        : 0) +
+      (!s.includes('import ') && s.length > 20 && s.length <= 8000 ? 2 : 0)
+    )
+  }
+  const gaps: string[] = []
+  if (tree?.truncated) gaps.push('GitHub truncated the repository tree. Some paths are missing.')
+  if (!paths.length) gaps.push('No supported TypeScript paths found on this branch.')
+  if (paths.length > 5000)
+    gaps.push('Showing the first 5,000 TypeScript files. Narrow the repository for broader indexing.')
+  if (all.includes(configPath)) {
+    try {
+      const config = JSON.parse(await read(configPath))
+      if (config.version !== 1) throw Error()
+      for (const op of config.operations.slice(0, 6))
+        if (paths.includes(op.path)) configured.set(op.path, op)
+    } catch {
+      gaps.push('Could not read the protected selection. Using automatic scope.')
+    }
+  }
+  const saved = current(db, key)
+  if (selected && (!paths.includes(selected) || saved?.sha !== sha))
+    throw Error('File or branch changed. Refresh the map.')
+  const reuse = selected && saved?.sha === sha ? saved : undefined
+  const items = reuse?.items.filter((x) => x.path !== selected) ?? []
+  const scanned = new Set(reuse?.scanned ?? [])
+  const chosen = selected
+    ? [selected]
+    : [...new Set([...configured.keys(), ...first.sort((a, b) => rank(b) - rank(a)), ...paths])].slice(
+        0,
+        6,
+      )
+  for (const path of chosen) {
+    scanned.add(path)
+    try {
+      const source = await read(path)
+      const data = { path, files: { [path]: source } }
+      const tests = await inspectFile(data, configured.get(path))
+      if (tests.every((t) => t.gap) && (selected || archived)) {
+        const linked = await collect(await snapshot(path, read), all, i.repo.split('/')[1], read)
+        items.push(...(await inspectFile(linked, configured.get(path))))
+      } else items.push(...tests)
+    } catch {
+      items.push(
+        unknown(path, path.split('/').at(-1)!, 'Source unavailable or beyond the analysis budget.'),
+      )
+    }
+  }
+  const catalog = {
+    sha,
+    branch,
+    items,
+    paths: paths.slice(0, 5000),
+    scanned: [...scanned],
+    gaps,
+    updated: new Date().toISOString(),
+  }
+  if (JSON.stringify(catalog).length > 12000000)
+    throw Error('Map is too large. Select fewer operations.')
+  saveMap(db, key, catalog)
+  return catalog
+}
+function score(path: string) {
+  return /fee|price|amount|rate|tax|refund|shipping|charge|total|discount|quota/i.test(path)
+    ? 2
+    : /util|math/i.test(path)
+      ? 1
+      : 0
+}
+
+export function createRule(space: Space, map: Catalog, body: any, actor: string, local: boolean) {
+  if (!map || body.sha !== map.sha) throw Error('The map changed. Review this operation again.')
+  const item = map.items[body.index]
+  if (!item || item.gap || !Number.isInteger(body.index)) throw Error('Choose a checked operation.')
+  const example = item.examples[body.example]
+  const field = body.field
+  if (
+    !example ||
+    !Number.isInteger(body.example) ||
+    typeof body.reason !== 'string' ||
+    !body.reason.trim() ||
+    body.reason.length > 320
+  )
+    throw Error('Choose an example and give a reason.')
+  if (field !== undefined && !item.facts.some((f) => f.field === field && f.proof))
+    throw Error('This limit has no supporting proof.')
+  const expected = body.expected ?? example.value
+  if (
+    typeof expected !== typeof example.value ||
+    (typeof expected === 'object' && body.expected !== undefined) ||
+    (typeof expected === 'string' && expected.length > 128)
+  )
+    throw Error('Choose a result of the same type.')
+  const rule: Rule = {
+    id: randomUUID(),
+    path: item.path,
+    operation: item.name,
+    decision: 'Intended',
+    reason: body.reason.trim(),
+    scope: field ? 'Return value must not exceed ' + field : JSON.stringify(example.input),
+    owner: actor,
+    created: new Date().toISOString(),
+    points: [{ input: example.input, expected }],
+    unit: item.unit,
+    active: local,
+    pending: !local,
+    source: map.sha,
+    lang: 'typescript',
+    limit: field ? { field, domains: item.domains } : undefined,
+  }
+  const previous = conflict(space.rules, rule)
+  if (previous) throw Error('Conflicts with “' + previous.reason + '”. Review the current rule first.')
+  if (space.rules.length >= 500) throw Error('Rulebook limit reached.')
+  space.rules.unshift(rule)
+  space.events.unshift({
+    at: rule.created,
+    actor,
+    action: local ? 'Created' : 'Proposed',
+    detail: rule.reason,
+    number: 0,
+    head: map.sha,
+    rule: rule.id,
+  })
+}
+export function approveRule(space: Space, map: Catalog, body: any, actor: string) {
+  const rule = space.rules.find((r) => r.id === body.id && r.pending && !r.pr)
+  if (!rule || rule.source !== map?.sha || rule.owner === actor || conflict(space.rules, rule))
+    throw Error('Requires a current, conflict-free proposal and a second maintainer.')
+  rule.pending = false
+  rule.active = true
+  space.events.unshift({
+    at: new Date().toISOString(),
+    actor,
+    action: 'Approved',
+    detail: rule.reason,
+    number: 0,
+    head: map.sha,
+    rule: rule.id,
+  })
+}

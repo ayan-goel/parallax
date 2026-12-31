@@ -141,6 +141,8 @@ export function summarize(
     changed: changed.length,
     changes,
     gaps,
-    examples: rows.filter((r) => equal(r.before, r.after)).slice(0, 3),
+    examples: rows
+      .filter((r, i) => equal(r.before, r.after) && i % Math.max(1, Math.ceil(rows.length / 128)) === 0)
+      .slice(0, 128),
   }
 }

@@ -1,3 +1,4 @@
+import { MapPage } from './Map.tsx'
 import { PublicLink } from './PublicLink.tsx'
 import { useState, useEffect } from 'react'
 import {
@@ -405,6 +406,13 @@ export function Portal({
         )}
       </main>
     )
+  if (view === 'map' || view === 'ask')
+    return (
+      <main>
+        {bars}
+        <MapPage key={id} view={view} update={update} space={space} id={id} />
+      </main>
+    )
   if (view === 'connect')
     return (
       <main>
@@ -524,11 +532,18 @@ export function Portal({
             {history ? 'Who decided what, and why.' : 'The outcomes your next change must preserve.'}
           </p>
         </div>
-        {!history && space.rules.some((r) => r.active) && (
-          <button className="secondary" onClick={() => download(space)}>
-            <Download />
-            Export agent rules
-          </button>
+        {!history && (
+          <div className="buttons">
+            <a className="primary" href={'#map/' + id}>
+              Write a rule <ArrowRight />
+            </a>
+            {space.rules.some((r) => r.active) && (
+              <button className="secondary" onClick={() => download(space)}>
+                <Download />
+                Export agent rules
+              </button>
+            )}
+          </div>
         )}
       </div>
       {history ? (
@@ -575,6 +590,7 @@ export function Portal({
         </div>
       ) : (
         <Records
+          approve={(rule) => update({ action: 'approve', id: rule.id })}
           rules={rules}
           retire={(rule) => {
             retire(rule)

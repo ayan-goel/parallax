@@ -2,6 +2,16 @@
 
 Use Node 24.22.1 from this folder. Run `npm ci --ignore-scripts`, `npm test`, then `npm run dev` and visit http://localhost:4173. For the compiled interface run `npm run build` followed by `npm start`. No login or AI key is needed for the playground.
 
+## Map, Ask and Rulebook
+
+Start on Map. Choose the sample workspace or use Add repository with a public owner/repo. The map reads up to six files initially, prioritizes likely quantitative functions, lists remaining TypeScript paths and lets you inspect them on demand. Refresh to check the current revision. For public repos, the archive must be under 16 MB compressed and 96 MB expanded. Only regular source files are read. The private path requires an installation. Subscribe to push events for default-branch refreshes as well as the PR events below.
+
+Try “Can a refund exceed the charge?” on the sample. Only an available Rust engine and Z3 can establish the selected upper bound. See Evidence & limits. The question matcher understands named operations and simple upper-bound questions. Extra conditions such as “on weekends” remain unchecked. It does not send questions to an LLM.
+
+Use Write a rule to protect a selected result or checked upper bound without a PR. The input range and structured choice control enforcement. An installed repository requires approval by a second maintainer. The sample and public read-only previews store personal choices with no power over upstream code. A new expected value may deliberately disagree with current behavior. Export the rules for local preflight.
+
+## Playground
+
 Paste one named TypeScript function or exported const arrow per side. Keep the same name and argument order. Use typed numbers, strings, booleans, homogeneous literal unions or dense number arrays. Compare explicit values or inclusive integer ranges. The default number range is 0 through 1,000. Try Inputs to change it. For custom fractional inputs switch the range to a list. The tool compares JavaScript runtime outcomes after stripping types. It does not type-check a project.
 
 A review can retain a new output or require the original output for just one input or the selected group. Examples are stored in this browser. Playground source is sent to the analyzer but is not saved in the rule. Never paste secrets. Keep real customer data out of examples.

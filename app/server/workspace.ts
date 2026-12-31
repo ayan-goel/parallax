@@ -1,3 +1,4 @@
+import { current as catalog, demoMap, mapRepository, createRule, approveRule } from './catalog.ts'
 import { publicReview } from './public.ts'
 import { createHash } from 'node:crypto'
 import express from 'express'
@@ -72,6 +73,10 @@ export async function syncPull(db: Store, gh: Gateway, job: Job) {
   const i = project(db, job.id)
   if (i.installation !== job.installation || i.repo !== job.repo) return
   const token = await gh.token(i)
+  if (job.number === 0) {
+    await mapRepository(db, i.id, gh, i, token)
+    return
+  }
   const meta = await gh.info(i, token, job.number)
   const space = db.load(i.id, i.repo)
   const old = space.reviews.find((p) => p.number === job.number)
@@ -136,7 +141,7 @@ export function webhook(db: Store, gh: Gateway) {
     const installation = body.installation?.id
     if (
       !installation ||
-      !['installation', 'installation_repositories', 'pull_request'].includes(kind ?? '')
+      !['installation', 'installation_repositories', 'pull_request', 'push'].includes(kind ?? '')
     ) {
       res.sendStatus(204)
       return
@@ -147,7 +152,7 @@ export function webhook(db: Store, gh: Gateway) {
     else {
       for (const r of body.repositories_removed ?? []) remove.run(String(r.id), installation)
       const list =
-        kind === 'pull_request'
+        kind === 'pull_request' || kind === 'push'
           ? [body.repository]
           : (body.repositories_added ?? body.repositories ?? [])
       for (const repo of list) {
@@ -156,6 +161,14 @@ export function webhook(db: Store, gh: Gateway) {
         db.db
           .prepare('INSERT OR REPLACE INTO installs VALUES(?,?,?)')
           .run(data.id, installation, data.repo)
+        if (
+          kind !== 'pull_request' &&
+          (kind !== 'push' || body.ref === 'refs/heads/' + repo.default_branch)
+        ) {
+          db.db
+            .prepare('INSERT OR IGNORE INTO jobs(id,body,ready) VALUES(?,?,?)')
+            .run(delivery + ':' + data.id, JSON.stringify({ ...data, number: 0 }), Date.now())
+        }
         if (
           kind === 'pull_request' &&
           ['opened', 'reopened', 'synchronize', 'ready_for_review', 'closed', 'edited'].includes(
@@ -260,6 +273,37 @@ export function workspace(db: Store, gh?: Gateway) {
     res.clearCookie('pax')
     res.json({ ok: true })
   })
+  router.post('/connect', async (req, res) => {
+    const input = String(req.body.url)
+      .trim()
+      .replace(/^https:\/\/github\.com\//, '')
+      .replace(/\/$/, '')
+    if (!/^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(input))
+      throw Error('Enter a public GitHub URL or owner/repository.')
+    const s = session(req, res, db),
+      id = 'public-' + createHash('sha256').update(input.toLowerCase()).digest('hex').slice(0, 16)
+    const gateway = new Gateway({} as import('./github.ts').AppConfig)
+    await mapRepository(db, s.id + ':' + id, gateway, { repo: input, id, installation: 0 }, '')
+    const recent = db.get('recent:' + s.id) ?? {}
+    recent[id] = input
+    db.put('recent:' + s.id, recent, 12 * 3600000)
+    res.json({ id })
+  })
+  router.post('/map/:id', async (req, res) => {
+    const { space, key, token, i } = await authorize(req, res, db, gh)
+    if (key.startsWith('demo:')) {
+      res.json(await demoMap(db, key, space, !!req.body.refresh))
+      return
+    }
+    const existing = catalog(db, key)
+    if (existing && !req.body.refresh && !req.body.path) {
+      res.json(existing)
+      return
+    }
+    const client = i && gh ? gh : new Gateway({} as import('./github.ts').AppConfig)
+    const info = i ?? { repo: space.name, id: key, installation: 0 }
+    res.json(await mapRepository(db, key, client, info, token ?? '', req.body.path))
+  })
   router.get('/projects/:id', async (req, res) => {
     const { space } = await authorize(req, res, db, gh)
     res.json(space)
@@ -269,7 +313,20 @@ export function workspace(db: Store, gh?: Gateway) {
     const { action, version, ...body } = req.body
     if (version !== space.version) throw Error('Review changed. Refresh before deciding.')
     if (action === 'demo' && key.startsWith('demo:')) await demo(space, body.operation)
-    else if (action === 'decide') {
+    else if (action === 'create' || action === 'approve') {
+      const snapshot = catalog(db, key)
+      if (!snapshot) throw Error('Refresh the map before making a decision.')
+      if (i && token && gh) {
+        const latest = await gh.api(
+          token,
+          '/repos/' + i.repo + '/commits/' + encodeURIComponent(snapshot.branch),
+        )
+        if (latest.sha !== snapshot.sha)
+          throw Error('The branch changed. Refresh and review the new map.')
+      }
+      if (action === 'create') createRule(space, snapshot, body, actor, !i)
+      else approveRule(space, snapshot, body, actor)
+    } else if (action === 'decide') {
       const prior = space.reviews.find((p) => p.number === body.number)
       if (i && token && gh && prior) {
         const current = await gh.info(i, token, prior.number)

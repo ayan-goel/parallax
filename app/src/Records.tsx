@@ -3,7 +3,15 @@ import { ArrowRight, BookOpen, ChevronRight, Trash2 } from 'lucide-react'
 import { Dialog } from './Dialog.tsx'
 import { display } from '../engine/types.ts'
 import type { Rule } from '../engine/rules.ts'
-export function Records({ rules, retire }: { rules: Rule[]; retire: (r: Rule) => void }) {
+export function Records({
+  rules,
+  retire,
+  approve,
+}: {
+  rules: Rule[]
+  approve: (r: Rule) => Promise<unknown>
+  retire: (r: Rule) => void
+}) {
   const [focus, set] = useState<Rule>()
   const [query, search] = useState('')
   const current = rules.filter((r) => r.active || r.pending)
@@ -14,10 +22,10 @@ export function Records({ rules, retire }: { rules: Rule[]; retire: (r: Rule) =>
     return (
       <div className="zero">
         <BookOpen />
-        <h2>No saved rules yet</h2>
-        <p>Decide what should stay the same in your next change.</p>
-        <a className="primary" href="#reviews">
-          Browse reviews <ArrowRight />
+        <h2>No rules yet</h2>
+        <p>Choose an operation to protect a limit or write an example.</p>
+        <a className="primary" href="#map">
+          Choose a behavior <ArrowRight />
         </a>
       </div>
     )
@@ -40,7 +48,11 @@ export function Records({ rules, retire }: { rules: Rule[]; retire: (r: Rule) =>
             <div>
               <b>{r.reason}</b>
               <small>
-                {r.path} · {r.operation} · {r.points.length} inputs · {r.owner}
+                {r.path} · {r.operation} ·{' '}
+                {r.limit
+                  ? 'Verified limit'
+                  : r.points.length + (r.points.length === 1 ? ' input' : ' inputs')}{' '}
+                · {r.owner}
               </small>
             </div>
             <ChevronRight />
@@ -54,15 +66,32 @@ export function Records({ rules, retire }: { rules: Rule[]; retire: (r: Rule) =>
             {focus.path} · {focus.operation} · {focus.owner}
           </p>
           <p>
-            {focus.scope} · {focus.points.length} exact expectations
+            {focus.scope} ·{' '}
+            {focus.limit
+              ? 'Proof required on every change'
+              : focus.points.length + ' exact expectations'}
           </p>
           <p>
             {focus.pending
-              ? 'Awaiting merge.'
+              ? focus.pr
+                ? 'Awaiting merge.'
+                : 'Awaiting a second maintainer.'
               : focus.source === 'playground'
                 ? 'Private to this browser.'
                 : 'Active in this workspace.'}
           </p>
+          {focus.limit && (
+            <p>
+              Applies to{' '}
+              {Object.entries(focus.limit.domains)
+                .map(
+                  ([name, d]) =>
+                    name + ' ' + ('values' in d ? d.values.join(', ') : d.min + '–' + d.max),
+                )
+                .join(' · ')}
+              . Example below.
+            </p>
+          )}
           <div className="scroll">
             {focus.points.map((p, i) => (
               <div className="evidenceRow" key={i}>
@@ -71,6 +100,18 @@ export function Records({ rules, retire }: { rules: Rule[]; retire: (r: Rule) =>
               </div>
             ))}
           </div>
+          {focus.pending && !focus.pr && (
+            <button
+              className="primary"
+              onClick={() =>
+                void approve(focus)
+                  .then(() => set(undefined))
+                  .catch(() => set(undefined))
+              }
+            >
+              Approve proposal
+            </button>
+          )}
           {focus.active && (
             <footer>
               <button

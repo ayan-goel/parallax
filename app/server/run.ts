@@ -1,3 +1,8 @@
+import type { Behavior } from '../engine/catalog.ts'
+import type { Snapshot } from '../engine/adapters/contract.ts'
+import type { Options } from '../engine/types.ts'
+export const inspectFile = (source: Snapshot, options?: Options) =>
+  schedule<Behavior[]>({ type: 'map', source, options })
 import type { Executable, Scan, Job } from '../engine/adapters/contract.ts'
 import { Worker } from 'node:worker_threads'
 import type { Rule, Violation } from '../engine/rules.ts'

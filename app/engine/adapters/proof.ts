@@ -75,7 +75,7 @@ function lower(source: string, names: Map<string, Term>): Term {
 const exec = promisify(execFile)
 const binary =
   process.env.PARALLAX_BIN || fileURLToPath(new URL('../../../target/release/parallax', import.meta.url))
-export async function proveEqual(before: string, after: string, r: Result) {
+export async function proveEqual(before: string, after: string, r: Result, ceiling?: string) {
   if (r.changed || !r.checked) return
   let tmp: string | undefined
   try {
@@ -111,20 +111,27 @@ export async function proveEqual(before: string, after: string, r: Result) {
         { name: 'next', value: right.value },
       ],
     }
+    if (ceiling && (left.kind !== 'u64' || names.get(ceiling)?.kind !== 'u64')) return
     const spec = {
       version: 1,
-      scope: 'Equality inside the displayed nonnegative integer and Boolean domain only.',
+      scope: ceiling
+        ? 'Return value is at most ' + ceiling + ' for the selected integer and Boolean domain.'
+        : 'Equality inside the displayed nonnegative integer and Boolean domain only.',
       inputs,
       outputs: ['old', 'next'].map((name) => ({ name, type: left.kind })),
       requirements: [
         {
-          id: 'same',
-          description: 'Equal return values throughout the selected domain',
+          id: ceiling ? 'ceiling' : 'same',
+          description: ceiling
+            ? 'Upper bound on the return value'
+            : 'Equal return values throughout the selected domain',
           revision: 1,
           required: true,
           approved: false,
           when: guard,
-          assert: { eq: [{ ref: 'old' }, { ref: 'next' }] },
+          assert: ceiling
+            ? { le: [{ ref: 'next' }, names.get(ceiling)!.value] }
+            : { eq: [{ ref: 'old' }, { ref: 'next' }] },
         },
       ],
     }

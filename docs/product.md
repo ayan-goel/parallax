@@ -1,8 +1,16 @@
 # Parallax · The living rulebook
 
-**Product direction accepted December 30, 2026.** This is the target experience for a hosted GitHub app. Today the product is a local verification engine and CLI. [SPEC §1](../SPEC.md#1-product) owns the product contract. The [roadmap](roadmap.md) proposes delivery stages and the [first experiment](rulebook-experiment.md) tests whether this experience is possible.
+**Product direction accepted December 30, 2026.** The company rulebook is the product. The [web preview](../app/README.md) and local engine implement part of this target. GitHub checks are one integration. [SPEC §1](../SPEC.md#1-product) owns the product contract. The [roadmap](roadmap.md) proposes delivery stages and the [first experiment](rulebook-experiment.md) tests whether this experience is possible.
 
 > When code changes, show me what a customer will experience differently. Let me decide what was supposed to change. Remember that decision the next time a person or an agent edits the code.
+
+## Start from the current system
+
+1. **Map.** Select a repository and a revision. See operations in plain language, examples, evidence strength, the input scope and unchecked files. Distinguish what was observed from what was approved. A default branch snapshot must be useful before the first PR.
+2. **Ask.** A finance colleague can ask “Can a refund exceed the charge?” An answer should show the operation, one real example and any exact proof boundary. Give an honest “not checked” for unsupported questions, services or extra conditions.
+3. **Rulebook.** Write the expected result for an input or adopt a checked relationship such as an upper bound. Keep who decided, why, the evaluated revision and which behavior that rule protects. Surface open proposals and rule conflicts even when no diff exists.
+4. **Enforce.** A coding agent can check a worktree before showing an edit. GitHub can check a PR. Both should identify the same active obligations. [Decision 0126](decisions/0126-current-behavior.md) defines the initial map and standalone approvals.
+5. **Later.** Compare redacted production observations with active rules under an explicit event mapping and alert on drift. Verify rewrites against the same operations across adapters. Runtime examples alone can neither promote policy nor prove equivalence.
 
 ## Who needs this
 
