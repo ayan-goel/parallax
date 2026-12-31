@@ -1,3 +1,4 @@
+import { sameOperation } from './commitments.ts'
 import type { Catalog } from './catalog.ts'
 import { inputKey, type Rule } from './rules.ts'
 import { display, equal } from './types.ts'
@@ -22,12 +23,10 @@ export function health(map: Catalog | undefined, r: Rule): Health {
   const gap = (description: string): Health => ({ status: 'Not checked', description })
   if (!map) return gap('Refresh the behavior map for this project.')
   const matches = map.items.filter((i) => i.path === r.path && i.name === r.operation)
-  if (matches.length > 1 || (r.lang && r.lang !== 'typescript'))
-    return gap('The operation mapping needs review.')
+  if (matches.length > 1) return gap('The operation mapping needs review.')
   const item = matches[0]
   if (!item || item.gap) return gap(item?.gap ?? 'Inspect this operation in the map to check it.')
-  if (JSON.stringify(item.fixture) !== JSON.stringify(r.fixture))
-    return gap('This rule requires the same scenario. Recheck the original inputs in preflight.')
+  if (!sameOperation(item, r)) return gap('The language, units or scenario changed. Review the mapping.')
   const inputs = (input: Rule['points'][number]['input']) =>
     Object.entries(input)
       .map(([key, value]) => key + ' = ' + display(value, r.unit))
@@ -77,7 +76,10 @@ export function health(map: Catalog | undefined, r: Rule): Health {
       }
   }
   return missing
-    ? gap(missing + ' inputs are absent from the map. Recheck via preflight.')
+    ? gap(
+        (missing === 1 ? 'One input is' : missing + ' inputs are') +
+          ' absent from the map. Recheck via preflight.',
+      )
     : {
         status: 'Tested',
         description:

@@ -596,6 +596,7 @@ export function Portal({
         </div>
       ) : (
         <Records
+          selected={n}
           project={id}
           key={id}
           approve={(rule) => update({ action: 'approve', id: rule.id })}

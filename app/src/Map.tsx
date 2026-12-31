@@ -1,17 +1,16 @@
+import { commitments } from '../engine/commitments.ts'
+import { Commitments } from './Commitments.tsx'
 import { Explore } from './Explore.tsx'
 import { useEffect, useState } from 'react'
 import {
   ArrowUp,
   ArrowRight,
-  CheckCircle2,
   ChevronRight,
   Plus,
-  Layers,
   RefreshCw,
   Search,
   GitBranch,
   BookOpen,
-  LoaderCircle,
   ShieldCheck,
   FlaskConical,
   ScanLine,
@@ -22,6 +21,12 @@ import type { Space } from '../engine/review.ts'
 import { request } from './client.ts'
 import { Dialog } from './Dialog.tsx'
 import './map.css'
+
+function unsupportedCount(count: number) {
+  return count === 1
+    ? 'One input had an unsupported result.'
+    : count + ' inputs had unsupported results.'
+}
 
 function Proof({ item, field }: { item: Behavior; field?: string }) {
   const fact = item.facts.find((x) => x.field === field)
@@ -37,8 +42,9 @@ function Proof({ item, field }: { item: Behavior; field?: string }) {
         <>
           <p>{scope(item)}</p>
           <p>
-            {item.count.toLocaleString()} inputs ran in isolated JavaScript. Only return values and
-            supported errors are observed. External effects and other inputs remain unchecked.
+            {item.count.toLocaleString()} {item.count === 1 ? 'input ran' : 'inputs ran'} in isolated
+            JavaScript. Only return values and supported errors are observed. External effects and other
+            inputs remain unchecked.
           </p>
           {item.context && <p>{item.context}</p>}
           {item.omitted?.length && (
@@ -309,6 +315,17 @@ export function MapPage({
   }, [id])
   const items = map?.items ?? []
   const response = submitted && ask(items, submitted)
+  // Link only rules for the precise assertion. The example attached to a
+  // verified limit cannot establish an independently approved upper bound.
+  const matches =
+    response && response.item && response.example
+      ? commitments(
+          response.item,
+          space.rules,
+          response.field ? { field: response.field } : { point: response.example },
+        )
+      : []
+  const hasRule = matches.some((m) => (response && response.field ? !!m.rule.limit : !m.rule.limit))
   const suggestions = [
     ...new Set(
       items
@@ -381,10 +398,21 @@ export function MapPage({
               }}
             >
               <Search />
-              <input
+              <textarea
+                rows={1}
                 aria-label="Ask about behavior"
                 value={question}
-                onChange={(e) => type(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault()
+                    if (question.trim()) e.currentTarget.form?.requestSubmit()
+                  }
+                }}
+                onChange={(e) => {
+                  type(e.target.value)
+                  // Avoid pairing a changed amount or qualifier with the previous answer.
+                  answer('')
+                }}
                 placeholder={suggestions[0] || 'Ask about a checked behavior'}
                 maxLength={180}
               />
@@ -413,11 +441,12 @@ export function MapPage({
                   <>
                     {response.field && <p>{scope(response.item)}</p>}
                     {response.item.omitted?.length && (
-                      <p>{response.item.omitted.length} inputs had unsupported results.</p>
+                      <p>{unsupportedCount(response.item.omitted.length)}</p>
                     )}
                     {response.example && <Values item={response.item} example={response.example} />}
                     <Proof item={response.item} field={response.field} />
-                    {response.example && !response.item.gap && (
+                    <Commitments matches={matches} id={id} />
+                    {response.example && !response.item.gap && !hasRule && (
                       <button
                         className="link"
                         onClick={() =>
@@ -429,7 +458,9 @@ export function MapPage({
                         }
                       >
                         <BookOpen />
-                        Turn this into a rule
+                        {response.field && response.tier !== 'Proven limit'
+                          ? 'Protect this example only'
+                          : 'Turn this into a rule'}
                       </button>
                     )}
                   </>
@@ -515,7 +546,7 @@ export function MapPage({
               <p>{selected.summary}</p>
               {selected.omitted?.length && (
                 <p className="notice">
-                  {selected.omitted.length} inputs had unsupported results. See Evidence &amp; limits.
+                  {unsupportedCount(selected.omitted.length)} See Evidence &amp; limits.
                 </p>
               )}
               {selected.facts.map((f) => (
@@ -525,13 +556,15 @@ export function MapPage({
               {!selected.gap && !!selected.examples.length && (
                 <Explore
                   item={selected}
+                  id={id}
+                  rules={space.rules}
                   protect={(start) => {
                     create({ item: selected, start })
                     show(undefined)
                   }}
                 />
               )}
-              {!selected.gap && (
+              {!selected.gap && selected.facts.length > 0 && (
                 <footer>
                   <button
                     className="primary"
@@ -541,7 +574,7 @@ export function MapPage({
                     }}
                   >
                     <Plus />
-                    Write a rule
+                    Protect a limit
                   </button>
                 </footer>
               )}

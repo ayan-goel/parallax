@@ -10,7 +10,7 @@ Try “Can a refund exceed the charge?” on the sample. Only an available Rust 
 
 Use Write a rule to protect a selected result or checked upper bound without a PR. The input range and structured choice control enforcement. An installed repository requires approval by a second maintainer. The sample and public read-only previews store personal choices with no power over upstream code. A new expected value may deliberately disagree with current behavior. Export the rules for local preflight.
 
-Open Transfer limits and enter 500. Pick Set an expectation, enter Declined and explain the desired outcome. Rulebook shows Broken immediately because the sample code returned Approved. Click the rule for details and retire it with a reason after the trial. Status refers to the displayed map revision. A refresh may change it. A scenario can match only with the same observation and test setup. Browser-only playground examples have their own checks.
+Open Transfer limits and enter 500. Pick Set an expectation, enter Declined and explain the desired outcome. Rulebook shows Broken immediately because the sample code returned Approved. Go back to Ask and enter “What does transfer return for 500?” The recorded result and the required result appear together. Follow the active rule to its scope and author. Ask about 501 to see a different input without the 500 rule. Retire the example rule with a reason after the trial. Status refers to the displayed map revision. A refresh may change it. A scenario can match only with the same observation and test setup. Browser-only playground examples have their own checks.
 
 ## Playground
 

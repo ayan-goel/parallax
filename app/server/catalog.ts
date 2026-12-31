@@ -228,7 +228,7 @@ export function createRule(space: Space, map: Catalog, body: any, actor: string,
     active: local,
     pending: !local,
     source: map.sha,
-    lang: 'typescript',
+    lang: item.language ?? 'typescript',
     limit: field ? { field, domains: item.domains } : undefined,
   }
   const previous = conflict(space.rules, rule)

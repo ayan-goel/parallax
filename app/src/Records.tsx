@@ -8,10 +8,12 @@ import { display } from '../engine/types.ts'
 import type { Rule } from '../engine/rules.ts'
 export function Records({
   project,
+  selected,
   rules,
   retire,
   approve,
 }: {
+  selected?: string
   project: string
   rules: Rule[]
   approve: (r: Rule) => Promise<unknown>
@@ -34,7 +36,10 @@ export function Records({
       live = false
     }
   }, [project, needsMap])
-  const [focus, set] = useState<Rule>()
+  const focus = rules.find((r) => r.id === selected && (r.active || r.pending))
+  function set(rule?: Rule) {
+    location.hash = 'rulebook/' + project + (rule ? '/' + rule.id : '')
+  }
   const [query, search] = useState('')
   const current = rules.filter((r) => r.active || r.pending)
   const statuses = useMemo(
@@ -117,6 +122,11 @@ export function Records({
           </button>
         ))}
       </div>
+      {selected && !focus && (
+        <p className="notice">
+          This rule is no longer active here. Check History for earlier decisions.
+        </p>
+      )}
       {!visible.length && <div className="empty">No matching rules</div>}
       {focus && (
         <Dialog title={focus.reason} close={() => set(undefined)}>
@@ -127,6 +137,8 @@ export function Records({
           )}
           <p>
             {focus.path} · {focus.operation} · {focus.owner}
+            <br />
+            Recorded {new Date(focus.created).toLocaleString()} · {focus.source.slice(0, 8)}
           </p>
           <p>
             {focus.scope} ·{' '}

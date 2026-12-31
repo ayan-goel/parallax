@@ -38,7 +38,14 @@
   border-color: #b65439;
   box-shadow: 0 0 0 3px #d98d691f;
 }
-.question input {
+.question textarea {
+  flex: 1;
+  resize: none;
+  field-sizing: content;
+  max-height: 12em;
+  min-height: 40px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
   margin: 0;
   min-width: 0;
   padding: 8px 0;
@@ -257,7 +264,7 @@
     padding: 8px 10px 8px 13px;
     gap: 9px;
   }
-  .question input {
+  .question textarea {
     font-size: 15px;
   }
   .suggestions {
@@ -392,8 +399,63 @@ dialog details pre,
   dialog input,
   dialog select,
   dialog textarea,
-  .question input,
+  .question textarea,
   input.search {
     font-size: 16px;
   }
+}
+
+.commitments {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.commitments a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 1px solid #cedcd4;
+  border-radius: 12px;
+  background: #f6fbf6;
+  text-decoration: none;
+  color: var(--ink);
+  text-align: left;
+  font-size: 14px;
+}
+.commitments a:hover {
+  border-color: #797066;
+}
+.commitments a.differs {
+  background: #fff1e8;
+  border-color: #e7bcab;
+}
+.commitments div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.commitments svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.commitments small,
+.commitments strong,
+.commitments span {
+  display: block;
+  margin: 0;
+}
+.commitments small {
+  color: #146457;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.commitments .differs small {
+  color: #a13b19;
+}
+.commitments span {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 3px;
 }

@@ -4,7 +4,7 @@
 
 [Product direction](docs/product.md) · [Staged roadmap](docs/roadmap.md) · [First experiment](docs/rulebook-experiment.md)
 
-Start with the [web preview](app/README.md). Browse current behavior, ask questions and turn examples or verified limits into rules. See which rules already disagree with the mapped revision. Check them again during a GitHub review or from a coding agent. The [evidence guide](docs/decisions/0128-partial-observations.md) explains which inputs could be checked. The hosted service has not been deployed.
+Start with the [web preview](app/README.md). Browse current behavior, ask questions and turn examples or verified limits into rules. Ask about an input to see its current result beside any matching active rules. Check them again during a GitHub review or from a coding agent. The [evidence guide](docs/decisions/0128-partial-observations.md) explains which inputs could be checked. The hosted service has not been deployed.
 
 When you change one rule, what else changes with it? Parallax checks that the new behavior matches an approved requirement where the change applies and preserves the old behavior everywhere else in scope.
 

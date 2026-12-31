@@ -30,6 +30,7 @@ export function unknown(path: string, name: string, gap: string): Behavior {
   return {
     path,
     name,
+    language: typescript.language,
     label: title(name),
     summary: gap,
     unit: 'plain',
@@ -70,6 +71,7 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
     const item: Behavior = {
       path,
       name: p.name,
+      language: typescript.language,
       label: title(p.name),
       unit: result.unit,
       domains: result.domains,
@@ -122,6 +124,7 @@ export async function mapFile(snapshot: Snapshot, options: Options = {}): Promis
     const examples = (r.mapRows ?? r.examples).map((v) => ({ input: v.input, value: v.after }))
     return {
       name: f.symbol,
+      language: f.language,
       label: title(f.symbol),
       path,
       fixture: found.runner?.fixture,
