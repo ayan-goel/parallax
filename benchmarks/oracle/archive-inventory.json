@@ -1,0 +1,194 @@
+[
+  {
+    "id": "A1-base",
+    "sha256": "ac01a42168f1c9b65bd8d04bb3f4abab65df96e29410066290ccd86d0d08cb38",
+    "files": 16657,
+    "bytes": 89651192,
+    "unpacked": 234005225,
+    "wall": 15.727
+  },
+  {
+    "id": "A1-head",
+    "sha256": "b0252314af094d850f2c38d5eae69b5c542fff648004982a239f28475f53e339",
+    "files": 16657,
+    "bytes": 89651642,
+    "unpacked": 234006164,
+    "wall": 15.741
+  },
+  {
+    "id": "A2-base",
+    "sha256": "7459bf8774ee8f098aa6db43a932059de793f96c864f5abcd22af897d1c2b65e",
+    "files": 315,
+    "bytes": 448565,
+    "unpacked": 1858019,
+    "wall": 0.363
+  },
+  {
+    "id": "A2-head",
+    "sha256": "fba6efc7f7aa714c87205c144f027bc3b5083d2c6a7d15938696118e7db1fb53",
+    "files": 317,
+    "bytes": 451137,
+    "unpacked": 1865641,
+    "wall": 0.355
+  },
+  {
+    "id": "A3-base",
+    "sha256": "b2e2405e38d165abad6a435c91f0b2bde4a9d5505cb702bed9bdc46aec7c89fd",
+    "files": 924,
+    "bytes": 13393971,
+    "unpacked": 21943981,
+    "wall": 1.476
+  },
+  {
+    "id": "A3-head",
+    "sha256": "3baf0da608872ee0656fce57466f50ade0f07fc23639de3efc22fac0953512fd",
+    "files": 924,
+    "bytes": 13394496,
+    "unpacked": 21947115,
+    "wall": 1.466
+  },
+  {
+    "id": "A4-base",
+    "sha256": "760bee794e9f0b0ebafec783b713e79a3733d548097d002d4610be6ad2b1097d",
+    "files": 248,
+    "bytes": 1691884,
+    "unpacked": 2946900,
+    "wall": 0.405
+  },
+  {
+    "id": "A4-head",
+    "sha256": "d4079148cf3abded24c95ae56a31573119a4a13eb22b6d0e09ee16c0e8bbabee",
+    "files": 250,
+    "bytes": 1695209,
+    "unpacked": 2964712,
+    "wall": 0.396
+  },
+  {
+    "id": "A5-base",
+    "sha256": "85a53eacedf95745870bf8bf6849c3fa09d042bd4619d97a395b09232a35a251",
+    "files": 1675,
+    "bytes": 16804712,
+    "unpacked": 30975303,
+    "wall": 1.58
+  },
+  {
+    "id": "A5-head",
+    "sha256": "8934dea4097751855891a84a8b7e8e5b8bbcb65c61921a43bfd03b615de1d629",
+    "files": 1676,
+    "bytes": 16806361,
+    "unpacked": 30982536,
+    "wall": 4.512
+  },
+  {
+    "id": "A6-base",
+    "sha256": "efcd8e4371cf8aeedc1cd188de39b2fe4d9c3dcb4c28e04083a37ef8ba2f6831",
+    "files": 36,
+    "bytes": 72978,
+    "unpacked": 282825,
+    "wall": 0.294
+  },
+  {
+    "id": "A6-head",
+    "sha256": "56826a3f827ebdf0c842f01db6e087cca6e471b6404ba9d552b9a78411505b80",
+    "files": 41,
+    "bytes": 77923,
+    "unpacked": 299268,
+    "wall": 0.34
+  },
+  {
+    "id": "L1-base",
+    "sha256": "3ad770c2bab4cce488d8efafe8e5a11b09087eb40597b42c7c224ffca37d6edf",
+    "files": 44,
+    "bytes": 42430,
+    "unpacked": 144743,
+    "wall": 0.356
+  },
+  {
+    "id": "L1-head",
+    "sha256": "d803f929bd442ba1da2d8a1989e99b6e9651a35eb02ea79bc2188d81acfc1ba8",
+    "files": 57,
+    "bytes": 350957,
+    "unpacked": 789717,
+    "wall": 0.811
+  },
+  {
+    "id": "L2-base",
+    "sha256": "d5156a90ce4fd0a1304bf681657371fabd437d92e8159d67b361f39f593a191b",
+    "files": 1678,
+    "bytes": 7090014,
+    "unpacked": 17654902,
+    "wall": 1.44
+  },
+  {
+    "id": "L2-head",
+    "sha256": "714d66d89720b2236934d9aeaf86a387bed66d2c61617cefa360a0c62fb2b7c5",
+    "files": 1682,
+    "bytes": 7090873,
+    "unpacked": 17665722,
+    "wall": 1.985
+  },
+  {
+    "id": "L3-base",
+    "sha256": "735fe498a12c6e62c51037721b9ce8be2feb495f5d5bf3f52ea3bfe37efa78f3",
+    "files": 5018,
+    "bytes": 12309071,
+    "unpacked": 47245130,
+    "wall": 3.842
+  },
+  {
+    "id": "L3-head",
+    "sha256": "6f849324f4d67a291a5aa179a1408fb76552e2f27a2f7e8e40ca511496ca608a",
+    "files": 5044,
+    "bytes": 12336083,
+    "unpacked": 47344010,
+    "wall": 4.391
+  },
+  {
+    "id": "L4-base",
+    "sha256": "935add5f6607e3be070e6e23b294cf4d03eb2270934844646736665ddb33b8a0",
+    "files": 34,
+    "bytes": 45568,
+    "unpacked": 124978,
+    "wall": 0.498
+  },
+  {
+    "id": "L4-head",
+    "sha256": "a43efd8ed2bf249185cfb608760cb4818047a1e9456a947a48c2b0491dd25131",
+    "files": 84,
+    "bytes": 71974,
+    "unpacked": 227375,
+    "wall": 0.381
+  },
+  {
+    "id": "L5-base",
+    "sha256": "c273ea328d3e0cbbd3a4d0e4114446f3ce0ab498596f6f37d4170bd4c810de28",
+    "files": 134,
+    "bytes": 291233,
+    "unpacked": 1714651,
+    "wall": 0.745
+  },
+  {
+    "id": "L5-head",
+    "sha256": "f43eb01c9c718b51dc0edc84dd7eabb61540ab9ffedb1b8cf544b46940d57f55",
+    "files": 134,
+    "bytes": 291267,
+    "unpacked": 1714677,
+    "wall": 0.429
+  },
+  {
+    "id": "L6-base",
+    "sha256": "4d5d701971ce7aa1d650417f089c85d62b610ce2ee38e2fe89b0b04a7b82dfba",
+    "files": 15,
+    "bytes": 59804,
+    "unpacked": 222036,
+    "wall": 0.339
+  },
+  {
+    "id": "L6-head",
+    "sha256": "9b2671ad25f0efb7ff5c9ed5cc8305f327f8c299137c9af50745a670e1195510",
+    "files": 15,
+    "bytes": 60299,
+    "unpacked": 223331,
+    "wall": 0.26
+  }
+]

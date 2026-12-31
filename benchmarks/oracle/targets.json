@@ -1,0 +1,329 @@
+{
+  "A1": {
+    "headTests": [
+      "crm-platform/apps/api/test/unit/forms-builder/form-payment-rules.spec.ts",
+      "crm-platform/apps/web/src/features/web-forms/lib/payment.test.ts",
+      "crm-platform/apps/api/test/unit/invoicing/invoice-math.spec.ts",
+      "crm-platform/apps/web/src/features/invoicing/lib/builder.test.ts",
+      "crm-platform/apps/web/src/features/invoicing/lib/credit-notes.test.ts",
+      "crm-platform/apps/api/test/integration/appointments-booking/appointments-schema.spec.ts"
+    ],
+    "paths": {
+      "base": [
+        "crm-platform/apps/api/src/modules/forms-builder/form-payment-rules.ts",
+        "crm-platform/apps/web/src/app/f/[publicKey]/pay-return/page.tsx",
+        "crm-platform/apps/web/src/features/web-forms/public/pay-return.tsx",
+        "crm-platform/apps/web/src/app/webhooks/storefront-pay/route.ts",
+        "crm-platform/apps/web/src/features/checkout-orders-merchant-payments/components/payments-whatsapp-pay.tsx",
+        "crm-platform/apps/web/src/features/web-forms/lib/payment.ts",
+        "crm-platform/apps/web/src/features/web-forms/lib/types.ts"
+      ],
+      "head": [
+        "crm-platform/apps/api/src/modules/forms-builder/form-payment-rules.ts",
+        "crm-platform/apps/web/src/app/f/[publicKey]/pay-return/page.tsx",
+        "crm-platform/apps/web/src/features/web-forms/public/pay-return.tsx",
+        "crm-platform/apps/web/src/app/webhooks/storefront-pay/route.ts",
+        "crm-platform/apps/web/src/features/checkout-orders-merchant-payments/components/payments-whatsapp-pay.tsx",
+        "crm-platform/apps/web/src/features/web-forms/lib/payment.ts",
+        "crm-platform/apps/web/src/features/web-forms/lib/types.ts"
+      ]
+    },
+    "refControls": 6
+  },
+  "A2": {
+    "headTests": [
+      "src/billing/core/fee.spec.ts",
+      "test/int/admin-billing.int-spec.ts",
+      "test/int/admin-revenue.int-spec.ts",
+      "test/int/turn-payments.int-spec.ts",
+      "test/int/admin-clubs.int-spec.ts",
+      "test/int/billing.int-spec.ts"
+    ],
+    "paths": {
+      "base": [
+        "src/billing/billing.service.ts",
+        "src/admin/admin-revenue.service.ts",
+        "src/stats/core/months.ts",
+        "src/billing/club-payment.entity.ts",
+        "src/admin/admin-clubs.queries.ts"
+      ],
+      "head": [
+        "src/billing/core/fee.ts",
+        "src/billing/billing.service.ts",
+        "src/admin/admin-revenue.service.ts",
+        "src/stats/core/months.ts",
+        "src/billing/club-payment.entity.ts",
+        "src/admin/admin-clubs.queries.ts"
+      ]
+    },
+    "refControls": 5
+  },
+  "A3": {
+    "headTests": [
+      "src/lib/accounting/journalBalance.test.ts",
+      "src/module/GeneralJournal/DetailAccount/Reconciliation/components/FindAndReconModal.test.ts",
+      "src/module/GeneralJournal/DetailAccount/TransactionJournal/components/TableTransactionJournal/JournalTransactionDetailTable.test.tsx",
+      "src/module/GeneralJournal/DetailAccount/TransactionJournal/pages/JournalTransactionDetail.test.ts",
+      "src/module/GeneralJournal/BeginningBalance/pages/BeginningBalancePage.test.ts",
+      "src/store/GeneralJournal/useTransactionStore.test.ts"
+    ],
+    "paths": {
+      "base": [
+        "src/lib/accounting/journalBalance.ts",
+        "src/module/GeneralJournal/DetailAccount/TransactionJournal/components/TableTransactionJournal/JournalTransactionDetailTable.tsx",
+        "src/module/GeneralJournal/DetailAccount/TransactionJournal/pages/JournalTransactionDetail.tsx",
+        "src/module/GeneralJournal/DetailAccount/Reconciliation/components/FindAndReconModal.tsx",
+        "src/module/GeneralJournal/DetailAccount/TransactionJournal/types/TransactionDetailModel.ts",
+        "src/module/GeneralJournal/BeginningBalance/pages/BeginningBalancePage.tsx"
+      ],
+      "head": [
+        "src/lib/accounting/journalBalance.ts",
+        "src/module/GeneralJournal/DetailAccount/TransactionJournal/components/TableTransactionJournal/JournalTransactionDetailTable.tsx",
+        "src/module/GeneralJournal/DetailAccount/TransactionJournal/pages/JournalTransactionDetail.tsx",
+        "src/module/GeneralJournal/DetailAccount/Reconciliation/components/FindAndReconModal.tsx",
+        "src/module/GeneralJournal/DetailAccount/TransactionJournal/types/TransactionDetailModel.ts",
+        "src/module/GeneralJournal/BeginningBalance/pages/BeginningBalancePage.tsx"
+      ]
+    },
+    "refControls": 6
+  },
+  "A4": {
+    "headTests": [
+      "src/lib/ipay-settlement.server.test.ts",
+      "src/lib/ipay.contract.test.ts",
+      "src/lib/ipay.server.test.ts",
+      "src/lib/download-flow.test.ts",
+      "src/lib/payment-rules.test.ts"
+    ],
+    "paths": {
+      "base": [
+        "src/routes/_authenticated/seller.tsx",
+        "src/lib/i18n.ts",
+        "src/routes/_authenticated/admin.tsx",
+        "src/lib/admin-security.functions.ts",
+        "src/routeTree.gen.ts",
+        "src/components/SellerLegalAcceptance.tsx",
+        "src/lib/ipay-settlement.server.ts",
+        "src/lib/ipay.server.ts"
+      ],
+      "head": [
+        "src/routes/_authenticated/seller.tsx",
+        "src/lib/i18n.ts",
+        "src/routes/_authenticated/admin.tsx",
+        "src/lib/admin-security.functions.ts",
+        "src/routeTree.gen.ts",
+        "src/components/SellerLegalAcceptance.tsx",
+        "src/lib/ipay-settlement.server.ts",
+        "src/lib/ipay.server.ts"
+      ]
+    },
+    "refControls": 5
+  },
+  "A5": {
+    "headTests": [
+      "src/server/document-partial-update.test.ts",
+      "src/client/pages/documents/credit-note-lines.test.ts",
+      "src/client/pages/documents/invoice-list.test.ts",
+      "src/client/pages/documents/line-taxes.test.ts",
+      "src/server/audit/line-changes.test.ts",
+      "src/shared/time-invoice-lines.test.ts"
+    ],
+    "paths": {
+      "base": [
+        "src/client/pages/documents/credit-note-lines.ts",
+        "src/client/pages/documents/invoice-list.ts",
+        "src/client/pages/documents/line-taxes.ts",
+        "src/shared/time-invoice-lines.ts",
+        "src/shared/money.ts",
+        "src/client/pages/documents/totals.ts",
+        "src/server/repositories/reports.ts",
+        "src/server/repositories/resources.ts"
+      ],
+      "head": [
+        "src/client/pages/documents/credit-note-lines.ts",
+        "src/client/pages/documents/invoice-list.ts",
+        "src/client/pages/documents/line-taxes.ts",
+        "src/shared/time-invoice-lines.ts",
+        "src/shared/money.ts",
+        "src/client/pages/documents/totals.ts",
+        "src/server/repositories/reports.ts",
+        "src/server/repositories/resources.ts"
+      ]
+    },
+    "refControls": 5
+  },
+  "A6": {
+    "headTests": [
+      "server/src/modules/pricing/pricing.test.ts",
+      "server/src/modules/pricing/money.test.ts"
+    ],
+    "paths": {
+      "base": [],
+      "head": [
+        "server/src/modules/pricing/pricing.ts",
+        "server/src/modules/pricing/money.ts",
+        "server/src/lib/errors.ts"
+      ]
+    },
+    "refControls": 0
+  },
+  "L1": {
+    "headTests": [
+      "packages/core/tests/dynamic-fee.test.ts",
+      "packages/node/tests/index.test.ts",
+      "packages/core/tests/fee.test.ts",
+      "tests/validate-pr-description.test.ts",
+      "packages/react/tests/index.test.ts"
+    ],
+    "paths": {
+      "base": [
+        "packages/core/src/index.ts",
+        "packages/node/src/index.ts"
+      ],
+      "head": [
+        "packages/core/src/index.ts",
+        "packages/node/src/index.ts",
+        "packages/core/src/types/rule.ts",
+        "packages/core/src/arithmetic/monetary.ts",
+        "packages/core/src/rules/matcher.ts",
+        "packages/core/src/validation/rule.ts",
+        "packages/core/src/engine/calculate.ts"
+      ]
+    },
+    "refControls": 4
+  },
+  "L2": {
+    "headTests": [
+      "packages/core/tests/historical-paid-order-import.test.ts",
+      "packages/core/tests/historical-order-import.test.ts",
+      "packages/core/tests/order-refund-components.test.ts",
+      "packages/core/tests/order-stripe-refund.test.ts",
+      "packages/core/tests/marketplace-refund-allocation.test.ts",
+      "packages/core/tests/marketplace-host.test.ts"
+    ],
+    "paths": {
+      "base": [
+        "packages/core/src/historical-paid-order-import.ts",
+        "packages/core/src/types.ts",
+        "packages/core/src/order-refund-ops.ts",
+        "packages/core/src/order-refund-components.ts",
+        "packages/core/src/marketplace-refund-allocation.ts",
+        "packages/core/src/order-stripe-refund-ops.ts",
+        "packages/core/src/tax-report.ts",
+        "packages/core/tests/checkout-fixture.ts"
+      ],
+      "head": [
+        "packages/core/src/historical-paid-order-import.ts",
+        "packages/core/src/types.ts",
+        "packages/core/src/order-refund-ops.ts",
+        "packages/core/src/order-refund-components.ts",
+        "packages/core/src/marketplace-refund-allocation.ts",
+        "packages/core/src/order-stripe-refund-ops.ts",
+        "packages/core/src/tax-report.ts",
+        "packages/core/tests/checkout-fixture.ts"
+      ]
+    },
+    "refControls": 6
+  },
+  "L3": {
+    "headTests": [
+      "packages/finance-tax-rules/tests/annualAllowance.test.ts",
+      "packages/finance-tax-rules/tests/taxableFund.test.ts",
+      "packages/finance-tax-rules/tests/payrollPeriods.test.ts",
+      "packages/finance-tax-rules/tests/sickness.test.ts",
+      "packages/finance-tax-rules/tests/historicalSalary.test.ts",
+      "packages/finance-tax-rules/tests/householdTax.test.ts"
+    ],
+    "paths": {
+      "base": [
+        "packages/finance-tax-rules/src/annualAllowance.ts",
+        "packages/finance-tax-rules/src/historicalSalary.ts",
+        "packages/finance-tax-rules/src/householdTax.ts",
+        "packages/finance-tax-rules/src/annualAllowanceFixtures.ts",
+        "packages/finance-tax-rules/src/businessRealisation.ts"
+      ],
+      "head": [
+        "packages/finance-tax-rules/src/annualAllowance.ts",
+        "packages/finance-tax-rules/src/historicalSalary.ts",
+        "packages/finance-tax-rules/src/payrollPeriods.ts",
+        "packages/finance-tax-rules/src/taxableFund.ts",
+        "packages/finance-tax-rules/src/householdTax.ts",
+        "packages/finance-tax-rules/src/sickness.ts",
+        "packages/finance-tax-rules/src/annualAllowanceFixtures.ts",
+        "packages/finance-money/src/index.ts",
+        "packages/finance-tax-rules/src/businessRealisation.ts"
+      ]
+    },
+    "refControls": 3
+  },
+  "L4": {
+    "headTests": [
+      "source/payment-allocate/unit-test.ts",
+      "source/money-allocate/unit-test.ts",
+      "source/money-split/unit-test.ts",
+      "source/money-multiply/unit-test.ts",
+      "source/money-add/unit-test.ts",
+      "source/money-compare/unit-test.ts"
+    ],
+    "paths": {
+      "base": [],
+      "head": [
+        "source/payment-allocate/index.ts",
+        "source/money-allocate/index.ts",
+        "source/payment-allocate/type.ts",
+        "source/money-split/index.ts",
+        "source/money-compare/index.ts",
+        "source/money-negate/index.ts",
+        "source/basis-point-check/index.ts",
+        "source/currency-digits/index.ts",
+        "source/currency-match/index.ts"
+      ]
+    },
+    "refControls": 0
+  },
+  "L5": {
+    "headTests": [
+      "tests/endpoints/EReportingRounding.test.ts",
+      "tests/endpoints/EReportingInvoiceInput.test.ts",
+      "tests/endpoints/EReportingEndpoint.test.ts",
+      "tests/dto/ProviderDocument.test.ts",
+      "tests/endpoints/EReportingDiscounts.test.ts",
+      "tests/endpoints/SmartEnrichmentEndpoint.test.ts"
+    ],
+    "paths": {
+      "base": [
+        "src/version.ts",
+        "src/support/calculateInvoiceTotals.ts",
+        "src/dto/ComplianceTransaction.ts",
+        "src/enums/ComplianceDocumentType.ts",
+        "src/enums/ComplianceTransactionState.ts",
+        "src/dto/ComplianceTransactionPage.ts",
+        "src/endpoints/EReportingEndpoint.ts"
+      ],
+      "head": [
+        "src/version.ts",
+        "src/support/calculateInvoiceTotals.ts",
+        "src/dto/ComplianceTransaction.ts",
+        "src/enums/ComplianceDocumentType.ts",
+        "src/enums/ComplianceTransactionState.ts",
+        "src/dto/ComplianceTransactionPage.ts",
+        "src/endpoints/EReportingEndpoint.ts"
+      ]
+    },
+    "refControls": 6
+  },
+  "L6": {
+    "headTests": [
+      "test-node.js"
+    ],
+    "paths": {
+      "base": [
+        "nodes/DevDeskApp/DevDeskApp.node.ts"
+      ],
+      "head": [
+        "nodes/DevDeskApp/DevDeskApp.node.ts"
+      ]
+    },
+    "refControls": 1
+  }
+}

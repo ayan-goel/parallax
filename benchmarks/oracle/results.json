@@ -1,0 +1,1248 @@
+{
+  "version": 1,
+  "frozen": "0df142f1514f975fcbb0518589710a388b2e3cd4",
+  "rows": [
+    {
+      "id": "A1",
+      "A": {
+        "targetFiles": [
+          6,
+          6
+        ],
+        "observedOperations": [
+          4,
+          4
+        ],
+        "questionAnswers": 0,
+        "wall": 33.173,
+        "cpu": 34.352,
+        "stable": true
+      },
+      "B": {
+        "targetFiles": [
+          12,
+          12
+        ],
+        "observedOperations": [
+          11,
+          11
+        ],
+        "questionAnswers": 0,
+        "wall": 28.151,
+        "cpu": 23.416,
+        "stable": true
+      },
+      "matched": {
+        "targetFiles": [
+          13,
+          13
+        ],
+        "observedOperations": [
+          1,
+          1
+        ],
+        "questionAnswers": 0,
+        "wall": 41.086,
+        "cpu": 27.698,
+        "stable": true
+      },
+      "C": {
+        "manager": [
+          "pnpm@9.15.4",
+          "pnpm@9.15.4"
+        ],
+        "prepared": [
+          true,
+          true
+        ],
+        "installerSeconds": [
+          197.712,
+          0
+        ],
+        "filesProvided": [
+          16653,
+          16653
+        ],
+        "testFilesUsed": [
+          1,
+          1
+        ],
+        "traceFiles": [
+          1,
+          1
+        ],
+        "results": {
+          "base": [
+            "runner-failure",
+            "runner-failure",
+            "runner-failure",
+            "runner-failure"
+          ],
+          "head": [
+            "runner-failure",
+            "runner-failure",
+            "runner-failure",
+            "runner-failure"
+          ]
+        },
+        "wall": 460.364,
+        "cpu": 261.884,
+        "missingCpuSamples": 0
+      },
+      "strict": {
+        "A": false,
+        "B": false,
+        "matched": false,
+        "C": false
+      },
+      "gap": "Project test runtime could not start with the prepared native and workspace dependencies."
+    },
+    {
+      "id": "A2",
+      "A": {
+        "targetFiles": [
+          6,
+          6
+        ],
+        "observedOperations": [
+          8,
+          8
+        ],
+        "questionAnswers": 0,
+        "wall": 15.118,
+        "cpu": 16.287,
+        "stable": true
+      },
+      "B": {
+        "targetFiles": [
+          12,
+          12
+        ],
+        "observedOperations": [
+          16,
+          16
+        ],
+        "questionAnswers": 0,
+        "wall": 20.526,
+        "cpu": 15.481,
+        "stable": true
+      },
+      "matched": {
+        "targetFiles": [
+          16,
+          16
+        ],
+        "observedOperations": [
+          3,
+          4
+        ],
+        "questionAnswers": 0,
+        "wall": 33.712,
+        "cpu": 16.675,
+        "stable": true
+      },
+      "C": {
+        "manager": [
+          "package-lock.json",
+          "package-lock.json"
+        ],
+        "prepared": [
+          true,
+          true
+        ],
+        "installerSeconds": [
+          51.846,
+          0
+        ],
+        "filesProvided": [
+          314,
+          316
+        ],
+        "testFilesUsed": [
+          1,
+          1
+        ],
+        "traceFiles": [
+          0,
+          0
+        ],
+        "results": {
+          "base": [
+            "missing-caller",
+            "runner-failure",
+            "runner-failure",
+            "runner-failure"
+          ],
+          "head": [
+            "completed",
+            "runner-failure",
+            "runner-failure",
+            "runner-failure"
+          ]
+        },
+        "wall": 155.874,
+        "cpu": 97.721,
+        "missingCpuSamples": 0
+      },
+      "strict": {
+        "A": false,
+        "B": false,
+        "matched": false,
+        "C": false
+      },
+      "gap": "The generated observation wrapper did not type-check. Selected fee tests also did not establish the requested admin balance.",
+      "assisted": {
+        "confirmed": false,
+        "wall": 31.884,
+        "cpu": 38.733
+      }
+    },
+    {
+      "id": "A3",
+      "A": {
+        "targetFiles": [
+          6,
+          6
+        ],
+        "observedOperations": [
+          13,
+          13
+        ],
+        "questionAnswers": 0,
+        "wall": 15.568,
+        "cpu": 13.624,
+        "stable": true
+      },
+      "B": {
+        "targetFiles": [
+          12,
+          12
+        ],
+        "observedOperations": [
+          19,
+          20
+        ],
+        "questionAnswers": 0,
+        "wall": 17.43,
+        "cpu": 13.041,
+        "stable": true
+      },
+      "matched": {
+        "targetFiles": [
+          17,
+          17
+        ],
+        "observedOperations": [
+          1,
+          2
+        ],
+        "questionAnswers": 0,
+        "wall": 34.779,
+        "cpu": 20.708,
+        "stable": true
+      },
+      "C": {
+        "manager": [
+          "yarn@4.2.2",
+          "yarn@4.2.2"
+        ],
+        "prepared": [
+          true,
+          true
+        ],
+        "installerSeconds": [
+          62.148,
+          0
+        ],
+        "filesProvided": [
+          923,
+          923
+        ],
+        "testFilesUsed": [
+          1,
+          1
+        ],
+        "traceFiles": [
+          6,
+          6
+        ],
+        "results": {
+          "base": [
+            "completed",
+            "runner-failure",
+            "runner-failure",
+            "runner-failure"
+          ],
+          "head": [
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        "wall": 100.121,
+        "cpu": 62.893,
+        "missingCpuSamples": 0
+      },
+      "strict": {
+        "A": false,
+        "B": false,
+        "matched": false,
+        "C": false
+      },
+      "gap": "Only a lower-level journal predicate was exercised. No save gate in the automatic run.",
+      "assisted": {
+        "confirmed": true,
+        "wall": 19.557,
+        "cpu": 17.293
+      }
+    },
+    {
+      "id": "A4",
+      "A": {
+        "targetFiles": [
+          6,
+          6
+        ],
+        "observedOperations": [
+          7,
+          7
+        ],
+        "questionAnswers": 0,
+        "wall": 17.56,
+        "cpu": 16.419,
+        "stable": true
+      },
+      "B": {
+        "targetFiles": [
+          12,
+          12
+        ],
+        "observedOperations": [
+          11,
+          11
+        ],
+        "questionAnswers": 0,
+        "wall": 12.895,
+        "cpu": 11.219,
+        "stable": true
+      },
+      "matched": {
+        "targetFiles": [
+          18,
+          18
+        ],
+        "observedOperations": [
+          9,
+          9
+        ],
+        "questionAnswers": 0,
+        "wall": 39.35,
+        "cpu": 26.263,
+        "stable": true
+      },
+      "C": {
+        "manager": [
+          "bun.lock",
+          "bun.lock"
+        ],
+        "prepared": [
+          true,
+          true
+        ],
+        "installerSeconds": [
+          44.284,
+          0
+        ],
+        "filesProvided": [
+          247,
+          249
+        ],
+        "testFilesUsed": [
+          3,
+          3
+        ],
+        "traceFiles": [
+          5,
+          5
+        ],
+        "results": {
+          "base": [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "profiler-completed"
+          ],
+          "head": [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "profiler-completed"
+          ]
+        },
+        "wall": 76.994,
+        "cpu": 32.266,
+        "missingCpuSamples": 0
+      },
+      "strict": {
+        "A": false,
+        "B": false,
+        "matched": false,
+        "C": false
+      },
+      "gap": "The selected tests exercised related payments, outside the seller payout decision."
+    },
+    {
+      "id": "A5",
+      "A": {
+        "targetFiles": [
+          6,
+          6
+        ],
+        "observedOperations": [
+          2,
+          2
+        ],
+        "questionAnswers": 0,
+        "wall": 10.312,
+        "cpu": 7.187,
+        "stable": true
+      },
+      "B": {
+        "targetFiles": [
+          12,
+          12
+        ],
+        "observedOperations": [
+          5,
+          5
+        ],
+        "questionAnswers": 0,
+        "wall": 20.178,
+        "cpu": 13.538,
+        "stable": true
+      },
+      "matched": {
+        "targetFiles": [
+          20,
+          20
+        ],
+        "observedOperations": [
+          40,
+          40
+        ],
+        "questionAnswers": 0,
+        "wall": 45.173,
+        "cpu": 32.734,
+        "stable": true
+      },
+      "C": {
+        "manager": [
+          "pnpm@12.29.0",
+          "pnpm@12.29.0"
+        ],
+        "prepared": [
+          true,
+          true
+        ],
+        "installerSeconds": [
+          95.149,
+          0
+        ],
+        "filesProvided": [
+          1674,
+          1675
+        ],
+        "testFilesUsed": [
+          1,
+          1
+        ],
+        "traceFiles": [
+          99,
+          100
+        ],
+        "results": {
+          "base": [
+            "missing-caller",
+            "completed",
+            "completed",
+            "completed",
+            "profiler-completed"
+          ],
+          "head": [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "profiler-completed"
+          ]
+        },
+        "wall": 387.223,
+        "cpu": 247.157,
+        "missingCpuSamples": 0
+      },
+      "strict": {
+        "A": false,
+        "B": false,
+        "matched": false,
+        "C": true
+      },
+      "evidence": {
+        "reviewed": true,
+        "trace": "PUT and GET routes, updateTypedResourceImpl and getResource",
+        "field": "line amount and currency",
+        "counterSource": "profiler",
+        "base": [
+          {
+            "outer": "Invoice update and stored line readback",
+            "input": "24566d6173a66da944916768661ff3228ae10b9bc62f21103c004d82672de382",
+            "observed": "fc78371f89fc5756c29f31eab5db63961e21d5c79c67103bbf5d28e52cea8cee",
+            "traced": "fc78371f89fc5756c29f31eab5db63961e21d5c79c67103bbf5d28e52cea8cee",
+            "reached": true
+          },
+          {
+            "outer": "Invoice update and stored line readback",
+            "input": "24566d6173a66da944916768661ff3228ae10b9bc62f21103c004d82672de382",
+            "observed": "fc78371f89fc5756c29f31eab5db63961e21d5c79c67103bbf5d28e52cea8cee",
+            "traced": "fc78371f89fc5756c29f31eab5db63961e21d5c79c67103bbf5d28e52cea8cee",
+            "reached": true
+          }
+        ],
+        "head": [
+          {
+            "outer": "Invoice update and stored line readback",
+            "input": "24566d6173a66da944916768661ff3228ae10b9bc62f21103c004d82672de382",
+            "observed": "97bc5ca160607080876dfb8444757a50d2fbec2fe3a6f90045fd8fa1cfb09ba5",
+            "traced": "97bc5ca160607080876dfb8444757a50d2fbec2fe3a6f90045fd8fa1cfb09ba5",
+            "reached": true
+          },
+          {
+            "outer": "Invoice update and stored line readback",
+            "input": "24566d6173a66da944916768661ff3228ae10b9bc62f21103c004d82672de382",
+            "observed": "97bc5ca160607080876dfb8444757a50d2fbec2fe3a6f90045fd8fa1cfb09ba5",
+            "traced": "97bc5ca160607080876dfb8444757a50d2fbec2fe3a6f90045fd8fa1cfb09ba5",
+            "reached": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "A6",
+      "A": {
+        "targetFiles": [
+          6,
+          6
+        ],
+        "observedOperations": [
+          0,
+          5
+        ],
+        "questionAnswers": 0,
+        "wall": 8.411,
+        "cpu": 6.247,
+        "stable": true
+      },
+      "B": {
+        "targetFiles": [
+          6,
+          6
+        ],
+        "observedOperations": [
+          0,
+          5
+        ],
+        "questionAnswers": 0,
+        "wall": 11.651,
+        "cpu": 6.72,
+        "stable": true
+      },
+      "matched": {
+        "targetFiles": [
+          6,
+          6
+        ],
+        "observedOperations": [
+          0,
+          5
+        ],
+        "questionAnswers": 0,
+        "wall": 13.485,
+        "cpu": 8.279,
+        "stable": true
+      },
+      "C": {
+        "manager": [
+          "package-lock.json",
+          "package-lock.json"
+        ],
+        "prepared": [
+          true,
+          true
+        ],
+        "installerSeconds": [
+          92.486,
+          0
+        ],
+        "filesProvided": [
+          35,
+          40
+        ],
+        "testFilesUsed": [
+          0,
+          2
+        ],
+        "traceFiles": [
+          0,
+          0
+        ],
+        "results": {
+          "base": [
+            "missing-caller",
+            "missing-caller",
+            "missing-caller",
+            "missing-caller"
+          ],
+          "head": [
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        "wall": 114.957,
+        "cpu": 30.373,
+        "missingCpuSamples": 0
+      },
+      "strict": {
+        "A": false,
+        "B": false,
+        "matched": false,
+        "C": false
+      },
+      "gap": "No corresponding quote operation on the parent."
+    },
+    {
+      "id": "L1",
+      "A": {
+        "targetFiles": [
+          6,
+          6
+        ],
+        "observedOperations": [
+          3,
+          5
+        ],
+        "questionAnswers": 0,
+        "wall": 10.789,
+        "cpu": 9.505,
+        "stable": true
+      },
+      "B": {
+        "targetFiles": [
+          6,
+          11
+        ],
+        "observedOperations": [
+          3,
+          6
+        ],
+        "questionAnswers": 0,
+        "wall": 13.376,
+        "cpu": 8.562,
+        "stable": true
+      },
+      "matched": {
+        "targetFiles": [
+          6,
+          12
+        ],
+        "observedOperations": [
+          1,
+          3
+        ],
+        "questionAnswers": 0,
+        "wall": 16.263,
+        "cpu": 13.784,
+        "stable": true
+      },
+      "C": {
+        "manager": [
+          "package-lock.json",
+          "package-lock.json"
+        ],
+        "prepared": [
+          true,
+          true
+        ],
+        "installerSeconds": [
+          17.612,
+          0
+        ],
+        "filesProvided": [
+          43,
+          56
+        ],
+        "testFilesUsed": [
+          1,
+          1
+        ],
+        "traceFiles": [
+          0,
+          0
+        ],
+        "results": {
+          "base": [
+            "completed",
+            "runner-failure",
+            "runner-failure",
+            "runner-failure"
+          ],
+          "head": [
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        "wall": 64.299,
+        "cpu": 37.871,
+        "missingCpuSamples": 0
+      },
+      "strict": {
+        "A": false,
+        "B": false,
+        "matched": false,
+        "C": false
+      },
+      "gap": "The parent percentage primitive could not apply the full merchant agreement."
+    },
+    {
+      "id": "L2",
+      "A": {
+        "targetFiles": [
+          6,
+          6
+        ],
+        "observedOperations": [
+          7,
+          7
+        ],
+        "questionAnswers": 0,
+        "wall": 20.56,
+        "cpu": 21.761,
+        "stable": true
+      },
+      "B": {
+        "targetFiles": [
+          12,
+          12
+        ],
+        "observedOperations": [
+          11,
+          11
+        ],
+        "questionAnswers": 0,
+        "wall": 57.944,
+        "cpu": 40.352,
+        "stable": true
+      },
+      "matched": {
+        "targetFiles": [
+          18,
+          18
+        ],
+        "observedOperations": [
+          4,
+          4
+        ],
+        "questionAnswers": 0,
+        "wall": 90.784,
+        "cpu": 82.453,
+        "stable": true
+      },
+      "C": {
+        "manager": [
+          "pnpm@12.30.1",
+          "pnpm@12.30.1"
+        ],
+        "prepared": [
+          false,
+          false
+        ],
+        "installerSeconds": [
+          0.753,
+          1.109
+        ],
+        "filesProvided": [
+          1677,
+          1681
+        ],
+        "testFilesUsed": [
+          0,
+          0
+        ],
+        "traceFiles": [
+          0,
+          0
+        ],
+        "results": {
+          "base": [
+            "missing-environment",
+            "missing-environment",
+            "missing-environment",
+            "missing-environment"
+          ],
+          "head": [
+            "missing-environment",
+            "missing-environment",
+            "missing-environment",
+            "missing-environment"
+          ]
+        },
+        "wall": 2.334,
+        "cpu": 0.397,
+        "missingCpuSamples": 0
+      },
+      "strict": {
+        "A": false,
+        "B": false,
+        "matched": false,
+        "C": false
+      },
+      "gap": "Dependency installation needed locally built CMS packages that were not in the snapshot."
+    },
+    {
+      "id": "L3",
+      "A": {
+        "targetFiles": [
+          6,
+          6
+        ],
+        "observedOperations": [
+          14,
+          11
+        ],
+        "questionAnswers": 0,
+        "wall": 36.575,
+        "cpu": 40.307,
+        "stable": true
+      },
+      "B": {
+        "targetFiles": [
+          12,
+          12
+        ],
+        "observedOperations": [
+          20,
+          17
+        ],
+        "questionAnswers": 0,
+        "wall": 58.31,
+        "cpu": 38.383,
+        "stable": true
+      },
+      "matched": {
+        "targetFiles": [
+          15,
+          18
+        ],
+        "observedOperations": [
+          14,
+          10
+        ],
+        "questionAnswers": 0,
+        "wall": 70.604,
+        "cpu": 53.578,
+        "stable": true
+      },
+      "C": {
+        "manager": [
+          "pnpm@12.8.1",
+          "pnpm@12.8.1"
+        ],
+        "prepared": [
+          true,
+          true
+        ],
+        "installerSeconds": [
+          351.354,
+          312.826
+        ],
+        "filesProvided": [
+          5010,
+          5036
+        ],
+        "testFilesUsed": [
+          3,
+          6
+        ],
+        "traceFiles": [
+          8,
+          16
+        ],
+        "results": {
+          "base": [
+            "completed",
+            "runner-failure",
+            "runner-failure",
+            "runner-failure",
+            "profiler-runner-failure"
+          ],
+          "head": [
+            "completed",
+            "runner-failure",
+            "runner-failure",
+            "runner-failure",
+            "profiler-runner-failure"
+          ]
+        },
+        "wall": 703.488,
+        "cpu": 119.736,
+        "missingCpuSamples": 0
+      },
+      "strict": {
+        "A": false,
+        "B": false,
+        "matched": false,
+        "C": false
+      },
+      "gap": "The requested salary result appeared, but the worker exited unsuccessfully on a separate generated scenario. No clean batch credit.",
+      "assisted": {
+        "confirmed": true,
+        "wall": 16.691,
+        "cpu": 18.276
+      }
+    },
+    {
+      "id": "L4",
+      "A": {
+        "targetFiles": [
+          6,
+          6
+        ],
+        "observedOperations": [
+          0,
+          0
+        ],
+        "questionAnswers": 0,
+        "wall": 10.111,
+        "cpu": 6.975,
+        "stable": true
+      },
+      "B": {
+        "targetFiles": [
+          6,
+          6
+        ],
+        "observedOperations": [
+          0,
+          0
+        ],
+        "questionAnswers": 0,
+        "wall": 7.821,
+        "cpu": 3.466,
+        "stable": true
+      },
+      "matched": {
+        "targetFiles": [
+          6,
+          13
+        ],
+        "observedOperations": [
+          0,
+          0
+        ],
+        "questionAnswers": 0,
+        "wall": 12.041,
+        "cpu": 4.265,
+        "stable": true
+      },
+      "C": {
+        "manager": [
+          "pnpm@10.34.9",
+          "pnpm@10.34.9"
+        ],
+        "prepared": [
+          true,
+          true
+        ],
+        "installerSeconds": [
+          26.554,
+          44.344
+        ],
+        "filesProvided": [
+          34,
+          84
+        ],
+        "testFilesUsed": [
+          0,
+          1
+        ],
+        "traceFiles": [
+          0,
+          0
+        ],
+        "results": {
+          "base": [
+            "missing-caller",
+            "missing-caller",
+            "missing-caller",
+            "missing-caller"
+          ],
+          "head": [
+            "completed",
+            "runner-failure",
+            "runner-failure",
+            "runner-failure"
+          ]
+        },
+        "wall": 79.236,
+        "cpu": 24.045,
+        "missingCpuSamples": 0
+      },
+      "strict": {
+        "A": false,
+        "B": false,
+        "matched": false,
+        "C": false
+      },
+      "gap": "No corresponding allocation operation on the parent."
+    },
+    {
+      "id": "L5",
+      "A": {
+        "targetFiles": [
+          6,
+          6
+        ],
+        "observedOperations": [
+          14,
+          14
+        ],
+        "questionAnswers": 0,
+        "wall": 17.343,
+        "cpu": 12.998,
+        "stable": true
+      },
+      "B": {
+        "targetFiles": [
+          12,
+          12
+        ],
+        "observedOperations": [
+          21,
+          21
+        ],
+        "questionAnswers": 0,
+        "wall": 18.828,
+        "cpu": 14.287,
+        "stable": true
+      },
+      "matched": {
+        "targetFiles": [
+          17,
+          17
+        ],
+        "observedOperations": [
+          13,
+          13
+        ],
+        "questionAnswers": 0,
+        "wall": 48.952,
+        "cpu": 27.072,
+        "stable": true
+      },
+      "C": {
+        "manager": [
+          "package-lock.json",
+          "package-lock.json"
+        ],
+        "prepared": [
+          true,
+          true
+        ],
+        "installerSeconds": [
+          12.89,
+          14.329
+        ],
+        "filesProvided": [
+          134,
+          134
+        ],
+        "testFilesUsed": [
+          2,
+          2
+        ],
+        "traceFiles": [
+          26,
+          26
+        ],
+        "results": {
+          "base": [
+            "completed",
+            "runner-failure",
+            "runner-failure",
+            "runner-failure",
+            "profiler-runner-failure"
+          ],
+          "head": [
+            "completed",
+            "runner-failure",
+            "runner-failure",
+            "runner-failure",
+            "profiler-runner-failure"
+          ]
+        },
+        "wall": 85.805,
+        "cpu": 47.111,
+        "missingCpuSamples": 0
+      },
+      "strict": {
+        "A": false,
+        "B": false,
+        "matched": false,
+        "C": false
+      },
+      "gap": "The automatic input substitutions left inconsistent invoice totals and tax settings.",
+      "assisted": {
+        "confirmed": true,
+        "wall": 10.036,
+        "cpu": 10.214
+      }
+    },
+    {
+      "id": "L6",
+      "A": {
+        "targetFiles": [
+          1,
+          1
+        ],
+        "observedOperations": [
+          0,
+          0
+        ],
+        "questionAnswers": 0,
+        "wall": 10.874,
+        "cpu": 5.583,
+        "stable": true
+      },
+      "B": {
+        "targetFiles": [
+          1,
+          1
+        ],
+        "observedOperations": [
+          0,
+          0
+        ],
+        "questionAnswers": 0,
+        "wall": 10.129,
+        "cpu": 4.548,
+        "stable": true
+      },
+      "matched": {
+        "targetFiles": [
+          1,
+          1
+        ],
+        "observedOperations": [
+          0,
+          0
+        ],
+        "questionAnswers": 0,
+        "wall": 15.818,
+        "cpu": 5.492,
+        "stable": true
+      },
+      "C": {
+        "manager": [
+          "package-lock.json",
+          "package-lock.json"
+        ],
+        "prepared": [
+          true,
+          true
+        ],
+        "installerSeconds": [
+          19.343,
+          24.455
+        ],
+        "filesProvided": [
+          15,
+          15
+        ],
+        "testFilesUsed": [
+          1,
+          1
+        ],
+        "traceFiles": [
+          2,
+          2
+        ],
+        "results": {
+          "base": [
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          "head": [
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        "wall": 81.413,
+        "cpu": 55.691,
+        "missingCpuSamples": 0
+      },
+      "strict": {
+        "A": false,
+        "B": false,
+        "matched": false,
+        "C": true
+      },
+      "evidence": {
+        "reviewed": true,
+        "trace": "compiled node execute, annual salary echo and returned breakdown",
+        "field": "estimated monthly TDS in INR",
+        "counterSource": "trace",
+        "base": [
+          {
+            "outer": "CTC calculator via the public workflow node",
+            "input": "7e0ac94fb80cc6d86f79f479cd045d789f9a2c4f6677276f148547e9b90ed391",
+            "observed": "1c330c4bc80f944e29b3ed60b159797ae9b36892926ba174785118f5d0705689",
+            "traced": "1c330c4bc80f944e29b3ed60b159797ae9b36892926ba174785118f5d0705689",
+            "reached": true
+          },
+          {
+            "outer": "CTC calculator via the public workflow node",
+            "input": "7e0ac94fb80cc6d86f79f479cd045d789f9a2c4f6677276f148547e9b90ed391",
+            "observed": "1c330c4bc80f944e29b3ed60b159797ae9b36892926ba174785118f5d0705689",
+            "traced": "1c330c4bc80f944e29b3ed60b159797ae9b36892926ba174785118f5d0705689",
+            "reached": true
+          }
+        ],
+        "head": [
+          {
+            "outer": "CTC calculator via the public workflow node",
+            "input": "7e0ac94fb80cc6d86f79f479cd045d789f9a2c4f6677276f148547e9b90ed391",
+            "observed": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+            "traced": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+            "reached": true
+          },
+          {
+            "outer": "CTC calculator via the public workflow node",
+            "input": "7e0ac94fb80cc6d86f79f479cd045d789f9a2c4f6677276f148547e9b90ed391",
+            "observed": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+            "traced": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+            "reached": true
+          }
+        ]
+      }
+    }
+  ]
+}
