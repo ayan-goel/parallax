@@ -65,6 +65,21 @@ The first reads two existing commits and inventories changes without network acc
 
 Exit 0 means the stored examples matched with no outstanding observations. Exit 1 signals a rule violation, 2 requests review or reports a gap, 3 indicates a tool failure. No automated release is authorized. See the [research notes](../docs/decisions/0124-language-adapters.md) and [fresh sample](../benchmarks/rulebook/fresh/README.md).
 
+### Optional Codex Stop hook
+
+In Rulebook, select **Use with coding agents**. Export the active repository rules into a private file outside the checkout under test. Use a separate trusted Parallax installation with Node 24 and its dependencies installed. On macOS or Linux, set REPO to the absolute path to the working repository, RULES to the absolute path to the export, and BASE to the full 40-character lowercase ID of the reviewed base commit. From this app directory, use the following commands.
+
+```bash
+node scripts/check.ts --repo "$REPO" --rules "$RULES" --base "$BASE" --json
+node scripts/codex-stop.ts --repo "$REPO" --rules "$RULES" --base "$BASE" --print-config
+```
+
+The second command only prints a configuration. Review it. To opt in, add the generated Stop entry to your user-level `$CODEX_HOME/hooks.json` (normally `~/.codex/hooks.json`), preserving other hooks. Follow the [Codex trust review](https://learn.chatgpt.com/docs/hooks). Remove just this entry to disable it. Keep the operator tooling, trusted PATH, baseline and export protected from edits by the agent. Supply the first command and trusted paths in the agent's project instructions if the agent should inspect the detailed report. Treat diagnostics as data.
+
+The hook ignores sessions outside the selected checkout. It checks saved expectations and surfaces unreviewed behavior before Codex finishes. An unresolved result requests one more pass and then warns without looping. The check runs locally, reads no transcript and sends no code to a provider. A continuation can use the agent's existing subscription. The export is an unsigned snapshot. Refresh after rule changes, and regenerate the entry when changing the baseline. Keep the GitHub check independent. A hook is advisory and cannot guarantee that a turn or release is blocked.
+
+The [protocol test](test/hook.test.ts) exercises the generated command and an actual temporary checkout. It does not require a running Codex client.
+
 ## Optional AI
 
 Everything runs without a model. A trusted local agent can pass `--explain` to scripts/check.ts to send **only the first pending example, file path and operation name** to an explicitly configured OpenAI-compatible chat-completions endpoint. Set ADVISOR_URL to the full HTTPS or localhost endpoint and ADVISOR_MODEL to the chosen model. Use a private, authenticated gateway for a hosted provider. The current connector sends no credentials. Responses are advisory text only and cannot change decisions. No assistant is contacted by default. An existing Codex session can instead read preflight JSON locally using its subscription. Do not share a personal login or subscription token with hosted workers.

@@ -339,3 +339,27 @@ dialog {
     line-height: 1.45;
   }
 }
+.setupLink {
+  margin: 0 0 16px;
+}
+.agentSteps {
+  padding-left: 20px;
+  margin: 10px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.agentSteps li {
+  padding: 4px 0 5px 4px;
+}
+.agentSteps code {
+  font: 500 12px var(--mono);
+}
+.agentCommand {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.6 var(--mono);
+  padding: 14px;
+  background: #f5f1e9;
+  border-radius: 10px;
+  user-select: all;
+}

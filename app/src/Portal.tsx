@@ -1,3 +1,4 @@
+import { AgentSetup } from './AgentSetup.tsx'
 import { MapPage } from './Map.tsx'
 import { PublicLink } from './PublicLink.tsx'
 import { useState, useEffect } from 'react'
@@ -552,6 +553,7 @@ export function Portal({
           </div>
         )}
       </div>
+      {!history && space.rules.some((r) => r.active) && <AgentSetup sample={id === 'demo'} />}
       {history ? (
         <div className="timeline">
           {[

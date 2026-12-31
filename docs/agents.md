@@ -2,6 +2,8 @@
 
 Try these examples from the repository root with the release binary on PATH. The recorded examples are synthetic. They run without credentials. Only `review` without `--session` and commands explicitly given `--codex` can contact a provider. The deterministic checks run locally. Neither provider output nor a successful diagnostic approves requirements.
 
+For TypeScript rule exports, use [local agent preflight](../app/README.md#agent-preflight) or the [optional Codex Stop hook](../app/README.md#optional-codex-stop-hook). They are independent of the Rust advice workflow.
+
 ## Inspect the implementation
 
 ```sh
